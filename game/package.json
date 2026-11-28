@@ -1,0 +1,29 @@
+{
+  "name": "dream-town-game",
+  "private": true,
+  "version": "0.1.0",
+  "description": "苏小莓的梦幻小镇 —— 纯前端儿童过家家游戏（P0）",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "manifest": "node scripts/gen-manifest.mjs",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "test:old-engine": "npm run build && node tests/manual/old-engine-first-loop.mjs",
+    "test:all": "npm run test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "fake-indexeddb": "^6.2.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

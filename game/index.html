@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 不禁用浏览器缩放：家长和孩子都可以放大页面 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFE4F0" />
+    <meta name="description" content="苏小莓的梦幻小镇：给小朋友的过家家小镇。我的角色、我的房间、我的宠物、我的小店、我的朋友。纯前端单机游戏，进度只保存在本机。" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18L5 8L9.5 12L12 5L14.5 12L19 8L21 18H3Z' fill='%23FEF08A' stroke='%23FFFFFF' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='4.5' r='1.5' fill='%23FFF'/%3E%3C/svg%3E" />
+    <title>苏小莓的梦幻小镇</title>
+  </head>
+  <body>
+    <!-- 梦幻渐变背景装饰 -->
+    <div class="bg-decor" id="bg-decor" aria-hidden="true">
+      <div class="bg-orb orb-1"></div>
+      <div class="bg-orb orb-2"></div>
+      <div class="bg-orb orb-3"></div>
+    </div>
+
+    <div id="app" class="app-shell">
+      <main class="scene bare">
+        <div class="view boot-screen">
+          <div class="glass-card boot-card">
+            <div class="boot-crown" aria-hidden="true">👑</div>
+            <h1 class="game-title">苏小莓的梦幻小镇</h1>
+            <p class="muted" role="status" aria-live="polite">小镇正在醒来……</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 粒子特效与轻提示层 -->
+    <div id="fx-layer" aria-hidden="true"></div>
+    <div id="toast" class="toast-pill" role="status" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <noscript>
+      <div class="glass-card fatal">
+        <h1 class="game-title">需要打开 JavaScript</h1>
+        <p>这个游戏在浏览器里运行，请允许此页面使用 JavaScript 后再打开。</p>
+      </div>
+    </noscript>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

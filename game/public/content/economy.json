@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "note": "全部为初始参考值，试玩后可调整。金额均为整数星星币。",
+  "startCoins": 25,
+  "maxProfiles": 5,
+  "maxActiveWishes": 3,
+  "maxPresets": 20,
+  "maxPhotos": 60,
+  "restDefaultMinutes": 15,
+  "walkinOrder": { "coins": [5, 8], "stars": 1 },
+  "discovery": { "coins": 2, "stars": 1 },
+  "petFirstAction": { "coins": 2, "stars": 0 },
+  "shopHelp": { "coins": [2, 4], "stars": 0 }
+}

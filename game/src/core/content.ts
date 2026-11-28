@@ -1,0 +1,382 @@
+/**
+ * 静态内容加载与校验。
+ * 内容来自 public/content/*.json 与 public/assets/manifest.json，启动时一次性读取；
+ * 这里做结构校验与引用一致性检查，引用不通过时直接报错而不是带病运行。
+ */
+import type {
+  ItemCategory,
+  ItemDef,
+  RawContent,
+  Slot,
+  EconomyContent,
+  FurnitureDef,
+  NpcDef,
+  QuestTemplate,
+  RecipeDef,
+  RoomTheme,
+  ScenesContent,
+  StickerDef,
+} from './types';
+import { SLOTS, SCENE_IDS } from './types';
+
+export interface ManifestEntry {
+  assetId: string;
+  type: 'svg-inline' | 'image' | 'audio';
+  path: string | null;
+  renderer?: string;
+  key?: string;
+  width?: number;
+  height?: number;
+  anchor?: string;
+  license: string;
+  source: string;
+  version: string;
+  /** pending：计划中的素材（如待录制的语音），运行时走 fallback */
+  status: 'ready' | 'pending';
+  fallback?: string;
+}
+export interface AssetManifest {
+  version: string;
+  assets: ManifestEntry[];
+}
+
+export class ContentError extends Error {
+  constructor(public readonly errors: string[]) {
+    super(`内容校验失败：\n- ${errors.slice(0, 12).join('\n- ')}${errors.length > 12 ? `\n- …共 ${errors.length} 处` : ''}`);
+    this.name = 'ContentError';
+  }
+}
+
+function isObj(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+function arr(v: unknown): unknown[] {
+  return Array.isArray(v) ? v : [];
+}
+function str(v: unknown): string {
+  return typeof v === 'string' ? v : '';
+}
+function strs(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+}
+
+/** 引用一致性检查；返回错误列表（空数组表示通过） */
+export function validateContent(raw: RawContent): string[] {
+  const errors: string[] = [];
+  const fail = (msg: string) => errors.push(msg);
+  const dupe = (label: string, ids: string[]) => {
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (!id) fail(`${label} 存在空 id`);
+      else if (seen.has(id)) fail(`${label} id 重复：${id}`);
+      seen.add(id);
+    }
+  };
+
+  const items = arr(raw?.items?.items) as ItemDef[];
+  const furniture = arr(raw?.items?.furniture) as FurnitureDef[];
+  const themes = arr(raw?.items?.roomThemes) as RoomTheme[];
+  const words = new Set(arr(raw?.skills?.words).map((w) => str(isObj(w) ? w.id : null)));
+  const ingredients = new Set(arr(raw?.recipes?.ingredients).map((i) => str(isObj(i) ? i.id : null)));
+  const recipes = arr(raw?.recipes?.recipes) as RecipeDef[];
+  const toppings = new Set(arr(raw?.recipes?.toppings).map((t) => str(t)));
+  const npcs = arr(raw?.npcs?.npcs) as NpcDef[];
+  const scenes = raw?.scenes as ScenesContent | undefined;
+  const templates = arr(raw?.quests?.templates) as QuestTemplate[];
+  const itemIds = new Set(items.map((i) => i.id));
+  const furnitureIds = new Set(furniture.map((f) => f.id));
+  const recipeIds = new Set(recipes.map((r) => r.id));
+  const npcIds = new Set(npcs.map((n) => n.id));
+  const sceneUnlock = new Set((scenes?.scenes ?? []).filter((s) => s.unlock !== 'always').map((s) => s.unlock));
+  const stickerIds = new Set((scenes?.stickers ?? []).map((s) => s.id));
+  const discoveryIds = new Set((scenes?.discoveries ?? []).map((d) => d.id));
+  const themeIds = new Set((scenes?.fashionThemes ?? []).map((t) => t.id));
+  const bgIds = new Set((scenes?.photoBackgrounds ?? []).map((b) => b.id));
+  const petActions = new Set<string>((scenes?.petActions ?? []).map((a) => a.id));
+  const templateIds = new Set(templates.map((t) => t.id));
+  const storyIds = new Set(templates.filter((t) => t.kind === 'story').map((t) => t.id));
+
+  dupe('物品', [...itemIds]);
+  dupe('家具', [...furnitureIds]);
+  dupe('房间主题', themes.map((t) => t.id));
+  dupe('英语单词', [...words]);
+  dupe('配料', [...ingredients]);
+  dupe('食谱', [...recipeIds]);
+  dupe('NPC', [...npcIds]);
+  dupe('场景', (scenes?.scenes ?? []).map((s) => s.id));
+  dupe('贴纸', [...stickerIds]);
+  dupe('发现', [...discoveryIds]);
+  dupe('时装秀主题', [...themeIds]);
+  dupe('拍照背景', [...bgIds]);
+  dupe('任务模板', [...templateIds]);
+  dupe('里程碑', (scenes?.milestones ?? []).map((m) => m.id));
+
+  for (const s of scenes?.scenes ?? []) if (!SCENE_IDS.includes(s.id as never)) fail(`未知场景 id：${s.id}`);
+
+  for (const it of items) {
+    if (it.slot !== 'petAcc' && !SLOTS.includes(it.slot as Slot)) fail(`物品 ${it.id} 槽位无效：${it.slot}`);
+    if (typeof it.price !== 'number' || it.price < 0) fail(`物品 ${it.id} 价格无效`);
+    if (!it.assetId) fail(`物品 ${it.id} 缺少 assetId`);
+    for (const w of strs(it.words)) if (!words.has(w)) fail(`物品 ${it.id} 引用了不存在的单词 ${w}`);
+  }
+  for (const f of furniture) {
+    if (!(f.w > 0) || !(f.h > 0)) fail(`家具 ${f.id} 尺寸无效`);
+    if (typeof f.price !== 'number' || f.price < 0) fail(`家具 ${f.id} 价格无效`);
+    if (!f.assetId) fail(`家具 ${f.id} 缺少 assetId`);
+    for (const w of strs(f.words)) if (!words.has(w)) fail(`家具 ${f.id} 引用了不存在的单词 ${w}`);
+    for (const r of arr(f.rooms)) if (r !== 'home' && r !== 'bakery') fail(`家具 ${f.id} 房间无效：${r}`);
+  }
+  for (const r of recipes) {
+    if (!r.assetId) fail(`食谱 ${r.id} 缺少 assetId`);
+    if (!(r.price > 0)) fail(`食谱 ${r.id} 价格无效`);
+    for (const ing of arr(r.ingredients)) {
+      if (!isObj(ing) || !ingredients.has(str(ing.id))) fail(`食谱 ${r.id} 引用了不存在的配料 ${isObj(ing) ? str(ing.id) : '?'}`);
+    }
+    for (const t of strs(r.toppings)) if (!toppings.has(t)) fail(`食谱 ${r.id} 引用了不存在的顶料 ${t}`);
+  }
+  for (const n of npcs) {
+    const outfit = n.look?.outfit;
+    if (!isObj(outfit)) {
+      fail(`NPC ${n.id} 缺少造型`);
+      continue;
+    }
+    for (const slot of SLOTS) {
+      const item = items.find((i) => i.id === str(outfit[slot]));
+      if (!item) fail(`NPC ${n.id} 的 ${slot} 引用了不存在的物品 ${str(outfit[slot])}`);
+      else if (item.slot !== slot) fail(`NPC ${n.id} 的 ${slot} 引用了槽位不符的物品 ${item.id}`);
+      else if (!item.none && item.price > 0) fail(`NPC ${n.id} 的 ${slot} 只能使用免费物品（${item.id} 需要购买）`);
+    }
+  }
+  if (!npcs.some((n) => n.role === 'guide')) fail('缺少向导 NPC（role = guide）');
+
+  for (const t of templates) {
+    if (!SCENE_IDS.includes(t.scene as never)) fail(`任务 ${t.id} 场景无效：${t.scene}`);
+    if (!arr(t.steps).length) fail(`任务 ${t.id} 没有步骤`);
+    if (t.reward?.sticker && !stickerIds.has(t.reward.sticker)) fail(`任务 ${t.id} 奖励了不存在的贴纸 ${t.reward.sticker}`);
+    for (const u of strs(t.reward?.unlock)) if (!sceneUnlock.has(u)) fail(`任务 ${t.id} 解锁了未知的场景条件 ${u}`);
+    for (const c of arr(t.choiceOf)) if (!isObj(c) || !templateIds.has(str(c.template))) fail(`任务 ${t.id} 的分支指向不存在的模板 ${isObj(c) ? str(c.template) : '?'}`);
+    for (const s of [...strs(t.prereq?.allStories), ...strs(t.prereq?.anyStories)]) {
+      if (!storyIds.has(s)) fail(`任务 ${t.id} 的前置故事不存在 ${s}`);
+    }
+    if (t.prereq?.allStories?.includes(t.id) || t.prereq?.anyStories?.includes(t.id)) fail(`任务 ${t.id} 依赖自身`);
+    const paramNames = new Set(arr(t.params).map((p) => str(isObj(p) ? p.name : null)));
+    const ref = (v: string | undefined, what: string, exists: (id: string) => boolean) => {
+      if (v === undefined) return;
+      if (v.startsWith('$')) {
+        if (!paramNames.has(v.slice(1))) fail(`任务 ${t.id} 引用了未声明的参数 ${v}`);
+      } else if (!exists(v)) fail(`任务 ${t.id} 的${what}不存在：${v}`);
+    };
+    for (const s of arr(t.steps) as NonNullable<QuestTemplate['steps']>) {
+      switch (s.type) {
+        case 'talk':
+          ref(s.npc, 'NPC', (id) => npcIds.has(id));
+          break;
+        case 'visit':
+        case 'serve':
+          ref(s.scene, '场景', (id) => (SCENE_IDS as readonly string[]).includes(id));
+          break;
+        case 'place':
+          ref(s.furniture, '家具', (id) => furnitureIds.has(id));
+          break;
+        case 'dress':
+          for (const i of strs(s.items)) ref(i, '物品', (id) => itemIds.has(id));
+          break;
+        case 'catwalk':
+          ref(s.theme, '时装秀主题', (id) => themeIds.has(id));
+          break;
+        case 'cook':
+          ref(s.recipe, '食谱', (id) => recipeIds.has(id));
+          for (const tp of strs(s.toppings)) ref(tp, '顶料', (id) => toppings.has(id));
+          break;
+        case 'pay':
+          for (const m of strs(s.templates)) if (!['add20', 'change', 'mul', 'share', 'count', 'add100'].includes(m)) fail(`任务 ${t.id} 的数学模板无效 ${m}`);
+          break;
+        case 'photo':
+          ref(s.background, '拍照背景', (id) => bgIds.has(id));
+          break;
+        case 'pet':
+          for (const a of strs(s.actions)) ref(a, '宠物动作', (id) => petActions.has(id));
+          break;
+        case 'petPlace':
+          ref(s.furniture, '家具', (id) => furnitureIds.has(id));
+          break;
+        case 'find':
+          ref(s.discovery, '发现', (id) => discoveryIds.has(id));
+          break;
+        case 'interact':
+        case 'buy':
+          break;
+      }
+    }
+    if (!isObj(t.reward)) fail(`任务 ${t.id} 缺少奖励配置`);
+  }
+  for (const s of scenes?.stickers ?? []) {
+    if (!s.art || !s.art.src) fail(`贴纸 ${s.id} 缺少画面`);
+    const a = s.art as { src: string; id?: string; kind?: string };
+    const ok =
+      (a.src === 'icon' && !!a.id) ||
+      (a.src === 'food' && recipeIds.has(a.id ?? '')) ||
+      (a.src === 'item' && itemIds.has(a.id ?? '')) ||
+      (a.src === 'npc' && npcIds.has(a.id ?? '')) ||
+      (a.src === 'furn' && furnitureIds.has(a.id ?? '')) ||
+      (a.src === 'pet' && ['cat', 'rabbit', 'dog'].includes(a.kind ?? ''));
+    if (!ok) fail(`贴纸 ${s.id} 的画面引用无效`);
+    if (s.unlock.type === 'story' && !storyIds.has(s.unlock.id)) fail(`贴纸 ${s.id} 引用了不存在的故事 ${s.unlock.id}`);
+    if (s.unlock.type === 'friend' && !npcIds.has(s.unlock.npc)) fail(`贴纸 ${s.id} 引用了不存在的 NPC ${s.unlock.npc}`);
+  }
+  for (const d of scenes?.discoveries ?? []) {
+    if (!SCENE_IDS.includes(d.scene as never)) fail(`发现 ${d.id} 的场景无效 ${d.scene}`);
+    if (!['town', 'home'].includes(d.scene)) fail(`发现 ${d.id} 只能放在 town / home 场景`);
+  }
+  for (const m of scenes?.milestones ?? []) {
+    if (m.condition.type === 'story' && !storyIds.has(m.condition.id)) fail(`里程碑 ${m.id} 引用了不存在的故事 ${m.condition.id}`);
+  }
+  if (typeof (raw?.economy as EconomyContent | undefined)?.startCoins !== 'number') fail('经济配置缺少 startCoins');
+  return errors;
+}
+
+export class Content {
+  readonly items: Map<string, ItemDef>;
+  readonly furniture: Map<string, FurnitureDef>;
+  readonly roomThemes: Map<string, RoomTheme>;
+  readonly recipes: Map<string, RecipeDef>;
+  readonly ingredients: Map<string, { id: string; en: string; zh: string; color: string; icon: string }>;
+  readonly npcs: Map<string, NpcDef>;
+  readonly templates: Map<string, QuestTemplate>;
+  readonly stickers: Map<string, StickerDef>;
+  readonly assets: Map<string, ManifestEntry>;
+
+  constructor(
+    readonly raw: RawContent,
+    readonly manifest: AssetManifest,
+  ) {
+    this.items = new Map(raw.items.items.map((i) => [i.id, i]));
+    this.furniture = new Map(raw.items.furniture.map((f) => [f.id, f]));
+    this.roomThemes = new Map(raw.items.roomThemes.map((t) => [t.id, t]));
+    this.recipes = new Map(raw.recipes.recipes.map((r) => [r.id, r]));
+    this.ingredients = new Map(raw.recipes.ingredients.map((i) => [i.id, i]));
+    this.npcs = new Map(raw.npcs.npcs.map((n) => [n.id, n]));
+    this.templates = new Map(raw.quests.templates.map((t) => [t.id, t]));
+    this.stickers = new Map(raw.scenes.stickers.map((s) => [s.id, s]));
+    this.assets = new Map((manifest?.assets ?? []).map((a) => [a.assetId, a]));
+  }
+
+  item(id: string): ItemDef | undefined {
+    return this.items.get(id);
+  }
+  categoryOf(slot: string): ItemCategory {
+    switch (slot) {
+      case 'dress':
+        return 'dress';
+      case 'shoes':
+        return 'shoes';
+      case 'petAcc':
+        return 'pet';
+      case 'lips':
+      case 'blush':
+      case 'eyeshadow':
+        return 'makeup';
+      case 'crown':
+      case 'bag':
+      case 'wings':
+      case 'wand':
+        return 'accessory';
+      default:
+        return 'hair';
+    }
+  }
+  itemsInCategory(category: ItemCategory): ItemDef[] {
+    return this.raw.items.items.filter((i) => this.categoryOf(i.slot) === category);
+  }
+  scene(id: string) {
+    return this.raw.scenes.scenes.find((s) => s.id === id);
+  }
+  background(id: string) {
+    return this.raw.scenes.photoBackgrounds.find((b) => b.id === id);
+  }
+  fashionTheme(id: string) {
+    return this.raw.scenes.fashionThemes.find((t) => t.id === id);
+  }
+  petDef(kind: string) {
+    return this.raw.scenes.pets.find((p) => p.id === kind);
+  }
+  petAction(id: string) {
+    return this.raw.scenes.petActions.find((a) => a.id === id);
+  }
+  word(id: string) {
+    return this.raw.skills.words.find((w) => w.id === id);
+  }
+  pattern(id: string) {
+    return this.raw.skills.patterns.find((p) => p.id === id);
+  }
+  guide(): NpcDef {
+    const g = this.raw.npcs.npcs.find((n) => n.role === 'guide');
+    if (!g) throw new Error('缺少向导');
+    return g;
+  }
+  /** 场景是否已解锁（unlock = always 表示默认开放） */
+  sceneUnlocked(sceneId: string, unlocks: readonly string[]): { ok: boolean; hint: string } {
+    const scene = this.scene(sceneId);
+    // 不在场景表里的（比如地图上「即将开放」的建筑）永远不算已开放，否则会导航到一个不存在的场景
+    if (!scene) return { ok: false, hint: '还没有开放哦' };
+    if (scene.unlock === 'always') return { ok: true, hint: '' };
+    return unlocks.includes(scene.unlock)
+      ? { ok: true, hint: '' }
+      : { ok: false, hint: scene.unlockHint ?? '还没有开放哦' };
+  }
+}
+
+/** 清单引用检查：内容里的每个 assetId 都必须在清单里；清单里 ready 的文件必须真实存在 */
+export function checkManifest(content: Content, fileExists: (path: string) => boolean): string[] {
+  const errors: string[] = [];
+  const need = (assetId: string | undefined, owner: string) => {
+    if (!assetId) errors.push(`${owner} 缺少 assetId`);
+    else if (!content.assets.has(assetId)) errors.push(`${owner} 引用了清单中不存在的素材 ${assetId}`);
+  };
+  for (const i of content.raw.items.items) need(i.assetId, `物品 ${i.id}`);
+  for (const f of content.raw.items.furniture) need(f.assetId, `家具 ${f.id}`);
+  for (const t of content.raw.items.roomThemes) need(t.assetId, `房间主题 ${t.id}`);
+  for (const r of content.raw.recipes.recipes) need(r.assetId, `食谱 ${r.id}`);
+  for (const n of content.raw.npcs.npcs) need(`npc.${n.id}`, `NPC ${n.id}`);
+  for (const b of content.raw.scenes.photoBackgrounds) need(b.assetId, `拍照背景 ${b.id}`);
+  const seen = new Set<string>();
+  for (const a of content.manifest.assets) {
+    if (seen.has(a.assetId)) errors.push(`清单 assetId 重复：${a.assetId}`);
+    seen.add(a.assetId);
+    if (!a.license || !a.source) errors.push(`素材 ${a.assetId} 缺少 license / source`);
+    if (!/^[a-z0-9]+(\.[a-z0-9_-]+)+$/i.test(a.assetId)) errors.push(`素材 id 格式无效：${a.assetId}`);
+    if (a.type === 'svg-inline') {
+      if (!a.renderer || !a.key) errors.push(`内联素材 ${a.assetId} 缺少 renderer / key`);
+    } else if (!a.path) {
+      errors.push(`素材 ${a.assetId} 缺少 path`);
+    } else if (a.status === 'ready' && !fileExists(a.path)) {
+      errors.push(`素材文件不存在（注意大小写）：${a.path}`);
+    }
+    if (a.type === 'image' && (a.width === undefined || a.height === undefined)) errors.push(`图像素材 ${a.assetId} 缺少宽高`);
+  }
+  return errors;
+}
+
+const CONTENT_FILES = ['items', 'skills', 'recipes', 'npcs', 'economy', 'scenes', 'quests'] as const;
+
+export async function fetchJson(url: string): Promise<unknown> {
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`加载失败 ${url}（HTTP ${res.status}）`);
+  return res.json();
+}
+
+/** 浏览器启动时加载全部静态内容；任何一步失败都抛出明确错误 */
+export async function loadContentFromNetwork(base: string): Promise<Content> {
+  const [items, skills, recipes, npcs, economy, scenes, quests, manifest] = await Promise.all([
+    ...CONTENT_FILES.map((name) => fetchJson(`${base}content/${name}.json`)),
+    fetchJson(`${base}assets/manifest.json`),
+  ]);
+  return parseContent({ items, skills, recipes, npcs, economy, scenes, quests } as unknown, manifest);
+}
+
+export function parseContent(raw: unknown, manifest: unknown): Content {
+  if (!isObj(raw) || !isObj(manifest)) throw new ContentError(['内容或素材清单不是 JSON 对象']);
+  const errors = validateContent(raw as unknown as RawContent);
+  if (errors.length) throw new ContentError(errors);
+  return new Content(raw as unknown as RawContent, manifest as unknown as AssetManifest);
+}

@@ -1,0 +1,3787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星光公主梦幻屋 · 苏州1-2年级英语数学趣味启蒙</title>
+  <style>
+    /* =========================================================
+       1. 梦幻绘本设计系统 (Design Tokens & Pastel Fairytale Theme)
+       ========================================================= */
+    :root {
+      --bg-pink: #FFF0F6;
+      --bg-lavender: #F3E8FF;
+      --bg-cream: #FFFBEB;
+      --pink-100: #FFE4F0;
+      --pink-200: #FFC2DF;
+      --pink-400: #FF6FA8;
+      --pink-500: #EC4899;
+      --pink-600: #DB2777;
+      --purple-200: #E9D5FF;
+      --purple-400: #C084FC;
+      --purple-500: #A855F7;
+      --purple-600: #9333EA;
+      --gold-100: #FEF3C7;
+      --gold-300: #FCD34D;
+      --gold-400: #FBBF24;
+      --gold-500: #F59E0B;
+      --gold-600: #D97706;
+      --mint-400: #34D399;
+      --mint-500: #10B981;
+      --sky-400: #38BDF8;
+      --text-main: #5B2E48;
+      --text-soft: #8A5B75;
+      --glass-bg: rgba(255, 255, 255, 0.86);
+      --glass-border: rgba(255, 214, 232, 0.9);
+      --gold-border: rgba(251, 191, 36, 0.55);
+      --shadow-soft: 0 10px 30px rgba(219, 39, 119, 0.12);
+      --shadow-card: 0 8px 24px rgba(168, 85, 247, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --font-cute: 'PingFang SC', 'Hiragino Maru Gothic ProN', 'Hiragino Sans GB', 'Comic Sans MS', 'Microsoft YaHei', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: var(--font-cute);
+      color: var(--text-main);
+      background: linear-gradient(145deg, #FFF0F6 0%, #F5EBFF 48%, #FFF8E7 100%);
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       2. 梦幻星空背景层 (Animated Storybook Background)
+       ========================================================= */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(45px);
+      opacity: 0.55;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .bg-orb.orb-1 { width: 320px; height: 320px; background: #FFD6E8; top: -80px; left: -60px; }
+    .bg-orb.orb-2 { width: 360px; height: 360px; background: #E9D5FF; bottom: -100px; right: -80px; animation-delay: -4s; }
+    .bg-orb.orb-3 { width: 260px; height: 260px; background: #FEF08A; top: 38%; left: 45%; opacity: 0.35; animation-delay: -7s; }
+
+    .twinkle-star {
+      position: absolute;
+      animation: twinkle 3.2s ease-in-out infinite;
+      opacity: 0.7;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, 20px) scale(1.08); }
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.35; }
+      50% { transform: scale(1.2) rotate(18deg); opacity: 0.95; }
+    }
+
+    /* =========================================================
+       3. 应用主容器 & 顶部 HUD 导航栏
+       ========================================================= */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-soft), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .hud-left, .hud-right, .hud-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      transition: transform 0.18s ease;
+    }
+    .brand-pill:active { transform: scale(0.95); }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF8EC2, #C084FC);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(236, 72, 153, 0.35), inset 0 2px 3px rgba(255,255,255,0.7);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #DB2777, #9333EA);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    /* 年级切换胶囊 */
+    .grade-switch {
+      display: inline-flex;
+      background: #FDE7F3;
+      border: 2px solid #FBCFE8;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .grade-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 36px;
+    }
+    .grade-btn.active {
+      background: linear-gradient(180deg, #FF7EB6, #EC4899);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(236, 72, 153, 0.35);
+    }
+
+    /* 金币与星星计数器 */
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #FFFDF5, #FEF3C7);
+      border: 2px solid #FCD34D;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #B45309;
+      box-shadow: 0 3px 0 rgba(245, 158, 11, 0.25);
+      min-height: 40px;
+    }
+    .stat-badge.stars {
+      background: linear-gradient(180deg, #FAF5FF, #F3E8FF);
+      border-color: #D8B4FE;
+      color: #7E22CE;
+      box-shadow: 0 3px 0 rgba(168, 85, 247, 0.22);
+    }
+    .stat-bump {
+      animation: statPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes statPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.24); }
+      100% { transform: scale(1); }
+    }
+
+    /* =========================================================
+       4. 糖果 3D Q弹按钮 (Squishy Candy Buttons)
+       ========================================================= */
+    .candy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.15s ease;
+      position: relative;
+      overflow: hidden;
+      min-height: 48px;
+      padding: 10px 20px;
+      font-size: 15px;
+    }
+    .candy-btn::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 14%;
+      right: 14%;
+      height: 36%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.58), rgba(255,255,255,0));
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .candy-btn:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #FF88BE 0%, #EC4899 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #BE185D, 0 8px 16px rgba(236, 72, 153, 0.3);
+    }
+    .btn-pink:active { box-shadow: 0 2px 0 #BE185D; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #C084FC 0%, #9333EA 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #6B21A8, 0 8px 16px rgba(147, 51, 234, 0.28);
+    }
+    .btn-purple:active { box-shadow: 0 2px 0 #6B21A8; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+      color: #6B3100;
+      box-shadow: 0 5px 0 #B45309, 0 8px 16px rgba(245, 158, 11, 0.3);
+    }
+    .btn-gold:active { box-shadow: 0 2px 0 #B45309; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #6EE7B7 0%, #10B981 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #047857, 0 8px 16px rgba(16, 185, 129, 0.28);
+    }
+    .btn-mint:active { box-shadow: 0 2px 0 #047857; }
+
+    .btn-cream {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF1F7 100%);
+      color: var(--text-main);
+      border: 2px solid #FBCFE8;
+      box-shadow: 0 4px 0 #F4B4D3;
+    }
+    .btn-cream:active { box-shadow: 0 1px 0 #F4B4D3; }
+
+    .icon-pill-btn {
+      min-height: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 2px solid #FBCFE8;
+      background: #FFF;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 #F4B4D3;
+      transition: transform 0.14s ease;
+    }
+    .icon-pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F4B4D3; }
+
+    /* =========================================================
+       5. 视图切换与通用玻璃卡片
+       ========================================================= */
+    .screen {
+      display: none;
+      flex: 1;
+      animation: fadeSlideIn 0.35s ease;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2.5px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card), inset 0 2px 0 rgba(255,255,255,0.92);
+    }
+
+    /* =========================================================
+       6. 首页城堡大厅 (Home Hub Screen)
+       ========================================================= */
+    .home-hero {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .castle-showcase {
+      position: relative;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #FFE8F3 58%, #F3E8FF 100%);
+      border: 3px solid #FCD34D;
+      overflow: hidden;
+      min-height: 380px;
+    }
+
+    .castle-arch-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 240, 179, 0.65), rgba(255, 194, 223, 0));
+      top: 12%;
+      pointer-events: none;
+    }
+
+    .home-princess-wrap {
+      width: 250px;
+      max-width: 82%;
+      position: relative;
+      z-index: 2;
+      animation: princessFloat 3.6s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    @keyframes princessFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .home-greeting-bubble {
+      position: relative;
+      z-index: 3;
+      background: #fff;
+      border: 2px solid #F9A8D4;
+      border-radius: 20px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: 0 5px 14px rgba(236, 72, 153, 0.14);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .home-greeting-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      border-right: 2px solid #F9A8D4;
+      border-bottom: 2px solid #F9A8D4;
+    }
+
+    .home-portals {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    .portal-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      overflow: hidden;
+      border: 3px solid #fff;
+    }
+    .portal-card:hover { transform: translateY(-4px); }
+    .portal-card:active { transform: translateY(2px) scale(0.98); }
+
+    .portal-dressup {
+      background: linear-gradient(135deg, #FFE4F2 0%, #F5D0FE 55%, #E9D5FF 100%);
+      box-shadow: 0 8px 0 #E8A8D8, 0 14px 26px rgba(219, 39, 119, 0.18);
+    }
+    .portal-bakery {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 48%, #FFD6E0 100%);
+      box-shadow: 0 8px 0 #EAB308, 0 14px 26px rgba(245, 158, 11, 0.2);
+    }
+
+    .portal-icon-circle {
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.88);
+      border: 2.5px solid rgba(255,255,255,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+
+    .portal-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .portal-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.88);
+      color: var(--pink-600);
+    }
+    .portal-bakery .portal-tag { color: #B45309; }
+    .portal-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #521E42;
+      line-height: 1.2;
+    }
+    .portal-desc {
+      font-size: 13.5px;
+      color: #7A4A68;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    /* 梦幻衣橱收藏进度条 */
+    .wardrobe-bar-card {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(255,255,255,0.92), rgba(255,241,247,0.92));
+      border: 2.5px solid #FBCFE8;
+    }
+    .wardrobe-progress-info {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wardrobe-progress-track {
+      width: 100%;
+      height: 14px;
+      background: #FCE7F3;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid #F9A8D4;
+    }
+    .wardrobe-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF7EB6, #C084FC, #FBBF24);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* =========================================================
+       7. 模式一：魔法美妆换装屋 (Dress-Up & English Mode)
+       ========================================================= */
+    .sub-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .sub-tabs {
+      display: inline-flex;
+      background: rgba(255,255,255,0.85);
+      border: 2px solid #F9A8D4;
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.12);
+    }
+    .sub-tab-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-soft);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 42px;
+      transition: all 0.2s ease;
+    }
+    .sub-tab-btn.active {
+      background: linear-gradient(180deg, #FF85B8, #EC4899);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(236, 72, 153, 0.35);
+    }
+
+    .dressup-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* 左侧魔镜公主舞台 */
+    .princess-stage-card {
+      position: relative;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #FFEBF4 65%, #F4E8FF 100%);
+      border: 3px solid #FCD34D;
+      overflow: hidden;
+    }
+    .mirror-frame-label {
+      background: linear-gradient(90deg, #FDE68A, #FBBF24, #FDE68A);
+      color: #78350F;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+      margin-bottom: 6px;
+    }
+
+    .stage-princess-box {
+      position: relative;
+      width: 290px;
+      max-width: 100%;
+      aspect-ratio: 320 / 410;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-princess-box svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 16px rgba(190, 24, 93, 0.14));
+    }
+
+    /* 眨眼动画 */
+    .princess-eyelid-blink {
+      transform-origin: center;
+      animation: blinkEyes 4.6s infinite;
+    }
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+
+    .last-word-banner {
+      margin-top: 6px;
+      background: #fff;
+      border: 2px solid #FBCFE8;
+      border-radius: 16px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--pink-600);
+      cursor: pointer;
+      min-height: 40px;
+      box-shadow: 0 3px 8px rgba(236, 72, 153, 0.1);
+    }
+
+    /* 右侧魔镜任务 & 化妆衣橱操作区 */
+    .salon-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .magic-order-card {
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF5FA 65%, #F5F0FF 100%);
+      border: 2.5px solid #D8B4FE;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .order-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .order-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #F3E8FF;
+      color: #7E22CE;
+    }
+    .english-sentence {
+      font-size: 21px;
+      font-weight: 900;
+      color: #4A1D42;
+      line-height: 1.4;
+      letter-spacing: 0.2px;
+    }
+    .kw-highlight {
+      display: inline-block;
+      background: linear-gradient(180deg, #FEF08A, #FDE047);
+      color: #9D174D;
+      padding: 1px 9px;
+      border-radius: 10px;
+      border-bottom: 3px solid #F59E0B;
+      margin: 0 2px;
+    }
+    .zh-hint-box {
+      background: #FFF0F6;
+      border: 1.5px dashed #F472B6;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #9D174D;
+    }
+
+    .checklist-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      color: #64748B;
+      transition: all 0.25s ease;
+    }
+    .check-chip.done {
+      background: #ECFDF5;
+      border-color: #34D399;
+      color: #047857;
+      transform: scale(1.04);
+    }
+
+    /* 类别选项卡与道具网格 */
+    .salon-panel-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-tab-btn {
+      flex-shrink: 0;
+      border: 2px solid #FBCFE8;
+      background: #FFF;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+    .cat-tab-btn.active {
+      background: linear-gradient(180deg, #F3E8FF, #E9D5FF);
+      border-color: #A855F7;
+      color: #6B21A8;
+      box-shadow: 0 3px 0 #C084FC;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .item-tile {
+      position: relative;
+      background: linear-gradient(180deg, #FFFFFF, #FFF6FA);
+      border: 2.5px solid #FCE7F3;
+      border-radius: 18px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      min-height: 118px;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 4px 0 #F9CFE3;
+    }
+    .item-tile:hover { transform: translateY(-2px); border-color: #F472B6; }
+    .item-tile:active { transform: translateY(2px) scale(0.96); }
+    .item-tile.selected {
+      background: linear-gradient(180deg, #FFFDF0, #FFE4F2);
+      border-color: #EC4899;
+      box-shadow: 0 4px 0 #EC4899, 0 0 0 3px rgba(236, 72, 153, 0.18);
+    }
+    .item-tile.locked {
+      background: linear-gradient(180deg, #F8F5FF, #EFE7FF);
+      border-color: #D8B4FE;
+      box-shadow: 0 4px 0 #C084FC;
+    }
+
+    .item-svg-thumb {
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .item-en-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #5B2E48;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .item-zh-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9D6B84;
+      text-align: center;
+    }
+    .lock-price-tag {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: linear-gradient(180deg, #FDE047, #F59E0B);
+      color: #78350F;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      box-shadow: 0 2px 4px rgba(180, 83, 9, 0.25);
+    }
+
+    /* =========================================================
+       8. 模式二：公主甜品过家家 (Bakery & Math Mode)
+       ========================================================= */
+    .bakery-awning {
+      height: 22px;
+      border-radius: 18px 18px 8px 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #FF8EC2 0px,
+        #FF8EC2 26px,
+        #FFF7FA 26px,
+        #FFF7FA 52px
+      );
+      border-bottom: 4px solid #F472B6;
+      box-shadow: 0 4px 10px rgba(236, 72, 153, 0.15);
+    }
+
+    .bakery-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* 左侧：小客人 + 订单气泡 + 金边蕾丝托盘 */
+    .bakery-stage-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFF2F7 100%);
+      border: 3px solid #FCD34D;
+    }
+
+    .customer-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .customer-avatar-wrap {
+      width: 118px;
+      height: 118px;
+      flex-shrink: 0;
+      border-radius: 26px;
+      background: radial-gradient(circle, #FFFFFF 30%, #FFE4F0 100%);
+      border: 3px solid #F9A8D4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 6px 14px rgba(236, 72, 153, 0.14);
+    }
+    .customer-bounce {
+      animation: happyJump 0.6s ease infinite alternate;
+    }
+    @keyframes happyJump {
+      from { transform: translateY(0); }
+      to { transform: translateY(-7px); }
+    }
+
+    .speech-bubble {
+      flex: 1;
+      background: #FFFFFF;
+      border: 2.5px solid #F9A8D4;
+      border-radius: 20px;
+      padding: 12px 14px;
+      position: relative;
+      box-shadow: 0 5px 14px rgba(236, 72, 153, 0.1);
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -9px;
+      top: 28px;
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      border-left: 2.5px solid #F9A8D4;
+      border-bottom: 2.5px solid #F9A8D4;
+      transform: rotate(45deg);
+    }
+    .customer-name-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pink-600);
+      margin-bottom: 4px;
+    }
+    .order-text {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+    .order-visual-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .order-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFF7ED;
+      border: 1.5px solid #FDBA74;
+      border-radius: 12px;
+      padding: 4px 9px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #9A3412;
+    }
+    .order-chip.fulfilled {
+      background: #ECFDF5;
+      border-color: #34D399;
+      color: #065F46;
+    }
+
+    /* 金边蕾丝甜品托盘 */
+    .serving-tray-area {
+      position: relative;
+      background: radial-gradient(ellipse at center, #FFFFFF 45%, #FEF3C7 100%);
+      border: 4px double #F59E0B;
+      border-radius: 26px;
+      padding: 14px;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.16), 0 6px 14px rgba(180, 83, 9, 0.12);
+    }
+    .tray-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #B45309;
+      margin-bottom: 8px;
+      background: #FEF3C7;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+    .tray-items-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 82px;
+    }
+    .tray-item-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.3) translateY(-18px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .tray-empty-hint {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #B78769;
+      text-align: center;
+    }
+
+    /* 右侧：步骤一 甜品玻璃橱窗 / 步骤二 梦幻收银机 */
+    .bakery-work-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-pill-bar {
+      display: flex;
+      gap: 8px;
+    }
+    .step-pill {
+      flex: 1;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      color: #94A3B8;
+    }
+    .step-pill.active {
+      background: linear-gradient(180deg, #FFF1F7, #FFE4F0);
+      border-color: #EC4899;
+      color: #BE185D;
+    }
+    .step-pill.done {
+      background: #ECFDF5;
+      border-color: #34D399;
+      color: #047857;
+    }
+
+    /* 甜品展示柜 */
+    .dessert-case-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .dessert-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF7FA 100%);
+      border: 2.5px solid #FBCFE8;
+      border-radius: 18px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      min-height: 122px;
+      box-shadow: 0 5px 0 #F9CFE3;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .dessert-card:hover { transform: translateY(-2px); border-color: #EC4899; }
+    .dessert-card:active { transform: translateY(3px) scale(0.96); }
+    .dessert-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .dessert-price-tag {
+      background: linear-gradient(180deg, #FEF08A, #FBBF24);
+      color: #78350F;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(180, 83, 9, 0.22);
+    }
+
+    /* 收银机面板 */
+    .register-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .math-question-screen {
+      background: linear-gradient(180deg, #FFFDF2, #FEF3C7);
+      border: 3px solid #FBBF24;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: inset 0 2px 8px rgba(245, 158, 11, 0.14);
+    }
+    .math-eq-text {
+      font-size: 18px;
+      font-weight: 900;
+      color: #78350F;
+      line-height: 1.45;
+    }
+    .math-answer-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border: 2.5px solid #F59E0B;
+      border-radius: 16px;
+      padding: 8px 14px;
+      min-height: 54px;
+    }
+    .answer-value {
+      font-size: 28px;
+      font-weight: 900;
+      color: #DB2777;
+      letter-spacing: 1px;
+    }
+
+    /* 魔法可视化数学提示盒 (凑十法/乘法点阵/破十法) */
+    .magic-hint-panel {
+      background: linear-gradient(135deg, #F5F3FF, #FDF2F8);
+      border: 2px dashed #C084FC;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeSlideIn 0.25s ease;
+    }
+    .magic-hint-panel.show { display: flex; }
+    .hint-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #7E22CE;
+    }
+    .make-ten-visual {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .ten-frame-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      align-items: center;
+    }
+    .dot-star {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .dot-a { background: #EC4899; }
+    .dot-b-ten { background: #F59E0B; box-shadow: 0 0 6px rgba(245,158,11,0.5); }
+    .dot-b-rem { background: #A855F7; }
+    .dot-array-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      background: #fff;
+      border-radius: 10px;
+      border: 1.5px solid #E9D5FF;
+    }
+
+    /* 输入方式切换：玩具纸币硬币 vs 糖果数字键盘 */
+    .input-mode-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .input-mode-btn {
+      flex: 1;
+      border: 2px solid #E9D5FF;
+      background: #fff;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px;
+      border-radius: 14px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .input-mode-btn.active {
+      background: #F3E8FF;
+      border-color: #A855F7;
+      color: #6B21A8;
+    }
+
+    .toy-money-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .money-btn {
+      background: #fff;
+      border: 2px solid #FDE68A;
+      border-radius: 16px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #FCD34D;
+      transition: transform 0.14s ease;
+      min-height: 78px;
+    }
+    .money-btn:active { transform: translateY(3px) scale(0.96); }
+    .money-label { font-size: 12.5px; font-weight: 900; color: #78350F; }
+
+    .cash-tray-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 10px;
+      background: #FFF8FB;
+      border: 1.5px dashed #F9A8D4;
+      border-radius: 14px;
+      align-items: center;
+    }
+    .cash-chip {
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .key-btn {
+      min-height: 52px;
+      border: 2px solid #FBCFE8;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #FFFFFF, #FFF1F7);
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 4px 0 #F4B4D3;
+      transition: transform 0.12s ease;
+    }
+    .key-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #F4B4D3; }
+    .key-btn.key-action {
+      background: linear-gradient(180deg, #F3E8FF, #E9D5FF);
+      border-color: #C084FC;
+      color: #6B21A8;
+      font-size: 15px;
+      box-shadow: 0 4px 0 #C084FC;
+    }
+
+    .friendly-feedback {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      animation: fadeSlideIn 0.25s ease;
+    }
+    .friendly-feedback.show { display: flex; }
+    .friendly-feedback.gentle {
+      background: #FFFBEB;
+      border: 2px solid #FCD34D;
+      color: #92400E;
+    }
+    .friendly-feedback.success {
+      background: #ECFDF5;
+      border: 2px solid #34D399;
+      color: #065F46;
+    }
+
+    /* =========================================================
+       9. 弹窗系统 (Parent Report & VIP Unlock Modals)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 29, 66, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeSlideIn 0.22s ease; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #FFFFFF, #FFF5FA);
+      border: 3px solid #FCD34D;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(88, 28, 135, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .report-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .report-stat-item {
+      background: #fff;
+      border: 2px solid #FCE7F3;
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+    }
+    .report-num {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--pink-600);
+    }
+    .report-lbl {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .word-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .review-word-chip {
+      border: 2px solid #E9D5FF;
+      background: #FAF5FF;
+      color: #6B21A8;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 38px;
+    }
+    .review-word-chip:active { transform: scale(0.95); }
+
+    /* =========================================================
+       10. 特效层 & Toast 提示
+       ========================================================= */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      overflow: hidden;
+    }
+    .fx-particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 22px;
+      animation: fxBurst 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+    @keyframes fxBurst {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot)); opacity: 0; }
+    }
+
+    .toast-pill {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: linear-gradient(90deg, #EC4899, #A855F7);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(168, 85, 247, 0.35);
+      z-index: 250;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast-pill.show { transform: translateX(-50%) translateY(0); }
+
+    /* =========================================================
+       11. 响应式适配 (Tablet & Phone)
+       ========================================================= */
+    @media (max-width: 900px) {
+      .home-hero, .dressup-layout, .bakery-layout {
+        grid-template-columns: 1fr;
+      }
+      .castle-showcase { min-height: 310px; }
+      .stage-princess-box { width: 245px; }
+    }
+
+    @media (max-width: 560px) {
+      .top-hud {
+        border-radius: 22px;
+        padding: 10px 12px;
+        justify-content: center;
+      }
+      .brand-title { font-size: 15px; }
+      .portal-card { padding: 15px; gap: 12px; }
+      .portal-icon-circle { width: 68px; height: 68px; border-radius: 20px; }
+      .portal-title { font-size: 18px; }
+      .dessert-case-grid { grid-template-columns: repeat(2, 1fr); }
+      .items-grid { grid-template-columns: repeat(3, 1fr); }
+      .english-sentence { font-size: 18px; }
+      .customer-row { flex-direction: column; text-align: center; }
+      .speech-bubble::before { display: none; }
+      .toy-money-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 梦幻星空渐变背景装饰 -->
+  <div class="bg-decor" id="bg-decor">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+  </div>
+
+  <!-- 粒子特效与轻提示层 -->
+  <div id="fx-layer"></div>
+  <div class="toast-pill" id="toast">✨ 太棒啦！</div>
+
+  <div class="app-shell">
+    <!-- ===================================================
+         顶部 HUD 状态栏
+         =================================================== -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="brand-pill" onclick="switchScreen('home')" title="返回梦幻城堡首页">
+          <div class="brand-logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M3 18L5 8L9.5 12L12 5L14.5 12L19 8L21 18H3Z" fill="#FEF08A" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="12" cy="4.5" r="1.5" fill="#FFF"/>
+              <circle cx="5" cy="7.5" r="1.2" fill="#FFF"/>
+              <circle cx="19" cy="7.5" r="1.2" fill="#FFF"/>
+            </svg>
+          </div>
+          <span class="brand-title">星光公主梦幻屋</span>
+        </div>
+        <button class="icon-pill-btn" id="btn-back-home" style="display:none;" onclick="switchScreen('home')">
+          🏰 回首页
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="grade-switch" role="group" aria-label="年级难度选择">
+          <button class="grade-btn active" id="grade-btn-1" onclick="setGrade(1)">一年级</button>
+          <button class="grade-btn" id="grade-btn-2" onclick="setGrade(2)">二年级</button>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-badge" id="badge-coins" title="我的魔法金币">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+            <circle cx="12" cy="12" r="7" fill="#FDE047"/>
+            <path d="M12 7L13.4 10.2L16.8 10.6L14.2 12.9L15 16.3L12 14.5L9 16.3L9.8 12.9L7.2 10.6L10.6 10.2Z" fill="#D97706"/>
+          </svg>
+          <span id="hud-coins">25</span>
+        </div>
+        <div class="stat-badge stars" id="badge-stars" title="我的魔法星星">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path d="M12 2.5L14.9 8.6L21.5 9.4L16.6 14L17.9 20.6L12 17.3L6.1 20.6L7.4 14L2.5 9.4L9.1 8.6Z" fill="#C084FC" stroke="#7E22CE" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+          <span id="hud-stars">0</span>
+        </div>
+        <button class="icon-pill-btn" id="btn-sound" onclick="toggleSound()">🔊 声音开</button>
+        <button class="icon-pill-btn" onclick="openReportModal()">📊 家长报告</button>
+      </div>
+    </header>
+
+    <!-- ===================================================
+         界面 1：梦幻城堡大厅 (Home Hub)
+         =================================================== -->
+    <main class="screen active" id="screen-home">
+      <div class="home-hero">
+        <!-- 左侧：我的星光公主实时预览 -->
+        <section class="glass-card castle-showcase">
+          <div class="castle-arch-glow"></div>
+          <div class="home-greeting-bubble" id="home-greeting">
+            ✨ 欢迎来到星光城堡！点我听打招呼吧～
+          </div>
+          <div class="home-princess-wrap" id="home-princess-preview" onclick="greetPrincess()"></div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; z-index:2;">
+            <span style="font-size:12px; font-weight:800; color:#9D174D; background:#FFE4F0; padding:4px 12px; border-radius:999px;">
+              🌸 苏州小学 1-2 年级同步启蒙
+            </span>
+          </div>
+        </section>
+
+        <!-- 右侧：两大魔法门户入口 -->
+        <section class="home-portals">
+          <!-- 门户 1：魔法美妆换装屋（英语） -->
+          <div class="portal-card portal-dressup" onclick="openDressUp('task')">
+            <div class="portal-icon-circle" id="portal-icon-dressup"></div>
+            <div class="portal-info">
+              <span class="portal-tag">✨ 译林版英语 · 听读 + 美妆换装</span>
+              <div class="portal-title">魔法美妆换装屋</div>
+              <div class="portal-desc">涂口红、画眼影、搭公主裙！听懂魔镜的英文舞会邀请，边打扮边学会颜色、五官和服饰单词～</div>
+            </div>
+            <button class="candy-btn btn-pink" style="padding:10px 16px; flex-shrink:0;">进入 ➔</button>
+          </div>
+
+          <!-- 门户 2：公主甜品过家家（数学） -->
+          <div class="portal-card portal-bakery" onclick="openBakery()">
+            <div class="portal-icon-circle" id="portal-icon-bakery"></div>
+            <div class="portal-info">
+              <span class="portal-tag">🍰 苏教版数学 · 凑十法 / 找零 / 乘法</span>
+              <div class="portal-title">公主甜品过家家</div>
+              <div class="portal-desc">招待可爱小客人，端上草莓蛋糕和马卡龙，用魔法玩具纸币收银找零，赚金币买限定公主裙！</div>
+            </div>
+            <button class="candy-btn btn-gold" style="padding:10px 16px; flex-shrink:0;">开店 ➔</button>
+          </div>
+
+          <!-- 梦幻衣橱收集进度条 -->
+          <div class="glass-card wardrobe-bar-card">
+            <div class="wardrobe-progress-info">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:900; font-size:15px;">👗 我的梦幻衣橱收藏</span>
+                <span style="font-weight:900; font-size:14px; color:var(--pink-600);" id="home-wardrobe-count">0 / 0 件</span>
+              </div>
+              <div class="wardrobe-progress-track">
+                <div class="wardrobe-progress-fill" id="home-wardrobe-bar" style="width:50%;"></div>
+              </div>
+            </div>
+            <button class="candy-btn btn-purple" style="min-height:44px; padding:8px 16px; font-size:14px;" onclick="openDressUp('free')">
+              🎀 自由装扮 & 商店
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================
+         界面 2：魔法美妆换装屋 (English Mode)
+         =================================================== -->
+    <main class="screen" id="screen-dressup">
+      <div class="sub-header-row">
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" id="tab-dressup-task" onclick="setDressUpTab('task')">✨ 魔法舞会任务</button>
+          <button class="sub-tab-btn" id="tab-dressup-free" onclick="setDressUpTab('free')">🎀 自由装扮沙龙 & 商店</button>
+        </div>
+        <div style="font-size:13px; font-weight:800; color:var(--text-soft); background:rgba(255,255,255,0.75); padding:6px 14px; border-radius:999px; border:1.5px solid #FBCFE8;">
+          🔊 点击任意彩妆或服饰即可听英语发音
+        </div>
+      </div>
+
+      <div class="dressup-layout">
+        <!-- 左侧：公主换装魔镜舞台 -->
+        <section class="glass-card princess-stage-card">
+          <div class="mirror-frame-label">✨ 星光魔镜造型台 ✨</div>
+          <div class="stage-princess-box" id="stage-princess-container"></div>
+          <div class="last-word-banner" id="last-word-banner" onclick="replayLastWord()">
+            <span>🔊</span>
+            <span id="last-word-text">Click an item to dress up!</span>
+          </div>
+          <div id="free-photo-row" style="display:none; margin-top:10px; gap:8px; width:100%; justify-content:center;">
+            <button class="candy-btn btn-pink" style="flex:1;" onclick="takeMagicPhoto()">📸 拍魔法写真</button>
+            <button class="candy-btn btn-cream" onclick="resetMakeup()">🧼 卸妆</button>
+          </div>
+        </section>
+
+        <!-- 右侧：任务邀请函 + 彩妆服饰面板 -->
+        <section class="salon-right-col">
+          <!-- 魔法舞会任务卡片 (Task Tab 显示) -->
+          <div class="glass-card magic-order-card" id="dressup-task-card">
+            <div class="order-top-row">
+              <span class="order-badge" id="english-grade-badge">💌 一年级魔镜邀请函</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="candy-btn btn-purple" style="min-height:40px; padding:6px 14px; font-size:13.5px;" onclick="speakCurrentEnglishTask()">
+                  🔊 再听一遍
+                </button>
+                <button class="candy-btn btn-cream" style="min-height:40px; padding:6px 12px; font-size:13px;" id="btn-toggle-zh" onclick="toggleEnglishZhHint()">
+                  💡 看中文提示
+                </button>
+              </div>
+            </div>
+
+            <div class="english-sentence" id="english-task-sentence"></div>
+            <div class="zh-hint-box" id="english-zh-hint" style="display:none;"></div>
+
+            <div class="checklist-row" id="english-checklist"></div>
+
+            <div id="english-complete-bar" style="display:none; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:6px; border-top:1.5px dashed #F9A8D4;">
+              <span style="font-weight:900; color:#047857; font-size:15px;">🎉 太美啦！获得 +10 金币 & +1 星星！</span>
+              <button class="candy-btn btn-mint" onclick="nextEnglishTask()">下一封舞会邀请 ✨</button>
+            </div>
+          </div>
+
+          <!-- 自由沙龙欢迎卡片 (Free Tab 显示) -->
+          <div class="glass-card magic-order-card" id="dressup-free-card" style="display:none; border-color:#F9A8D4;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div>
+                <div style="font-size:17px; font-weight:900; color:#9D174D;">👑 自由装扮沙龙 & 公主商店</div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-soft); margin-top:2px;">
+                  随心搭配妆容与裙子，用赚到的金币解锁带 🪙 标签的限定珍藏单品！
+                </div>
+              </div>
+              <button class="candy-btn btn-gold" style="min-height:42px; padding:8px 14px; font-size:13px;" onclick="openBakery()">
+                🍰 去甜品店赚金币
+              </button>
+            </div>
+          </div>
+
+          <!-- 彩妆与衣橱选择器 -->
+          <div class="glass-card salon-panel-card">
+            <div class="cat-tabs" id="salon-cat-tabs"></div>
+            <div class="items-grid" id="salon-items-grid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================
+         界面 3：公主甜品过家家 (Math Mode)
+         =================================================== -->
+    <main class="screen" id="screen-bakery">
+      <div class="bakery-awning"></div>
+
+      <div class="bakery-layout">
+        <!-- 左侧：顾客接待台 + 金边蕾丝托盘 -->
+        <section class="glass-card bakery-stage-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:13px; font-weight:900; color:#B45309; background:#FEF3C7; padding:4px 12px; border-radius:999px;" id="bakery-grade-badge">
+              🍰 苏教版一年级 · 甜品小掌柜
+            </span>
+            <button class="icon-pill-btn" onclick="speakCustomerOrder()">🔊 听客人点单</button>
+          </div>
+
+          <div class="customer-row">
+            <div class="customer-avatar-wrap" id="customer-svg-wrap"></div>
+            <div class="speech-bubble">
+              <div class="customer-name-tag" id="customer-name">白雪小公主</div>
+              <div class="order-text" id="customer-order-text">你好呀！我想买甜品～</div>
+              <div class="order-visual-chips" id="customer-order-chips"></div>
+            </div>
+          </div>
+
+          <div class="serving-tray-area">
+            <div class="tray-title">✨ 金边蕾丝下午茶托盘（点击已放甜品可拿回）</div>
+            <div class="tray-items-row" id="serving-tray-items">
+              <div class="tray-empty-hint">请从右边玻璃橱窗点击客人想要的甜品放到托盘里吧～</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：步骤一 甜品橱窗 / 步骤二 趣味收银机 -->
+        <section class="glass-card bakery-work-card">
+          <div class="step-pill-bar">
+            <div class="step-pill active" id="bakery-step-1">① 准备下午茶</div>
+            <div class="step-pill" id="bakery-step-2">② 趣味小收银</div>
+          </div>
+
+          <!-- 步骤 1：甜品玻璃展示柜 -->
+          <div id="bakery-panel-serve">
+            <div style="font-size:13.5px; font-weight:800; color:var(--text-soft); margin-bottom:10px;">
+              🧁 点击甜品放入托盘，注意看看每份的价格哦：
+            </div>
+            <div class="dessert-case-grid" id="dessert-case-grid"></div>
+          </div>
+
+          <!-- 步骤 2：趣味小收银 -->
+          <div id="bakery-panel-cashier" class="register-box" style="display:none;">
+            <div class="math-question-screen">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:12px; font-weight:900; color:#B45309; background:#FDE68A; padding:3px 10px; border-radius:999px;" id="math-topic-tag">
+                  20以内进位加法
+                </span>
+                <button class="candy-btn btn-purple" id="btn-math-hint" style="min-height:36px; padding:5px 12px; font-size:12.5px;" onclick="toggleMathHint()">
+                  ✨ 魔法提示
+                </button>
+              </div>
+              <div class="math-eq-text" id="math-question-text">一共多少钱呢？</div>
+              <div class="math-answer-display">
+                <span style="font-size:14px; font-weight:800; color:#9A3412;" id="math-answer-prefix">应付 / 找零：</span>
+                <div style="display:flex; align-items:baseline; gap:4px;">
+                  <span class="answer-value" id="math-answer-value">?</span>
+                  <span style="font-size:16px; font-weight:900; color:#B45309;">元</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 魔法可视化数学提示区域 -->
+            <div class="magic-hint-panel" id="magic-hint-panel"></div>
+
+            <!-- 鼓励型反馈栏（绝不出现刺眼红叉） -->
+            <div class="friendly-feedback" id="bakery-feedback"></div>
+
+            <!-- 答题输入方式切换 -->
+            <div id="cashier-input-area" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="input-mode-tabs">
+                <button class="input-mode-btn active" id="mode-btn-money" onclick="setCashierInputMode('money')">💴 用玩具纸币硬币算</button>
+                <button class="input-mode-btn" id="mode-btn-keypad" onclick="setCashierInputMode('keypad')">🔢 用糖果数字键盘算</button>
+              </div>
+
+              <!-- 方式 A：玩具人民币 -->
+              <div id="input-money-box" style="display:flex; flex-direction:column; gap:8px;">
+                <div class="cash-tray-chips" id="cash-tray-chips">
+                  <span style="font-size:12.5px; color:#A87990; font-weight:700;">点击下方玩具纸币或硬币凑出金额吧～</span>
+                </div>
+                <div class="toy-money-grid" id="toy-money-grid"></div>
+              </div>
+
+              <!-- 方式 B：糖果数字键盘 -->
+              <div id="input-keypad-box" style="display:none;">
+                <div class="keypad-grid" id="keypad-grid"></div>
+              </div>
+
+              <div style="display:flex; gap:10px;">
+                <button class="candy-btn btn-cream" style="flex:0.8;" onclick="clearMathInput()">🧹 重填</button>
+                <button class="candy-btn btn-mint" style="flex:1.6;" onclick="submitMathAnswer()">🛎️ 叮咚！确认结账</button>
+              </div>
+            </div>
+
+            <!-- 结账成功后的引导操作 -->
+            <div id="bakery-success-actions" style="display:none; gap:10px; flex-wrap:wrap;">
+              <button class="candy-btn btn-gold" style="flex:1;" onclick="nextBakeryOrder()">🍰 招待下一位客人</button>
+              <button class="candy-btn btn-pink" style="flex:1;" onclick="openDressUp('free')">👗 去换装屋花金币</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================
+       弹窗 1：家长学习报告 (Parent Learning Report Modal)
+       =================================================== -->
+  <div class="modal-backdrop" id="modal-report" onclick="closeModalOnBackdrop(event, 'modal-report')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📊 家长学习观察报告</div>
+        <button class="icon-pill-btn" onclick="closeModal('modal-report')">✕ 关闭</button>
+      </div>
+
+      <div style="font-size:13px; font-weight:700; color:var(--text-soft); background:#FFF0F6; padding:8px 12px; border-radius:12px;">
+        对口课程：苏州小学 1-2 年级（译林版英语 + 苏教版数学）· 数据保存在本机浏览器中
+      </div>
+
+      <div class="report-stat-grid">
+        <div class="report-stat-item">
+          <div class="report-num" id="rep-en-count">0</div>
+          <div class="report-lbl">英语舞会任务完成</div>
+        </div>
+        <div class="report-stat-item">
+          <div class="report-num" id="rep-math-count">0</div>
+          <div class="report-lbl">数学甜品收银完成</div>
+        </div>
+        <div class="report-stat-item">
+          <div class="report-num" id="rep-accuracy">100%</div>
+          <div class="report-lbl">综合答题正确率</div>
+        </div>
+        <div class="report-stat-item">
+          <div class="report-num" id="rep-wallet">25 🪙 / 0 ⭐</div>
+          <div class="report-lbl">当前金币与星星</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:14px; font-weight:900; margin-bottom:8px;">🔤 已练习英语词汇（点击可复听发音）</div>
+        <div class="word-chips-wrap" id="rep-words-list">
+          <span style="font-size:13px; color:#9D6B84;">还没有练习记录，去美妆换装屋试试吧～</span>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:14px; font-weight:900; margin-bottom:8px;">🧮 数学专项练习统计</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="rep-math-topics"></div>
+      </div>
+
+      <div style="border-top:1.5px dashed #F9A8D4; padding-top:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div id="reset-confirm-area" style="display:flex; align-items:center; gap:8px;">
+          <button class="icon-pill-btn" style="color:#BE123C; border-color:#FDA4AF;" onclick="askResetProgress()">🗑️ 重置演示进度</button>
+        </div>
+        <button class="candy-btn btn-pink" style="min-height:42px; padding:8px 20px;" onclick="closeModal('modal-report')">继续陪伴游玩</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================
+       弹窗 2：限定装扮解锁弹窗 (VIP Item Unlock Modal)
+       =================================================== -->
+  <div class="modal-backdrop" id="modal-unlock" onclick="closeModalOnBackdrop(event, 'modal-unlock')">
+    <div class="modal-box" style="max-width:400px; text-align:center; align-items:center;">
+      <div class="modal-title">✨ 解锁珍藏魔法单品 ✨</div>
+      <div id="unlock-preview-svg" style="width:108px; height:108px; display:flex; align-items:center; justify-content:center; background:#FFF0F6; border-radius:24px; border:2.5px solid #F9A8D4;"></div>
+      <div>
+        <div id="unlock-item-name" style="font-size:19px; font-weight:900; color:#9D174D;"></div>
+        <div id="unlock-item-en" style="font-size:14px; font-weight:800; color:#7E22CE; margin-top:2px;"></div>
+      </div>
+      <div id="unlock-price-desc" style="font-size:14px; font-weight:800; color:#B45309; background:#FEF3C7; padding:8px 16px; border-radius:999px;"></div>
+      <div style="display:flex; gap:10px; width:100%; margin-top:4px;">
+        <button class="candy-btn btn-cream" style="flex:1;" onclick="closeModal('modal-unlock')">先看看</button>
+        <button class="candy-btn btn-gold" id="btn-confirm-unlock" style="flex:1.3;" onclick="confirmUnlockItem()">🪙 立刻解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       模块 1：Web Audio 魔法音效引擎 & Web Speech 语音朗读引擎（零外部依赖）
+       ========================================================================= */
+    const AudioEngine = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, startTime, duration, type = 'sine', gainVal = 0.14) {
+        const c = getCtx();
+        if (!c || !state.soundEnabled) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      }
+
+      return {
+        // 换装/化妆：竖琴星光琶音
+        sparkle() {
+          const c = getCtx();
+          if (!c || !state.soundEnabled) return;
+          const now = c.currentTime;
+          [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, idx) => {
+            playTone(f, now + idx * 0.055, 0.28, 'triangle', 0.11);
+          });
+        },
+        // 甜品点击：Q弹泡泡音
+        pop() {
+          const c = getCtx();
+          if (!c || !state.soundEnabled) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.11);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        },
+        // 收银叮咚清脆音
+        coin() {
+          const c = getCtx();
+          if (!c || !state.soundEnabled) return;
+          const now = c.currentTime;
+          playTone(1318.5, now, 0.14, 'sine', 0.14);
+          playTone(1975.5, now + 0.09, 0.34, 'sine', 0.15);
+        },
+        // 任务完成欢快魔法号角
+        fanfare() {
+          const c = getCtx();
+          if (!c || !state.soundEnabled) return;
+          const now = c.currentTime;
+          const notes = [
+            { f: 523.25, t: 0, d: 0.14 },
+            { f: 659.25, t: 0.11, d: 0.14 },
+            { f: 783.99, t: 0.22, d: 0.16 },
+            { f: 1046.5, t: 0.35, d: 0.45 }
+          ];
+          notes.forEach(n => playTone(n.f, now + n.t, n.d, 'triangle', 0.15));
+        },
+        // 温柔木琴低音（绝不刺耳）
+        gentleBoop() {
+          const c = getCtx();
+          if (!c || !state.soundEnabled) return;
+          const now = c.currentTime;
+          playTone(320, now, 0.15, 'sine', 0.12);
+          playTone(270, now + 0.11, 0.2, 'sine', 0.11);
+        },
+        // 轻微点击
+        click() {
+          const c = getCtx();
+          if (!c || !state.soundEnabled) return;
+          playTone(620, c.currentTime, 0.06, 'sine', 0.07);
+        }
+      };
+    })();
+
+    const VoiceEngine = (() => {
+      function speak(text, lang, rate = 0.92, pitch = 1.1) {
+        if (!state.soundEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang;
+          u.rate = rate;
+          u.pitch = pitch;
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          // 静默降级，不影响游戏交互
+        }
+      }
+      return {
+        en(text) { speak(text, 'en-US', 0.88, 1.12); },
+        zh(text) { speak(text, 'zh-CN', 1.0, 1.15); }
+      };
+    })();
+
+    /* =========================================================================
+       模块 2：游戏数据与课标内容库 (译林版英语 + 苏教版数学)
+       ========================================================================= */
+    const ITEMS_DB = [
+      // --- 公主裙 Dresses ---
+      { id: 'dress_pink', cat: 'dress', en: 'pink dress', zh: '粉色公主裙', color: '#FF8AC2', accent: '#FFD1E8', style: 'classic', price: 0 },
+      { id: 'dress_blue', cat: 'dress', en: 'blue dress', zh: '蓝色星河裙', color: '#60A5FA', accent: '#DBEAFE', style: 'starry', price: 0 },
+      { id: 'dress_purple', cat: 'dress', en: 'purple dress', zh: '紫色薰衣草裙', color: '#C084FC', accent: '#F3E8FF', style: 'ruffle', price: 0 },
+      { id: 'dress_yellow', cat: 'dress', en: 'yellow dress', zh: '鹅黄向日葵裙', color: '#FBBF24', accent: '#FEF3C7', style: 'classic', price: 0 },
+      { id: 'dress_red', cat: 'dress', en: 'red dress', zh: '红莓舞会裙', color: '#FB7185', accent: '#FFE4E6', style: 'ruffle', price: 0 },
+      { id: 'dress_aurora', cat: 'dress', en: 'rainbow dress', zh: '星光极光裙(限定)', color: '#F472B6', accent: '#A78BFA', style: 'aurora', price: 25 },
+
+      // --- 彩妆 Makeup: 口红 Lips ---
+      { id: 'lips_natural', cat: 'makeup', sub: 'lips', en: 'natural lips', zh: '水润淡唇', color: '#F79BB5', price: 0 },
+      { id: 'lips_red', cat: 'makeup', sub: 'lips', en: 'red lips', zh: '草莓红口红', color: '#E11D48', price: 0 },
+      { id: 'lips_pink', cat: 'makeup', sub: 'lips', en: 'pink lips', zh: '樱花粉口红', color: '#EC4899', price: 0 },
+      { id: 'lips_coral', cat: 'makeup', sub: 'lips', en: 'orange lips', zh: '蜜桃橘口红', color: '#FB7185', price: 0 },
+
+      // --- 彩妆 Makeup: 腮红 Blush ---
+      { id: 'blush_none', cat: 'makeup', sub: 'blush', en: 'clean cheeks', zh: '清爽脸颊', color: 'none', price: 0 },
+      { id: 'blush_pink', cat: 'makeup', sub: 'blush', en: 'pink cheeks', zh: '甜粉腮红', color: '#FF7EB6', price: 0 },
+      { id: 'blush_peach', cat: 'makeup', sub: 'blush', en: 'peach cheeks', zh: '蜜桃腮红', color: '#FDA4AF', price: 0 },
+
+      // --- 彩妆 Makeup: 眼影 Eyeshadow ---
+      { id: 'eyes_none', cat: 'makeup', sub: 'eyes', en: 'clean eyes', zh: '自然眼妆', color: 'none', price: 0 },
+      { id: 'eyes_blue', cat: 'makeup', sub: 'eyes', en: 'blue eyes', zh: '星河蓝眼影', color: '#60A5FA', price: 0 },
+      { id: 'eyes_purple', cat: 'makeup', sub: 'eyes', en: 'purple eyes', zh: '梦幻紫眼影', color: '#C084FC', price: 0 },
+      { id: 'eyes_pink', cat: 'makeup', sub: 'eyes', en: 'pink eyes', zh: '桃花粉眼影', color: '#F472B6', price: 0 },
+
+      // --- 头饰与翅膀 Accessories: Crown / Wings / Wand / Bag ---
+      { id: 'crown_none', cat: 'accessory', sub: 'crown', en: 'no crown', zh: '不戴头饰', color: 'none', price: 0 },
+      { id: 'crown_gold', cat: 'accessory', sub: 'crown', en: 'gold crown', zh: '黄金小皇冠', color: '#FBBF24', price: 0 },
+      { id: 'crown_bow', cat: 'accessory', sub: 'crown', en: 'pink bow', zh: '粉色蝴蝶结', color: '#EC4899', price: 0 },
+      { id: 'crown_pearl', cat: 'accessory', sub: 'crown', en: 'pearl crown', zh: '珍珠皇冠(限定)', color: '#E9D5FF', price: 20 },
+
+      { id: 'wings_none', cat: 'accessory', sub: 'wings', en: 'no wings', zh: '不戴翅膀', color: 'none', price: 0 },
+      { id: 'wings_pink', cat: 'accessory', sub: 'wings', en: 'pink wings', zh: '粉色精灵翅', color: '#F9A8D4', price: 0 },
+      { id: 'wings_sakura', cat: 'accessory', sub: 'wings', en: 'sakura wings', zh: '樱花水晶翅(限定)', color: '#F472B6', price: 22 },
+
+      { id: 'wand_none', cat: 'accessory', sub: 'wand', en: 'no wand', zh: '收起魔杖', color: 'none', price: 0 },
+      { id: 'wand_star', cat: 'accessory', sub: 'wand', en: 'magic wand', zh: '星星魔法棒', color: '#FBBF24', price: 0 },
+      { id: 'wand_rainbow', cat: 'accessory', sub: 'wand', en: 'rainbow wand', zh: '彩虹魔法棒(限定)', color: '#A855F7', price: 18 },
+
+      { id: 'bag_none', cat: 'accessory', sub: 'bag', en: 'no bag', zh: '不拎包包', color: 'none', price: 0 },
+      { id: 'bag_heart', cat: 'accessory', sub: 'bag', en: 'pink bag', zh: '爱心小拎包', color: '#FB7185', price: 0 },
+
+      // --- 发型与萌宠 Hair & Pet ---
+      { id: 'hair_blonde', cat: 'hairpet', sub: 'hair', en: 'yellow hair', zh: '金色大波浪', color: '#FCD34D', shade: '#D97706', style: 'long', price: 0 },
+      { id: 'hair_pink', cat: 'hairpet', sub: 'hair', en: 'pink hair', zh: '樱花粉双马尾', color: '#F9A8D4', shade: '#DB2777', style: 'twin', price: 0 },
+      { id: 'hair_brown', cat: 'hairpet', sub: 'hair', en: 'brown hair', zh: '栗子公主发', color: '#B47252', shade: '#7C4329', style: 'long', price: 0 },
+      { id: 'hair_lavender', cat: 'hairpet', sub: 'hair', en: 'purple hair', zh: '薰衣草卷发(限定)', color: '#C4B5FD', shade: '#7C3AED', style: 'twin', price: 18 },
+
+      { id: 'pet_none', cat: 'hairpet', sub: 'pet', en: 'no rabbit', zh: '兔兔休息中', color: 'none', price: 0 },
+      { id: 'pet_bunny', cat: 'hairpet', sub: 'pet', en: 'white rabbit', zh: '棉花糖兔兔(限定)', color: '#FFFFFF', price: 15 }
+    ];
+
+    const SALON_CATEGORIES = [
+      { id: 'dress', label: '👗 公主裙' },
+      { id: 'makeup', label: '💄 美妆台' },
+      { id: 'accessory', label: '👑 皇冠配饰' },
+      { id: 'hairpet', label: '💇‍♀️ 发型萌宠' }
+    ];
+
+    // 译林版一年级英语任务（单/双词核心指令）
+    const ENGLISH_TASKS_G1 = [
+      {
+        speech: "I want a pink dress!",
+        html: `I want a <span class="kw-highlight">pink dress</span>!`,
+        zh: "我想要一条 粉色公主裙！",
+        reqs: [{ key: 'dress', val: 'dress_pink', en: 'pink dress', zh: '粉色公主裙' }]
+      },
+      {
+        speech: "Put on red lips, please!",
+        html: `Put on <span class="kw-highlight">red lips</span>, please!`,
+        zh: "请帮我涂上 草莓红口红！",
+        reqs: [{ key: 'lips', val: 'lips_red', en: 'red lips', zh: '草莓红口红' }]
+      },
+      {
+        speech: "Wear the gold crown!",
+        html: `Wear the <span class="kw-highlight">gold crown</span>!`,
+        zh: "请戴上 黄金小皇冠！",
+        reqs: [{ key: 'crown', val: 'crown_gold', en: 'gold crown', zh: '黄金小皇冠' }]
+      },
+      {
+        speech: "I like the blue dress!",
+        html: `I like the <span class="kw-highlight">blue dress</span>!`,
+        zh: "我喜欢 蓝色星河裙！",
+        reqs: [{ key: 'dress', val: 'dress_blue', en: 'blue dress', zh: '蓝色星河裙' }]
+      },
+      {
+        speech: "Give me pink cheeks!",
+        html: `Give me <span class="kw-highlight">pink cheeks</span>!`,
+        zh: "请给我刷上 甜粉腮红！",
+        reqs: [{ key: 'blush', val: 'blush_pink', en: 'pink cheeks', zh: '甜粉腮红' }]
+      },
+      {
+        speech: "I want a magic wand!",
+        html: `I want a <span class="kw-highlight">magic wand</span>!`,
+        zh: "我想要一根 星星魔法棒！",
+        reqs: [{ key: 'wand', val: 'wand_star', en: 'magic wand', zh: '星星魔法棒' }]
+      },
+      {
+        speech: "Look! A pink bow!",
+        html: `Look! A <span class="kw-highlight">pink bow</span>!`,
+        zh: "看！帮我戴上 粉色蝴蝶结！",
+        reqs: [{ key: 'crown', val: 'crown_bow', en: 'pink bow', zh: '粉色蝴蝶结' }]
+      },
+      {
+        speech: "I love the yellow dress!",
+        html: `I love the <span class="kw-highlight">yellow dress</span>!`,
+        zh: "我超爱 鹅黄向日葵裙！",
+        reqs: [{ key: 'dress', val: 'dress_yellow', en: 'yellow dress', zh: '鹅黄向日葵裙' }]
+      }
+    ];
+
+    // 译林版二年级英语任务（双元素礼貌句型）
+    const ENGLISH_TASKS_G2 = [
+      {
+        speech: "Please give me a purple dress and pink wings!",
+        html: `Please give me a <span class="kw-highlight">purple dress</span> and <span class="kw-highlight">pink wings</span>!`,
+        zh: "请给我搭配 紫色薰衣草裙 和 粉色精灵翅！",
+        reqs: [
+          { key: 'dress', val: 'dress_purple', en: 'purple dress', zh: '紫色薰衣草裙' },
+          { key: 'wings', val: 'wings_pink', en: 'pink wings', zh: '粉色精灵翅' }
+        ]
+      },
+      {
+        speech: "Look at my blue eyes and gold crown!",
+        html: `Look at my <span class="kw-highlight">blue eyes</span> and <span class="kw-highlight">gold crown</span>!`,
+        zh: "请帮我画上 星河蓝眼影，再戴上 黄金小皇冠！",
+        reqs: [
+          { key: 'eyes', val: 'eyes_blue', en: 'blue eyes', zh: '星河蓝眼影' },
+          { key: 'crown', val: 'crown_gold', en: 'gold crown', zh: '黄金小皇冠' }
+        ]
+      },
+      {
+        speech: "I would like a red dress and a pink bag, please.",
+        html: `I would like a <span class="kw-highlight">red dress</span> and a <span class="kw-highlight">pink bag</span>, please.`,
+        zh: "我想要穿 红莓舞会裙，再拎一个 爱心小拎包！",
+        reqs: [
+          { key: 'dress', val: 'dress_red', en: 'red dress', zh: '红莓舞会裙' },
+          { key: 'bag', val: 'bag_heart', en: 'pink bag', zh: '爱心小拎包' }
+        ]
+      },
+      {
+        speech: "Put on pink lips and purple eyes for the party!",
+        html: `Put on <span class="kw-highlight">pink lips</span> and <span class="kw-highlight">purple eyes</span> for the party!`,
+        zh: "舞会开始啦！涂上 樱花粉口红 和 梦幻紫眼影！",
+        reqs: [
+          { key: 'lips', val: 'lips_pink', en: 'pink lips', zh: '樱花粉口红' },
+          { key: 'eyes', val: 'eyes_purple', en: 'purple eyes', zh: '梦幻紫眼影' }
+        ]
+      },
+      {
+        speech: "Can I have pink hair and a magic wand?",
+        html: `Can I have <span class="kw-highlight">pink hair</span> and a <span class="kw-highlight">magic wand</span>?`,
+        zh: "我可以换上 樱花粉双马尾 并拿一根 星星魔法棒 吗？",
+        reqs: [
+          { key: 'hair', val: 'hair_pink', en: 'pink hair', zh: '樱花粉双马尾' },
+          { key: 'wand', val: 'wand_star', en: 'magic wand', zh: '星星魔法棒' }
+        ]
+      },
+      {
+        speech: "Wear a blue dress and a pink bow, please!",
+        html: `Wear a <span class="kw-highlight">blue dress</span> and a <span class="kw-highlight">pink bow</span>, please!`,
+        zh: "请穿上 蓝色星河裙，再戴上 粉色蝴蝶结！",
+        reqs: [
+          { key: 'dress', val: 'dress_blue', en: 'blue dress', zh: '蓝色星河裙' },
+          { key: 'crown', val: 'crown_bow', en: 'pink bow', zh: '粉色蝴蝶结' }
+        ]
+      }
+    ];
+
+    // 甜品菜单库
+    const DESSERTS_DB = [
+      { id: 'cake', name: '草莓蛋糕', priceG1: 8, priceG2: 9 },
+      { id: 'macaron', name: '粉红马卡龙', priceG1: 4, priceG2: 4 },
+      { id: 'cupcake', name: '彩虹纸杯蛋糕', priceG1: 6, priceG2: 7 },
+      { id: 'pudding', name: '焦糖布丁', priceG1: 5, priceG2: 6 },
+      { id: 'sundae', name: '莓果圣代', priceG1: 9, priceG2: 8 },
+      { id: 'milktea', name: '珍珠奶茶', priceG1: 7, priceG2: 5 }
+    ];
+
+    // 4位童话小客人
+    const CUSTOMERS_DB = [
+      { id: 'princess', name: '白雪小公主' },
+      { id: 'bunny', name: '棉花糖兔兔' },
+      { id: 'bear', name: '蜂蜜小熊' },
+      { id: 'kitty', name: '星星小猫咪' }
+    ];
+
+    /* =========================================================================
+       模块 3：持久化状态管理 (localStorage)
+       ========================================================================= */
+    const STORAGE_KEY = 'starlight_princess_dreamhouse_v1';
+    const DEFAULT_STATE = {
+      coins: 25,
+      stars: 0,
+      grade: 1,
+      soundEnabled: true,
+      unlockedItems: ITEMS_DB.filter(i => i.price === 0).map(i => i.id),
+      outfit: {
+        hair: 'hair_blonde',
+        dress: 'dress_pink',
+        crown: 'crown_gold',
+        wings: 'wings_none',
+        wand: 'wand_none',
+        bag: 'bag_none',
+        lips: 'lips_natural',
+        blush: 'blush_pink',
+        eyes: 'eyes_none',
+        pet: 'pet_none'
+      },
+      stats: {
+        englishSolved: 0,
+        englishAttempts: 0,
+        mathSolved: 0,
+        mathAttempts: 0,
+        practicedWords: {},
+        mathTopics: { add: 0, sub: 0, mul: 0 }
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          outfit: { ...DEFAULT_STATE.outfit, ...(parsed.outfit || {}) },
+          stats: {
+            ...DEFAULT_STATE.stats,
+            ...(parsed.stats || {}),
+            practicedWords: { ...(parsed.stats?.practicedWords || {}) },
+            mathTopics: { ...DEFAULT_STATE.stats.mathTopics, ...(parsed.stats?.mathTopics || {}) }
+          },
+          unlockedItems: Array.from(new Set([...DEFAULT_STATE.unlockedItems, ...(parsed.unlockedItems || [])]))
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       模块 4：精美分层手绘 SVG 美术引擎 (Princess, Icons, Desserts, Guests, Money)
+       ========================================================================= */
+    function getItem(id) {
+      return ITEMS_DB.find(x => x.id === id);
+    }
+
+    /**
+     * 渲染分层二次元/绘本风 Q版公主 SVG
+     * 支持实时切换：发型、裙子、皇冠/蝴蝶结、翅膀、魔法棒、手提包、口红、腮红、眼影、兔兔萌宠
+     */
+    function renderPrincessSVG(outfit, uid = 'main') {
+      const hair = getItem(outfit.hair) || getItem('hair_blonde');
+      const dress = getItem(outfit.dress) || getItem('dress_pink');
+      const crown = getItem(outfit.crown);
+      const wings = getItem(outfit.wings);
+      const wand = getItem(outfit.wand);
+      const bag = getItem(outfit.bag);
+      const lips = getItem(outfit.lips) || getItem('lips_natural');
+      const blush = getItem(outfit.blush);
+      const eyes = getItem(outfit.eyes);
+      const pet = getItem(outfit.pet);
+
+      // 1. 翅膀层（最底层）
+      let wingsSVG = '';
+      if (wings && wings.id !== 'wings_none') {
+        const isSakura = wings.id === 'wings_sakura';
+        const wGrad = isSakura ? `url(#wingSakura_${uid})` : `url(#wingPink_${uid})`;
+        wingsSVG = `
+          <g class="layer-wings">
+            <path d="M155 215 C95 145, 22 145, 36 210 C46 250, 98 252, 138 242 C85 260, 56 305, 86 322 C112 336, 146 292, 155 262 Z"
+                  fill="${wGrad}" stroke="#FFFFFF" stroke-width="2.5" opacity="0.92"/>
+            <path d="M165 215 C225 145, 298 145, 284 210 C274 250, 222 252, 182 242 C235 260, 264 305, 234 322 C208 336, 174 292, 165 262 Z"
+                  fill="${wGrad}" stroke="#FFFFFF" stroke-width="2.5" opacity="0.92"/>
+            <circle cx="72" cy="198" r="7" fill="#FFFFFF" opacity="0.65"/>
+            <circle cx="248" cy="198" r="7" fill="#FFFFFF" opacity="0.65"/>
+            ${isSakura ? `
+              <path d="M92 285 L95 292 L102 295 L95 298 L92 305 L89 298 L82 295 L89 292 Z" fill="#FEF08A"/>
+              <path d="M228 285 L231 292 L238 295 L231 298 L228 305 L225 298 L218 295 L225 292 Z" fill="#FEF08A"/>
+            ` : ''}
+          </g>
+        `;
+      }
+
+      // 2. 后发层
+      let backHairSVG = '';
+      if (hair.style === 'twin') {
+        backHairSVG = `
+          <g class="layer-back-hair">
+            <path d="M104 128 C68 135, 52 195, 66 252 C74 282, 100 288, 108 265 C102 238, 108 188, 114 152 Z"
+                  fill="${hair.color}" stroke="${hair.shade}" stroke-width="2.6"/>
+            <path d="M216 128 C252 135, 268 195, 254 252 C246 282, 220 288, 212 265 C218 238, 212 188, 206 152 Z"
+                  fill="${hair.color}" stroke="${hair.shade}" stroke-width="2.6"/>
+            <circle cx="102" cy="134" r="10" fill="#FF85B8" stroke="#fff" stroke-width="2"/>
+            <circle cx="218" cy="134" r="10" fill="#FF85B8" stroke="#fff" stroke-width="2"/>
+            <ellipse cx="160" cy="132" rx="64" ry="60" fill="${hair.color}" stroke="${hair.shade}" stroke-width="2.5"/>
+          </g>
+        `;
+      } else {
+        backHairSVG = `
+          <g class="layer-back-hair">
+            <path d="M96 126 C84 185, 86 246, 100 284 C122 298, 198 298, 220 284 C234 246, 236 185, 224 126 C214 78, 106 78, 96 126 Z"
+                  fill="${hair.color}" stroke="${hair.shade}" stroke-width="2.6"/>
+          </g>
+        `;
+      }
+
+      // 3. 公主裙层（含泡芙袖、蕾丝领、多层裙摆、丝带蝴蝶结）
+      const isAurora = dress.style === 'aurora';
+      const skirtFill = isAurora ? `url(#auroraDress_${uid})` : `url(#dressGrad_${uid})`;
+      const bodiceFill = isAurora ? '#F472B6' : dress.color;
+
+      const dressSVG = `
+        <g class="layer-dress">
+          <!-- 鞋子 -->
+          <ellipse cx="141" cy="378" rx="13" ry="8" fill="${bodiceFill}" stroke="#831843" stroke-width="1.8"/>
+          <ellipse cx="179" cy="378" rx="13" ry="8" fill="${bodiceFill}" stroke="#831843" stroke-width="1.8"/>
+          <!-- 小腿 -->
+          <rect x="135" y="346" width="12" height="30" rx="6" fill="#FFE6D5"/>
+          <rect x="173" y="346" width="12" height="30" rx="6" fill="#FFE6D5"/>
+
+          <!-- 蓬蓬裙底衬白纱 -->
+          <path d="M104 344 Q122 364 140 348 Q160 366 180 348 Q198 364 216 344 L208 326 L112 326 Z"
+                fill="#FFFFFF" stroke="#FBCFE8" stroke-width="2"/>
+
+          <!-- 华丽主裙摆 -->
+          <path d="M134 236 L186 236 C216 266, 236 312, 232 346 C208 358, 182 356, 160 352 C138 356, 112 358, 88 346 C84 312, 104 266, 134 236 Z"
+                fill="${skirtFill}" stroke="#FFFFFF" stroke-width="2.5"/>
+
+          <!-- 裙摆装饰高光与花边 -->
+          <path d="M138 242 C125 278, 118 318, 118 348" stroke="rgba(255,255,255,0.45)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M182 242 C195 278, 202 318, 202 348" stroke="rgba(255,255,255,0.45)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M96 334 Q112 346 128 334 Q144 346 160 334 Q176 346 192 334 Q208 346 224 334"
+                fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="4 3"/>
+
+          <!-- 裙面星光亮片 -->
+          <circle cx="132" cy="296" r="3" fill="#FEF08A"/>
+          <circle cx="188" cy="292" r="3" fill="#FEF08A"/>
+          <circle cx="160" cy="318" r="3.5" fill="#FFFFFF"/>
+          <path d="M158 282 L160 276 L162 282 L168 284 L162 286 L160 292 L158 286 L152 284 Z" fill="#FEF08A"/>
+
+          <!-- 双臂（温柔伸展） -->
+          <path d="M126 208 C108 220, 96 244, 96 266" stroke="#FFE2CE" stroke-width="13" stroke-linecap="round" fill="none"/>
+          <path d="M194 208 C212 220, 224 244, 224 266" stroke="#FFE2CE" stroke-width="13" stroke-linecap="round" fill="none"/>
+          <circle cx="96" cy="268" r="7.5" fill="#FFE2CE"/>
+          <circle cx="224" cy="268" r="7.5" fill="#FFE2CE"/>
+
+          <!-- 公主泡芙袖 -->
+          <ellipse cx="122" cy="208" rx="17" ry="15" fill="${dress.accent}" stroke="#FFFFFF" stroke-width="2"/>
+          <ellipse cx="198" cy="208" rx="17" ry="15" fill="${dress.accent}" stroke="#FFFFFF" stroke-width="2"/>
+
+          <!-- 精致上身衣 bodice -->
+          <path d="M134 196 C144 206, 176 206, 186 196 L190 238 C176 245, 144 245, 130 238 Z"
+                fill="${bodiceFill}" stroke="#FFFFFF" stroke-width="2.2"/>
+          <!-- 胸前白色蕾丝心形装饰 -->
+          <path d="M148 206 L160 228 L172 206" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- 腰间丝带与大蝴蝶结 -->
+          <rect x="131" y="232" width="58" height="10" rx="5" fill="#FFFFFF" opacity="0.95"/>
+          <path d="M160 237 L144 228 C139 233, 139 243, 144 246 Z" fill="#FFE4F0" stroke="#EC4899" stroke-width="1.5"/>
+          <path d="M160 237 L176 228 C181 233, 181 243, 176 246 Z" fill="#FFE4F0" stroke="#EC4899" stroke-width="1.5"/>
+          <circle cx="160" cy="237" r="4.5" fill="#FBBF24" stroke="#fff" stroke-width="1.4"/>
+        </g>
+      `;
+
+      // 4. 脸部、五官与彩妆层（眼影、闪亮大眼睛、腮红、口红）
+      const eyeshadowSVG = (eyes && eyes.color !== 'none') ? `
+        <path d="M119 141 Q134 128 148 140 Q134 136 119 141 Z" fill="${eyes.color}" opacity="0.72"/>
+        <path d="M172 140 Q186 128 201 141 Q186 136 172 140 Z" fill="${eyes.color}" opacity="0.72"/>
+        <circle cx="127" cy="136" r="1.6" fill="#FFFFFF"/>
+        <circle cx="193" cy="136" r="1.6" fill="#FFFFFF"/>
+      ` : '';
+
+      const blushSVG = (blush && blush.color !== 'none') ? `
+        <ellipse cx="121" cy="162" rx="13" ry="7.5" fill="${blush.color}" opacity="0.45"/>
+        <ellipse cx="199" cy="162" rx="13" ry="7.5" fill="${blush.color}" opacity="0.45"/>
+      ` : '';
+
+      const lipsSVG = `
+        <g class="layer-lips">
+          <path d="M150 171 Q155 168 160 171 Q165 168 170 171 Q160 181 150 171 Z" fill="${lips.color}"/>
+          <ellipse cx="158" cy="173" rx="3.2" ry="1.2" fill="#FFFFFF" opacity="0.65"/>
+        </g>
+      `;
+
+      const faceSVG = `
+        <g class="layer-face">
+          <!-- 脖子与珍珠项链 -->
+          <rect x="151" y="182" width="18" height="20" rx="8" fill="#FFE2CE"/>
+          <circle cx="147" cy="197" r="3" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1"/>
+          <circle cx="153.5" cy="200" r="3.2" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1"/>
+          <circle cx="160" cy="201" r="3.5" fill="#FEF08A" stroke="#F59E0B" stroke-width="1"/>
+          <circle cx="166.5" cy="200" r="3.2" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1"/>
+          <circle cx="173" cy="197" r="3" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1"/>
+
+          <!-- 小耳朵 -->
+          <circle cx="105" cy="150" r="9" fill="#FFE6D5"/>
+          <circle cx="215" cy="150" r="9" fill="#FFE6D5"/>
+          <!-- 小耳钉 -->
+          <circle cx="105" cy="156" r="2.6" fill="#FBBF24"/>
+          <circle cx="215" cy="156" r="2.6" fill="#FBBF24"/>
+
+          <!-- 圆润柔和脸蛋 -->
+          <path d="M107 132 C107 98, 213 98, 213 132 C213 172, 190 190, 160 190 C130 190, 107 172, 107 132 Z"
+                fill="url(#skinGrad_${uid})" stroke="#F5C2A8" stroke-width="1.6"/>
+
+          <!-- 眼影层 -->
+          ${eyeshadowSVG}
+
+          <!-- 闪亮动人双眼（带眨眼动画） -->
+          <g class="princess-eyelid-blink">
+            <!-- 左眼 -->
+            <ellipse cx="134" cy="148" rx="12.5" ry="13.5" fill="#FFFFFF"/>
+            <ellipse cx="134.5" cy="149" rx="9.5" ry="11" fill="url(#eyeIris_${uid})"/>
+            <circle cx="134.5" cy="150" r="5" fill="#2E1065"/>
+            <circle cx="130.5" cy="144" r="3.6" fill="#FFFFFF"/>
+            <circle cx="138.5" cy="154" r="1.8" fill="#FFFFFF"/>
+            <path d="M119 144 Q134 132 148 143" fill="none" stroke="#4A1D42" stroke-width="3.2" stroke-linecap="round"/>
+
+            <!-- 右眼 -->
+            <ellipse cx="186" cy="148" rx="12.5" ry="13.5" fill="#FFFFFF"/>
+            <ellipse cx="185.5" cy="149" rx="9.5" ry="11" fill="url(#eyeIris_${uid})"/>
+            <circle cx="185.5" cy="150" r="5" fill="#2E1065"/>
+            <circle cx="181.5" cy="144" r="3.6" fill="#FFFFFF"/>
+            <circle cx="189.5" cy="154" r="1.8" fill="#FFFFFF"/>
+            <path d="M172 143 Q186 132 201 144" fill="none" stroke="#4A1D42" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- 可爱小鼻尖 -->
+          <circle cx="160" cy="160" r="1.7" fill="#E5A68E"/>
+
+          <!-- 腮红层 -->
+          ${blushSVG}
+
+          <!-- 甜美微笑口红层 -->
+          ${lipsSVG}
+        </g>
+      `;
+
+      // 5. 前刘海层
+      const frontHairSVG = `
+        <g class="layer-front-hair">
+          <path d="M102 136 C100 84, 134 68, 160 70 C186 68, 220 84, 218 136
+                   C210 116, 198 110, 190 124 C185 108, 172 104, 164 123
+                   C156 105, 140 106, 134 124 C126 110, 112 116, 102 136 Z"
+                fill="${hair.color}" stroke="${hair.shade}" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- 头发天使环高光 -->
+          <path d="M126 92 Q146 84 166 90" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M178 93 Q188 95 194 101" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+      `;
+
+      // 6. 头饰层（皇冠/蝴蝶结/珍珠皇冠）
+      let crownSVG = '';
+      if (crown && crown.id === 'crown_gold') {
+        crownSVG = `
+          <g class="layer-crown">
+            <path d="M130 78 L136 48 L150 64 L160 40 L170 64 L184 48 L190 78 Z"
+                  fill="url(#goldCrown_${uid})" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="160" cy="66" r="4.5" fill="#EC4899" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="144" cy="69" r="3" fill="#38BDF8"/>
+            <circle cx="176" cy="69" r="3" fill="#38BDF8"/>
+            <circle cx="160" cy="38" r="3.5" fill="#FEF08A"/>
+          </g>
+        `;
+      } else if (crown && crown.id === 'crown_bow') {
+        crownSVG = `
+          <g class="layer-crown">
+            <path d="M160 72 C136 46, 112 58, 124 80 C134 90, 150 82, 160 76 Z" fill="#FF6FA8" stroke="#BE185D" stroke-width="2"/>
+            <path d="M160 72 C184 46, 208 58, 196 80 C186 90, 170 82, 160 76 Z" fill="#FF6FA8" stroke="#BE185D" stroke-width="2"/>
+            <circle cx="160" cy="74" r="8" fill="#FDE047" stroke="#BE185D" stroke-width="2"/>
+          </g>
+        `;
+      } else if (crown && crown.id === 'crown_pearl') {
+        crownSVG = `
+          <g class="layer-crown">
+            <path d="M128 78 C134 50, 150 40, 160 40 C170 40, 186 50, 192 78 Z"
+                  fill="url(#pearlCrown_${uid})" stroke="#A855F7" stroke-width="2"/>
+            <circle cx="160" cy="38" r="6" fill="#FFFFFF" stroke="#C084FC" stroke-width="1.8"/>
+            <circle cx="142" cy="48" r="4.5" fill="#FFFFFF" stroke="#C084FC" stroke-width="1.5"/>
+            <circle cx="178" cy="48" r="4.5" fill="#FFFFFF" stroke="#C084FC" stroke-width="1.5"/>
+            <circle cx="160" cy="65" r="5" fill="#F472B6" stroke="#fff" stroke-width="1.5"/>
+          </g>
+        `;
+      }
+
+      // 7. 手持魔法棒 & 爱心拎包
+      let wandSVG = '';
+      if (wand && wand.id !== 'wand_none') {
+        const isRainbow = wand.id === 'wand_rainbow';
+        wandSVG = `
+          <g class="layer-wand" transform="translate(226, 266) rotate(16)">
+            <rect x="-3" y="-68" width="6" height="84" rx="3" fill="${isRainbow ? '#C084FC' : '#F9A8D4'}" stroke="#fff" stroke-width="1.4"/>
+            <path d="M0 -90 L7 -74 L24 -72 L11 -61 L15 -45 L0 -54 L-15 -45 L-11 -61 L-24 -72 L-7 -74 Z"
+                  fill="${isRainbow ? `url(#auroraDress_${uid})` : '#FDE047'}" stroke="#F59E0B" stroke-width="2"/>
+            <circle cx="0" cy="-68" r="4.5" fill="#FFFFFF" opacity="0.85"/>
+          </g>
+        `;
+      }
+
+      let bagSVG = '';
+      if (bag && bag.id === 'bag_heart') {
+        bagSVG = `
+          <g class="layer-bag" transform="translate(88, 268)">
+            <path d="M-11 0 C-11 -16, 11 -16, 11 0" fill="none" stroke="#FBBF24" stroke-width="3.2"/>
+            <path d="M0 32 C-20 18, -22 2, -9 0 C-2 -1, 0 5, 0 5 C0 5, 2 -1, 9 0 C22 2, 20 18, 0 32 Z"
+                  fill="#FF6FA8" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="0" cy="14" r="3.5" fill="#FEF08A"/>
+          </g>
+        `;
+      }
+
+      // 8. 棉花糖小兔兔萌宠
+      let petSVG = '';
+      if (pet && pet.id === 'pet_bunny') {
+        petSVG = `
+          <g class="layer-pet" transform="translate(250, 326)">
+            <ellipse cx="0" cy="44" rx="22" ry="7" fill="rgba(219,39,119,0.12)"/>
+            <!-- 兔耳朵 -->
+            <ellipse cx="-10" cy="-14" rx="6.5" ry="18" transform="rotate(-10 -10 -14)" fill="#FFFFFF" stroke="#F472B6" stroke-width="2"/>
+            <ellipse cx="-10" cy="-14" rx="3" ry="11" transform="rotate(-10 -10 -14)" fill="#FFC2DF"/>
+            <ellipse cx="10" cy="-14" rx="6.5" ry="18" transform="rotate(10 10 -14)" fill="#FFFFFF" stroke="#F472B6" stroke-width="2"/>
+            <ellipse cx="10" cy="-14" rx="3" ry="11" transform="rotate(10 10 -14)" fill="#FFC2DF"/>
+            <!-- 身体与小圆脸 -->
+            <ellipse cx="0" cy="26" rx="18" ry="17" fill="#FFFFFF" stroke="#F472B6" stroke-width="2"/>
+            <circle cx="0" cy="6" r="17" fill="#FFFFFF" stroke="#F472B6" stroke-width="2"/>
+            <!-- 表情 -->
+            <circle cx="-6" cy="5" r="2.2" fill="#4A1D42"/>
+            <circle cx="6" cy="5" r="2.2" fill="#4A1D42"/>
+            <ellipse cx="-10" cy="9" rx="3.2" ry="2" fill="#FDA4AF" opacity="0.7"/>
+            <ellipse cx="10" cy="9" rx="3.2" ry="2" fill="#FDA4AF" opacity="0.7"/>
+            <path d="M-2 10 Q0 12 2 10" fill="none" stroke="#EC4899" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- 小蝴蝶结 -->
+            <circle cx="0" cy="20" r="3.5" fill="#FBBF24"/>
+          </g>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="skinGrad_${uid}" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#FFF2E6"/>
+              <stop offset="100%" stop-color="#FFE0CC"/>
+            </radialGradient>
+            <linearGradient id="eyeIris_${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4C1D95"/>
+              <stop offset="60%" stop-color="#9333EA"/>
+              <stop offset="100%" stop-color="#F472B6"/>
+            </linearGradient>
+            <linearGradient id="dressGrad_${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${dress.color}"/>
+              <stop offset="100%" stop-color="${dress.accent}"/>
+            </linearGradient>
+            <linearGradient id="auroraDress_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF7EB6"/>
+              <stop offset="50%" stop-color="#C084FC"/>
+              <stop offset="100%" stop-color="#67E8F9"/>
+            </linearGradient>
+            <linearGradient id="wingPink_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFE4F2"/>
+              <stop offset="100%" stop-color="#F472B6"/>
+            </linearGradient>
+            <linearGradient id="wingSakura_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="50%" stop-color="#F9A8D4"/>
+              <stop offset="100%" stop-color="#C084FC"/>
+            </linearGradient>
+            <linearGradient id="goldCrown_${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FEF08A"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </linearGradient>
+            <linearGradient id="pearlCrown_${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#E9D5FF"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 地面柔和光影 -->
+          <ellipse cx="160" cy="382" rx="76" ry="12" fill="rgba(236, 72, 153, 0.14)"/>
+
+          ${wingsSVG}
+          ${backHairSVG}
+          ${dressSVG}
+          ${faceSVG}
+          ${frontHairSVG}
+          ${crownSVG}
+          ${bagSVG}
+          ${wandSVG}
+          ${petSVG}
+        </svg>
+      `;
+    }
+
+    /**
+     * 渲染彩妆/服饰单品缩略图 SVG（口红管、腮红盒、眼影盘、裙子、皇冠等）
+     */
+    function renderItemIconSVG(item) {
+      if (item.cat === 'dress') {
+        const fill = item.style === 'aurora' ? 'url(#miniAurora)' : item.color;
+        return `
+          <svg width="54" height="54" viewBox="0 0 60 60">
+            <defs>
+              <linearGradient id="miniAurora" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF7EB6"/>
+                <stop offset="50%" stop-color="#C084FC"/>
+                <stop offset="100%" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+            <path d="M21 11 L26 16 L34 16 L39 11 L43 18 L38 25 L50 50 C38 55, 22 55, 10 50 L22 25 L17 18 Z"
+                  fill="${fill}" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="21" y="23" width="18" height="4" rx="2" fill="#FEF08A"/>
+            <circle cx="30" cy="39" r="2.2" fill="#FFFFFF"/>
+          </svg>
+        `;
+      }
+      if (item.sub === 'lips') {
+        return `
+          <svg width="54" height="54" viewBox="0 0 60 60">
+            <rect x="21" y="30" width="18" height="22" rx="4" fill="#FBBF24" stroke="#B45309" stroke-width="1.8"/>
+            <rect x="23" y="22" width="14" height="9" rx="2" fill="#FEF08A" stroke="#D97706" stroke-width="1.4"/>
+            <path d="M25 22 L25 11 C25 8, 35 6, 35 12 L35 22 Z" fill="${item.color}" stroke="#831843" stroke-width="1.4"/>
+            <ellipse cx="28" cy="13" rx="1.6" ry="3.2" fill="#FFFFFF" opacity="0.55"/>
+          </svg>
+        `;
+      }
+      if (item.sub === 'blush') {
+        const c = item.color === 'none' ? '#F1F5F9' : item.color;
+        return `
+          <svg width="54" height="54" viewBox="0 0 60 60">
+            <circle cx="30" cy="33" r="20" fill="#FFE4F0" stroke="#EC4899" stroke-width="2"/>
+            <circle cx="30" cy="33" r="14" fill="${c}" opacity="0.88"/>
+            <path d="M23 30 Q30 24 37 30" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="44" cy="18" r="7" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1.8"/>
+          </svg>
+        `;
+      }
+      if (item.sub === 'eyes') {
+        const c = item.color === 'none' ? '#E2E8F0' : item.color;
+        return `
+          <svg width="54" height="54" viewBox="0 0 60 60">
+            <rect x="8" y="16" width="44" height="28" rx="9" fill="#F5F3FF" stroke="#A855F7" stroke-width="2"/>
+            <circle cx="20" cy="30" r="7" fill="${c}"/>
+            <circle cx="34" cy="30" r="7" fill="${c}" opacity="0.65"/>
+            <path d="M44 22 L47 22 L47 38 L44 38 Z" fill="#FBBF24"/>
+          </svg>
+        `;
+      }
+      if (item.sub === 'crown') {
+        if (item.id === 'crown_none') return `<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/><path d="M17 17 L31 31 M31 17 L17 31" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        if (item.id === 'crown_bow') {
+          return `<svg width="54" height="54" viewBox="0 0 60 60">
+            <path d="M30 30 C14 12, 4 24, 12 38 C18 46, 26 38, 30 33 Z" fill="#FF6FA8" stroke="#BE185D" stroke-width="2"/>
+            <path d="M30 30 C46 12, 56 24, 48 38 C42 46, 34 38, 30 33 Z" fill="#FF6FA8" stroke="#BE185D" stroke-width="2"/>
+            <circle cx="30" cy="31" r="6" fill="#FDE047" stroke="#BE185D" stroke-width="2"/>
+          </svg>`;
+        }
+        return `<svg width="54" height="54" viewBox="0 0 60 60">
+          <path d="M10 42 L15 20 L24 30 L30 14 L36 30 L45 20 L50 42 Z" fill="${item.color}" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="30" cy="33" r="4" fill="#EC4899" stroke="#fff" stroke-width="1.2"/>
+        </svg>`;
+      }
+      if (item.sub === 'wings') {
+        if (item.id === 'wings_none') return `<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/><path d="M17 17 L31 31 M31 17 L17 31" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        return `<svg width="54" height="54" viewBox="0 0 60 60">
+          <path d="M30 28 C16 10, 4 14, 8 28 C12 38, 22 36, 28 34 C16 40, 12 50, 22 50 C27 50, 29 42, 30 36 Z" fill="${item.color}" stroke="#fff" stroke-width="1.8"/>
+          <path d="M30 28 C44 10, 56 14, 52 28 C48 38, 38 36, 32 34 C44 40, 48 50, 38 50 C33 50, 31 42, 30 36 Z" fill="${item.color}" stroke="#fff" stroke-width="1.8"/>
+        </svg>`;
+      }
+      if (item.sub === 'wand') {
+        if (item.id === 'wand_none') return `<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/><path d="M17 17 L31 31 M31 17 L17 31" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        return `<svg width="54" height="54" viewBox="0 0 60 60">
+          <line x1="14" y1="48" x2="34" y2="28" stroke="#F472B6" stroke-width="5" stroke-linecap="round"/>
+          <path d="M38 10 L42 19 L52 20 L44 27 L46 36 L38 31 L30 36 L32 27 L24 20 L34 19 Z" fill="${item.color}" stroke="#D97706" stroke-width="1.8"/>
+        </svg>`;
+      }
+      if (item.sub === 'bag') {
+        if (item.id === 'bag_none') return `<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/><path d="M17 17 L31 31 M31 17 L17 31" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        return `<svg width="54" height="54" viewBox="0 0 60 60">
+          <path d="M22 22 C22 10, 38 10, 38 22" fill="none" stroke="#F59E0B" stroke-width="3.5"/>
+          <path d="M30 49 C12 36, 10 22, 22 20 C27 19, 30 24, 30 24 C30 24, 33 19, 38 20 C50 22, 48 36, 30 49 Z" fill="#FF6FA8" stroke="#BE185D" stroke-width="2"/>
+        </svg>`;
+      }
+      if (item.sub === 'hair') {
+        return `<svg width="54" height="54" viewBox="0 0 60 60">
+          <path d="M14 44 C10 24, 18 10, 30 10 C42 10, 50 24, 46 44 C42 36, 36 30, 30 30 C24 30, 18 36, 14 44 Z"
+                fill="${item.color}" stroke="${item.shade}" stroke-width="2.2"/>
+          <circle cx="30" cy="36" r="10" fill="#FFE6D5"/>
+        </svg>`;
+      }
+      if (item.sub === 'pet') {
+        if (item.id === 'pet_none') return `<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/><path d="M17 17 L31 31 M31 17 L17 31" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+        return `<svg width="54" height="54" viewBox="0 0 60 60">
+          <ellipse cx="22" cy="18" rx="5" ry="13" fill="#fff" stroke="#EC4899" stroke-width="2"/>
+          <ellipse cx="38" cy="18" rx="5" ry="13" fill="#fff" stroke="#EC4899" stroke-width="2"/>
+          <circle cx="30" cy="36" r="15" fill="#fff" stroke="#EC4899" stroke-width="2"/>
+          <circle cx="25" cy="35" r="2" fill="#4A1D42"/><circle cx="35" cy="35" r="2" fill="#4A1D42"/>
+          <circle cx="30" cy="39" r="2" fill="#FB7185"/>
+        </svg>`;
+      }
+      return '';
+    }
+
+    /**
+     * 渲染精美甜品插画 SVG（6款）
+     */
+    function renderDessertSVG(id, size = 56) {
+      const svgs = {
+        cake: `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64">
+            <ellipse cx="32" cy="54" rx="24" ry="6" fill="#FDE68A" stroke="#D97706" stroke-width="1.6"/>
+            <path d="M14 34 L50 34 L48 51 L16 51 Z" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+            <rect x="15" y="40" width="34" height="5" fill="#FDA4AF"/>
+            <path d="M12 34 Q18 27 24 34 Q32 27 40 34 Q46 27 52 34 L50 38 L14 38 Z" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1.6"/>
+            <path d="M32 14 C25 14, 23 26, 32 30 C41 26, 39 14, 32 14 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="1.6"/>
+            <path d="M28 14 L32 11 L36 14" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`,
+        macaron: `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64">
+            <ellipse cx="26" cy="40" rx="16" ry="7" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.6"/>
+            <rect x="11" y="34" width="30" height="5" rx="2.5" fill="#FEF08A"/>
+            <ellipse cx="26" cy="32" rx="16" ry="8" fill="#FFC2DF" stroke="#DB2777" stroke-width="1.6"/>
+            <ellipse cx="42" cy="28" rx="14" ry="6.5" fill="#C4B5FD" stroke="#7C3AED" stroke-width="1.6"/>
+            <rect x="29" y="23" width="26" height="4" rx="2" fill="#FFF"/>
+            <ellipse cx="42" cy="21" rx="14" ry="7" fill="#DDD6FE" stroke="#7C3AED" stroke-width="1.6"/>
+          </svg>`,
+        cupcake: `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64">
+            <path d="M18 35 L46 35 L42 54 L22 54 Z" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.8"/>
+            <line x1="25" y1="36" x2="27" y2="53" stroke="#F472B6" stroke-width="1.5"/>
+            <line x1="39" y1="36" x2="37" y2="53" stroke="#F472B6" stroke-width="1.5"/>
+            <path d="M14 35 C12 24, 24 20, 32 14 C40 20, 52 24, 50 35 Z" fill="#E9D5FF" stroke="#9333EA" stroke-width="1.8"/>
+            <circle cx="32" cy="14" r="4.5" fill="#FB7185"/>
+            <circle cx="24" cy="28" r="2" fill="#FBBF24"/>
+            <circle cx="38" cy="26" r="2" fill="#38BDF8"/>
+            <circle cx="31" cy="31" r="2" fill="#34D399"/>
+          </svg>`,
+        pudding: `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64">
+            <ellipse cx="32" cy="53" rx="24" ry="6" fill="#FFF" stroke="#F9A8D4" stroke-width="1.8"/>
+            <path d="M16 50 L21 24 C23 19, 41 19, 43 24 L48 50 Z" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
+            <path d="M21 25 C22 19, 42 19, 43 25 C43 30, 38 28, 36 32 C34 35, 30 28, 27 32 C24 34, 20 29, 21 25 Z" fill="#B45309"/>
+            <circle cx="32" cy="18" r="4.5" fill="#F43F5E"/>
+          </svg>`,
+        sundae: `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64">
+            <path d="M20 30 L44 30 L38 50 L26 50 Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.8"/>
+            <ellipse cx="32" cy="54" rx="11" ry="3.5" fill="#BAE6FD" stroke="#38BDF8" stroke-width="1.6"/>
+            <circle cx="25" cy="25" r="9.5" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.6"/>
+            <circle cx="39" cy="25" r="9.5" fill="#FDE68A" stroke="#D97706" stroke-width="1.6"/>
+            <circle cx="32" cy="17" r="9" fill="#DDD6FE" stroke="#7C3AED" stroke-width="1.6"/>
+            <line x1="42" y1="20" x2="52" y2="9" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`,
+        milktea: `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64">
+            <line x1="36" y1="8" x2="32" y2="28" stroke="#EC4899" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M19 22 L45 22 L41 54 L23 54 Z" fill="#FDE2C8" stroke="#B45309" stroke-width="1.8"/>
+            <path d="M17 22 C17 15, 47 15, 47 22 Z" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1.8"/>
+            <circle cx="26" cy="48" r="3" fill="#4A2511"/>
+            <circle cx="33" cy="49" r="3" fill="#4A2511"/>
+            <circle cx="38" cy="46" r="3" fill="#4A2511"/>
+            <circle cx="29" cy="43" r="2.6" fill="#4A2511"/>
+          </svg>`
+      };
+      return svgs[id] || '';
+    }
+
+    /**
+     * 渲染 4 位童话小客人 SVG（支持开心表情切换）
+     */
+    function renderCustomerSVG(id, happy = false) {
+      const mouth = happy
+        ? `<path d="M41 64 Q50 74 59 64 Z" fill="#FB7185" stroke="#BE185D" stroke-width="1.6"/>`
+        : `<path d="M44 65 Q50 70 56 65" fill="none" stroke="#BE185D" stroke-width="2.2" stroke-linecap="round"/>`;
+      const eyes = happy
+        ? `<path d="M33 52 Q38 46 43 52" fill="none" stroke="#4A1D42" stroke-width="2.8" stroke-linecap="round"/>
+           <path d="M57 52 Q62 46 67 52" fill="none" stroke="#4A1D42" stroke-width="2.8" stroke-linecap="round"/>`
+        : `<circle cx="38" cy="52" r="4.5" fill="#4A1D42"/><circle cx="36.5" cy="50.5" r="1.6" fill="#fff"/>
+           <circle cx="62" cy="52" r="4.5" fill="#4A1D42"/><circle cx="60.5" cy="50.5" r="1.6" fill="#fff"/>`;
+
+      if (id === 'bunny') {
+        return `<svg width="96" height="96" viewBox="0 0 100 100">
+          <ellipse cx="34" cy="24" rx="9" ry="22" transform="rotate(-10 34 24)" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+          <ellipse cx="34" cy="24" rx="4.5" ry="13" transform="rotate(-10 34 24)" fill="#FFC2DF"/>
+          <ellipse cx="66" cy="24" rx="9" ry="22" transform="rotate(10 66 24)" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+          <ellipse cx="66" cy="24" rx="4.5" ry="13" transform="rotate(10 66 24)" fill="#FFC2DF"/>
+          <circle cx="50" cy="58" r="28" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+          ${eyes}
+          <ellipse cx="30" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
+          <ellipse cx="70" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
+          <circle cx="50" cy="58" r="2.8" fill="#FB7185"/>
+          ${mouth}
+        </svg>`;
+      }
+      if (id === 'bear') {
+        return `<svg width="96" height="96" viewBox="0 0 100 100">
+          <circle cx="26" cy="30" r="12" fill="#D99B66" stroke="#92400E" stroke-width="2.4"/>
+          <circle cx="26" cy="30" r="6" fill="#FDE68A"/>
+          <circle cx="74" cy="30" r="12" fill="#D99B66" stroke="#92400E" stroke-width="2.4"/>
+          <circle cx="74" cy="30" r="6" fill="#FDE68A"/>
+          <circle cx="50" cy="56" r="29" fill="#E5AE78" stroke="#92400E" stroke-width="2.4"/>
+          <ellipse cx="50" cy="63" rx="13" ry="10" fill="#FFF3D6"/>
+          ${eyes}
+          <ellipse cx="30" cy="60" rx="5" ry="3" fill="#FDA4AF" opacity="0.65"/>
+          <ellipse cx="70" cy="60" rx="5" ry="3" fill="#FDA4AF" opacity="0.65"/>
+          <ellipse cx="50" cy="59" rx="4" ry="3" fill="#78350F"/>
+          ${mouth}
+        </svg>`;
+      }
+      if (id === 'kitty') {
+        return `<svg width="96" height="96" viewBox="0 0 100 100">
+          <path d="M22 46 L24 18 L44 32 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M78 46 L76 18 L56 32 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="50" cy="56" r="28" fill="#FEF3C7" stroke="#D97706" stroke-width="2.4"/>
+          ${eyes}
+          <line x1="16" y1="58" x2="28" y2="59" stroke="#B45309" stroke-width="1.8"/>
+          <line x1="17" y1="64" x2="28" y2="63" stroke="#B45309" stroke-width="1.8"/>
+          <line x1="84" y1="58" x2="72" y2="59" stroke="#B45309" stroke-width="1.8"/>
+          <line x1="83" y1="64" x2="72" y2="63" stroke="#B45309" stroke-width="1.8"/>
+          <circle cx="50" cy="58" r="2.6" fill="#F43F5E"/>
+          ${mouth}
+          <path d="M50 32 L52 36 L56 37 L53 40 L54 44 L50 42 L46 44 L47 40 L44 37 L48 36 Z" fill="#F472B6"/>
+        </svg>`;
+      }
+      // 默认：白雪小公主
+      return `<svg width="96" height="96" viewBox="0 0 100 100">
+        <circle cx="50" cy="52" r="32" fill="#4C1D95"/>
+        <path d="M36 22 L42 10 L50 18 L58 10 L64 22 Z" fill="#FDE047" stroke="#D97706" stroke-width="1.8"/>
+        <circle cx="50" cy="56" r="24" fill="#FFE6D5"/>
+        <path d="M26 52 C28 30, 72 30, 74 52 C66 42, 58 40, 50 46 C42 40, 34 42, 26 52 Z" fill="#4C1D95"/>
+        ${eyes}
+        <ellipse cx="32" cy="60" rx="4.5" ry="2.8" fill="#FB7185" opacity="0.5"/>
+        <ellipse cx="68" cy="60" rx="4.5" ry="2.8" fill="#FB7185" opacity="0.5"/>
+        ${mouth}
+      </svg>`;
+    }
+
+    /**
+     * 渲染过家家玩具人民币 SVG（1元硬币 / 5元 / 10元 / 20元纸币）
+     */
+    function renderMoneySVG(val) {
+      if (val === 1) {
+        return `<svg width="46" height="46" viewBox="0 0 50 50">
+          <circle cx="25" cy="25" r="21" fill="#FDE047" stroke="#D97706" stroke-width="2.5"/>
+          <circle cx="25" cy="25" r="16" fill="#FEF9C3" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="25" y="31" text-anchor="middle" font-size="18" font-weight="900" fill="#B45309">¥1</text>
+        </svg>`;
+      }
+      const styles = {
+        5: { bg: '#E9D5FF', border: '#9333EA', text: '#6B21A8' },
+        10: { bg: '#BAE6FD', border: '#0284C7', text: '#0369A1' },
+        20: { bg: '#FED7AA', border: '#EA580C', text: '#9A3412' }
+      }[val];
+      return `<svg width="64" height="40" viewBox="0 0 70 42">
+        <rect x="2" y="2" width="66" height="38" rx="8" fill="${styles.bg}" stroke="${styles.border}" stroke-width="2.4"/>
+        <rect x="6" y="6" width="58" height="30" rx="5" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <text x="35" y="27" text-anchor="middle" font-size="17" font-weight="900" fill="${styles.text}">¥${val}</text>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       模块 5：视觉粒子特效 & 公共 UI 控制
+       ========================================================================= */
+    function initBgStars() {
+      const container = document.getElementById('bg-decor');
+      const positions = [
+        [8, 14], [24, 8], [84, 12], [92, 34], [14, 72], [88, 76], [52, 10], [68, 86], [36, 88]
+      ];
+      positions.forEach(([x, y], i) => {
+        const el = document.createElement('div');
+        el.className = 'twinkle-star';
+        el.style.left = x + '%';
+        el.style.top = y + '%';
+        el.style.animationDelay = (i * 0.45) + 's';
+        el.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z" fill="${i % 2 ? '#FCD34D' : '#F9A8D4'}"/></svg>`;
+        container.appendChild(el);
+      });
+    }
+
+    function burstParticles(x, y, symbols = ['✨', '⭐', '💖', '🌸'], count = 14) {
+      const layer = document.getElementById('fx-layer');
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'fx-particle';
+        p.textContent = symbols[i % symbols.length];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 55 + Math.random() * 95;
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        p.style.setProperty('--dy', Math.sin(angle) * dist - 30 + 'px');
+        p.style.setProperty('--rot', (Math.random() * 140 - 70) + 'deg');
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), 1150);
+      }
+    }
+
+    function celebrateCenter() {
+      burstParticles(window.innerWidth * 0.5, window.innerHeight * 0.42, ['✨', '🎉', '⭐', '💖', '👑', '🌸'], 22);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function addReward(coins, stars) {
+      state.coins += coins;
+      state.stars += stars;
+      saveState();
+      updateHUD(true);
+    }
+
+    function updateHUD(animate = false) {
+      document.getElementById('hud-coins').textContent = state.coins;
+      document.getElementById('hud-stars').textContent = state.stars;
+      document.getElementById('grade-btn-1').classList.toggle('active', state.grade === 1);
+      document.getElementById('grade-btn-2').classList.toggle('active', state.grade === 2);
+      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊 声音开' : '🔇 已静音';
+
+      if (animate) {
+        const cBadge = document.getElementById('badge-coins');
+        const sBadge = document.getElementById('badge-stars');
+        cBadge.classList.remove('stat-bump');
+        sBadge.classList.remove('stat-bump');
+        void cBadge.offsetWidth;
+        cBadge.classList.add('stat-bump');
+        sBadge.classList.add('stat-bump');
+      }
+
+      // 更新首页衣橱进度
+      const totalCollectible = ITEMS_DB.filter(i => i.color !== 'none').length;
+      const unlockedCollectible = ITEMS_DB.filter(i => i.color !== 'none' && state.unlockedItems.includes(i.id)).length;
+      document.getElementById('home-wardrobe-count').textContent = `${unlockedCollectible} / ${totalCollectible} 件`;
+      document.getElementById('home-wardrobe-bar').style.width = Math.round((unlockedCollectible / totalCollectible) * 100) + '%';
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateHUD();
+      if (state.soundEnabled) AudioEngine.click();
+    }
+
+    function setGrade(g) {
+      if (state.grade === g) return;
+      AudioEngine.click();
+      state.grade = g;
+      saveState();
+      updateHUD();
+      showToast(`已切换为：苏州小学 ${g === 1 ? '一年级' : '二年级'} 难度 ✨`);
+      // 如果正在游玩某个模式，即时刷新题目以匹配新年级
+      if (currentScreen === 'dressup') {
+        initEnglishTask(true);
+      } else if (currentScreen === 'bakery') {
+        initBakeryOrder();
+      }
+    }
+
+    let currentScreen = 'home';
+    function switchScreen(name) {
+      AudioEngine.click();
+      currentScreen = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.getElementById('btn-back-home').style.display = name === 'home' ? 'none' : 'inline-flex';
+
+      if (name === 'home') {
+        renderHomeScreen();
+      }
+    }
+
+    function renderHomeScreen() {
+      document.getElementById('home-princess-preview').innerHTML = renderPrincessSVG(state.outfit, 'home');
+      document.getElementById('portal-icon-dressup').innerHTML = `
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <path d="M18 14 L25 20 L39 20 L46 14 L50 22 L43 30 L56 54 C42 60, 22 60, 8 54 L21 30 L14 22 Z" fill="#FF7EB6" stroke="#fff" stroke-width="2.2"/>
+          <path d="M24 12 L28 4 L32 9 L36 4 L40 12 Z" fill="#FDE047" stroke="#D97706" stroke-width="1.6"/>
+          <circle cx="32" cy="40" r="3" fill="#FEF08A"/>
+        </svg>`;
+      document.getElementById('portal-icon-bakery').innerHTML = renderDessertSVG('cake', 64);
+      updateHUD();
+    }
+
+    function greetPrincess() {
+      AudioEngine.sparkle();
+      const box = document.getElementById('home-princess-preview').getBoundingClientRect();
+      burstParticles(box.left + box.width / 2, box.top + box.height * 0.4, ['💖', '✨', '🌸', '⭐'], 12);
+      const msgs = [
+        { en: 'Hello! Let us play together!', zh: 'Hello! 我们一起变美、开甜品店吧～' },
+        { en: 'You look so pretty today!', zh: 'You look so pretty! 今天也超漂亮哦～' },
+        { en: 'Welcome to my dreamhouse!', zh: 'Welcome! 欢迎来到我的星光梦幻屋！' }
+      ];
+      const pick = msgs[Math.floor(Math.random() * msgs.length)];
+      document.getElementById('home-greeting').textContent = '✨ ' + pick.zh;
+      VoiceEngine.en(pick.en);
+    }
+
+    /* =========================================================================
+       模块 6：模式一 —— 魔法美妆换装屋 (译林版 1-2 年级英语)
+       ========================================================================= */
+    let dressUpTab = 'task'; // 'task' | 'free'
+    let currentSalonCat = 'dress';
+    let currentEnTask = null;
+    let enTaskIndex = 0;
+    let enTaskSolved = false;
+    let lastSpokenWord = 'Hello Princess!';
+    let pendingUnlockItem = null;
+
+    function openDressUp(tab = 'task') {
+      switchScreen('dressup');
+      setDressUpTab(tab);
+    }
+
+    function setDressUpTab(tab) {
+      dressUpTab = tab;
+      AudioEngine.click();
+      document.getElementById('tab-dressup-task').classList.toggle('active', tab === 'task');
+      document.getElementById('tab-dressup-free').classList.toggle('active', tab === 'free');
+      document.getElementById('dressup-task-card').style.display = tab === 'task' ? 'flex' : 'none';
+      document.getElementById('dressup-free-card').style.display = tab === 'free' ? 'flex' : 'none';
+      document.getElementById('free-photo-row').style.display = tab === 'free' ? 'flex' : 'none';
+
+      renderStagePrincess();
+      renderSalonTabs();
+      renderSalonGrid();
+
+      if (tab === 'task') {
+        if (!currentEnTask) initEnglishTask(false);
+        else speakCurrentEnglishTask();
+      }
+    }
+
+    function renderStagePrincess() {
+      document.getElementById('stage-princess-container').innerHTML = renderPrincessSVG(state.outfit, 'stage');
+    }
+
+    function renderSalonTabs() {
+      const wrap = document.getElementById('salon-cat-tabs');
+      wrap.innerHTML = SALON_CATEGORIES.map(c => `
+        <button class="cat-tab-btn ${currentSalonCat === c.id ? 'active' : ''}" onclick="selectSalonCat('${c.id}')">
+          ${c.label}
+        </button>
+      `).join('');
+    }
+
+    function selectSalonCat(catId) {
+      AudioEngine.click();
+      currentSalonCat = catId;
+      renderSalonTabs();
+      renderSalonGrid();
+    }
+
+    function getOutfitSlotKey(item) {
+      return item.sub || item.cat;
+    }
+
+    function renderSalonGrid() {
+      const grid = document.getElementById('salon-items-grid');
+      const list = ITEMS_DB.filter(i => i.cat === currentSalonCat);
+
+      grid.innerHTML = list.map(item => {
+        const slot = getOutfitSlotKey(item);
+        const isSelected = state.outfit[slot] === item.id;
+        const isUnlocked = state.unlockedItems.includes(item.id);
+        return `
+          <div class="item-tile ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}"
+               onclick="handleItemClick('${item.id}', event)">
+            ${!isUnlocked ? `<span class="lock-price-tag">🔒 🪙${item.price}</span>` : ''}
+            <div class="item-svg-thumb">${renderItemIconSVG(item)}</div>
+            <div class="item-en-label">${item.en}</div>
+            <div class="item-zh-label">${item.zh}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function recordPracticedWord(en, zh) {
+      if (!state.stats.practicedWords[en]) {
+        state.stats.practicedWords[en] = { en, zh, count: 0 };
+      }
+      state.stats.practicedWords[en].count += 1;
+      saveState();
+    }
+
+    function handleItemClick(itemId, evt) {
+      const item = getItem(itemId);
+      if (!item) return;
+
+      // 若未解锁，弹出可爱的金币解锁窗口
+      if (!state.unlockedItems.includes(item.id)) {
+        AudioEngine.click();
+        openUnlockModal(item);
+        return;
+      }
+
+      const slot = getOutfitSlotKey(item);
+      state.outfit[slot] = item.id;
+      saveState();
+
+      // 播放星光音效 + 英语朗读 + 舞台特效
+      AudioEngine.sparkle();
+      lastSpokenWord = item.en;
+      document.getElementById('last-word-text').textContent = `${item.en}（${item.zh}）`;
+      VoiceEngine.en(item.en);
+      if (item.color !== 'none') recordPracticedWord(item.en, item.zh);
+
+      renderStagePrincess();
+      renderSalonGrid();
+
+      // 在公主舞台上绽放星光
+      const stageRect = document.getElementById('stage-princess-container').getBoundingClientRect();
+      burstParticles(stageRect.left + stageRect.width / 2, stageRect.top + stageRect.height * 0.45, ['✨', '💖', '⭐', '🌸'], 10);
+
+      // 如果处于任务模式，实时校验是否完成舞会邀请
+      if (dressUpTab === 'task' && !enTaskSolved && currentEnTask) {
+        checkEnglishTaskCompletion();
+      }
+    }
+
+    function replayLastWord() {
+      AudioEngine.click();
+      VoiceEngine.en(lastSpokenWord);
+    }
+
+    function initEnglishTask(resetIdx = false) {
+      const pool = state.grade === 1 ? ENGLISH_TASKS_G1 : ENGLISH_TASKS_G2;
+      if (resetIdx) enTaskIndex = 0;
+      currentEnTask = pool[enTaskIndex % pool.length];
+      enTaskSolved = false;
+
+      // 确保新任务的所需项不会一上来就全部已经穿着（给孩子留出亲手打扮的乐趣）
+      const allAlreadyMatched = currentEnTask.reqs.every(r => state.outfit[r.key] === r.val);
+      if (allAlreadyMatched) {
+        const firstReq = currentEnTask.reqs[0];
+        const fallback = ITEMS_DB.find(i => getOutfitSlotKey(i) === firstReq.key && i.id !== firstReq.val && state.unlockedItems.includes(i.id));
+        if (fallback) {
+          state.outfit[firstReq.key] = fallback.id;
+          renderStagePrincess();
+        }
+      }
+
+      document.getElementById('english-grade-badge').textContent =
+        state.grade === 1 ? '💌 一年级魔镜邀请函（译林版）' : '💌 二年级魔镜邀请函（译林版）';
+      document.getElementById('english-task-sentence').innerHTML = currentEnTask.html;
+      document.getElementById('english-zh-hint').textContent = '💡 中文小提示：' + currentEnTask.zh;
+      document.getElementById('english-zh-hint').style.display = 'none';
+      document.getElementById('btn-toggle-zh').textContent = '💡 看中文提示';
+      document.getElementById('english-complete-bar').style.display = 'none';
+
+      // 智能切到第一个目标所在的分类，降低7岁小朋友找按钮的摩擦
+      const firstTargetItem = getItem(currentEnTask.reqs[0].val);
+      if (firstTargetItem) {
+        currentSalonCat = firstTargetItem.cat;
+        renderSalonTabs();
+        renderSalonGrid();
+      }
+
+      renderEnglishChecklist();
+      setTimeout(() => speakCurrentEnglishTask(), 260);
+    }
+
+    function renderEnglishChecklist() {
+      const wrap = document.getElementById('english-checklist');
+      wrap.innerHTML = currentEnTask.reqs.map(r => {
+        const done = state.outfit[r.key] === r.val;
+        return `<span class="check-chip ${done ? 'done' : ''}">${done ? '✅' : '⭕'} ${r.en}</span>`;
+      }).join('');
+    }
+
+    function checkEnglishTaskCompletion() {
+      renderEnglishChecklist();
+      const allDone = currentEnTask.reqs.every(r => state.outfit[r.key] === r.val);
+      if (allDone) {
+        enTaskSolved = true;
+        state.stats.englishSolved += 1;
+        state.stats.englishAttempts += 1;
+        currentEnTask.reqs.forEach(r => recordPracticedWord(r.en, r.zh));
+        addReward(10, 1);
+
+        AudioEngine.fanfare();
+        celebrateCenter();
+        document.getElementById('english-complete-bar').style.display = 'flex';
+        showToast('🎉 造型完美匹配！+10 金币 +1 星星');
+        setTimeout(() => VoiceEngine.en('Wonderful! You are amazing!'), 450);
+      }
+    }
+
+    function nextEnglishTask() {
+      AudioEngine.click();
+      enTaskIndex += 1;
+      initEnglishTask(false);
+    }
+
+    function speakCurrentEnglishTask() {
+      if (!currentEnTask) return;
+      VoiceEngine.en(currentEnTask.speech);
+    }
+
+    function toggleEnglishZhHint() {
+      AudioEngine.click();
+      const el = document.getElementById('english-zh-hint');
+      const showing = el.style.display === 'block';
+      el.style.display = showing ? 'none' : 'block';
+      document.getElementById('btn-toggle-zh').textContent = showing ? '💡 看中文提示' : '🙈 隐藏提示';
+    }
+
+    function takeMagicPhoto() {
+      AudioEngine.fanfare();
+      celebrateCenter();
+      showToast('📸 咔嚓！保存了一张超闪亮的星光公主写真！');
+      VoiceEngine.en('So pretty! Cheese!');
+    }
+
+    function resetMakeup() {
+      AudioEngine.pop();
+      state.outfit.lips = 'lips_natural';
+      state.outfit.blush = 'blush_none';
+      state.outfit.eyes = 'eyes_none';
+      saveState();
+      renderStagePrincess();
+      renderSalonGrid();
+      showToast('🧼 已经卸妆清爽啦，可以重新画哦～');
+    }
+
+    // VIP 限定单品解锁弹窗
+    function openUnlockModal(item) {
+      pendingUnlockItem = item;
+      document.getElementById('unlock-preview-svg').innerHTML = renderItemIconSVG(item);
+      document.getElementById('unlock-item-name').textContent = item.zh;
+      document.getElementById('unlock-item-en').textContent = item.en;
+      const canAfford = state.coins >= item.price;
+      document.getElementById('unlock-price-desc').textContent = canAfford
+        ? `需要 ${item.price} 金币（你现在有 ${state.coins} 金币）`
+        : `需要 ${item.price} 金币（还差 ${item.price - state.coins} 金币，去甜品店赚一点吧～）`;
+      const btn = document.getElementById('btn-confirm-unlock');
+      btn.textContent = canAfford ? `🪙 花 ${item.price} 金币解锁` : '🍰 去甜品店赚金币';
+      document.getElementById('modal-unlock').classList.add('open');
+    }
+
+    function confirmUnlockItem() {
+      if (!pendingUnlockItem) return;
+      if (state.coins < pendingUnlockItem.price) {
+        closeModal('modal-unlock');
+        openBakery();
+        return;
+      }
+      state.coins -= pendingUnlockItem.price;
+      state.unlockedItems.push(pendingUnlockItem.id);
+      const slot = getOutfitSlotKey(pendingUnlockItem);
+      state.outfit[slot] = pendingUnlockItem.id;
+      saveState();
+      updateHUD(true);
+      closeModal('modal-unlock');
+
+      AudioEngine.fanfare();
+      celebrateCenter();
+      renderStagePrincess();
+      renderSalonGrid();
+      showToast(`🎁 恭喜解锁：${pendingUnlockItem.zh}！`);
+      VoiceEngine.en(pendingUnlockItem.en);
+    }
+
+    /* =========================================================================
+       模块 7：模式二 —— 公主甜品过家家 (苏教版 1-2 年级数学)
+       ========================================================================= */
+    let currentOrder = null;
+    let trayItems = [];
+    let bakeryStep = 1; // 1 = 准备下午茶, 2 = 趣味小收银
+    let cashierInputMode = 'money'; // 'money' | 'keypad'
+    let enteredMoneyChips = [];
+    let enteredKeypadStr = '';
+    let orderAlreadyTriedWrong = false;
+
+    function openBakery() {
+      switchScreen('bakery');
+      initBakeryOrder();
+    }
+
+    function getDessertPrice(d) {
+      return state.grade === 1 ? d.priceG1 : d.priceG2;
+    }
+
+    /**
+     * 按苏教版 1-2 年级课标生成趣味甜品店订单与收银数学题
+     */
+    function generateBakeryOrder() {
+      const customer = CUSTOMERS_DB[Math.floor(Math.random() * CUSTOMERS_DB.length)];
+
+      if (state.grade === 1) {
+        // 一年级：70% 20以内进位加法（凑十法），30% 20以内人民币找零（减法）
+        const isChange = Math.random() < 0.35;
+        if (!isChange) {
+          // 挑选两种价格相加 > 10 且 <= 18 的甜品，完美练习“凑十法”
+          const pairs = [
+            ['cake', 'milktea'],   // 8 + 7 = 15
+            ['sundae', 'cupcake'], // 9 + 6 = 15
+            ['cake', 'pudding'],   // 8 + 5 = 13
+            ['milktea', 'cupcake'],// 7 + 6 = 13
+            ['sundae', 'macaron'], // 9 + 4 = 13
+            ['cake', 'cupcake'],   // 8 + 6 = 14
+            ['sundae', 'pudding'], // 9 + 5 = 14
+            ['milktea', 'pudding'] // 7 + 5 = 12
+          ];
+          const [idA, idB] = pairs[Math.floor(Math.random() * pairs.length)];
+          const dA = DESSERTS_DB.find(d => d.id === idA);
+          const dB = DESSERTS_DB.find(d => d.id === idB);
+          const pA = getDessertPrice(dA);
+          const pB = getDessertPrice(dB);
+          const total = pA + pB;
+          return {
+            customer,
+            items: [{ id: dA.id, qty: 1 }, { id: dB.id, qty: 1 }],
+            orderSpeech: `你好呀！我想要 1 个${dA.name}和 1 个${dB.name}！`,
+            topicKey: 'add',
+            topicLabel: '苏教版一年级 · 20以内进位加法（凑十法）',
+            questionText: `${dA.name} ${pA} 元 + ${dB.name} ${pB} 元，一共需要多少元？`,
+            prefixText: '一共需要：',
+            answer: total,
+            hintType: 'make10',
+            hintData: { a: pA, b: pB, total }
+          };
+        } else {
+          // 20以内找零：点 2 份或 1 份，客人付 20 元或 10 元
+          const dA = DESSERTS_DB[Math.floor(Math.random() * DESSERTS_DB.length)];
+          const pA = getDessertPrice(dA);
+          const paid = pA <= 6 ? 10 : 20;
+          const change = paid - pA;
+          return {
+            customer,
+            items: [{ id: dA.id, qty: 1 }],
+            orderSpeech: `请给我 1 份${dA.name}，我带了 ${paid} 元魔法币哦！`,
+            topicKey: 'sub',
+            topicLabel: '苏教版一年级 · 欢乐购物街（人民币找零）',
+            questionText: `${dA.name} ${pA} 元，客人付了 ${paid} 元，应该找零多少元？`,
+            prefixText: '应该找零：',
+            answer: change,
+            hintType: 'change',
+            hintData: { paid, total: pA, change }
+          };
+        }
+      } else {
+        // 二年级：50% 表内乘法，50% 100以内加减法与50元/20元找零
+        const isMul = Math.random() < 0.55;
+        if (isMul) {
+          const mulPool = ['macaron', 'milktea', 'pudding', 'cupcake', 'sundae', 'cake'];
+          const pickId = mulPool[Math.floor(Math.random() * mulPool.length)];
+          const d = DESSERTS_DB.find(x => x.id === pickId);
+          const unitPrice = getDessertPrice(d);
+          const qty = [2, 3, 4][Math.floor(Math.random() * 3)];
+          const total = qty * unitPrice;
+          return {
+            customer,
+            items: [{ id: d.id, qty }],
+            orderSpeech: `下午茶派对开始啦！我要买 ${qty} 份${d.name}！`,
+            topicKey: 'mul',
+            topicLabel: '苏教版二年级 · 表内乘法',
+            questionText: `${qty} 份${d.name}，每份 ${unitPrice} 元，一共需要多少元？`,
+            prefixText: '一共需要：',
+            answer: total,
+            hintType: 'mul',
+            hintData: { qty, unitPrice, total, name: d.name }
+          };
+        } else {
+          // 买 2 份不同甜品，客人付 20 元或 50 元找零
+          const shuffled = [...DESSERTS_DB].sort(() => Math.random() - 0.5);
+          const dA = shuffled[0], dB = shuffled[1];
+          const pA = getDessertPrice(dA), pB = getDessertPrice(dB);
+          const total = pA + pB; // 9 ~ 17 元
+          const paid = Math.random() < 0.5 ? 20 : 50;
+          const change = paid - total;
+          return {
+            customer,
+            items: [{ id: dA.id, qty: 1 }, { id: dB.id, qty: 1 }],
+            orderSpeech: `我要 1 份${dA.name}和 1 份${dB.name}，给你 ${paid} 元！`,
+            topicKey: 'sub',
+            topicLabel: '苏教版二年级 · 连减与人民币找零',
+            questionText: `${dA.name}(${pA}元) + ${dB.name}(${pB}元) = ${total}元。客人付 ${paid} 元，找零多少元？`,
+            prefixText: '应该找零：',
+            answer: change,
+            hintType: 'change',
+            hintData: { paid, total, change }
+          };
+        }
+      }
+    }
+
+    function initBakeryOrder() {
+      currentOrder = generateBakeryOrder();
+      trayItems = [];
+      bakeryStep = 1;
+      enteredMoneyChips = [];
+      enteredKeypadStr = '';
+      orderAlreadyTriedWrong = false;
+
+      document.getElementById('bakery-grade-badge').textContent =
+        state.grade === 1 ? '🍰 苏教版一年级 · 甜品小掌柜' : '🍰 苏教版二年级 · 甜品小掌柜';
+      document.getElementById('customer-name').textContent = currentOrder.customer.name;
+      document.getElementById('customer-svg-wrap').innerHTML = renderCustomerSVG(currentOrder.customer.id, false);
+      document.getElementById('customer-svg-wrap').classList.remove('customer-bounce');
+      document.getElementById('customer-order-text').textContent = currentOrder.orderSpeech;
+
+      document.getElementById('bakery-step-1').className = 'step-pill active';
+      document.getElementById('bakery-step-2').className = 'step-pill';
+      document.getElementById('bakery-panel-serve').style.display = 'block';
+      document.getElementById('bakery-panel-cashier').style.display = 'none';
+      document.getElementById('magic-hint-panel').classList.remove('show');
+      document.getElementById('bakery-feedback').className = 'friendly-feedback';
+      document.getElementById('cashier-input-area').style.display = 'flex';
+      document.getElementById('bakery-success-actions').style.display = 'none';
+
+      renderOrderChips();
+      renderDessertCase();
+      renderServingTray();
+      setTimeout(() => speakCustomerOrder(), 240);
+    }
+
+    function speakCustomerOrder() {
+      if (!currentOrder) return;
+      VoiceEngine.zh(currentOrder.orderSpeech);
+    }
+
+    function renderOrderChips() {
+      const wrap = document.getElementById('customer-order-chips');
+      wrap.innerHTML = currentOrder.items.map(req => {
+        const d = DESSERTS_DB.find(x => x.id === req.id);
+        const have = trayItems.filter(id => id === req.id).length;
+        const fulfilled = have === req.qty;
+        return `
+          <span class="order-chip ${fulfilled ? 'fulfilled' : ''}">
+            ${renderDessertSVG(d.id, 24)}
+            <span>${d.name} × ${req.qty}</span>
+            <span>(${have}/${req.qty})</span>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function renderDessertCase() {
+      const grid = document.getElementById('dessert-case-grid');
+      grid.innerHTML = DESSERTS_DB.map(d => `
+        <div class="dessert-card" onclick="addDessertToTray('${d.id}')">
+          ${renderDessertSVG(d.id, 58)}
+          <div class="dessert-name">${d.name}</div>
+          <div class="dessert-price-tag">¥ ${getDessertPrice(d)} 元</div>
+        </div>
+      `).join('');
+    }
+
+    function addDessertToTray(dessertId) {
+      if (bakeryStep !== 1) return;
+      const req = currentOrder.items.find(r => r.id === dessertId);
+      const d = DESSERTS_DB.find(x => x.id === dessertId);
+      if (!req) {
+        AudioEngine.gentleBoop();
+        showToast(`呀！${currentOrder.customer.name}这次没有点${d.name}哦～`);
+        return;
+      }
+      const have = trayItems.filter(id => id === dessertId).length;
+      if (have >= req.qty) {
+        AudioEngine.gentleBoop();
+        showToast(`托盘上的${d.name}已经够啦！`);
+        return;
+      }
+
+      AudioEngine.pop();
+      trayItems.push(dessertId);
+      renderOrderChips();
+      renderServingTray();
+
+      // 检查是否全部备齐
+      const allReady = currentOrder.items.every(r => trayItems.filter(id => id === r.id).length === r.qty);
+      if (allReady) {
+        setTimeout(() => enterCashierStep(), 420);
+      }
+    }
+
+    function removeDessertFromTray(index) {
+      if (bakeryStep !== 1) return;
+      AudioEngine.click();
+      trayItems.splice(index, 1);
+      renderOrderChips();
+      renderServingTray();
+    }
+
+    function renderServingTray() {
+      const row = document.getElementById('serving-tray-items');
+      if (trayItems.length === 0) {
+        row.innerHTML = `<div class="tray-empty-hint">请从右边玻璃橱窗点击客人想要的甜品放到托盘里吧～</div>`;
+        return;
+      }
+      row.innerHTML = trayItems.map((id, idx) => {
+        const d = DESSERTS_DB.find(x => x.id === id);
+        return `
+          <div class="tray-item-slot" onclick="removeDessertFromTray(${idx})" title="点击拿回">
+            ${renderDessertSVG(id, 58)}
+            <span style="font-size:11.5px; font-weight:800; color:#9A3412;">¥${getDessertPrice(d)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enterCashierStep() {
+      bakeryStep = 2;
+      AudioEngine.sparkle();
+      document.getElementById('bakery-step-1').className = 'step-pill done';
+      document.getElementById('bakery-step-2').className = 'step-pill active';
+      document.getElementById('bakery-panel-serve').style.display = 'none';
+      document.getElementById('bakery-panel-cashier').style.display = 'flex';
+
+      document.getElementById('math-topic-tag').textContent = currentOrder.topicLabel;
+      document.getElementById('math-question-text').textContent = currentOrder.questionText;
+      document.getElementById('math-answer-prefix').textContent = currentOrder.prefixText;
+
+      renderToyMoneyButtons();
+      renderKeypadButtons();
+      renderVisualMathHint();
+      setCashierInputMode(cashierInputMode);
+      updateMathAnswerDisplay();
+
+      VoiceEngine.zh('下午茶准备好啦！现在来帮忙算算账吧！');
+    }
+
+    /**
+     * 生成可视化数学思维提示（凑十法 / 乘法点阵 / 人民币拆分找零）
+     */
+    function renderVisualMathHint() {
+      const panel = document.getElementById('magic-hint-panel');
+      const { hintType, hintData } = currentOrder;
+
+      if (hintType === 'make10') {
+        const { a, b } = hintData;
+        const needToTen = 10 - a;
+        const rem = b - needToTen;
+        let dotsA = '';
+        for (let i = 0; i < a; i++) dotsA += `<span class="dot-star dot-a">★</span>`;
+        let dotsToTen = '';
+        for (let i = 0; i < needToTen; i++) dotsToTen += `<span class="dot-star dot-b-ten">★</span>`;
+        let dotsRem = '';
+        for (let i = 0; i < rem; i++) dotsRem += `<span class="dot-star dot-b-rem">★</span>`;
+
+        panel.innerHTML = `
+          <div class="hint-title">✨ 魔法凑十法小秘诀：先把 ${a} 凑成 10！</div>
+          <div class="make-ten-visual">
+            <div class="ten-frame-box" title="正好凑成10颗星星">
+              ${dotsA}${dotsToTen}
+              <span style="font-size:12px; font-weight:900; color:#B45309; margin-left:4px;">= 10</span>
+            </div>
+            <span style="font-weight:900; color:#7E22CE;">+</span>
+            <div style="display:inline-flex; gap:4px; align-items:center;">
+              ${dotsRem}
+              <span style="font-size:12px; font-weight:900; color:#7E22CE;">(${rem})</span>
+            </div>
+          </div>
+          <div style="font-size:13.5px; font-weight:800; color:#5B2E48;">
+            把 ${b} 分成 <b>${needToTen}</b> 和 <b>${rem}</b>：先算 <b>${a} + ${needToTen} = 10</b>，再算 <b>10 + ${rem} = ?</b>
+          </div>
+        `;
+      } else if (hintType === 'mul') {
+        const { qty, unitPrice } = hintData;
+        let rowsHTML = '';
+        for (let r = 0; r < qty; r++) {
+          let dots = '';
+          for (let c = 0; c < unitPrice; c++) dots += `<span class="dot-star dot-a">★</span>`;
+          rowsHTML += `<div class="dot-array-row"><span style="font-size:12px; font-weight:800; color:#7E22CE;">第${r + 1}份:</span>${dots}</div>`;
+        }
+        const addExpr = Array(qty).fill(unitPrice).join(' + ');
+        panel.innerHTML = `
+          <div class="hint-title">✨ 魔法乘法点阵图：${qty} 个 ${unitPrice} 相加</div>
+          <div style="display:flex; flex-direction:column; gap:5px;">${rowsHTML}</div>
+          <div style="font-size:13.5px; font-weight:800; color:#5B2E48;">
+            算一算：<b>${addExpr}</b>，也就是乘法口诀 <b>${qty} × ${unitPrice} = ?</b>
+          </div>
+        `;
+      } else {
+        const { paid, total } = hintData;
+        const tipLine = paid === 50
+          ? `可以先想：50 元拆成 <b>${50 - Math.ceil(total / 10) * 10} 元</b> 和 <b>${Math.ceil(total / 10) * 10} 元</b>，或者从 ${total} 往上凑到 20 再加 30 哦！`
+          : `想一想：${total} 再加上多少正好等于 ${paid} 呢？（${paid} - ${total} = ?）`;
+        panel.innerHTML = `
+          <div class="hint-title">✨ 魔法收银找零小秘诀</div>
+          <div style="font-size:13.5px; font-weight:800; color:#5B2E48; line-height:1.5;">
+            客人付了 <b>${paid} 元</b>，甜品一共 <b>${total} 元</b>。<br/>
+            ${tipLine}
+          </div>
+        `;
+      }
+    }
+
+    function toggleMathHint() {
+      AudioEngine.sparkle();
+      document.getElementById('magic-hint-panel').classList.toggle('show');
+    }
+
+    function setCashierInputMode(mode) {
+      cashierInputMode = mode;
+      document.getElementById('mode-btn-money').classList.toggle('active', mode === 'money');
+      document.getElementById('mode-btn-keypad').classList.toggle('active', mode === 'keypad');
+      document.getElementById('input-money-box').style.display = mode === 'money' ? 'flex' : 'none';
+      document.getElementById('input-keypad-box').style.display = mode === 'keypad' ? 'block' : 'none';
+      updateMathAnswerDisplay();
+    }
+
+    function renderToyMoneyButtons() {
+      const denoms = [1, 5, 10, 20];
+      document.getElementById('toy-money-grid').innerHTML = denoms.map(v => `
+        <button class="money-btn" onclick="addToyMoney(${v})">
+          ${renderMoneySVG(v)}
+          <span class="money-label">+ ${v}元</span>
+        </button>
+      `).join('');
+      renderCashTrayChips();
+    }
+
+    function addToyMoney(val) {
+      const currentSum = enteredMoneyChips.reduce((a, b) => a + b, 0);
+      if (currentSum + val > 99) {
+        AudioEngine.gentleBoop();
+        return;
+      }
+      AudioEngine.coin();
+      enteredMoneyChips.push(val);
+      renderCashTrayChips();
+      updateMathAnswerDisplay();
+    }
+
+    function removeToyMoneyChip(idx) {
+      AudioEngine.click();
+      enteredMoneyChips.splice(idx, 1);
+      renderCashTrayChips();
+      updateMathAnswerDisplay();
+    }
+
+    function renderCashTrayChips() {
+      const wrap = document.getElementById('cash-tray-chips');
+      if (enteredMoneyChips.length === 0) {
+        wrap.innerHTML = `<span style="font-size:12.5px; color:#A87990; font-weight:700;">点击下方玩具纸币或硬币凑出金额（点已选币可退回）</span>`;
+        return;
+      }
+      wrap.innerHTML = enteredMoneyChips.map((v, i) => `
+        <span class="cash-chip" onclick="removeToyMoneyChip(${i})">¥${v} ✕</span>
+      `).join('');
+    }
+
+    function renderKeypadButtons() {
+      const keys = ['1', '2', '3', '⌫', '4', '5', '6', '清空', '7', '8', '9', '0'];
+      document.getElementById('keypad-grid').innerHTML = keys.map(k => {
+        const isAction = k === '⌫' || k === '清空';
+        return `<button class="key-btn ${isAction ? 'key-action' : ''}" onclick="pressKeypad('${k}')">${k}</button>`;
+      }).join('');
+    }
+
+    function pressKeypad(k) {
+      AudioEngine.click();
+      if (k === '⌫') {
+        enteredKeypadStr = enteredKeypadStr.slice(0, -1);
+      } else if (k === '清空') {
+        enteredKeypadStr = '';
+      } else if (enteredKeypadStr.length < 2) {
+        enteredKeypadStr = (enteredKeypadStr === '0' ? k : enteredKeypadStr + k);
+      }
+      updateMathAnswerDisplay();
+    }
+
+    function clearMathInput() {
+      AudioEngine.click();
+      enteredMoneyChips = [];
+      enteredKeypadStr = '';
+      renderCashTrayChips();
+      updateMathAnswerDisplay();
+    }
+
+    function getCurrentMathInputValue() {
+      if (cashierInputMode === 'money') {
+        return enteredMoneyChips.length ? enteredMoneyChips.reduce((a, b) => a + b, 0) : null;
+      }
+      return enteredKeypadStr !== '' ? parseInt(enteredKeypadStr, 10) : null;
+    }
+
+    function updateMathAnswerDisplay() {
+      const val = getCurrentMathInputValue();
+      document.getElementById('math-answer-value').textContent = val === null ? '?' : val;
+    }
+
+    function submitMathAnswer() {
+      const val = getCurrentMathInputValue();
+      const fb = document.getElementById('bakery-feedback');
+
+      if (val === null) {
+        AudioEngine.gentleBoop();
+        fb.className = 'friendly-feedback show gentle';
+        fb.innerHTML = '🌸 请先点一点纸币或数字，输入金额再结账哦～';
+        return;
+      }
+
+      if (val === currentOrder.answer) {
+        // 答对啦！
+        AudioEngine.coin();
+        setTimeout(() => AudioEngine.fanfare(), 160);
+        celebrateCenter();
+
+        state.stats.mathSolved += 1;
+        if (!orderAlreadyTriedWrong) state.stats.mathAttempts += 1;
+        state.stats.mathTopics[currentOrder.topicKey] = (state.stats.mathTopics[currentOrder.topicKey] || 0) + 1;
+        addReward(12, 1);
+
+        // 顾客露出超开心表情并欢呼跳跃
+        document.getElementById('customer-svg-wrap').innerHTML = renderCustomerSVG(currentOrder.customer.id, true);
+        document.getElementById('customer-svg-wrap').classList.add('customer-bounce');
+        document.getElementById('customer-order-text').textContent = '太棒啦！算得又准又快，甜品超好吃！谢谢小掌柜💖';
+
+        fb.className = 'friendly-feedback show success';
+        fb.innerHTML = `🎉 结账成功！答案正好是 <b>${currentOrder.answer} 元</b>！奖励 +12 金币 & +1 星星！`;
+        document.getElementById('cashier-input-area').style.display = 'none';
+        document.getElementById('bakery-success-actions').style.display = 'flex';
+        showToast('🛎️ 算对啦！获得 +12 金币 +1 星星');
+        VoiceEngine.zh('算对啦！你真是个聪明的小掌柜！');
+      } else {
+        // 温柔鼓励，绝不惩罚
+        if (!orderAlreadyTriedWrong) {
+          state.stats.mathAttempts += 1;
+          orderAlreadyTriedWrong = true;
+          saveState();
+        }
+        AudioEngine.gentleBoop();
+        fb.className = 'friendly-feedback show gentle';
+        const dirHint = val < currentOrder.answer ? '比正确答案稍微小了一点点哦' : '比正确答案稍微大了一点点哦';
+        fb.innerHTML = `💛 差一点点就对啦（${val} 元${dirHint}），我帮你打开了✨魔法提示，再试一次吧～`;
+        document.getElementById('magic-hint-panel').classList.add('show');
+        VoiceEngine.zh('差一点点哦，看看魔法提示再算一次吧！');
+      }
+    }
+
+    function nextBakeryOrder() {
+      AudioEngine.click();
+      initBakeryOrder();
+    }
+
+    /* =========================================================================
+       模块 8：家长学习报告弹窗 (Parent Learning Report)
+       ========================================================================= */
+    let resetConfirmPending = false;
+
+    function openReportModal() {
+      AudioEngine.click();
+      resetConfirmPending = false;
+      renderResetButton();
+
+      const s = state.stats;
+      const totalSolved = s.englishSolved + s.mathSolved;
+      const totalAttempts = s.englishAttempts + s.mathAttempts;
+      const acc = totalAttempts > 0 ? Math.min(100, Math.round((totalSolved / totalAttempts) * 100)) : 100;
+
+      document.getElementById('rep-en-count').textContent = s.englishSolved;
+      document.getElementById('rep-math-count').textContent = s.mathSolved;
+      document.getElementById('rep-accuracy').textContent = acc + '%';
+      document.getElementById('rep-wallet').textContent = `${state.coins} 🪙 / ${state.stars} ⭐`;
+
+      const words = Object.values(s.practicedWords);
+      const wordsWrap = document.getElementById('rep-words-list');
+      if (words.length === 0) {
+        wordsWrap.innerHTML = `<span style="font-size:13px; color:#9D6B84;">还没有英语练习记录，快去美妆换装屋点一点吧～</span>`;
+      } else {
+        wordsWrap.innerHTML = words.map(w => `
+          <button class="review-word-chip" onclick="VoiceEngine.en('${w.en}')">
+            🔊 ${w.en} <span style="font-weight:600; opacity:0.8;">${w.zh}</span>
+          </button>
+        `).join('');
+      }
+
+      const mt = s.mathTopics;
+      document.getElementById('rep-math-topics').innerHTML = `
+        <span class="check-chip done">➕ 20以内进位加法：${mt.add || 0} 题</span>
+        <span class="check-chip done">💴 人民币找零/减法：${mt.sub || 0} 题</span>
+        <span class="check-chip done">✖️ 表内乘法：${mt.mul || 0} 题</span>
+      `;
+
+      document.getElementById('modal-report').classList.add('open');
+    }
+
+    function askResetProgress() {
+      AudioEngine.click();
+      resetConfirmPending = true;
+      renderResetButton();
+    }
+
+    function renderResetButton() {
+      const area = document.getElementById('reset-confirm-area');
+      if (!resetConfirmPending) {
+        area.innerHTML = `<button class="icon-pill-btn" style="color:#BE123C; border-color:#FDA4AF;" onclick="askResetProgress()">🗑️ 重置演示进度</button>`;
+      } else {
+        area.innerHTML = `
+          <span style="font-size:12.5px; font-weight:800; color:#BE123C;">确定清空记录吗？</span>
+          <button class="icon-pill-btn" style="background:#FFE4E6; color:#BE123C; border-color:#FB7185;" onclick="confirmResetProgress()">确认重置</button>
+          <button class="icon-pill-btn" onclick="cancelResetProgress()">取消</button>
+        `;
+      }
+    }
+
+    function cancelResetProgress() {
+      resetConfirmPending = false;
+      renderResetButton();
+    }
+
+    function confirmResetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeModal('modal-report');
+      switchScreen('home');
+      showToast('✨ 已重置为全新演示进度！');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(evt, id) {
+      if (evt.target.id === id) closeModal(id);
+    }
+
+    /* =========================================================================
+       模块 9：应用启动初始化
+       ========================================================================= */
+    window.onload = function () {
+      initBgStars();
+      updateHUD();
+      renderHomeScreen();
+    };
+  </script>
+</body>
+</html>

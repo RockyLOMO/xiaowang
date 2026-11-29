@@ -6,9 +6,11 @@ import { DEFAULT_OUTFIT } from '../../src/core/default';
 import { isSafeSvg } from '../../src/core/sanitize';
 import { artSvg } from '../../src/renderers/registry';
 import { ICON_KEYS } from '../../src/renderers/icons';
+import { VOICES } from '../../scripts/voices.mjs';
 import { fileExistsCaseSensitive, loadContent, PUBLIC, readJson } from '../helpers';
 
 const content = loadContent();
+const VOICE_PENDING = /pending|待定|TODO/i;
 
 describe('静态内容与素材清单', () => {
   it('7 个内容文件 + 清单通过结构与引用校验', () => {
@@ -16,9 +18,8 @@ describe('静态内容与素材清单', () => {
     expect(checkManifest(content, fileExistsCaseSensitive)).toEqual([]);
   });
 
-  it('清单里 ready 的文件真实存在（含大小写），pending 的只有语音且都有 fallback', () => {
+  it('清单里 ready 的文件真实存在（含大小写）；还没入库的只可能是语音，并且都有兜底', () => {
     const pending = content.manifest.assets.filter((a) => a.status === 'pending');
-    expect(pending.length).toBeGreaterThan(0);
     for (const a of pending) {
       expect(a.type).toBe('audio');
       expect(a.fallback).toBe('speech-synthesis');
@@ -126,6 +127,60 @@ describe('静态内容与素材清单', () => {
       expect(content.item(id), id).toBeTruthy();
     }
     expect(content.item('eyes_blue')?.slot).toBe('eyeshadow');
+  });
+
+  it('英语朗读的声音包：素材清单和 scripts/voices.mjs 的配置一致（改了配置要重新生成清单）', () => {
+    const voices = content.manifest.voices ?? [];
+    expect(voices.map((v) => [v.id, v.label, v.default, v.license, v.source])).toEqual(VOICES.map((v) => [v.id, v.label, !!v.default, v.license, v.source]));
+    expect(new Set(voices.map((v) => v.id)).size, '声音包 id 重复').toBe(voices.length);
+    expect(voices.filter((v) => v.default).length, '默认声音最多一套').toBeLessThanOrEqual(1);
+    const ready = voices.filter((v) => v.status === 'ready');
+    expect(content.voices().map((v) => v.id)).toEqual(ready.map((v) => v.id));
+    expect(content.defaultVoice()).toBe(ready.find((v) => v.default)?.id ?? ready[0]?.id ?? 'system');
+    expect(content.voice('no-such-voice')).toBeUndefined();
+    expect(content.voice(ready[0].id)?.label).toBeTruthy();
+  });
+
+  it('每个会朗读的英文片段（单词、衣服饰品和家具的英文名）在每套声音里都有音频文件，条目带着来源和授权', () => {
+    const voices = content.manifest.voices ?? [];
+    expect(voices.length).toBeGreaterThanOrEqual(3);
+    const spoken = [
+      ...content.raw.skills.words.map((w) => w.en),
+      ...content.raw.items.items.map((i) => i.en),
+      ...content.raw.items.furniture.map((f) => f.en),
+    ];
+    expect(spoken.every((text) => content.clipKey(text)), '每个英文片段都应该有文件名').toBe(true);
+    const keys = new Set(spoken.map((text) => content.clipKey(text)!));
+    expect(keys.size).toBeGreaterThan(120);
+    expect([...keys].every((key) => /^[a-z0-9_-]+$/.test(key)), '文件名只能有字母数字和 - _').toBe(true);
+    for (const voice of voices) {
+      const prefix = `voice.${voice.id}.`;
+      expect(voice.status, `${voice.id} 的试听片段应已入库`).toBe('ready');
+      expect(voice.license, voice.id).not.toMatch(VOICE_PENDING);
+      expect(keys.has(content.clipKey(voice.sample)!), `${voice.id} 的试听片段 ${voice.sample} 应在片段名单里`).toBe(true);
+      // 清单里这套声音的条目和会朗读的片段一一对应，不多不少
+      const listed = content.manifest.assets.filter((a) => a.assetId.startsWith(prefix));
+      expect(new Set(listed.map((a) => a.assetId.slice(prefix.length))), voice.id).toEqual(keys);
+      for (const a of listed) {
+        expect(a, a.assetId).toMatchObject({ type: 'audio', status: 'ready', license: voice.license, source: voice.source });
+        expect(a.path, a.assetId).toBe(`assets/audio/voice/${voice.id}/${a.assetId.slice(prefix.length)}.mp3`);
+        expect(fileExistsCaseSensitive(a.path as string), a.assetId).toBe(true);
+        expect(a.fallback).toBe('speech-synthesis');
+      }
+    }
+  });
+
+  it('一段英文是不是「会朗读的片段」：单个的单词、衣服饰品和家具的英文名是，句子不是', () => {
+    expect(content.clipKey('strawberry')).toBe('strawberry');
+    expect(content.clipKey('Ice Cream')).toBe('ice-cream');
+    expect(content.clipKey("You're welcome!")).toBe('you-re-welcome');
+    expect(content.clipKey('Pink Dress')).toBe('pink-dress');
+    // 词表里的词条用单词 id 做文件名（"magic wand" 的 id 是 wand），物品和家具用英文名
+    expect(content.clipKey('magic wand')).toBe('wand');
+    expect(content.clipKey('pink bow')).toBe('pink-bow');
+    expect(content.clipKey('I want a blue dress, please!')).toBeUndefined();
+    expect(content.clipKey('on the bed')).toBeUndefined();
+    expect(content.clipKey('')).toBeUndefined();
   });
 
   it('界面里的表情在字体很旧的设备上也正常显示：默认是黑白线条的表情后面跟着「彩色」标记，也不用已知缺字形的表情', () => {

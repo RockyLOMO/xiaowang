@@ -5,6 +5,7 @@
 import type { Game } from '../game';
 import type { SkillStat } from '../core/types';
 import { mathLabel } from '../core/mathgen';
+import { SYSTEM_VOICE } from '../core/content';
 import { NICKNAME_MAX } from '../core/default';
 import { downloadText, formatBytes, formatTime, h, mount } from '../ui/dom';
 import type { Scene } from '../ui/shell';
@@ -212,6 +213,24 @@ export function parentScene(game: Game): Scene {
   // ───────────────────── 设置 ─────────────────────
   const settingsTab = (): HTMLElement => {
     const s = game.s;
+    // 单个英语单词的朗读声音：音频已经入库的声音包各一项，再加一项「设备自带」。英语句子和中文始终用设备自带的语音
+    const voices = game.content.voices();
+    const voiceRows: HTMLElement[] = voices.length
+      ? [
+          choiceRow(
+            '英语单词和物品名用哪个声音读',
+            [...voices.map((v) => ({ value: v.id, text: v.label })), { value: SYSTEM_VOICE, text: '设备自带' }],
+            s.settings.voiceEn,
+            (v) => set({ voiceEn: v }),
+          ),
+          h(
+            'div',
+            { class: 'row wrap' },
+            candyBtn('🔊 试听', 'cream', () => game.previewVoice(s.settings.voiceEn), { 'aria-label': '试听选中的英语单词声音' }),
+            h('span', { class: 'muted small' }, '点衣服、家具时读的英语都用它，离线也能用。英语句子和中文仍用设备自带的语音，离线时不保证可用。'),
+          ),
+        ]
+      : [h('p', { class: 'muted small' }, '朗读使用设备自带的语音，离线时不保证可用。')];
     return h(
       'div',
       { class: 'parent-tab' },
@@ -244,7 +263,8 @@ export function parentScene(game: Game): Scene {
         h('h3', { class: 'section-title' }, '🔊 声音与动效'),
         toggle('音效', s.settings.sound, (v) => set({ sound: v })),
         toggle('背景音乐（八音盒）', s.settings.bgm, (v) => set({ bgm: v })),
-        toggle('英语 / 中文朗读（使用设备自带语音，离线时不保证可用）', s.settings.voice, (v) => set({ voice: v })),
+        toggle('朗读', s.settings.voice, (v) => set({ voice: v })),
+        ...voiceRows,
         toggle('动画与粒子特效（设备较慢时可以关闭）', s.settings.motion, (v) => set({ motion: v })),
       ),
       h(

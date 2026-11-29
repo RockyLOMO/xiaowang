@@ -3,6 +3,7 @@
  */
 import type { Page } from '@playwright/test';
 import {
+  content,
   createCharacter,
   dismissGuide,
   expect,
@@ -15,6 +16,7 @@ import {
   parentTab,
   passGate,
   readSave,
+  reloadAndContinue,
   saveUntil,
   test,
   trackInto,
@@ -137,6 +139,77 @@ test.describe('家长中心（桌面）', () => {
     await parentTab(page, /练习报告/);
     await expect(page.locator('.report-table')).toContainText('独立完成');
     await expect(page.locator('.parent')).toContainText('还没有练习记录');
+  });
+
+  test('英语朗读的声音：三套声音和「设备自带」可以在设置里切换、试听；游戏里读的就是选中的那一套，刷新后还在', async ({ page }) => {
+    const voices = content.manifest.voices ?? [];
+    expect(voices.length).toBeGreaterThanOrEqual(3);
+    const label = (id: string) => voices.find((v) => v.id === id)!.label;
+    const chip = (id: string) => page.getByRole('button', { name: label(id), exact: true });
+    const preview = () => page.getByRole('button', { name: '试听选中的英语单词声音' }).click();
+    const dressTile = (name: string) => page.locator('.salon-side .item-tile', { hasText: name }).first();
+    /** 游戏向服务器要了哪些语音文件（声音 / 片段） */
+    const clips: string[] = [];
+    page.on('request', (request) => {
+      const match = /assets\/audio\/voice\/([a-z-]+)\/([a-z0-9_-]+)\.mp3$/.exec(request.url());
+      if (match) clips.push(`${match[1]}/${match[2]}`);
+    });
+    const waitClip = (name: string) => expect.poll(() => clips.includes(name), `应该读取语音文件 ${name}`).toBe(true);
+
+    await openApp(page);
+    await createCharacter(page, { nickname: '小莓' });
+    await dismissGuide(page);
+    const defaultId = content.defaultVoice();
+    const other = voices.find((v) => v.id !== defaultId)!;
+    expect(defaultId).not.toBe('system');
+
+    // 新角色用清单里的默认声音：点一件衣服，读的是这套声音里的音频文件
+    expect((await readSave(page))!.settings?.voiceEn).toBe(defaultId);
+    await gotoScene(page, 'salon');
+    await page.getByRole('tab', { name: /自由装扮/ }).click();
+    await dressTile('blue dress').click();
+    await expect(dressTile('blue dress')).toHaveClass(/selected/);
+    await waitClip(`${defaultId}/blue-dress`);
+
+    // 家长中心：默认声音是选中的；换另一套并试听，读的是这套的文件；选「设备自带」后试听不再读文件
+    await openParentCenter(page);
+    await parentTab(page, /设置/);
+    await expect(chip(defaultId)).toHaveAttribute('aria-pressed', 'true');
+    await chip(other.id).click();
+    await expect(chip(other.id)).toHaveAttribute('aria-pressed', 'true');
+    expect((await saveUntil(page, (save) => save.settings?.voiceEn === other.id, '朗读的声音没有保存')).settings?.voiceEn).toBe(other.id);
+    await preview();
+    await waitClip(`${other.id}/strawberry`);
+    await page.getByRole('button', { name: '设备自带', exact: true }).click();
+    await expect(page.getByRole('button', { name: '设备自带', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    expect((await saveUntil(page, (save) => save.settings?.voiceEn === 'system', '选「设备自带」没有保存')).settings?.voiceEn).toBe('system');
+    let before = clips.length;
+    await preview();
+    await page.waitForTimeout(700);
+    expect(clips.slice(before), '选「设备自带」时试听不应读取语音文件').toEqual([]);
+
+    // 回到游戏：选「设备自带」时点衣服不读语音文件
+    await page.getByRole('button', { name: '回到小镇地图' }).click();
+    await gotoScene(page, 'salon');
+    await page.getByRole('tab', { name: /自由装扮/ }).click();
+    before = clips.length;
+    await dressTile('pink dress').click();
+    await expect(dressTile('pink dress')).toHaveClass(/selected/);
+    await page.waitForTimeout(700);
+    expect(clips.slice(before), '选「设备自带」时点衣服不应读取语音文件').toEqual([]);
+
+    // 再选回另一套声音：读的是这套声音的文件，刷新后设置还在
+    await openParentCenter(page);
+    await parentTab(page, /设置/);
+    await chip(other.id).click();
+    await expect(chip(other.id)).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: '回到小镇地图' }).click();
+    await reloadAndContinue(page, '.town-canvas');
+    expect((await readSave(page))!.settings?.voiceEn).toBe(other.id);
+    await gotoScene(page, 'salon');
+    await page.getByRole('tab', { name: /自由装扮/ }).click();
+    await dressTile('yellow dress').click();
+    await waitClip(`${other.id}/yellow-dress`);
   });
 
   test('删除角色要输入昵称确认；昵称不对不删；删掉别的角色不影响正在玩的，删掉正在玩的会回到角色选择', async ({ page }) => {

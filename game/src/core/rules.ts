@@ -2,7 +2,7 @@
  * 规则核心入口：所有会改变存档的动作都从这里进入，场景不能自己改金币或发奖励。
  * applyAction 是同步纯函数——存储层在同一个事务里调用它，成功才落盘，抛错整体回滚。
  */
-import type { Content } from './content';
+import { SYSTEM_VOICE, type Content } from './content';
 import type { MathTemplateId } from './types';
 import type {
   Action,
@@ -326,7 +326,7 @@ export function createNewSave(input: NewProfileInput, content: Content, now = Da
     quests: [],
     album: [],
     learning: { characterId: id, skills: {}, levels: {}, streaks: {}, recent: [] },
-    settings: defaultSettings(id, eco.restDefaultMinutes),
+    settings: defaultSettings(id, eco.restDefaultMinutes, content.defaultVoice()),
   };
   const ctx: RuleContext = { now, journal: [] };
   const intro = content.templates.get('story_new_home');
@@ -760,6 +760,12 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
       delete patch.characterId;
       if ('parentPin' in patch) patch.parentPin = cleanText(String(patch.parentPin ?? ''), 8).replace(/\D/g, '');
       if ('restMinutes' in patch) patch.restMinutes = Math.max(0, Math.min(180, Math.trunc(Number(patch.restMinutes) || 0)));
+      // 英语朗读的声音包：只接受「设备自带」或清单里能用的声音包，别的值当作没有改这一项
+      if ('voiceEn' in patch) {
+        const id = typeof patch.voiceEn === 'string' ? patch.voiceEn : '';
+        if (id === SYSTEM_VOICE || content.voice(id)) patch.voiceEn = id;
+        else delete patch.voiceEn;
+      }
       Object.assign(save.settings, patch);
       break;
     }

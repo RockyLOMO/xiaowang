@@ -20,9 +20,17 @@
 
 ## 语音
 
-- 清单里 `voice.en-US.*` 为 `pending` 状态：计划使用有适当授权的 TTS 工具批量生成或自行录制后放入 `assets/audio/voice/en-US/`。
-- 语音文件入库前，游戏在朗读英语时退回到浏览器 / 系统自带的 `speechSynthesis`（**不保证离线可用**，不同设备效果不同），同时始终显示文字与图标，不阻塞游戏。
-- 录制或生成语音后，请在清单中把对应条目改为 `status: "ready"` 并补充真实的 `license` 与 `source`。
+英语的单词和物品名（"strawberry"、"pink dress"）有三套声音，每段一个 MP3，放在 `assets/audio/voice/<声音>/`，由 `scripts/gen-voice.mjs` 生成。
+家长可以在家长中心切换，也可以选「设备自带」。英语句子和中文朗读没有音频文件，用浏览器 / 系统自带的 `speechSynthesis`
+（**不保证离线可用**，不同设备效果不同）；无论有没有声音，界面始终显示文字与图标，不阻塞游戏。
+
+| 声音包 | 来源 | 授权 |
+| --- | --- | --- |
+| `maisie` 微软女童声（英音） | Microsoft Edge 在线语音 en-GB-MaisieNeural，经 edge-tts 生成 | **未确认**：微软没有明确说明这种语音输出能不能对外分发。自己家里用没有问题；对外公开发布前请先确认，或把默认声音换成下面两套（改 `scripts/voices.mjs` 里的 `default`，再运行 `npm run manifest`） |
+| `cori` 英音女声（Piper） | 开源工具 Piper 1.8.0 + 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成 | 可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡 MODEL_CARD），Piper 本身是 MIT 许可 |
+| `cori-bright` 英音女声·调亮（Piper） | 同 `cori`，再用 ffmpeg rubberband 把音调调高 15% | 同上 |
+
+来源和授权同时登记在素材清单里（`manifest.json` 的 `voices` 和 `voice.<声音>.<片段>` 条目）。新增或替换声音时两边一起更新，单元测试会核对。
 
 ## 字体
 

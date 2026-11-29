@@ -358,6 +358,29 @@ describe('学习记录与设置', () => {
     expect(tryApply(save, { type: 'setNickname', nickname: '新名字' }).ok).toBe(true);
     expect(save.profile.nickname).toBe('新名字');
   });
+
+  it('英语朗读的声音包：新角色用清单里的默认声音；只接受「设备自带」或能用的声音包；旧存档里没有、或不认识的，读取时换成默认', () => {
+    const save = freshSave(content);
+    const ready = content.voices();
+    expect(ready.length).toBeGreaterThanOrEqual(2);
+    expect(save.settings.voiceEn).toBe(content.defaultVoice());
+    // 不认识的值：当作没有改这一项
+    apply(save, { type: 'setSettings', patch: { voiceEn: 'no-such-voice' } }, content);
+    expect(save.settings.voiceEn).toBe(content.defaultVoice());
+    // 换成另一套能用的声音，保存后重新读取还在；也能换回设备自带
+    const other = ready.find((v) => v.id !== save.settings.voiceEn)!;
+    apply(save, { type: 'setSettings', patch: { voiceEn: other.id } }, content);
+    expect(save.settings.voiceEn).toBe(other.id);
+    expect(reload(save, content).settings.voiceEn).toBe(other.id);
+    apply(save, { type: 'setSettings', patch: { voiceEn: 'system' } }, content);
+    expect(reload(save, content).settings.voiceEn).toBe('system');
+    // 这个功能上线之前存的档没有 voiceEn；以后某套声音下线了，存档里可能留着它的 id
+    const json = JSON.parse(JSON.stringify(save));
+    delete json.settings.voiceEn;
+    expect(reload(json, content).settings.voiceEn).toBe(content.defaultVoice());
+    json.settings.voiceEn = 'retired-voice';
+    expect(reload(json, content).settings.voiceEn).toBe(content.defaultVoice());
+  });
 });
 
 describe('随机动作模糊测试', () => {

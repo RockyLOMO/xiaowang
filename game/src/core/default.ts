@@ -3,7 +3,7 @@
  * 任何进入存档的外部数据（新建角色、导入、旧档迁移）都经过这里的 normalize：
  * 不认识的物品 ID 不会写进造型，而是保留在「兼容记录」里。
  */
-import type { Content } from './content';
+import { SYSTEM_VOICE, type Content } from './content';
 import type {
   Appearance,
   Look,
@@ -85,7 +85,7 @@ export function normalizeLook(
   return { look: { appearance: normalizeAppearance(look?.appearance), outfit }, unknownIds };
 }
 
-export function defaultSettings(characterId: string, restMinutes: number): SettingsRecord {
+export function defaultSettings(characterId: string, restMinutes: number, voiceEn: string = SYSTEM_VOICE): SettingsRecord {
   return {
     characterId,
     sound: true,
@@ -96,6 +96,7 @@ export function defaultSettings(characterId: string, restMinutes: number): Setti
     curriculum: 'both',
     subjectRatio: 'even',
     parentPin: '',
+    voiceEn,
   };
 }
 
@@ -357,7 +358,7 @@ export function fillSaveDefaults(save: SaveData, content: Content): SaveData {
 
   const st = s.settings ?? ({} as SaveData['settings']);
   s.settings = {
-    ...defaultSettings(s.profile.characterId, content.raw.economy.restDefaultMinutes),
+    ...defaultSettings(s.profile.characterId, content.raw.economy.restDefaultMinutes, content.defaultVoice()),
     ...(st && typeof st === 'object' ? st : {}),
     characterId: s.profile.characterId,
   };
@@ -365,5 +366,7 @@ export function fillSaveDefaults(save: SaveData, content: Content): SaveData {
   if (!['g1', 'g2', 'both'].includes(s.settings.curriculum)) s.settings.curriculum = 'both';
   if (!['even', 'math', 'english'].includes(s.settings.subjectRatio)) s.settings.subjectRatio = 'even';
   s.settings.parentPin = typeof s.settings.parentPin === 'string' ? s.settings.parentPin.replace(/\D/g, '').slice(0, 8) : '';
+  // 英语朗读的声音包：旧存档里没有这一项，或者存的是这个版本不认识的声音包，就用默认的那一套
+  if (s.settings.voiceEn !== SYSTEM_VOICE && !content.voice(String(s.settings.voiceEn))) s.settings.voiceEn = content.defaultVoice();
   return s;
 }

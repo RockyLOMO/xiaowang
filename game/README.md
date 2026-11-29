@@ -25,8 +25,8 @@ game/
     styles/
   public/
     content/    items / recipes / npcs / quests / skills / economy / scenes 七个 JSON
-    assets/     manifest.json（素材清单）与 CREDITS.md
-  scripts/      gen-manifest.mjs（内容改动后重新生成素材清单）
+    assets/     manifest.json（素材清单）、CREDITS.md、audio/voice/（英语朗读的三套声音）
+  scripts/      gen-manifest.mjs（重新生成素材清单）；voices.mjs + gen-voice.mjs（生成英语朗读音频）
   tests/
     unit/       规则、存储、内容、题目生成的单元测试
     e2e/        真实浏览器里的端到端测试
@@ -43,6 +43,7 @@ npm run dev        # 开发服务器
 ```
 
 改了 `public/content/*.json` 之后运行 `npm run manifest` 重新生成素材清单（单元测试会检查两边是否一致）。
+改了英语单词或物品、家具的英文名之后，还要运行 `npm run voice` 重新生成朗读音频（见下面「语音」一节）。
 
 界面文案里的表情符号有一条规矩（单元测试会检查）：默认显示成黑白线条的那类表情（☀️ ⬆️ ➡️ ⚠️ 🛋️ 等）后面要跟一个「彩色」标记（U+FE0F），
 在旧一些的手机和平板上才是彩色的；最省事的写法是从现有文案里复制。也不要用很新的表情，旧设备上会显示成方框。
@@ -92,6 +93,22 @@ npm run test:old-engine -- chrome  # 换 Chrome 做对照
 - 实测通过：Windows 10 上的 Chrome 158（全部端到端测试）；同一台机器上 2021 年的 Edge 92（`npm run test:old-engine`：建号 → 摆家具 → 做甜品 → 购买 → 房间方案 → 拍照 → 刷新后继续）。
 - 还没有实测：Android 平板 / 手机的 Chrome、iPad / iPhone 的 Safari、微信内置浏览器。
 - 按用到的接口估计，需要 2021 年前后及以后的浏览器版本；设备没有语音包时只是没有朗读，玩法不受影响。
+
+## 语音
+
+英语的单词和物品名（"strawberry"、"pink dress"）用音频文件朗读，有三套声音，家长可以在**家长中心 → 设置**里切换并试听，
+也可以选「设备自带」。英语句子和中文没有音频文件，由设备自带的语音朗读。
+
+| 声音 | 来源 | 授权 |
+| --- | --- | --- |
+| 微软女童声（英音，默认） | Microsoft Edge 在线语音 en-GB-MaisieNeural | **未确认**：微软没有说明这种输出能否对外分发。自己家里用没有问题，对外公开发布前请先确认，或换用下面两套 |
+| 英音女声（Piper） | 开源工具 Piper + 声音模型 en_GB-cori-high，本机离线生成 | 可随项目分发（训练录音来自公有领域的 LibriVox） |
+| 英音女声·调亮（Piper） | 同上，再用 ffmpeg 把音调调高 15% | 同上 |
+
+- 声音的配置在 `scripts/voices.mjs`（名称、来源、授权、哪一套是默认），片段名单的规则在 `scripts/spoken-list.mjs`。
+- 重新生成：`npm run voice`（全部三套，约 20 分钟）或 `npm run voice -- cori`（只生成一套）。需要 `uv`（命令 `uvx`）和 `ffmpeg`，并能联网；
+  Piper 的声音模型第一次运行时下载约 114 MB 到 `.cache/`（已忽略，不会提交）。
+- 想把默认声音换成 Piper 的：把 `scripts/voices.mjs` 里的 `default: true` 挪到那一套上，再运行 `npm run manifest`。
 
 ## 数据与隐私
 

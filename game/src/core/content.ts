@@ -38,7 +38,27 @@ export interface ManifestEntry {
 export interface AssetManifest {
   version: string;
   assets: ManifestEntry[];
+  /** 英语朗读的声音包（见 scripts/voices.mjs） */
+  voices?: ManifestVoice[];
 }
+/** 设置里「单个英语单词用哪个声音读」选了不用声音包、改用设备自带语音时的值 */
+export const SYSTEM_VOICE = 'system';
+export interface ManifestVoice {
+  /** 声音包 id；设置里保存的就是它。对应清单里的 voice.<id>.<片段> 条目 */
+  id: string;
+  label: string;
+  lang: string;
+  /** 新角色的默认声音 */
+  default: boolean;
+  /** 家长中心里「试听」用的片段（文件名） */
+  sample: string;
+  /** ready：试听片段的音频已经入库 */
+  status: 'ready' | 'pending';
+  license: string;
+  source: string;
+}
+/** 声音包里的文件名：空格、撇号等换成 -（"ice cream" → ice-cream），和 scripts/spoken-list.mjs 保持一致（单测会核对） */
+export const voiceKeyOf = (id: string): string => id.replace(/[^a-z0-9_-]+/gi, '-');
 
 export class ContentError extends Error {
   constructor(public readonly errors: string[]) {
@@ -305,6 +325,29 @@ export class Content {
   }
   word(id: string) {
     return this.raw.skills.words.find((w) => w.id === id);
+  }
+  /** 能用的声音包：试听片段的音频已经入库的 */
+  voices(): ManifestVoice[] {
+    return (this.manifest.voices ?? []).filter((v) => v.status === 'ready');
+  }
+  voice(id: string): ManifestVoice | undefined {
+    return this.voices().find((v) => v.id === id);
+  }
+  /** 新角色默认用哪套声音：清单里标了 default 的那一套，没有就第一套；一套都没有就退回设备自带语音 */
+  defaultVoice(): string {
+    return this.voices().find((v) => v.default)?.id ?? this.voices()[0]?.id ?? SYSTEM_VOICE;
+  }
+  /**
+   * 一段英文是「会朗读的片段」时，返回它在声音包里的文件名：词表里的单词（"strawberry" → strawberry）、
+   * 衣服饰品和家具的英文名（"ice cream" → ice-cream、"pink dress" → pink-dress）。
+   * 句子等不是片段的返回 undefined，由设备自带的语音朗读。规则和 scripts/spoken-list.mjs 一致（单测会核对）。
+   */
+  clipKey(text: string): string | undefined {
+    const wanted = text.trim().toLowerCase();
+    const word = this.raw.skills.words.find((w) => w.en.trim().toLowerCase() === wanted);
+    if (word) return voiceKeyOf(word.id);
+    const named = [...this.raw.items.items, ...this.raw.items.furniture].find((entry) => entry.en.trim().toLowerCase() === wanted);
+    return named?.en ? voiceKeyOf(named.en) : undefined;
   }
   pattern(id: string) {
     return this.raw.skills.patterns.find((p) => p.id === id);

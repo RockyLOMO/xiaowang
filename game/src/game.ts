@@ -181,7 +181,7 @@ export class Game {
     if (!this.save) return;
     const st = this.save.settings;
     this.audio.configure({ sound: st.sound, bgm: st.bgm });
-    this.voice.configure({ voice: st.voice });
+    this.voice.configure({ voice: st.voice, voiceEn: st.voiceEn });
     document.documentElement.dataset.motion = st.motion ? 'on' : 'off';
     document.documentElement.dataset.sound = st.sound ? 'on' : 'off';
   }
@@ -207,8 +207,19 @@ export class Game {
     navigate(scene);
   }
 
+  /**
+   * 朗读一段英文。是「会朗读的片段」的（单个的单词，以及衣服饰品、家具的英文名，如 "strawberry"、"pink dress"）用家长选的声音包，
+   * 句子用设备自带的语音。voiceId 用来临时换一套声音（家长中心的「试听」），不传 = 设置里选的。
+   */
   speakEn(text: string, voiceId?: string): void {
-    this.voice.speak(text, 'en-US', this.content, voiceId);
+    this.voice.speak(text, 'en-US', this.content, this.content.clipKey(text), voiceId);
+  }
+
+  /** 家长中心「试听」：用指定的声音读一个示例单词（'system' = 设备自带语音） */
+  previewVoice(voiceId: string): void {
+    this.voice.stop();
+    const sample = this.content.voice(voiceId)?.sample ?? this.content.raw.skills.words[0]?.en ?? 'hello';
+    this.speakEn(sample, voiceId);
   }
 
   speakZh(text: string): void {

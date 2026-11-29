@@ -189,8 +189,10 @@ const SETTINGS = obj(
     curriculum: en('g1', 'g2', 'both'),
     subjectRatio: en('even', 'math', 'english'),
     parentPin: str(8, /^\d{0,8}$/),
+    // 英语单词的朗读声音。旧版本导出的文件里没有它；不认识的声音包在读取存档时会换成默认的那一套，所以这里只查格式
+    voiceEn: str(32, /^[A-Za-z0-9_-]{0,32}$/),
   },
-  ['migrateLegacyAsked'],
+  ['migrateLegacyAsked', 'voiceEn'],
 );
 const PROFILE_BUNDLE = obj({
   profile: PROFILE,

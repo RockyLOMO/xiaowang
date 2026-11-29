@@ -99,6 +99,7 @@ describe('导出 / 导入', () => {
       ['列表过长', await mutateJson((b) => (b.profiles[0].progress.stickers = new Array(101).fill('st_party')))],
       ['没有角色', await mutateJson((b) => (b.profiles = []))],
       ['父 PIN 含非数字', await mutateJson((b) => (b.profiles[0].settings.parentPin = 'abcd'))],
+      ['朗读声音的格式非法', await mutateJson((b) => (b.profiles[0].settings.voiceEn = '../voice'))],
     ];
     for (const [label, text] of cases) {
       const preview = await inspectImport(text, content, opts);
@@ -108,6 +109,33 @@ describe('导出 / 导入', () => {
     // 空字符串被当作「不是存档」而不是崩溃
     expect((await target.listProfiles()).map((p) => p.characterId)).toEqual(['keep']);
     expect((await target.load('keep'))!.inventory.coins).toBe(before);
+  });
+
+  it('英语朗读的声音包跟着存档走：导出再导入后不变；这个功能上线前导出的文件没有这一项，导入后用默认声音', async () => {
+    const chosen = content.voices().find((v) => v.id !== content.defaultVoice())?.id ?? 'system';
+    const repo = new MemoryRepository(content);
+    const save = freshSave(content, 'c_voice');
+    apply(save, { type: 'setSettings', patch: { voiceEn: chosen } }, content);
+    await repo.create(save);
+    const json = JSON.parse(await exportToJson(await buildExport([(await repo.load('c_voice'))!], content, false))) as ExportBundle;
+    expect(json.profiles[0].settings.voiceEn).toBe(chosen);
+
+    const importInto = async (bundle: object) => {
+      const into = new MemoryRepository(content);
+      const preview = await inspectImport(JSON.stringify(bundle), content, opts);
+      expect(preview.ok).toBe(true);
+      if (!preview.ok) return undefined;
+      await applyImport(into, preview, 'add', content);
+      return (await into.load('c_voice'))!.settings.voiceEn;
+    };
+    expect(await importInto(json)).toBe(chosen);
+    // 旧版本导出的文件没有 voiceEn；存着一套这个版本不认识的声音时，读取后换成默认的那一套
+    const old = JSON.parse(JSON.stringify(json)) as { profiles: Array<{ settings: Record<string, unknown> }> };
+    delete old.profiles[0].settings.voiceEn;
+    expect(await importInto(old)).toBe(content.defaultVoice());
+    const retired = JSON.parse(JSON.stringify(json)) as { profiles: Array<{ settings: Record<string, unknown> }> };
+    retired.profiles[0].settings.voiceEn = 'retired-voice';
+    expect(await importInto(retired)).toBe(content.defaultVoice());
   });
 
   it('角色数量达到上限时拒绝再新增', async () => {

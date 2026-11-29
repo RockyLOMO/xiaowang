@@ -1,18 +1,21 @@
 /**
- * 语音朗读。优先级：
- * 1. 清单里已就绪的本地语音文件（目前尚未入库，见 public/assets/CREDITS.md）；
- * 2. 浏览器 / 系统自带的 speechSynthesis（不保证离线可用，效果因设备而异）。
+ * 语音朗读。
+ * 1. 英语的单词和物品名（"strawberry"、"pink dress"）：家长在设置里选了声音包、并且这段音频已经入库时，播放清单里的音频文件
+ *    （三套声音见 scripts/voices.mjs；不依赖设备，离线也能用）；
+ * 2. 其余情况（英语句子、中文，或者没选声音包）用浏览器 / 系统自带的 speechSynthesis（不保证离线可用，效果因设备而异）。
  * 无论有没有声音，界面始终显示文字和图标，不阻塞游戏。
  */
-import type { Content } from '../core/content';
+import { SYSTEM_VOICE, type Content } from '../core/content';
 
 export class VoiceEngine {
   private enabled = true;
+  private voiceEn: string = SYSTEM_VOICE;
   private audio: HTMLAudioElement | null = null;
   private base = '';
 
-  configure(options: { voice: boolean }): void {
+  configure(options: { voice: boolean; voiceEn: string }): void {
     this.enabled = options.voice;
+    this.voiceEn = options.voiceEn;
     if (!options.voice) this.stop();
   }
 
@@ -20,7 +23,9 @@ export class VoiceEngine {
     this.base = base;
   }
 
-  available(): 'file' | 'system' | 'none' {
+  /** 朗读声音来自哪里：file = 至少有一套声音包可用；system = 设备自带语音；none = 都没有 */
+  available(content: Content): 'file' | 'system' | 'none' {
+    if (content.voices().length) return 'file';
     if (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') return 'system';
     return 'none';
   }
@@ -43,11 +48,14 @@ export class VoiceEngine {
   }
 
   /**
-   * 朗读一段文字。voiceId 形如 "en-US.hello"，对应清单里的 voice.en-US.hello。
+   * 朗读一段文字。
+   * clipKey：这段文字是「会朗读的片段」时，传它在声音包里的文件名（Content.clipKey），才会去播放音频文件；
+   * voiceId：用哪套声音（不传 = 家长在设置里选的那一套）；'system' 表示用设备自带语音。
    */
-  speak(text: string, lang: 'en-US' | 'zh-CN', content?: Content, voiceId?: string): void {
+  speak(text: string, lang: 'en-US' | 'zh-CN', content?: Content, clipKey?: string, voiceId?: string): void {
     if (!this.enabled || !text) return;
-    const entry = content && voiceId ? content.assets.get(`voice.${voiceId}`) : undefined;
+    const chosen = voiceId ?? this.voiceEn;
+    const entry = lang === 'en-US' && clipKey && chosen !== SYSTEM_VOICE ? content?.assets.get(`voice.${chosen}.${clipKey}`) : undefined;
     if (entry && entry.type === 'audio' && entry.status === 'ready' && entry.path) {
       try {
         this.audio?.pause();
@@ -63,6 +71,8 @@ export class VoiceEngine {
   }
 
   private systemSpeak(text: string, lang: 'en-US' | 'zh-CN'): void {
+    this.audio?.pause();
+    this.audio = null;
     if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return;
     try {
       speechSynthesis.cancel();

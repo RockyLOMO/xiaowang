@@ -545,6 +545,8 @@ export interface SettingsRecord {
   curriculum: 'g1' | 'g2' | 'both';
   subjectRatio: 'even' | 'math' | 'english';
   parentPin: string;
+  /** 单个英语单词和物品名用哪套声音朗读：素材清单里的声音包 id，或 'system'（设备自带语音） */
+  voiceEn: string;
   migrateLegacyAsked?: boolean;
 }
 

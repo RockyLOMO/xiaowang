@@ -3,5 +3,6 @@ dist/
 test-results/
 playwright-report/
 .playwright/
+.cache/
 *.log
 .DS_Store

@@ -380,7 +380,7 @@ export async function recipeNeeds(page: Page): Promise<Array<{ zh: string; have:
     lis.map((li) => {
       const b = li.querySelector('b');
       const [have, count] = (b?.textContent ?? '0/0').split('/').map(Number);
-      return { zh: (li.textContent ?? '').replace(b?.textContent ?? '', '').trim(), have, count };
+      return { zh: li.querySelector('.ingredient-name')!.textContent!.trim(), have, count };
     }),
   );
 }

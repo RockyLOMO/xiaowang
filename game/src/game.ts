@@ -63,7 +63,9 @@ export class Game {
   }
 
   notify(): void {
-    this.listeners.forEach((fn) => fn());
+    for (const fn of [...this.listeners]) {
+      if (this.listeners.has(fn)) fn();
+    }
   }
 
   /** 重新读取当前角色（多页签冲突、页面重新可见时） */

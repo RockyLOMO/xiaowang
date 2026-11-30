@@ -144,6 +144,91 @@
 
 /* ───────── 小镇地图 ───────── */
 .town-wrap { display: flex; flex-direction: column; gap: 12px; }
+.town-english-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  min-height: 64px;
+  border: 1px solid #c3a5eb;
+  border-radius: 20px;
+  text-align: left;
+  color: #44256c;
+  background: linear-gradient(115deg, #f3e6ff, #fff1f7);
+  box-shadow: 0 4px 0 #e3c9f3;
+}
+.town-english-link strong { display: block; font-size: 1.15rem; }
+.town-english-link strong + span { display: block; font-size: .9rem; }
+.town-english-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: white;
+  font-size: 1.5rem;
+}
+.town-english-action { font-weight: 800; white-space: nowrap; }
+
+.english-room { display: grid; grid-template-columns: minmax(215px, .72fr) minmax(0, 1.55fr); gap: 16px; align-items: start; }
+.english-sidebar {
+  display: grid;
+  gap: 12px;
+  border-radius: 24px;
+  padding: clamp(16px, 3vw, 30px);
+  color: #fff8ff;
+  background: radial-gradient(ellipse at top right, #7852ab, #362052 79%);
+}
+.english-sidebar h1 { font-family: Georgia, 'Songti SC', SimSun, serif; font-size: clamp(1.55rem, 4vw, 2.5rem); }
+.english-sidebar p { color: #f8e9ff; }
+.english-topics { display: grid; gap: 8px; }
+.english-topics button {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #f5e1ff69;
+  background: #ffffff19;
+  border-radius: 12px;
+  color: white;
+  text-align: left;
+  font-weight: 800;
+}
+.english-topics button[aria-pressed="true"] { color: #432a57; background: #ffe8aa; border-color: #ffe8aa; }
+.english-board { display: grid; gap: 14px; background: #fffdfa; border-color: #e6d8f4; color: #422760; }
+.english-board-top { justify-content: space-between; }
+.english-progress { font-weight: 800; }
+.english-question { padding: 16px; border-radius: 16px; background: #f3eaff; text-align: center; }
+.english-question p { font-size: clamp(1.2rem, 3vw, 1.75rem); font-weight: 800; }
+.english-question [lang="en"] { font-family: Georgia, serif; }
+.english-tools { justify-content: center; }
+.english-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.english-option {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 104px;
+  padding: 8px 4px;
+  border: 2px solid #e6d8f5;
+  border-radius: 16px;
+  background: #fcf6ff;
+  color: #422760;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.english-option:hover:not(:disabled) { border-color: #9c70c4; }
+.english-option.retry { background: #fff1e2; border-color: #e4a473; }
+.english-option.correct { background: #ddf6e9; border-color: #63ad90; }
+.english-option:is(.retry, .correct):disabled { opacity: 1; }
+.english-picture { font-size: 2rem; }
+.english-feedback { min-height: 1.6em; }
+.serve-recap { color: #5b367d; font-weight: 700; }
+
+@media (max-width: 680px) {
+  .english-room { grid-template-columns: minmax(0, 1fr); }
+  .english-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .town-english-link { grid-template-columns: auto minmax(0, 1fr); }
+  .town-english-action { display: none; }
+}
 
 .town-canvas {
   width: 100%;
@@ -297,7 +382,10 @@
 
 /* ───────── 宠物面板 ───────── */
 .pet-menu { display: flex; flex-direction: column; gap: 10px; }
-.pet-stage { display: grid; place-items: center; }
+.pet-stage { display: grid; place-items: center; background: radial-gradient(ellipse at bottom, #ddf4e6, #f7edff 75%); border-radius: 22px; }
+.pet-lesson { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; background: #f3ebff; color: #492d6c; border-radius: 16px; }
+.pet-lesson p[lang="en"] { font: bold 1.25rem Georgia, serif; margin-bottom: 6px; }
+.pet-lesson p:empty { display: none; }
 .pet-name { font-size: 17px; font-weight: 900; text-align: center; }
 .pet-line { text-align: center; font-weight: 700; color: var(--text-soft); }
 .pet-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
@@ -1083,7 +1171,8 @@
 .reward-body { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .milestone-line { font-size: 17px; font-weight: 900; color: #6b21a8; }
 .reward-line { font-size: 17px; font-weight: 900; color: #b45309; }
-.reward-line.sticker { display: flex; align-items: center; gap: 10px; color: var(--text-main); }
+.reward-line:has(> .sticker) { display: flex; align-items: center; gap: 10px; color: var(--text-main); }
+.recipe-count { display: block; color: #61416e; font-weight: 600; }
 
 /* 家长验证 */
 .gate-body { display: flex; flex-direction: column; align-items: center; gap: 12px; }

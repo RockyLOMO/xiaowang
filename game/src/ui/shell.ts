@@ -18,7 +18,7 @@ export interface Scene {
 const COIN = renderIconSVG('coin', 22);
 const GEM = renderIconSVG('sparkle', 22);
 
-export type ShellScene = SceneId | 'parent';
+export type ShellScene = SceneId | 'parent' | 'english';
 
 /** 顶部栏的图标按钮：手机上只显示图标（48px 热区），宽屏上带文字 */
 function hudButton(icon: string, label: string, text: string, onClick: () => void): HTMLButtonElement {

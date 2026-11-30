@@ -30,6 +30,8 @@ interface ServeState {
   wish: EnglishWish;
   wrong: number;
   zh: boolean;
+  read: boolean;
+  hinted: boolean;
   done: boolean;
   questId?: string;
 }
@@ -144,7 +146,7 @@ export function salonScene(game: Game): Scene {
     // 接待客人时衣橱里标「穿着中」的是客人身上的，不是我自己身上的
     const current: Record<string, string> =
       isPet() ? { petAcc: petTry ?? game.s.pet.accessory } : tab === 'serve' && serve ? subjectOutfit(game.s, serve.npc, c()) : shownLook().outfit;
-    const targets = new Set(tab === 'serve' ? (serve?.targets.map((t) => t.itemId) ?? []) : []);
+    const targets = new Set(tab === 'serve' && serve?.zh ? serve.targets.map((t) => t.itemId) : []);
     return h(
       'section',
       { class: 'glass-card wardrobe', 'aria-label': '衣橱' },
@@ -290,20 +292,33 @@ export function salonScene(game: Game): Scene {
     const sv = serve;
     const npc = c().npcs.get(sv.npc);
     if (sv.done) {
-      return h('div', { class: 'speech serve-speech done' }, h('b', null, npc?.name ?? ''), h('p', { class: 'serve-en' }, 'Thank you! I love it!'), h('p', { class: 'muted' }, '客人满意地走啦～'));
+      return h('div', { class: 'speech serve-speech done' }, h('b', null, npc?.name ?? ''),
+        h('p', { class: 'serve-en', lang: 'en' }, 'Thank you! I love it!'),
+        h('p', { class: 'muted' }, '谢谢！我很喜欢！'),
+        h('p', { class: 'serve-recap', lang: 'en' }, sv.wish.sentence),
+        candyBtn('🔊 复听原句', 'cream', () => game.speakEn(sv.wish.sentence)));
     }
     const outfit = subjectOutfit(game.s, sv.npc, c());
+    const readFirst = !game.s.settings.voice || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined';
     return h(
       'div',
       { class: 'speech serve-speech' },
       h('b', null, npc?.name ?? ''),
-      h('p', { class: 'serve-en' }, ...sv.wish.parts.map((p) => (p.key ? h('span', { class: 'kw-highlight' }, p.text) : p.text))),
+      readFirst || sv.read
+        ? h('p', { class: 'serve-en', lang: 'en' }, ...sv.wish.parts.map((p) => (p.key ? h('span', { class: 'kw-highlight' }, p.text) : p.text)))
+        : h('p', null, '听听客人想换什么。'),
       h(
         'div',
         { class: 'row wrap' },
-        candyBtn('🔊 再听一遍', 'purple', () => game.speakEn(sv.wish.sentence)),
+        readFirst ? null : candyBtn('🔊 再听一遍', 'purple', () => game.speakEn(sv.wish.sentence)),
+        readFirst || sv.read ? null : candyBtn('看英文', 'cream', () => {
+          sv.read = true;
+          sv.hinted = true;
+          draw();
+        }),
         candyBtn(sv.zh ? '🙈 收起提示' : '💡 中文提示', 'cream', () => {
           sv.zh = !sv.zh;
+          sv.hinted = true;
           draw();
         }),
       ),
@@ -315,7 +330,8 @@ export function salonScene(game: Game): Scene {
         { class: 'checklist-row' },
         ...sv.targets.map((t) => {
           const done = outfit[t.slot as Slot] === t.itemId;
-          return h('span', { class: `check-chip${done ? ' done' : ''}` }, done ? '✅ ' : '⭕️ ', t.en);
+          return h('span', { class: `check-chip${done ? ' done' : ''}` },
+            done ? '✅ ' : '⭕️ ', done || sv.zh ? t.en : '等待选择');
         }),
       ),
     );
@@ -470,7 +486,7 @@ export function salonScene(game: Game): Scene {
       if (targets.length >= (rng.chance(0.6) ? 1 : 2)) break;
       if (!targets.some((t) => t.slot === item.slot)) targets.push({ slot: item.slot, itemId: item.id, en: item.en, zh: item.zh });
     }
-    return { source: 'local', npc, targets, wish: makeEnglishWish(targets, rng, c()), wrong: 0, zh: false, done: false };
+    return { source: 'local', npc, targets, wish: makeEnglishWish(targets, rng, c()), wrong: 0, zh: false, read: false, hinted: false, done: false };
   };
 
   /** 找出当前该接待的客人：优先正在进行的心愿，其次临时来的客人 */
@@ -487,7 +503,7 @@ export function salonScene(game: Game): Scene {
       return item && item.slot !== 'petAcc' ? [{ slot: item.slot, itemId: id, en: item.en, zh: item.zh }] : [];
     });
     if (!targets.length) return prev;
-    return { source: 'quest', npc: q.npc, targets, wish: makeEnglishWish(targets, new Rng(q.questId), c()), wrong: 0, zh: false, done: false, questId: q.questId };
+    return { source: 'quest', npc: q.npc, targets, wish: makeEnglishWish(targets, new Rng(q.questId), c()), wrong: 0, zh: false, read: false, hinted: false, done: false, questId: q.questId };
   };
 
   const enterServe = async (): Promise<void> => {
@@ -514,20 +530,24 @@ export function salonScene(game: Game): Scene {
       return;
     }
     const isTarget = sv.targets.some((t) => t.itemId === item.id);
-    const current = subjectOutfit(game.s, sv.npc, c());
-    // 拿了客人没要的（包括她身上已经穿着的）都算听错一次：只用来挑提示语，不扣奖励
-    if (!isTarget) sv.wrong += 1;
-    void game.do({ type: 'setOutfit', subject: sv.npc, outfit: { ...current, [item.slot]: item.id } }).then((ok) => {
-      if (!ok) return;
-      game.speakEn(item.en);
-      if (stageEl) burst(stageEl, isTarget ? ['✨', '💖', '🌟'] : ['🍃'], isTarget ? 12 : 5);
-      if (!isTarget) {
-        // 听错：温柔提示，逐步缩小选项；不扣任何奖励
-        game.audio.gentle();
-        toast(NUDGES[Math.min(sv.wrong - 1, NUDGES.length - 1)], 'gentle');
-        if (sv.wrong >= 2) category = c().categoryOf(sv.targets[0].slot);
-        if (sv.wrong >= 3) sv.zh = true;
+    if (!isTarget) {
+      sv.wrong += 1;
+      if (sv.wrong >= 2) {
+        const outfit = subjectOutfit(game.s, sv.npc, c());
+        const next = sv.targets.find((target) => outfit[target.slot as Slot] !== target.itemId);
+        if (next) category = c().categoryOf(next.slot);
       }
+      if (sv.wrong >= 3) sv.zh = true;
+      game.audio.gentle();
+      toast(NUDGES[Math.min(sv.wrong - 1, NUDGES.length - 1)], 'gentle');
+      draw();
+      return;
+    }
+    const current = subjectOutfit(game.s, sv.npc, c());
+    void game.do({ type: 'setOutfit', subject: sv.npc, outfit: { ...current, [item.slot]: item.id } }).then((ok) => {
+      if (!ok || !root || tab !== 'serve' || serve !== sv) return;
+      game.speakEn(item.en);
+      if (stageEl) burst(stageEl, ['✨', '💖', '🌟'], 12);
       afterServe();
       draw();
     });
@@ -542,7 +562,7 @@ export function salonScene(game: Game): Scene {
     if (!finished) return;
     sv.done = true;
     if (sv.source === 'local') void game.emit({ type: 'serve', scene: 'salon' });
-    void game.do({ type: 'learning', skillIds: sv.wish.skillIds, outcome: sv.wrong ? 'hinted' : 'independent', label: '客人的愿望' });
+    void game.do({ type: 'learning', skillIds: sv.wish.skillIds, outcome: sv.wrong || sv.hinted ? 'hinted' : 'independent', label: '客人的愿望' });
     game.audio.fanfare();
     celebrate();
     game.speakEn('Thank you! I love it!');

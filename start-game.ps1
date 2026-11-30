@@ -2,27 +2,20 @@
 .SYNOPSIS
     启动《苏小莓的梦幻小镇》。
 .DESCRIPTION
-    默认是「玩」：检查依赖 → 构建 game/dist → 在本机启动游戏 → 自动打开浏览器。
+    默认是「玩」：检查依赖 → 构建 game/dist → 监听 0.0.0.0 启动游戏 → 自动打开浏览器。
     关掉这个窗口，或者按 Ctrl+C，游戏就停止。
     开发时用 -Dev：改了代码，浏览器会自动刷新。
-    用 -Lan 可以让同一个 Wi-Fi 下的手机、平板也打开。
 .EXAMPLE
     .\start-game.ps1
-    在这台电脑上玩，浏览器自动打开 http://localhost:4173/
-.EXAMPLE
-    .\start-game.ps1 -Lan
-    在这台电脑上玩，同时让手机 / 平板也能打开
+    浏览器自动打开 http://0.0.0.0:4173/
 .EXAMPLE
     .\start-game.ps1 -Dev
-    开发模式：http://localhost:5173/，改代码自动刷新
+    开发模式：http://0.0.0.0:5173/，改代码自动刷新
 #>
 #requires -Version 5.1
 param(
     # 开发模式：改了代码后浏览器自动刷新（不构建，直接用开发服务器）
     [switch]$Dev,
-
-    # 允许同一个局域网（Wi-Fi）里的手机、平板打开。第一次用时 Windows 防火墙会问是否放行，选允许
-    [switch]$Lan,
 
     # 不自动打开浏览器
     [switch]$NoOpen,
@@ -136,12 +129,11 @@ if ($Port -le 0) {
 }
 $viteArgs = @("`"$viteBin`"")
 if (-not $Dev) { $viteArgs += 'preview' }
-$viteArgs += @('--port', "$Port", '--strictPort')
-if ($Lan) { $viteArgs += '--host' }
-# 服务器开在同一个窗口里，它打印的地址直接可见；strictPort：端口被占用时直接报错，不悄悄换端口
+$viteArgs += @('--port', "$Port", '--strictPort', '--host', '0.0.0.0', '--logLevel', 'error')
+# strictPort：端口被占用时直接报错，不悄悄换端口。logLevel=error：不打印 localhost 和其他网卡地址
 $server = Start-Process -FilePath $node -ArgumentList $viteArgs -WorkingDirectory $gameDir -NoNewWindow -PassThru
 
-$url = "http://localhost:$Port/"
+$url = "http://0.0.0.0:$Port/"
 $ready = $false
 for ($attempt = 0; $attempt -lt 80; $attempt++) {
     if ($server.HasExited) { break }
@@ -167,10 +159,6 @@ if (-not $ready) {
 Write-Host ''
 Write-Host "游戏已经启动：$url" -ForegroundColor Green
 Write-Host '关掉这个窗口或按 Ctrl+C，游戏就停止。进度在每一步操作时都已保存。'
-if ($Lan) {
-    Write-Host '手机 / 平板（要和电脑在同一个 Wi-Fi 下）：打开上面「Network」那几行里的地址，挑一个和手机在同一网段的。'
-    Write-Host '注意：手机上的存档和电脑上是分开的，因为地址不同。'
-}
 if (-not $NoOpen) {
     Start-Process $url
 }

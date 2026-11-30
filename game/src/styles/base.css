@@ -745,7 +745,7 @@ h4 {
 .bust svg { width: 100%; height: 100%; }
 
 .sticker { display: inline-grid; place-items: center; flex: none; }
-.sticker svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 8px rgba(168, 85, 247, 0.25)); }
+.sticker > .sticker-svg { width: 100%; height: 100%; }
 
 .furn-art-box {
   display: inline-grid;

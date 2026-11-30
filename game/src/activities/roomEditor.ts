@@ -61,7 +61,7 @@ export class RoomEditor {
   private canvas: SVGSVGElement | null = null;
   private offs: Array<() => void> = [];
   private drawOffs: Array<() => void> = [];
-  private timers: number[] = [];
+  private petReset?: number;
   private happyUntil = 0;
   private suppressClick = false;
   /** 键盘操作时的焦点位置（某件家具的 id，或画布本身），重绘后据此恢复 */
@@ -97,13 +97,10 @@ export class RoomEditor {
   unmount(): void {
     this.offs.forEach((off) => off());
     this.drawOffs.forEach((off) => off());
-    this.timers.forEach((t) => window.clearTimeout(t));
+    window.clearTimeout(this.petReset);
     this.root.remove();
   }
 
-  private later(fn: () => void, ms: number): void {
-    this.timers.push(window.setTimeout(fn, ms));
-  }
 
   // ───────────────────── 绘制 ─────────────────────
   private draw(): void {
@@ -700,6 +697,15 @@ export class RoomEditor {
     const game = this.game;
     const content = game.content;
     let action: string | undefined;
+    const lines: Record<string, string> = {
+      feed: 'Feed me, please!', pet: 'Pat me, please!', play: 'Play ball with me!',
+      brush: 'Brush my fur, please!', wash: 'Give me a bath!', sleep: 'Time for bed!',
+    };
+    const available = content.raw.scenes.petActions.filter(a => game.s.pet.unlockedActions.includes(a.id));
+    let wish = -1;
+    let pending = false;
+    let retried = false;
+    let message = '';
     const body = h('div', { class: 'pet-menu' });
     const paint = () => {
       const cur = game.s;
@@ -737,6 +743,19 @@ export class RoomEditor {
           `${cur.pet.name} `,
           h('span', { class: 'muted' }, `· ${def.name} · 亲密度 ${cur.pet.affinity}`),
         ),
+        h('section', { class: 'pet-lesson' },
+          h('strong', null, '宠物心愿'),
+          wish < 0 ? candyBtn('听英语照顾它', 'purple', () => {
+            wish = 0;
+            retried = false;
+            message = '';
+            game.speakEn(lines[available[wish].id]);
+            paint();
+          }) : h('div', null,
+            h('p', { lang: 'en' }, lines[available[wish].id]),
+            candyBtn('再听一次', 'cream', () => game.speakEn(lines[available[wish].id])),
+            candyBtn('自由照顾', 'cream', () => { wish = -1; message = ''; paint(); })),
+          h('p', { role: 'status' }, message)),
         h('p', { class: 'pet-line' }, action ? `${def.sound} 它看起来很开心！` : '点一个动作照顾它吧。每个人物的第一次互动有星星币奖励。'),
         h(
           'div',
@@ -751,13 +770,32 @@ export class RoomEditor {
                 disabled: !unlocked,
                 title: unlocked ? a.label : LOCK_HINT[a.id] ?? '',
                 onclick: () => {
-                  void game.do({ type: 'petAction', action: a.id }).then((ok) => {
-                    if (!ok) return;
+                  if (pending) return;
+                  if (wish >= 0 && available[wish].id !== a.id) {
+                    retried = true;
+                    message = '再听听它的心愿，选一个照顾动作。';
+                    game.speakEn(lines[available[wish].id]);
+                    paint();
+                    return;
+                  }
+                  pending = true;
+                  void game.do({ type: 'petAction', action: a.id,
+                    ...(wish >= 0 ? { practice: retried ? 'hinted' as const : 'independent' as const } : {}),
+                  }).then((ok) => {
+                    pending = false;
+                    if (!ok || !body.isConnected) return;
                     this.happyUntil = Date.now() + 1600;
                     action = a.id === 'sleep' ? undefined : a.id;
+                    if (wish >= 0) {
+                      retried = false;
+                      message = '做对啦！再听听它的新心愿。';
+                      wish = (wish + 1) % available.length;
+                      game.speakEn(lines[available[wish].id]);
+                    }
                     game.audio.pop();
                     paint();
-                    if (action) this.later(() => {
+                    window.clearTimeout(this.petReset);
+                    if (action) this.petReset = window.setTimeout(() => {
                       action = undefined;
                       paint();
                     }, 1500);
@@ -811,6 +849,7 @@ export class RoomEditor {
     openModal({
       title: '我的小伙伴',
       className: 'modal-pet',
+      onClose: () => window.clearTimeout(this.petReset),
       content: body,
       actions: [{ label: '抱抱～', variant: 'pink' }],
     });

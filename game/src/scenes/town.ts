@@ -92,6 +92,13 @@ export function townScene(game: Game): Scene {
       h(
         'div',
         { class: 'town-wrap' },
+        h(
+          'button',
+          { class: 'town-english-link', type: 'button', onclick: () => game.go('english') },
+          h('span', { class: 'town-english-icon', 'aria-hidden': 'true' }, '📖'),
+          h('span', null, h('strong', null, '星光英语屋'), h('span', null, '听英语点甜品、找动物、和朋友打招呼')),
+          h('span', { class: 'town-english-action' }, '开始练习'),
+        ),
         svg,
         h(
           'nav',

@@ -24,7 +24,7 @@ export class AudioEngine {
   configure(options: { sound: boolean; bgm: boolean }): void {
     this.soundOn = options.sound;
     this.bgmOn = options.bgm;
-    if (!options.sound) this.stopBgm();
+    if (!options.sound || !options.bgm) this.stopBgm();
     else if (this.unlocked && this.bgmOn) this.startBgm();
   }
 
@@ -195,7 +195,9 @@ export class AudioEngine {
     const c = this.ctx;
     if (!c || !this.master || !this.soundOn || !this.bgmOn) return;
     const beat = 0.5;
-    while (this.nextNoteAt < c.currentTime + 0.6) {
+    const now = c.currentTime;
+    this.nextNoteAt = Math.max(this.nextNoteAt, now);
+    while (this.nextNoteAt < now + 0.6) {
       const note = AudioEngine.MELODY[this.step % AudioEngine.MELODY.length];
       const [name, beats] = note;
       if (name) this.musicBox(NOTE[name], this.nextNoteAt, beats * beat);

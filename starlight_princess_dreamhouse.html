@@ -2,8 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>星光公主梦幻屋 · 苏州1-2年级英语数学趣味启蒙</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>星光公主梦幻屋 · 英语与数学启蒙</title>
   <style>
     /* =========================================================
        1. 梦幻绘本设计系统 (Design Tokens & Pastel Fairytale Theme)
@@ -1394,11 +1395,12 @@
       font-weight: 800;
       box-shadow: 0 10px 25px rgba(168, 85, 247, 0.35);
       z-index: 250;
-      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
       pointer-events: none;
       white-space: nowrap;
     }
-    .toast-pill.show { transform: translateX(-50%) translateY(0); }
+    .toast-pill.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     /* =========================================================
        11. 响应式适配 (Tablet & Phone)
@@ -1427,6 +1429,129 @@
       .customer-row { flex-direction: column; text-align: center; }
       .speech-bubble::before { display: none; }
       .toy-money-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    /* 绘本首页和英语声场 */
+    html, body {
+      background: radial-gradient(ellipse at top, #f3e6ff, transparent 70%), #fff8f6;
+    }
+    .top-hud { border: 1px solid #e5d4f5; box-shadow: 0 8px 26px #65418c14; }
+    .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); }
+    .castle-showcase {
+      isolation: isolate;
+      padding: 24px 16px;
+      border: 2px solid #cba8f6;
+      color: #fff8ff;
+      background: radial-gradient(ellipse at 50% 64%, #7c4ca0, #352158 78%);
+    }
+    .castle-arch-glow {
+      inset: 116px 11% 0;
+      width: auto;
+      height: auto;
+      border-radius: 50% 50% 0 0 / 43% 43% 0 0;
+      border: 1px solid #e8cefa80;
+      background: radial-gradient(ellipse at 50% 70%, #edb5f069, transparent 67%);
+      box-shadow: inset 0 0 0 8px #e8cefa1a;
+    }
+    .home-title, .club-title { font-family: Georgia, 'Songti SC', SimSun, serif; }
+    .home-title { z-index: 1; font-size: clamp(1.65rem, 3.8vw, 2.6rem); text-align: center; }
+    .home-princess-wrap { border: 0; background: transparent; filter: drop-shadow(0 12px 24px #27153f8c); }
+    .home-princess-wrap svg { display: block; width: 100%; height: auto; }
+    .home-greeting-bubble { margin: 10px 0 0; }
+    .home-greeting-bubble::after { top: -8px; bottom: auto; transform: translateX(-50%) rotate(225deg); }
+    .portal-card { font-family: inherit; width: 100%; text-align: left; }
+    .portal-english { background: #e3d5fa; }
+    .portal-dressup { background: #ffe2ee; }
+    .portal-bakery { background: #fff0ca; }
+    .portal-icon-circle { width: 64px; height: 64px; font-size: 32px; }
+    .portal-english .portal-title { color: #45236f; }
+    .portal-english .portal-tag { color: #5c3692; }
+    .portal-card .portal-action { white-space: nowrap; font-weight: 800; font-size: .9rem; color: #582e73; }
+    .portal-info { min-width: 0; }
+    #screen-english { --club-ink: #352157; }
+    .club-layout { display: grid; grid-template-columns: minmax(230px, .72fr) minmax(0, 1.55fr); gap: 18px; }
+    .club-intro, .club-room { border-radius: 28px; padding: clamp(16px, 3vw, 32px); }
+    .club-intro {
+      background: radial-gradient(circle at 93% 0%, #7748a7, #382053 78%);
+      color: white;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+    .club-title { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+    .club-intro p { color: #f5e6ff; line-height: 1.55; }
+    .club-topics { display: grid; gap: 8px; }
+    .club-topics button {
+      background: #ffffff19;
+      color: white;
+      text-align: left;
+      border: 1px solid #ffffff59;
+      border-radius: 14px;
+      font: 700 1rem var(--font-cute);
+      padding: 10px 14px;
+      min-height: 48px;
+      cursor: pointer;
+    }
+    .club-topics button[aria-pressed="true"] { background: #ffe7a5; color: var(--club-ink); border-color: #ffe7a5; }
+    .club-room {
+      background: #fffdfb;
+      border: 1px solid #e2d1f0;
+      color: var(--club-ink);
+      box-shadow: 0 12px 28px #65418c1c;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+    .club-topline { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .club-progress { font-weight: 800; color: #683b95; }
+    .club-prompt { background: #f4edff; border-radius: 18px; padding: 16px; text-align: center; }
+    .club-prompt strong, .english-sentence { font-family: Georgia, var(--font-cute); font-size: clamp(1.2rem, 3vw, 1.75rem); }
+    .club-prompt p { margin-top: 6px; line-height: 1.5; }
+    .club-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .club-tools .candy-btn { min-height: 48px; }
+    .club-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .club-choice {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 6px;
+      min-height: 100px;
+      padding: 10px 5px;
+      background: #fdf7ff;
+      color: var(--club-ink);
+      border: 2px solid #e7d9f5;
+      border-radius: 18px;
+      font: 800 1rem var(--font-cute);
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .club-choice:hover:not(:disabled) { border-color: #9867cb; background: #f4e9ff; }
+    .club-choice.is-miss { border-color: #d78359; background: #fff3df; }
+    .club-choice.is-hit { border-color: #58a58e; background: #e0f9ed; }
+    .club-choice:disabled { cursor: default; }
+    .club-emoji { font-size: 2.4rem; line-height: 1.2; }
+    .club-feedback { min-height: 1.6em; font-weight: 700; line-height: 1.5; }
+    .club-room [hidden] { display: none; }
+    #screen-dressup [hidden] { display: none; }
+    .item-tile:disabled { cursor: default; opacity: .55; }
+    .item-tile { font-family: inherit; }
+    .salon-panel-card.listen-options .item-tile { min-height: 84px; }
+    :focus-visible { outline: 3px solid #7f44b0; outline-offset: 3px; }
+    @media (max-width: 760px) {
+      .home-hero, .club-layout { grid-template-columns: minmax(0, 1fr); }
+      .club-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .home-princess-wrap { width: 164px; }
+      .castle-arch-glow { inset: 70px 20% 0; }
+      .portal-card { gap: 10px; }
+      .portal-card .portal-action { display: none; }
+      .dressup-layout.listen-mode .salon-right-col { order: -1; }
+    }
+    @media (max-width: 560px) {
+      .hud-right { justify-content: center; gap: 5px; }
+      .hud-right .stat-badge, .hud-right .icon-pill-btn { padding-inline: 8px; }
+      .castle-showcase { min-height: 0; padding-block: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-shell *, .bg-decor *, .fx-particle { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
@@ -1499,40 +1624,45 @@
         <!-- 左侧：我的星光公主实时预览 -->
         <section class="glass-card castle-showcase">
           <div class="castle-arch-glow"></div>
-          <div class="home-greeting-bubble" id="home-greeting">
-            ✨ 欢迎来到星光城堡！点我听打招呼吧～
-          </div>
-          <div class="home-princess-wrap" id="home-princess-preview" onclick="greetPrincess()"></div>
-          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; z-index:2;">
-            <span style="font-size:12px; font-weight:800; color:#9D174D; background:#FFE4F0; padding:4px 12px; border-radius:999px;">
-              🌸 苏州小学 1-2 年级同步启蒙
-            </span>
+          <h1 class="home-title">星光公主梦幻屋</h1>
+          <button class="home-princess-wrap" id="home-princess-preview" onclick="greetPrincess()" aria-label="听公主用英语打招呼"></button>
+          <div class="home-greeting-bubble" id="home-greeting" aria-live="polite">
+            <span lang="en">Hello, friend!</span> 点公主听她打招呼
           </div>
         </section>
 
         <!-- 右侧：两大魔法门户入口 -->
         <section class="home-portals">
+          <button class="portal-card portal-english" onclick="openEnglishClub()">
+            <span class="portal-icon-circle" aria-hidden="true">📖</span>
+            <span class="portal-info">
+              <span class="portal-tag" lang="en">English Club</span>
+              <span class="portal-title">星光英语屋</span>
+              <span class="portal-desc">听英语点甜品、认五官、和朋友打招呼。</span>
+            </span>
+            <span class="portal-action">开始练习</span>
+          </button>
           <!-- 门户 1：魔法美妆换装屋（英语） -->
-          <div class="portal-card portal-dressup" onclick="openDressUp('task')">
-            <div class="portal-icon-circle" id="portal-icon-dressup"></div>
-            <div class="portal-info">
-              <span class="portal-tag">✨ 译林版英语 · 听读 + 美妆换装</span>
-              <div class="portal-title">魔法美妆换装屋</div>
-              <div class="portal-desc">涂口红、画眼影、搭公主裙！听懂魔镜的英文舞会邀请，边打扮边学会颜色、五官和服饰单词～</div>
-            </div>
-            <button class="candy-btn btn-pink" style="padding:10px 16px; flex-shrink:0;">进入 ➔</button>
-          </div>
+          <button class="portal-card portal-dressup" onclick="openDressUp('task')">
+            <span class="portal-icon-circle" id="portal-icon-dressup" aria-hidden="true"></span>
+            <span class="portal-info">
+              <span class="portal-tag">英语 · 听音换装</span>
+              <span class="portal-title">魔法舞会</span>
+              <span class="portal-desc">听懂邀请函，为公主挑选舞会造型。</span>
+            </span>
+            <span class="portal-action">去舞会</span>
+          </button>
 
           <!-- 门户 2：公主甜品过家家（数学） -->
-          <div class="portal-card portal-bakery" onclick="openBakery()">
-            <div class="portal-icon-circle" id="portal-icon-bakery"></div>
-            <div class="portal-info">
-              <span class="portal-tag">🍰 苏教版数学 · 凑十法 / 找零 / 乘法</span>
-              <div class="portal-title">公主甜品过家家</div>
-              <div class="portal-desc">招待可爱小客人，端上草莓蛋糕和马卡龙，用魔法玩具纸币收银找零，赚金币买限定公主裙！</div>
-            </div>
-            <button class="candy-btn btn-gold" style="padding:10px 16px; flex-shrink:0;">开店 ➔</button>
-          </div>
+          <button class="portal-card portal-bakery" onclick="openBakery()">
+            <span class="portal-icon-circle" id="portal-icon-bakery" aria-hidden="true"></span>
+            <span class="portal-info">
+              <span class="portal-tag">数学 · 凑十 / 找零 / 乘法</span>
+              <span class="portal-title">公主甜品店</span>
+              <span class="portal-desc">招待客人，用玩具纸币收银赚金币。</span>
+            </span>
+            <span class="portal-action">去开店</span>
+          </button>
 
           <!-- 梦幻衣橱收集进度条 -->
           <div class="glass-card wardrobe-bar-card">
@@ -1553,6 +1683,41 @@
       </div>
     </main>
 
+    <main class="screen" id="screen-english">
+      <div class="club-layout">
+        <section class="club-intro">
+          <div>
+            <h1 class="club-title">星光英语屋</h1>
+            <p>听一听，选一选。选对后再跟读一句。</p>
+          </div>
+          <div class="club-topics" role="group" aria-label="英语主题">
+            <button onclick="selectClubTopic('food')">🍰 甜品点餐</button>
+            <button onclick="selectClubTopic('face')">👀 五官认读</button>
+            <button onclick="selectClubTopic('pets')">🐾 动物朋友</button>
+            <button onclick="selectClubTopic('talk')">💬 礼貌对话</button>
+          </div>
+        </section>
+        <section class="club-room" aria-label="英语练习">
+          <div class="club-topline">
+            <h2 id="club-topic-title"></h2>
+            <span class="club-progress" id="club-progress"></span>
+          </div>
+          <div class="club-prompt">
+            <strong id="club-prompt" lang="en"></strong>
+            <p id="club-hint" hidden></p>
+          </div>
+          <div class="club-tools">
+            <button class="candy-btn btn-purple" id="club-listen" onclick="speakClubPrompt()">🔊 听题目</button>
+            <button class="candy-btn btn-cream" id="club-read" onclick="showClubClue(false)">看英文</button>
+            <button class="candy-btn btn-cream" id="club-translate" onclick="showClubClue(true)">中文提示</button>
+          </div>
+          <div class="club-choices" id="club-choices"></div>
+          <p class="club-feedback" id="club-feedback" role="status" aria-live="polite"></p>
+          <button class="candy-btn btn-mint" id="club-next" onclick="nextClubQuestion()" hidden>下一题</button>
+        </section>
+      </div>
+    </main>
+
     <!-- ===================================================
          界面 2：魔法美妆换装屋 (English Mode)
          =================================================== -->
@@ -1562,9 +1727,7 @@
           <button class="sub-tab-btn active" id="tab-dressup-task" onclick="setDressUpTab('task')">✨ 魔法舞会任务</button>
           <button class="sub-tab-btn" id="tab-dressup-free" onclick="setDressUpTab('free')">🎀 自由装扮沙龙 & 商店</button>
         </div>
-        <div style="font-size:13px; font-weight:800; color:var(--text-soft); background:rgba(255,255,255,0.75); padding:6px 14px; border-radius:999px; border:1.5px solid #FBCFE8;">
-          🔊 点击任意彩妆或服饰即可听英语发音
-        </div>
+        <button class="sub-tab-btn" onclick="openEnglishClub()">📖 星光英语屋</button>
       </div>
 
       <div class="dressup-layout">
@@ -1590,18 +1753,19 @@
               <span class="order-badge" id="english-grade-badge">💌 一年级魔镜邀请函</span>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="candy-btn btn-purple" style="min-height:40px; padding:6px 14px; font-size:13.5px;" onclick="speakCurrentEnglishTask()">
-                  🔊 再听一遍
+                  🔊 听邀请函
                 </button>
+                <button class="candy-btn btn-cream" style="min-height:40px; padding:6px 12px;" id="btn-toggle-en" onclick="showDressTaskText()">看英文</button>
                 <button class="candy-btn btn-cream" style="min-height:40px; padding:6px 12px; font-size:13px;" id="btn-toggle-zh" onclick="toggleEnglishZhHint()">
                   💡 看中文提示
                 </button>
               </div>
             </div>
 
-            <div class="english-sentence" id="english-task-sentence"></div>
+            <div class="english-sentence" id="english-task-sentence" lang="en" hidden></div>
             <div class="zh-hint-box" id="english-zh-hint" style="display:none;"></div>
 
-            <div class="checklist-row" id="english-checklist"></div>
+            <div class="checklist-row" id="english-checklist" role="status">听完邀请函，选出公主想要的造型。</div>
 
             <div id="english-complete-bar" style="display:none; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:6px; border-top:1.5px dashed #F9A8D4;">
               <span style="font-weight:900; color:#047857; font-size:15px;">🎉 太美啦！获得 +10 金币 & +1 星星！</span>
@@ -1756,7 +1920,7 @@
       </div>
 
       <div style="font-size:13px; font-weight:700; color:var(--text-soft); background:#FFF0F6; padding:8px 12px; border-radius:12px;">
-        对口课程：苏州小学 1-2 年级（译林版英语 + 苏教版数学）· 数据保存在本机浏览器中
+        一至二年级英语与数学启蒙 · 进度保存在当前浏览器中
       </div>
 
       <div class="report-stat-grid">
@@ -1777,6 +1941,8 @@
           <div class="report-lbl">当前金币与星星</div>
         </div>
       </div>
+
+      <p id="rep-english-summary"></p>
 
       <div>
         <div style="font-size:14px; font-weight:900; margin-bottom:8px;">🔤 已练习英语词汇（点击可复听发音）</div>
@@ -1917,21 +2083,29 @@
     })();
 
     const VoiceEngine = (() => {
-      function speak(text, lang, rate = 0.92, pitch = 1.1) {
-        if (!state.soundEnabled || !('speechSynthesis' in window)) return;
+      function available() {
+        return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function';
+      }
+      function speak(text, lang, rate = 0.92, pitch = 1.1, onUnavailable) {
+        if (!state.soundEnabled || !available()) return;
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = lang;
           u.rate = rate;
           u.pitch = pitch;
+          u.onerror = event => {
+            if (event.error !== 'canceled' && event.error !== 'interrupted') onUnavailable?.();
+          };
           window.speechSynthesis.speak(u);
         } catch (e) {
-          // 静默降级，不影响游戏交互
+          onUnavailable?.();
         }
       }
       return {
-        en(text) { speak(text, 'en-US', 0.88, 1.12); },
+        available,
+        stop() { if (available()) window.speechSynthesis.cancel(); },
+        en(text, onUnavailable) { speak(text, 'en-US', 0.88, 1.12, onUnavailable); },
         zh(text) { speak(text, 'zh-CN', 1.0, 1.15); }
       };
     })();
@@ -1950,9 +2124,9 @@
 
       // --- 彩妆 Makeup: 口红 Lips ---
       { id: 'lips_natural', cat: 'makeup', sub: 'lips', en: 'natural lips', zh: '水润淡唇', color: '#F79BB5', price: 0 },
-      { id: 'lips_red', cat: 'makeup', sub: 'lips', en: 'red lips', zh: '草莓红口红', color: '#E11D48', price: 0 },
-      { id: 'lips_pink', cat: 'makeup', sub: 'lips', en: 'pink lips', zh: '樱花粉口红', color: '#EC4899', price: 0 },
-      { id: 'lips_coral', cat: 'makeup', sub: 'lips', en: 'orange lips', zh: '蜜桃橘口红', color: '#FB7185', price: 0 },
+      { id: 'lips_red', cat: 'makeup', sub: 'lips', en: 'red lipstick', zh: '草莓红口红', color: '#E11D48', price: 0 },
+      { id: 'lips_pink', cat: 'makeup', sub: 'lips', en: 'pink lipstick', zh: '樱花粉口红', color: '#EC4899', price: 0 },
+      { id: 'lips_coral', cat: 'makeup', sub: 'lips', en: 'coral lipstick', zh: '蜜桃橘口红', color: '#FB7185', price: 0 },
 
       // --- 彩妆 Makeup: 腮红 Blush ---
       { id: 'blush_none', cat: 'makeup', sub: 'blush', en: 'clean cheeks', zh: '清爽脸颊', color: 'none', price: 0 },
@@ -1961,9 +2135,9 @@
 
       // --- 彩妆 Makeup: 眼影 Eyeshadow ---
       { id: 'eyes_none', cat: 'makeup', sub: 'eyes', en: 'clean eyes', zh: '自然眼妆', color: 'none', price: 0 },
-      { id: 'eyes_blue', cat: 'makeup', sub: 'eyes', en: 'blue eyes', zh: '星河蓝眼影', color: '#60A5FA', price: 0 },
-      { id: 'eyes_purple', cat: 'makeup', sub: 'eyes', en: 'purple eyes', zh: '梦幻紫眼影', color: '#C084FC', price: 0 },
-      { id: 'eyes_pink', cat: 'makeup', sub: 'eyes', en: 'pink eyes', zh: '桃花粉眼影', color: '#F472B6', price: 0 },
+      { id: 'eyes_blue', cat: 'makeup', sub: 'eyes', en: 'blue eyeshadow', zh: '星河蓝眼影', color: '#60A5FA', price: 0 },
+      { id: 'eyes_purple', cat: 'makeup', sub: 'eyes', en: 'purple eyeshadow', zh: '梦幻紫眼影', color: '#C084FC', price: 0 },
+      { id: 'eyes_pink', cat: 'makeup', sub: 'eyes', en: 'pink eyeshadow', zh: '桃花粉眼影', color: '#F472B6', price: 0 },
 
       // --- 头饰与翅膀 Accessories: Crown / Wings / Wand / Bag ---
       { id: 'crown_none', cat: 'accessory', sub: 'crown', en: 'no crown', zh: '不戴头饰', color: 'none', price: 0 },
@@ -1983,7 +2157,7 @@
       { id: 'bag_heart', cat: 'accessory', sub: 'bag', en: 'pink bag', zh: '爱心小拎包', color: '#FB7185', price: 0 },
 
       // --- 发型与萌宠 Hair & Pet ---
-      { id: 'hair_blonde', cat: 'hairpet', sub: 'hair', en: 'yellow hair', zh: '金色大波浪', color: '#FCD34D', shade: '#D97706', style: 'long', price: 0 },
+      { id: 'hair_blonde', cat: 'hairpet', sub: 'hair', en: 'blond hair', zh: '金色大波浪', color: '#FCD34D', shade: '#D97706', style: 'long', price: 0 },
       { id: 'hair_pink', cat: 'hairpet', sub: 'hair', en: 'pink hair', zh: '樱花粉双马尾', color: '#F9A8D4', shade: '#DB2777', style: 'twin', price: 0 },
       { id: 'hair_brown', cat: 'hairpet', sub: 'hair', en: 'brown hair', zh: '栗子公主发', color: '#B47252', shade: '#7C4329', style: 'long', price: 0 },
       { id: 'hair_lavender', cat: 'hairpet', sub: 'hair', en: 'purple hair', zh: '薰衣草卷发(限定)', color: '#C4B5FD', shade: '#7C3AED', style: 'twin', price: 18 },
@@ -2008,10 +2182,10 @@
         reqs: [{ key: 'dress', val: 'dress_pink', en: 'pink dress', zh: '粉色公主裙' }]
       },
       {
-        speech: "Put on red lips, please!",
-        html: `Put on <span class="kw-highlight">red lips</span>, please!`,
+        speech: "Put on some red lipstick, please!",
+        html: `Put on some <span class="kw-highlight">red lipstick</span>, please!`,
         zh: "请帮我涂上 草莓红口红！",
-        reqs: [{ key: 'lips', val: 'lips_red', en: 'red lips', zh: '草莓红口红' }]
+        reqs: [{ key: 'lips', val: 'lips_red', en: 'red lipstick', zh: '草莓红口红' }]
       },
       {
         speech: "Wear the gold crown!",
@@ -2063,11 +2237,11 @@
         ]
       },
       {
-        speech: "Look at my blue eyes and gold crown!",
-        html: `Look at my <span class="kw-highlight">blue eyes</span> and <span class="kw-highlight">gold crown</span>!`,
+        speech: "Please put on blue eyeshadow and a gold crown.",
+        html: `Please put on <span class="kw-highlight">blue eyeshadow</span> and a <span class="kw-highlight">gold crown</span>.`,
         zh: "请帮我画上 星河蓝眼影，再戴上 黄金小皇冠！",
         reqs: [
-          { key: 'eyes', val: 'eyes_blue', en: 'blue eyes', zh: '星河蓝眼影' },
+          { key: 'eyes', val: 'eyes_blue', en: 'blue eyeshadow', zh: '星河蓝眼影' },
           { key: 'crown', val: 'crown_gold', en: 'gold crown', zh: '黄金小皇冠' }
         ]
       },
@@ -2081,12 +2255,12 @@
         ]
       },
       {
-        speech: "Put on pink lips and purple eyes for the party!",
-        html: `Put on <span class="kw-highlight">pink lips</span> and <span class="kw-highlight">purple eyes</span> for the party!`,
+        speech: "Put on pink lipstick and purple eyeshadow for the party!",
+        html: `Put on <span class="kw-highlight">pink lipstick</span> and <span class="kw-highlight">purple eyeshadow</span> for the party!`,
         zh: "舞会开始啦！涂上 樱花粉口红 和 梦幻紫眼影！",
         reqs: [
-          { key: 'lips', val: 'lips_pink', en: 'pink lips', zh: '樱花粉口红' },
-          { key: 'eyes', val: 'eyes_purple', en: 'purple eyes', zh: '梦幻紫眼影' }
+          { key: 'lips', val: 'lips_pink', en: 'pink lipstick', zh: '樱花粉口红' },
+          { key: 'eyes', val: 'eyes_purple', en: 'purple eyeshadow', zh: '梦幻紫眼影' }
         ]
       },
       {
@@ -2127,6 +2301,51 @@
       { id: 'kitty', name: '星星小猫咪' }
     ];
 
+    const CLUB_TOPICS = {
+      food: {
+        title: '甜品点餐', instruction: '把客人想要的甜品递给她。',
+        cards: [
+          { en: 'cake', zh: '蛋糕', icon: '🍰', dessert: 'cake', sentence: 'Can I have some cake, please?', translation: '请给我一些蛋糕，好吗？' },
+          { en: 'cupcake', zh: '纸杯蛋糕', icon: '🧁', dessert: 'cupcake', sentence: 'Can I have a cupcake, please?', translation: '请给我一个纸杯蛋糕，好吗？' },
+          { en: 'ice cream', zh: '冰淇淋', icon: '🍨', dessert: 'sundae', sentence: 'I would like some ice cream, please.', translation: '我想要一些冰淇淋。' },
+          { en: 'milk', zh: '牛奶', icon: '🥛', sentence: 'I would like some milk, please.', translation: '我想要一些牛奶。' },
+          { en: 'apple', zh: '苹果', icon: '🍎', sentence: 'Can I have an apple, please?', translation: '请给我一个苹果，好吗？' },
+          { en: 'peach', zh: '桃子', icon: '🍑', sentence: 'Can I have a peach, please?', translation: '请给我一个桃子，好吗？' }
+        ]
+      },
+      face: {
+        title: '五官认读', instruction: '魔镜说的是哪个部位？',
+        cards: [
+          { en: 'eyes', zh: '眼睛', icon: '👀', sentence: 'Point to your eyes.', translation: '指一指你的眼睛。' },
+          { en: 'nose', zh: '鼻子', icon: '👃', sentence: 'Touch your nose.', translation: '摸摸你的鼻子。' },
+          { en: 'mouth', zh: '嘴巴', icon: '👄', sentence: 'Point to your mouth.', translation: '指一指你的嘴巴。' },
+          { en: 'ear', zh: '耳朵', icon: '👂', sentence: 'Touch your ear.', translation: '摸摸你的耳朵。' },
+          { en: 'hair', zh: '头发', icon: '💇', sentence: 'Touch your hair.', translation: '摸摸你的头发。' }
+        ]
+      },
+      pets: {
+        title: '动物朋友', instruction: '找出朋友说到的小动物。',
+        cards: [
+          { en: 'cat', zh: '猫', icon: '🐱', sentence: 'Can you find the cat?', translation: '你能找到小猫吗？' },
+          { en: 'dog', zh: '狗', icon: '🐶', sentence: 'Can you find the dog?', translation: '你能找到小狗吗？' },
+          { en: 'rabbit', zh: '兔子', icon: '🐰', sentence: 'Look at the rabbit!', translation: '看看那只兔子！' },
+          { en: 'duck', zh: '鸭子', icon: '🦆', sentence: 'Look at the duck!', translation: '看看那只鸭子！' },
+          { en: 'bird', zh: '鸟', icon: '🐦', sentence: 'Can you find the bird?', translation: '你能找到小鸟吗？' }
+        ]
+      },
+      talk: {
+        title: '礼貌对话', instruction: '朋友开口了，选一句合适的回答。',
+        dialogue: true,
+        cards: [
+          { en: 'Hello!', zh: '你好！', icon: '👋', sentence: 'Hello, friend!', translation: '你好，朋友！' },
+          { en: 'Good morning!', zh: '早上好！', icon: '☀️', sentence: 'Good morning, Princess!', translation: '早上好，公主！' },
+          { en: 'Thank you!', zh: '谢谢！', icon: '🎁', sentence: 'Here is a gift for you.', translation: '这是送给你的礼物。' },
+          { en: 'You’re welcome!', zh: '不客气！', icon: '💛', sentence: 'Thank you for the cake!', translation: '谢谢你的蛋糕！' },
+          { en: 'Goodbye!', zh: '再见！', icon: '🌙', sentence: 'See you tomorrow!', translation: '明天见！' }
+        ]
+      }
+    };
+
     /* =========================================================================
        模块 3：持久化状态管理 (localStorage)
        ========================================================================= */
@@ -2152,6 +2371,9 @@
       stats: {
         englishSolved: 0,
         englishAttempts: 0,
+        clubCompleted: 0,
+        clubIndependent: 0,
+        clubSupported: 0,
         mathSolved: 0,
         mathAttempts: 0,
         practicedWords: {},
@@ -2895,6 +3117,11 @@
       saveState();
       updateHUD();
       if (state.soundEnabled) AudioEngine.click();
+      else {
+        VoiceEngine.stop();
+        if (currentScreen === 'dressup' && dressUpTab === 'task') showDressTaskText();
+      }
+      if (currentScreen === 'english') renderClubPrompt();
     }
 
     function setGrade(g) {
@@ -2905,8 +3132,13 @@
       updateHUD();
       showToast(`已切换为：苏州小学 ${g === 1 ? '一年级' : '二年级'} 难度 ✨`);
       // 如果正在游玩某个模式，即时刷新题目以匹配新年级
-      if (currentScreen === 'dressup') {
-        initEnglishTask(true);
+      currentEnTask = null;
+      enTaskIndex = 0;
+      VoiceEngine.stop();
+      if (currentScreen === 'dressup' && dressUpTab === 'task') {
+        initEnglishTask();
+      } else if (currentScreen === 'english') {
+        selectClubTopic(clubTopic);
       } else if (currentScreen === 'bakery') {
         initBakeryOrder();
       }
@@ -2914,11 +3146,13 @@
 
     let currentScreen = 'home';
     function switchScreen(name) {
+      VoiceEngine.stop();
       AudioEngine.click();
       currentScreen = name;
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('screen-' + name).classList.add('active');
       document.getElementById('btn-back-home').style.display = name === 'home' ? 'none' : 'inline-flex';
+      window.scrollTo(0, 0);
 
       if (name === 'home') {
         renderHomeScreen();
@@ -2954,11 +3188,163 @@
     /* =========================================================================
        模块 6：模式一 —— 魔法美妆换装屋 (译林版 1-2 年级英语)
        ========================================================================= */
+    let clubTopic = 'food';
+    let clubRound = null;
+
+    function openEnglishClub() {
+      switchScreen('english');
+      if (!clubRound) selectClubTopic(clubTopic);
+    }
+
+    function shuffled(values) {
+      const result = [...values];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function selectClubTopic(topic) {
+      VoiceEngine.stop();
+      clubTopic = topic;
+      clubRound = { cards: shuffled(CLUB_TOPICS[topic].cards), index: 0 };
+      [...document.querySelectorAll('.club-topics button')].forEach((button, index) => {
+        button.setAttribute('aria-pressed', Object.keys(CLUB_TOPICS)[index] === topic);
+      });
+      renderClubQuestion();
+    }
+
+    function clubPromptText() {
+      const card = clubRound.cards[clubRound.index];
+      return state.grade === 1 && !CLUB_TOPICS[clubTopic].dialogue ? card.en : card.sentence;
+    }
+
+    function clubExampleText(card) {
+      return CLUB_TOPICS[clubTopic].dialogue ? card.en : card.sentence;
+    }
+
+    function renderClubPrompt() {
+      const card = clubRound.cards[clubRound.index];
+      const prompt = document.getElementById('club-prompt');
+      const textMode = !state.soundEnabled || !VoiceEngine.available();
+      const reveal = clubRound.completed || clubRound.showText || textMode;
+      prompt.textContent = reveal ? (clubRound.completed ? clubExampleText(card) : clubPromptText()) : '听完再选一选';
+      prompt.lang = reveal ? 'en' : 'zh-CN';
+      const hint = document.getElementById('club-hint');
+      hint.hidden = !clubRound.showChinese && !clubRound.completed;
+      if (clubRound.completed) {
+        const meaning = CLUB_TOPICS[clubTopic].dialogue ? card.zh : card.translation;
+        hint.textContent = textMode ? meaning : `${meaning} 可以复听示范，再跟读一遍。`;
+      } else {
+        hint.textContent = clubPromptText() === card.en ? card.zh : card.translation;
+      }
+      document.getElementById('club-read').hidden = reveal;
+      document.getElementById('club-translate').hidden = !hint.hidden;
+      document.getElementById('club-listen').textContent = clubRound.completed ? '🔊 听示范' : '🔊 听题目';
+      document.getElementById('club-listen').hidden = textMode;
+    }
+
+    function renderClubQuestion() {
+      const topic = CLUB_TOPICS[clubTopic];
+      const card = clubRound.cards[clubRound.index];
+      Object.assign(clubRound, { completed: false, showText: false, showChinese: false, hadMiss: false, listened: false });
+      document.getElementById('club-topic-title').textContent = topic.title;
+      document.getElementById('club-progress').textContent = `${clubRound.index + 1} / ${clubRound.cards.length}`;
+      document.getElementById('club-feedback').textContent = topic.instruction;
+      document.getElementById('club-next').hidden = true;
+      renderClubPrompt();
+
+      const greetings = ['Hello!', 'Good morning!'];
+      const distractors = shuffled(topic.cards.filter(choice =>
+        choice !== card && !(topic.dialogue && greetings.includes(card.en) && greetings.includes(choice.en))
+      ));
+      const choices = shuffled([card, ...distractors.slice(0, 2)]);
+      const grid = document.getElementById('club-choices');
+      grid.replaceChildren(...choices.map(choice => {
+        const button = document.createElement('button');
+        button.className = 'club-choice';
+        button.setAttribute('aria-label', topic.dialogue ? choice.en : choice.zh);
+        const art = choice.dessert ? renderDessertSVG(choice.dessert, 64) : `<span class="club-emoji">${choice.icon}</span>`;
+        button.innerHTML = `<span aria-hidden="true">${art}</span>${topic.dialogue ? `<span lang="en">${choice.en}</span>` : ''}`;
+        button.onclick = () => answerClubQuestion(choice, button);
+        return button;
+      }));
+    }
+
+    function speakClubPrompt() {
+      if (!state.soundEnabled || !VoiceEngine.available()) {
+        renderClubPrompt();
+        return;
+      }
+      const card = clubRound.cards[clubRound.index];
+      clubRound.listened = true;
+      VoiceEngine.en(clubRound.completed ? clubExampleText(card) : clubPromptText(), () => {
+        if (currentScreen === 'english' && clubRound.cards[clubRound.index] === card) showClubClue(false);
+      });
+    }
+
+    function showClubClue(chinese) {
+      if (chinese) clubRound.showChinese = true;
+      else clubRound.showText = true;
+      renderClubPrompt();
+    }
+
+    function answerClubQuestion(choice, button) {
+      if (clubRound.completed || button.disabled) return;
+      const feedback = document.getElementById('club-feedback');
+      if (!clubRound.listened && !clubRound.showText && !clubRound.showChinese && state.soundEnabled && VoiceEngine.available()) {
+        feedback.textContent = '先点「听题目」，也可以点「看英文」。';
+        return;
+      }
+      if (choice !== clubRound.cards[clubRound.index]) {
+        clubRound.hadMiss = true;
+        button.classList.add('is-miss');
+        button.disabled = true;
+        feedback.textContent = '再试一次吧。可以重听，或看看提示。';
+        return;
+      }
+
+      clubRound.completed = true;
+      state.stats.clubCompleted += 1;
+      if (clubRound.showChinese || clubRound.showText || clubRound.hadMiss) state.stats.clubSupported += 1;
+      else state.stats.clubIndependent += 1;
+      recordPracticedWord(choice.en, choice.zh);
+      button.classList.add('is-hit');
+      const last = clubRound.index === clubRound.cards.length - 1;
+      if (last) {
+        addReward(6, 1);
+        AudioEngine.fanfare();
+      } else {
+        AudioEngine.sparkle();
+      }
+      renderClubPrompt();
+      feedback.textContent = last ? '这一组完成啦！获得 6 金币和 1 颗星。' : '选对啦！跟着示范读一句。';
+      const next = document.getElementById('club-next');
+      next.textContent = last ? '再练一组' : '下一题';
+      next.hidden = false;
+      document.querySelectorAll('#club-choices button').forEach(option => { option.disabled = true; });
+      speakClubPrompt();
+      next.focus();
+    }
+
+    function nextClubQuestion() {
+      if (!clubRound.completed) return;
+      VoiceEngine.stop();
+      clubRound.index += 1;
+      if (clubRound.index === clubRound.cards.length) selectClubTopic(clubTopic);
+      else renderClubQuestion();
+      const listen = document.getElementById('club-listen');
+      (listen.hidden ? document.querySelector('#club-choices button') : listen).focus();
+    }
+
     let dressUpTab = 'task'; // 'task' | 'free'
     let currentSalonCat = 'dress';
     let currentEnTask = null;
     let enTaskIndex = 0;
     let enTaskSolved = false;
+    let enTaskStep = 0;
+    let enTaskReady = false;
     let lastSpokenWord = 'Hello Princess!';
     let pendingUnlockItem = null;
 
@@ -2969,6 +3355,8 @@
 
     function setDressUpTab(tab) {
       dressUpTab = tab;
+      document.querySelector('.dressup-layout').classList.toggle('listen-mode', tab === 'task');
+      VoiceEngine.stop();
       AudioEngine.click();
       document.getElementById('tab-dressup-task').classList.toggle('active', tab === 'task');
       document.getElementById('tab-dressup-free').classList.toggle('active', tab === 'free');
@@ -2981,8 +3369,8 @@
       renderSalonGrid();
 
       if (tab === 'task') {
-        if (!currentEnTask) initEnglishTask(false);
-        else speakCurrentEnglishTask();
+        if (!currentEnTask) initEnglishTask();
+        else renderEnglishChecklist();
       }
     }
 
@@ -2992,6 +3380,8 @@
 
     function renderSalonTabs() {
       const wrap = document.getElementById('salon-cat-tabs');
+      wrap.hidden = dressUpTab === 'task';
+      if (wrap.hidden) return;
       wrap.innerHTML = SALON_CATEGORIES.map(c => `
         <button class="cat-tab-btn ${currentSalonCat === c.id ? 'active' : ''}" onclick="selectSalonCat('${c.id}')">
           ${c.label}
@@ -3012,20 +3402,26 @@
 
     function renderSalonGrid() {
       const grid = document.getElementById('salon-items-grid');
-      const list = ITEMS_DB.filter(i => i.cat === currentSalonCat);
+      const panel = grid.closest('.salon-panel-card');
+      const taskMode = dressUpTab === 'task';
+      panel.classList.toggle('listen-options', taskMode);
+      panel.hidden = taskMode && (!currentEnTask || enTaskSolved);
+      if (panel.hidden) return;
+      const list = taskMode
+        ? ITEMS_DB.filter(i => getOutfitSlotKey(i) === currentEnTask.reqs[enTaskStep].key && state.unlockedItems.includes(i.id))
+        : ITEMS_DB.filter(i => i.cat === currentSalonCat);
 
       grid.innerHTML = list.map(item => {
         const slot = getOutfitSlotKey(item);
-        const isSelected = state.outfit[slot] === item.id;
+        const isSelected = !taskMode && state.outfit[slot] === item.id;
         const isUnlocked = state.unlockedItems.includes(item.id);
         return `
-          <div class="item-tile ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}"
-               onclick="handleItemClick('${item.id}', event)">
+          <button class="item-tile ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}"
+               aria-label="${item.zh}" onclick="handleItemClick('${item.id}', this)">
             ${!isUnlocked ? `<span class="lock-price-tag">🔒 🪙${item.price}</span>` : ''}
             <div class="item-svg-thumb">${renderItemIconSVG(item)}</div>
-            <div class="item-en-label">${item.en}</div>
-            <div class="item-zh-label">${item.zh}</div>
-          </div>
+            ${taskMode ? '' : `<span class="item-en-label" lang="en">${item.en}</span><span class="item-zh-label">${item.zh}</span>`}
+          </button>
         `;
       }).join('');
     }
@@ -3038,9 +3434,25 @@
       saveState();
     }
 
-    function handleItemClick(itemId, evt) {
+    function handleItemClick(itemId, button) {
       const item = getItem(itemId);
       if (!item) return;
+
+      if (dressUpTab === 'task') {
+        if (!currentEnTask || enTaskSolved) return;
+        if (!enTaskReady) {
+          document.getElementById('english-checklist').textContent = '先听邀请函，也可以点「看英文」。';
+          return;
+        }
+        if (currentEnTask.reqs[enTaskStep].val !== itemId) {
+          state.stats.englishAttempts += 1;
+          saveState();
+          document.getElementById('english-checklist').textContent = '再试一次吧。可以重听邀请函，或看看提示。';
+          button.disabled = true;
+          return;
+        }
+        enTaskStep += 1;
+      }
 
       // 若未解锁，弹出可爱的金币解锁窗口
       if (!state.unlockedItems.includes(item.id)) {
@@ -3051,6 +3463,9 @@
 
       const slot = getOutfitSlotKey(item);
       state.outfit[slot] = item.id;
+      if (dressUpTab === 'task' && enTaskStep === currentEnTask.reqs.length) {
+        currentEnTask.reqs.forEach(req => { state.outfit[req.key] = req.val; });
+      }
       saveState();
 
       // 播放星光音效 + 英语朗读 + 舞台特效
@@ -3061,15 +3476,18 @@
       if (item.color !== 'none') recordPracticedWord(item.en, item.zh);
 
       renderStagePrincess();
-      renderSalonGrid();
+      if (dressUpTab === 'free') renderSalonGrid();
 
       // 在公主舞台上绽放星光
       const stageRect = document.getElementById('stage-princess-container').getBoundingClientRect();
       burstParticles(stageRect.left + stageRect.width / 2, stageRect.top + stageRect.height * 0.45, ['✨', '💖', '⭐', '🌸'], 10);
 
       // 如果处于任务模式，实时校验是否完成舞会邀请
-      if (dressUpTab === 'task' && !enTaskSolved && currentEnTask) {
+      if (dressUpTab === 'task') {
         checkEnglishTaskCompletion();
+        renderSalonGrid();
+        const next = enTaskSolved ? document.querySelector('#english-complete-bar button') : document.querySelector('#salon-items-grid button');
+        next?.focus();
       }
     }
 
@@ -3078,82 +3496,77 @@
       VoiceEngine.en(lastSpokenWord);
     }
 
-    function initEnglishTask(resetIdx = false) {
+    function initEnglishTask() {
       const pool = state.grade === 1 ? ENGLISH_TASKS_G1 : ENGLISH_TASKS_G2;
-      if (resetIdx) enTaskIndex = 0;
       currentEnTask = pool[enTaskIndex % pool.length];
       enTaskSolved = false;
-
-      // 确保新任务的所需项不会一上来就全部已经穿着（给孩子留出亲手打扮的乐趣）
-      const allAlreadyMatched = currentEnTask.reqs.every(r => state.outfit[r.key] === r.val);
-      if (allAlreadyMatched) {
-        const firstReq = currentEnTask.reqs[0];
-        const fallback = ITEMS_DB.find(i => getOutfitSlotKey(i) === firstReq.key && i.id !== firstReq.val && state.unlockedItems.includes(i.id));
-        if (fallback) {
-          state.outfit[firstReq.key] = fallback.id;
-          renderStagePrincess();
-        }
-      }
+      enTaskStep = 0;
+      enTaskReady = false;
 
       document.getElementById('english-grade-badge').textContent =
-        state.grade === 1 ? '💌 一年级魔镜邀请函（译林版）' : '💌 二年级魔镜邀请函（译林版）';
+        `💌 ${state.grade === 1 ? '一年级' : '二年级'} · 邀请函 ${enTaskIndex % pool.length + 1} / ${pool.length}`;
       document.getElementById('english-task-sentence').innerHTML = currentEnTask.html;
+      document.getElementById('english-task-sentence').hidden = true;
+      document.getElementById('btn-toggle-en').hidden = false;
       document.getElementById('english-zh-hint').textContent = '💡 中文小提示：' + currentEnTask.zh;
       document.getElementById('english-zh-hint').style.display = 'none';
       document.getElementById('btn-toggle-zh').textContent = '💡 看中文提示';
       document.getElementById('english-complete-bar').style.display = 'none';
 
-      // 智能切到第一个目标所在的分类，降低7岁小朋友找按钮的摩擦
-      const firstTargetItem = getItem(currentEnTask.reqs[0].val);
-      if (firstTargetItem) {
-        currentSalonCat = firstTargetItem.cat;
-        renderSalonTabs();
-        renderSalonGrid();
-      }
-
+      if (!state.soundEnabled || !VoiceEngine.available()) showDressTaskText();
       renderEnglishChecklist();
-      setTimeout(() => speakCurrentEnglishTask(), 260);
+      renderSalonGrid();
     }
 
     function renderEnglishChecklist() {
       const wrap = document.getElementById('english-checklist');
-      wrap.innerHTML = currentEnTask.reqs.map(r => {
-        const done = state.outfit[r.key] === r.val;
-        return `<span class="check-chip ${done ? 'done' : ''}">${done ? '✅' : '⭕'} ${r.en}</span>`;
-      }).join('');
+      wrap.textContent = enTaskSolved
+        ? '换装完成！可以复听邀请函，跟着读一遍。'
+        : `选出第 ${enTaskStep + 1} 件造型（共 ${currentEnTask.reqs.length} 件）`;
     }
 
     function checkEnglishTaskCompletion() {
-      renderEnglishChecklist();
-      const allDone = currentEnTask.reqs.every(r => state.outfit[r.key] === r.val);
-      if (allDone) {
+      if (enTaskStep === currentEnTask.reqs.length) {
         enTaskSolved = true;
         state.stats.englishSolved += 1;
         state.stats.englishAttempts += 1;
-        currentEnTask.reqs.forEach(r => recordPracticedWord(r.en, r.zh));
         addReward(10, 1);
 
         AudioEngine.fanfare();
         celebrateCenter();
         document.getElementById('english-complete-bar').style.display = 'flex';
         showToast('🎉 造型完美匹配！+10 金币 +1 星星');
-        setTimeout(() => VoiceEngine.en('Wonderful! You are amazing!'), 450);
+        showDressTaskText();
       }
+      renderEnglishChecklist();
     }
 
     function nextEnglishTask() {
       AudioEngine.click();
       enTaskIndex += 1;
-      initEnglishTask(false);
+      initEnglishTask();
+      speakCurrentEnglishTask();
     }
 
     function speakCurrentEnglishTask() {
       if (!currentEnTask) return;
-      VoiceEngine.en(currentEnTask.speech);
+      enTaskReady = true;
+      if (!state.soundEnabled || !VoiceEngine.available()) showDressTaskText();
+      const task = currentEnTask;
+      VoiceEngine.en(task.speech, () => {
+        if (currentScreen === 'dressup' && dressUpTab === 'task' && currentEnTask === task) showDressTaskText();
+      });
+    }
+
+    function showDressTaskText() {
+      enTaskReady = true;
+      document.getElementById('english-task-sentence').hidden = false;
+      document.getElementById('btn-toggle-en').hidden = true;
     }
 
     function toggleEnglishZhHint() {
       AudioEngine.click();
+      enTaskReady = true;
       const el = document.getElementById('english-zh-hint');
       const showing = el.style.display === 'block';
       el.style.display = showing ? 'none' : 'block';
@@ -3704,11 +4117,13 @@
       const s = state.stats;
       const totalSolved = s.englishSolved + s.mathSolved;
       const totalAttempts = s.englishAttempts + s.mathAttempts;
-      const acc = totalAttempts > 0 ? Math.min(100, Math.round((totalSolved / totalAttempts) * 100)) : 100;
+      const acc = totalAttempts > 0 ? Math.min(100, Math.round((totalSolved / totalAttempts) * 100)) : null;
 
       document.getElementById('rep-en-count').textContent = s.englishSolved;
       document.getElementById('rep-math-count').textContent = s.mathSolved;
-      document.getElementById('rep-accuracy').textContent = acc + '%';
+      document.getElementById('rep-accuracy').textContent = acc === null ? '—' : acc + '%';
+      document.getElementById('rep-english-summary').textContent =
+        `星光英语屋完成 ${s.clubCompleted} 题 · 首次独立答对 ${s.clubIndependent} 题 · 提示或重试后完成 ${s.clubSupported} 题`;
       document.getElementById('rep-wallet').textContent = `${state.coins} 🪙 / ${state.stars} ⭐`;
 
       const words = Object.values(s.practicedWords);
@@ -3716,11 +4131,13 @@
       if (words.length === 0) {
         wordsWrap.innerHTML = `<span style="font-size:13px; color:#9D6B84;">还没有英语练习记录，快去美妆换装屋点一点吧～</span>`;
       } else {
-        wordsWrap.innerHTML = words.map(w => `
-          <button class="review-word-chip" onclick="VoiceEngine.en('${w.en}')">
-            🔊 ${w.en} <span style="font-weight:600; opacity:0.8;">${w.zh}</span>
-          </button>
-        `).join('');
+        wordsWrap.replaceChildren(...words.map(w => {
+          const button = document.createElement('button');
+          button.className = 'review-word-chip';
+          button.textContent = `🔊 ${w.en} · ${w.zh}`;
+          button.onclick = () => VoiceEngine.en(w.en);
+          return button;
+        }));
       }
 
       const mt = s.mathTopics;
@@ -3760,6 +4177,9 @@
     function confirmResetProgress() {
       localStorage.removeItem(STORAGE_KEY);
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      currentEnTask = null;
+      enTaskIndex = 0;
+      clubRound = null;
       saveState();
       closeModal('modal-report');
       switchScreen('home');

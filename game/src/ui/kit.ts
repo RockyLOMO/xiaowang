@@ -15,6 +15,7 @@ import { renderIconSVG } from '../renderers/icons';
 
 export function sceneName(game: Game, scene: string): string {
   if (scene === 'parent') return '家长中心';
+  if (scene === 'english') return '星光英语屋';
   return game.content.scene(scene)?.name ?? scene;
 }
 
@@ -387,7 +388,7 @@ export function presentJournal(game: Game, entries: JournalEntry[]): void {
     lines.push(h('div', { class: 'milestone-line' }, `🏅 居民手册：你成为了「${m?.name ?? milestone.id}」！`));
   }
   if (coins || stars) lines.push(h('div', { class: 'reward-line' }, `+${coins} 星星币`, stars ? `，+${stars} 颗星星` : ''));
-  for (const e of stickers) lines.push(h('div', { class: 'reward-line sticker' }, stickerNode(game, e.id, 76), h('span', null, '获得贴纸「', h('b', null, game.content.stickers.get(e.id)?.name ?? e.id), '」')));
+  for (const e of stickers) lines.push(h('div', { class: 'reward-line' }, stickerNode(game, e.id, 76), h('span', null, '获得贴纸「', h('b', null, game.content.stickers.get(e.id)?.name ?? e.id), '」')));
   const actions: ModalAction[] = [];
   const choice = quest ? pendingStoryChoice(game.content, game.s) : undefined;
   const nextStory = quest ? activeStory(game.s) : undefined;

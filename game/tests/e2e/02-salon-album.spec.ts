@@ -142,6 +142,9 @@ test.describe('美妆间与图鉴（平板竖屏）', () => {
     await page.getByRole('tab', { name: /接待客人/ }).click();
 
     const speech = page.locator('.serve-speech');
+    await expect(speech.locator('.serve-en')).toHaveCount(0);
+    await expect(page.locator('.items-grid .is-target')).toHaveCount(0);
+    await speech.getByRole('button', { name: '看英文' }).click();
     await expect(speech.locator('.serve-en')).toBeVisible();
     const sentence = (await speech.locator('.serve-en').innerText()).trim();
     expect(sentence).toMatch(/[A-Za-z]/);
@@ -162,13 +165,13 @@ test.describe('美妆间与图鉴（平板竖屏）', () => {
     expect(coinsOf((await readSave(page))!)).toBe(coinsBefore);
 
     // 先拿一件她没要的：只提示，不扣奖励
-    let wrongTried = false;
     const wrong = page.locator('.items-grid .item-tile:not(.locked):not(.is-target)').first();
     if (await wrong.count()) {
-      wrongTried = true;
+      const beforeWrong = (await readSave(page))!.npcs?.outfits;
       await wrong.click();
       await expect(page.locator('.toast-pill.show')).toContainText(/别着急|好像不是这一件|中文小提示/);
       expect(coinsOf((await readSave(page))!)).toBe(coinsBefore);
+      expect((await readSave(page))!.npcs?.outfits).toEqual(beforeWrong);
       await closeCelebrations(page);
     }
 
@@ -214,7 +217,7 @@ test.describe('美妆间与图鉴（平板竖屏）', () => {
     const english = Object.entries(skillsOf(served)).filter(([id]) => id.startsWith('en.'));
     expect(english.length).toBeGreaterThan(0);
     for (const [, stat] of english) {
-      expect(stat).toEqual(wrongTried ? { independent: 0, hinted: 1, skipped: 0 } : { independent: 1, hinted: 0, skipped: 0 });
+      expect(stat).toEqual({ independent: 0, hinted: 1, skipped: 0 });
     }
     // 顶部栏的星星币跟着更新
     await expect(page.locator('[data-hud="coins"]')).toHaveText(String(coinsOf(served)));

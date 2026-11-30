@@ -72,6 +72,8 @@ export class Kitchen {
     }
     if (addIngredient(this.session, this.def, id)) {
       this.game.audio.pop();
+      const ingredient = this.game.content.ingredients.get(id);
+      if (ingredient) this.game.speakEn(ingredient.en);
     } else {
       // 配方里没有或多加了：温柔提示，不扣任何东西
       this.game.audio.gentle();
@@ -294,7 +296,10 @@ export class Kitchen {
             ...def.ingredients.map((ing) => {
               const d = c.ingredients.get(ing.id);
               const have = s.added[ing.id] ?? 0;
-              return h('li', { class: have >= ing.count ? 'done' : '' }, d ? renderIngredientSvgNode(d, 28) : null, h('span', null, `${d?.zh ?? ing.id} `, h('b', null, `${have}/${ing.count}`)));
+              const remaining = Math.max(0, ing.count - have);
+              return h('li', { class: remaining ? '' : 'done' }, d ? renderIngredientSvgNode(d, 28) : null,
+                h('span', null, h('span', { class: 'ingredient-name' }, d?.zh ?? ing.id), ' ', h('b', null, `${have}/${ing.count}`),
+                  h('small', { class: 'recipe-count' }, remaining ? `还需 ${remaining} 份` : '已配齐')));
             }),
           ),
         ),

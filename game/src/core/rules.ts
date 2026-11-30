@@ -581,6 +581,9 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
       const def = content.petDef(save.pet.kind);
       if (!def || !def.actions.includes(action.action)) throw new RuleError('INVALID_PET_ACTION');
       if (!save.pet.unlockedActions.includes(action.action)) throw new RuleError('INVALID_PET_ACTION', '还没有解锁这个动作');
+      if (action.practice) {
+        recordLearning(save.learning, [`en.pet.${action.action}`], action.practice, ctx.now, '宠物心愿');
+      }
       if (action.action === 'sleep') save.pet.sleeping = !save.pet.sleeping;
       save.pet.affinity = Math.min(999, save.pet.affinity + 1);
       save.pet.mood = 100;

@@ -29,6 +29,10 @@ const REST_OPTIONS: Array<[number, string]> = [
 ];
 
 function skillLabel(game: Game, id: string): string {
+  if (id.startsWith('en.pet.')) {
+    const action = game.content.raw.scenes.petActions.find(a => a.id === id.slice(7));
+    if (action) return `${action.en}（${action.label}）`;
+  }
   if (id.startsWith('en.word.')) {
     const w = game.content.word(id.slice(8));
     return w ? `${w.en}（${w.zh}）` : id;

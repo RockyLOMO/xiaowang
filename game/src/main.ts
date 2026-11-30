@@ -13,7 +13,8 @@ import { bakeryScene } from './scenes/bakery';
 import { shopScene } from './scenes/shop';
 import { albumScene } from './scenes/album';
 import { parentScene } from './scenes/parent';
-import { mountScene, RestTimer, type Scene } from './ui/shell';
+import { englishScene } from './scenes/english';
+import { mountScene, RestTimer, type Scene, type ShellScene } from './ui/shell';
 import { presentJournal } from './ui/kit';
 import { parseHash, startRouter } from './ui/router';
 import { h, mount } from './ui/dom';
@@ -39,6 +40,7 @@ const SCENES: Record<string, (g: Game) => Scene> = {
   shop: shopScene,
   album: albumScene,
   parent: parentScene,
+  english: englishScene,
 };
 
 function fatal(message: string, detail: string): void {
@@ -48,7 +50,7 @@ function fatal(message: string, detail: string): void {
   );
 }
 
-function show(scene: Scene, sceneId: SceneId | 'parent' | null): void {
+function show(scene: Scene, sceneId: ShellScene | null): void {
   hudOff?.();
   hudOff = null;
   current?.unmount();
@@ -126,13 +128,13 @@ async function handleRoute(_path: string, parts: string[]): Promise<void> {
     pendingProfile = null;
   }
   const sceneId = name as SceneId;
-  if (name !== 'parent' && name !== 'town' && !game.isUnlocked(sceneId)) {
+  if (name !== 'parent' && name !== 'english' && name !== 'town' && !game.isUnlocked(sceneId)) {
     toast(game.content.sceneUnlocked(sceneId, game.s.progress.unlocks).hint, 'gentle');
     game.go('town');
     return;
   }
   rest.ensure();
-  show(factory(game), name === 'parent' ? 'parent' : sceneId);
+  show(factory(game), name as ShellScene);
   if ((SCENE_IDS as readonly string[]).includes(name)) void game.do({ type: 'visit', scene: name as SceneId });
 }
 

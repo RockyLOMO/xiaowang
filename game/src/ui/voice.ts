@@ -58,9 +58,12 @@ export class VoiceEngine {
     const entry = lang === 'en-US' && clipKey && chosen !== SYSTEM_VOICE ? content?.assets.get(`voice.${chosen}.${clipKey}`) : undefined;
     if (entry && entry.type === 'audio' && entry.status === 'ready' && entry.path) {
       try {
-        this.audio?.pause();
-        this.audio = new Audio(`${this.base}${entry.path}`);
-        this.audio.play().catch(() => this.systemSpeak(text, lang));
+        this.stop();
+        const clip = new Audio(`${this.base}${entry.path}`);
+        this.audio = clip;
+        clip.play().catch(() => {
+          if (this.audio === clip) this.systemSpeak(text, lang);
+        });
         return;
       } catch {
         this.systemSpeak(text, lang);

@@ -601,7 +601,7 @@ export type Action =
   | { type: 'applyLayout'; room: RoomId; layoutId: string }
   | { type: 'deleteLayout'; room: RoomId; layoutId: string }
   | { type: 'setPetSpot'; spot: PetSpot }
-  | { type: 'petAction'; action: PetActionId }
+  | { type: 'petAction'; action: PetActionId; practice?: 'independent' | 'hinted' }
   | { type: 'petAccessory'; itemId: string }
   | { type: 'renamePet'; name: string }
   | { type: 'savePreset'; name: string; outfit: Outfit; presetId?: string }

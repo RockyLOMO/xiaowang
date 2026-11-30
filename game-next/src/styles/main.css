@@ -1,0 +1,18 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #f8e8f4;
+}
+
+#game-root {
+  width: 100%;
+  height: 100%;
+}
+
+/* 画布上的手势交给游戏处理，不让浏览器拿去滚动或缩放 */
+#game-root canvas {
+  display: block;
+  margin: 0 auto;
+  touch-action: none;
+}

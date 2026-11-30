@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-e2e/
+
+# 测试与试玩产物（截图、快照、日志、trace）
+test-results/
+playwright-report/
+.playwright-cli/
+
+# 工具缓存、模型缓存
+.cache/
+
+# 素材工具的 Python 环境（用 uv sync --locked 重建）
+tools/.venv/
+__pycache__/
+
+*.log
+.DS_Store
+Thumbs.db

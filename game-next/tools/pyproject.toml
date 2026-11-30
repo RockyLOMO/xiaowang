@@ -1,0 +1,12 @@
+[project]
+name = "xiaowang-game-next-tools"
+version = "0.0.0"
+description = "game-next 的素材处理工具环境（uv 管理，Python 3.12）。只放构建期使用的 Python 工具，不进入游戏运行包。"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pillow==13.0.0",
+]
+
+[tool.uv]
+# 这里只是一个工具环境，不是一个要打包发布的 Python 库
+package = false

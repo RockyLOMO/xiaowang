@@ -4,7 +4,7 @@
 import type { Game } from '../game';
 import type { SceneId } from '../core/types';
 import { h, longPress, mount, svgNode } from './dom';
-import { openModal, toast, type ModalHandle } from './feedback';
+import { bumpCoinHud, coinsLanding, openModal, toast, type ModalHandle } from './feedback';
 import { npcAvatar, openGuide, openWishes, sceneName } from './kit';
 import { renderCharacterSVG } from '../renderers/character';
 import { renderFurnitureSVG } from '../renderers/furniture';
@@ -35,7 +35,11 @@ function paintHud(game: Game, hud: HTMLElement): void {
   const s = game.s;
   const coins = hud.querySelector('[data-hud="coins"]');
   const stars = hud.querySelector('[data-hud="stars"]');
-  if (coins) coins.textContent = String(s.inventory.coins);
+  // 星星币变了：徽章弹一下。有金币正飞向徽章时，等它们落进去再弹
+  if (coins && coins.textContent !== String(s.inventory.coins)) {
+    coins.textContent = String(s.inventory.coins);
+    if (!coinsLanding()) bumpCoinHud();
+  }
   if (stars) stars.textContent = String(s.inventory.stars);
   const sound = hud.querySelector<HTMLButtonElement>('[data-hud="sound"]');
   if (sound) {

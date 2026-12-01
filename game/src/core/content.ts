@@ -4,20 +4,21 @@
  * 这里做结构校验与引用一致性检查，引用不通过时直接报错而不是带病运行。
  */
 import type {
-  ItemCategory,
-  ItemDef,
-  RawContent,
-  Slot,
   EconomyContent,
   FurnitureDef,
+  ItemCategory,
+  ItemDef,
   NpcDef,
   QuestTemplate,
+  RawContent,
   RecipeDef,
+  RewardRange,
   RoomTheme,
   ScenesContent,
+  Slot,
   StickerDef,
 } from './types';
-import { SLOTS, SCENE_IDS } from './types';
+import { FLOWER_IDS, FURNITURE_INTERACTIONS, MATH_TEMPLATE_IDS, SLOTS, SCENE_IDS, TIERS } from './types';
 
 export interface ManifestEntry {
   assetId: string;
@@ -145,7 +146,10 @@ export function validateContent(raw: RawContent): string[] {
     if (!f.assetId) fail(`家具 ${f.id} 缺少 assetId`);
     for (const w of strs(f.words)) if (!words.has(w)) fail(`家具 ${f.id} 引用了不存在的单词 ${w}`);
     for (const r of arr(f.rooms)) if (r !== 'home' && r !== 'bakery') fail(`家具 ${f.id} 房间无效：${r}`);
+    // 互动的键名必须是代码里认识的：写错的家具点下去不会有任何反应
+    for (const key of arr(f.interactive)) if (!FURNITURE_INTERACTIONS.includes(key as never)) fail(`家具 ${f.id} 的互动无效：${key}`);
   }
+  if (!themes.some((t) => t.starter)) fail('至少要有一套建号时可以免费选的小屋主题（starter）');
   for (const r of recipes) {
     if (!r.assetId) fail(`食谱 ${r.id} 缺少 assetId`);
     if (!(r.price > 0)) fail(`食谱 ${r.id} 价格无效`);
@@ -172,6 +176,7 @@ export function validateContent(raw: RawContent): string[] {
   for (const t of templates) {
     if (!SCENE_IDS.includes(t.scene as never)) fail(`任务 ${t.id} 场景无效：${t.scene}`);
     if (!arr(t.steps).length) fail(`任务 ${t.id} 没有步骤`);
+    if (t.tier !== undefined && !TIERS.includes(t.tier)) fail(`任务 ${t.id} 难度星级无效：${t.tier}`);
     if (t.reward?.sticker && !stickerIds.has(t.reward.sticker)) fail(`任务 ${t.id} 奖励了不存在的贴纸 ${t.reward.sticker}`);
     for (const u of strs(t.reward?.unlock)) if (!sceneUnlock.has(u)) fail(`任务 ${t.id} 解锁了未知的场景条件 ${u}`);
     for (const c of arr(t.choiceOf)) if (!isObj(c) || !templateIds.has(str(c.template))) fail(`任务 ${t.id} 的分支指向不存在的模板 ${isObj(c) ? str(c.template) : '?'}`);
@@ -209,7 +214,7 @@ export function validateContent(raw: RawContent): string[] {
           for (const tp of strs(s.toppings)) ref(tp, '顶料', (id) => toppings.has(id));
           break;
         case 'pay':
-          for (const m of strs(s.templates)) if (!['add20', 'change', 'mul', 'share', 'count', 'add100'].includes(m)) fail(`任务 ${t.id} 的数学模板无效 ${m}`);
+          for (const m of strs(s.templates)) if (!(MATH_TEMPLATE_IDS as readonly string[]).includes(m)) fail(`任务 ${t.id} 的数学模板无效 ${m}`);
           break;
         case 'photo':
           ref(s.background, '拍照背景', (id) => bgIds.has(id));
@@ -222,6 +227,9 @@ export function validateContent(raw: RawContent): string[] {
           break;
         case 'find':
           ref(s.discovery, '发现', (id) => discoveryIds.has(id));
+          break;
+        case 'harvest':
+          ref(s.flower, '花', (id) => (FLOWER_IDS as readonly string[]).includes(id));
           break;
         case 'interact':
         case 'buy':
@@ -251,7 +259,39 @@ export function validateContent(raw: RawContent): string[] {
   for (const m of scenes?.milestones ?? []) {
     if (m.condition.type === 'story' && !storyIds.has(m.condition.id)) fail(`里程碑 ${m.id} 引用了不存在的故事 ${m.condition.id}`);
   }
-  if (typeof (raw?.economy as EconomyContent | undefined)?.startCoins !== 'number') fail('经济配置缺少 startCoins');
+  const eco = raw?.economy as EconomyContent | undefined;
+  if (typeof eco?.startCoins !== 'number') fail('经济配置缺少 startCoins');
+  // 奖励区间：星星币是 0 以上的整数区间（小的在前），星星数是 0 以上的整数
+  const validRange = (range: RewardRange | undefined): boolean => {
+    const [lo, hi] = range?.coins ?? [];
+    return Number.isInteger(lo) && Number.isInteger(hi) && (lo as number) >= 0 && (hi as number) >= (lo as number) && Number.isInteger(range?.stars) && (range?.stars as number) >= 0;
+  };
+  // 难度星级的奖励：三档都要有，而且一档比一档多，进阶才划算
+  const tiers = eco?.tierRewards as Partial<Record<string, RewardRange>> | undefined;
+  let previous: RewardRange | undefined;
+  for (const tier of TIERS) {
+    const range = tiers?.[String(tier)];
+    if (!validRange(range)) fail(`经济配置 tierRewards.${tier} 的星星币或星星数无效`);
+    else if (previous && range && range.coins[0] <= previous.coins[1]) fail(`经济配置 tierRewards：${tier} 星的奖励应比 ${tier - 1} 星多`);
+    previous = range;
+  }
+  // 心愿的奖励必须和它所在档位一致（卡片上标的是几星，拿到的就是几星的奖励）
+  for (const t of templates) {
+    if (t.kind !== 'wish') continue;
+    const range = tiers?.[String(t.tier ?? 1)];
+    const coins = arr(t.reward?.coins) as number[];
+    if (range && (coins.length !== 2 || coins[0] !== range.coins[0] || coins[1] !== range.coins[1] || t.reward?.stars !== range.stars)) {
+      fail(`心愿 ${t.id} 的奖励和它 ${t.tier ?? 1} 星的档位不一致`);
+    }
+  }
+  const otherRanges: Array<[string, RewardRange | undefined]> = [
+    ['listenBonus', eco?.listenBonus],
+    ['englishRound.word', eco?.englishRound?.word],
+    ['englishRound.sentence', eco?.englishRound?.sentence],
+    ['gardenBouquet.tier1', eco?.gardenBouquet?.tier1],
+    ['gardenBouquet.tier2', eco?.gardenBouquet?.tier2],
+  ];
+  for (const [key, range] of otherRanges) if (!validRange(range)) fail(`经济配置 ${key} 的星星币或星星数无效`);
   return errors;
 }
 
@@ -322,6 +362,11 @@ export class Content {
   }
   petAction(id: string) {
     return this.raw.scenes.petActions.find((a) => a.id === id);
+  }
+  /** 建号时可以免费选的小屋主题；内容里一个都没标 starter 时退回到全部主题（老内容） */
+  starterThemes(): RoomTheme[] {
+    const starters = this.raw.items.roomThemes.filter((t) => t.starter);
+    return starters.length ? starters : this.raw.items.roomThemes;
   }
   word(id: string) {
     return this.raw.skills.words.find((w) => w.id === id);

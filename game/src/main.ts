@@ -14,6 +14,7 @@ import { shopScene } from './scenes/shop';
 import { albumScene } from './scenes/album';
 import { parentScene } from './scenes/parent';
 import { englishScene } from './scenes/english';
+import { gardenScene } from './scenes/garden';
 import { mountScene, RestTimer, type Scene, type ShellScene } from './ui/shell';
 import { presentJournal } from './ui/kit';
 import { parseHash, startRouter } from './ui/router';
@@ -39,6 +40,7 @@ const SCENES: Record<string, (g: Game) => Scene> = {
   bakery: bakeryScene,
   shop: shopScene,
   album: albumScene,
+  garden: gardenScene,
   parent: parentScene,
   english: englishScene,
 };

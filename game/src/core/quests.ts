@@ -16,6 +16,7 @@ import type {
   StepDef,
   StepState,
 } from './types';
+import { FLOWER_IDS } from './types';
 import { Rng, makeId } from './rng';
 import { roomKey } from './room';
 import { storyDone } from './progress';
@@ -319,6 +320,8 @@ export function isQuestSolvable(q: QuestRecord, save: SaveData, content: Content
       }
       case 'pay':
         break;
+      // 花种是免费的，想采就能采到
+      case 'harvest':
       case 'photo':
       case 'find':
       case 'interact':
@@ -383,6 +386,8 @@ function evalEvent(step: StepDef, q: QuestRecord, event: GameEvent): boolean {
       return event.type === 'interact' && event.key === step.key;
     case 'find':
       return event.type === 'find' && event.discovery === step.discovery;
+    case 'harvest':
+      return event.type === 'harvest' && event.flower === step.flower;
   }
 }
 
@@ -459,6 +464,8 @@ export function questStepScene(q: QuestRecord, save: SaveData, content: Content)
     case 'petPlace':
     case 'interact':
       return 'home';
+    case 'harvest':
+      return 'garden';
     case 'find':
       return content.raw.scenes.discoveries.find((d) => d.id === step.discovery)?.scene ?? q.scene;
     default:
@@ -558,6 +565,8 @@ export function pruneQuests(save: SaveData, content: Content): void {
           return !!content.fashionTheme(s.theme);
         case 'talk':
           return !!content.npcs.get(s.npc);
+        case 'harvest':
+          return (FLOWER_IDS as readonly string[]).includes(s.flower);
         default:
           return true;
       }
@@ -566,4 +575,21 @@ export function pruneQuests(save: SaveData, content: Content): void {
     else if (q.stepIndex > draft.steps.length) q.stepIndex = draft.steps.length;
   }
   save.quests = save.quests.filter((q) => q.status === 'active');
+}
+
+/**
+ * 还没开始、现在就可以开始的故事里，不会自动开始的那几段。
+ * 新手故事的两个分支由向导让孩子选，不算在这里。心愿板和魔法花园会把它们列出来请孩子接。
+ */
+export function offeredStories(content: Content, save: SaveData): QuestTemplate[] {
+  const branches = new Set(content.raw.quests.templates.flatMap((t) => t.choiceOf?.map((c) => c.template) ?? []));
+  return content.raw.quests.templates.filter(
+    (t) =>
+      t.kind === 'story' &&
+      !t.autoStart &&
+      !branches.has(t.id) &&
+      !save.progress.storyFlags[`started:${t.id}`] &&
+      !storyDone(save.progress, t.id) &&
+      canStart(t, save, content).ok,
+  );
 }

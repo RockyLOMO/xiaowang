@@ -240,7 +240,8 @@ export function createScene(game: Game): Scene {
         h('p', { class: 'muted small' }, '每个小屋都会送一张床、一张桌子和一盏灯。选中的主题是免费的。'),
         optionGrid(
           '小屋主题',
-          c.raw.items.roomThemes.map((t) => ({ id: t.id, name: t.name, node: h('span', { class: 'theme-chip', style: { background: t.wall, borderColor: t.accent } }, h('span', { class: 'theme-floor', style: { background: t.floor } })) })),
+          // 只有标了 starter 的主题能在这里免费选；别的小屋主题以后在精品店买
+          c.starterThemes().map((t) => ({ id: t.id, name: t.name, node: h('span', { class: 'theme-chip', style: { background: t.wall, borderColor: t.accent } }, h('span', { class: 'theme-floor', style: { background: t.floor } })) })),
           draft.themeId,
           (id) => {
             draft.themeId = id;

@@ -44,6 +44,11 @@ function heart(cx: number, cy: number, r: number, fill: string, opacity = 1): st
   return `<path d="M${cx} ${cy + r} C${cx - r * 0.9} ${cy + r * 0.2}, ${cx - r} ${cy - r * 0.7}, ${cx - r * 0.45} ${cy - r * 0.75} C${cx - r * 0.1} ${cy - r * 0.8}, ${cx} ${cy - r * 0.4}, ${cx} ${cy - r * 0.35} C${cx} ${cy - r * 0.4}, ${cx + r * 0.1} ${cy - r * 0.8}, ${cx + r * 0.45} ${cy - r * 0.75} C${cx + r} ${cy - r * 0.7}, ${cx + r * 0.9} ${cy + r * 0.2}, ${cx} ${cy + r} Z" fill="${fill}" opacity="${opacity}"/>`;
 }
 
+/** 头发上的柔光：顶部一圈白色高光往下淡出，发梢带一点阴影，像水彩晕染出来的层次。盖在头发形状的上面 */
+function hairSheen(d: string, uid: string): string {
+  return `<path d="${d}" fill="url(#hairSheen_${uid})"/>`;
+}
+
 function backHair(style: string, color: string, shade: string): string {
   switch (style) {
     case 'twin':
@@ -95,9 +100,10 @@ function backHair(style: string, color: string, shade: string): string {
   }
 }
 
-function frontHair(style: string, color: string, shade: string): string {
+function frontHair(style: string, color: string, shade: string, uid: string): string {
   const base = (d: string) => `<g class="layer-front-hair">
         <path d="${d}" fill="${color}" stroke="${shade}" stroke-width="2.4" stroke-linejoin="round"/>
+        ${hairSheen(d, uid)}
         <path d="M126 92 Q146 84 166 90" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="4.5" stroke-linecap="round"/>
         <path d="M178 93 Q188 95 194 101" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round"/>
       </g>`;
@@ -165,12 +171,20 @@ function ears(species: Species): string {
 function wingsSVG(item: ItemDef | undefined, uid: string): string {
   if (!item || item.none) return '';
   const variant = item.variant ?? 'plain';
-  const grad =
+  const butterfly = variant === 'butterfly';
+  // 梦幻蝶翼：一圈彩虹色；樱花水晶翅：黄 → 粉 → 紫；其余是从浅色到主题色的渐变
+  const grad = variant === 'sakura' ? `url(#wingSakura_${uid})` : butterfly ? `url(#wingRainbow_${uid})` : `url(#wing_${uid})`;
+  const light = variant === 'sakura' ? '#FEF08A' : butterfly ? '#FFF7BA' : variant === 'plain' && item.color === '#93C5FD' ? '#E0F2FE' : '#FFE4F2';
+  const glow =
     variant === 'sakura'
-      ? `url(#wingSakura_${uid})`
-      : `url(#wing_${uid})`;
-  const light = variant === 'sakura' ? '#FEF08A' : variant === 'plain' && item.color === '#93C5FD' ? '#E0F2FE' : '#FFE4F2';
-  const glow = variant === 'sakura' ? star(92, 285, 7, '#FEF08A') + star(228, 285, 7, '#FEF08A') + star(160, 232, 5, '#FFFFFF') : '';
+      ? star(92, 285, 7, '#FEF08A') + star(228, 285, 7, '#FEF08A') + star(160, 232, 5, '#FFFFFF')
+      : butterfly
+        ? star(92, 285, 7, '#FFFFFF') + star(228, 285, 7, '#FFFFFF') + star(160, 232, 5, '#FDE047')
+        : '';
+  // 蝶翼下方的两对翅膀上各有一枚圆斑
+  const spots = butterfly
+    ? `<circle cx="98" cy="292" r="8" fill="#FDE047" opacity="0.92"/><circle cx="222" cy="292" r="8" fill="#FDE047" opacity="0.92"/><circle cx="72" cy="198" r="4" fill="#A78BFA" opacity="0.8"/><circle cx="248" cy="198" r="4" fill="#A78BFA" opacity="0.8"/>`
+    : '';
   return `<defs>
       <linearGradient id="wing_${uid}" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="${light}"/>
@@ -181,10 +195,17 @@ function wingsSVG(item: ItemDef | undefined, uid: string): string {
         <stop offset="50%" stop-color="#F9A8D4"/>
         <stop offset="100%" stop-color="#C084FC"/>
       </linearGradient>
+      <linearGradient id="wingRainbow_${uid}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFF7BA"/>
+        <stop offset="40%" stop-color="#F9A8D4"/>
+        <stop offset="75%" stop-color="#C4B5FD"/>
+        <stop offset="100%" stop-color="#93C5FD"/>
+      </linearGradient>
     </defs>
     <g class="layer-wings">
       <path d="M155 215 C95 145, 22 145, 36 210 C46 250, 98 252, 138 242 C85 260, 56 305, 86 322 C112 336, 146 292, 155 262 Z" fill="${grad}" stroke="#FFFFFF" stroke-width="2.5" opacity="0.92"/>
       <path d="M165 215 C225 145, 298 145, 284 210 C274 250, 222 252, 182 242 C235 260, 264 305, 234 322 C208 336, 174 292, 165 262 Z" fill="${grad}" stroke="#FFFFFF" stroke-width="2.5" opacity="0.92"/>
+      ${spots}
       <circle cx="72" cy="198" r="7" fill="#FFFFFF" opacity="0.65"/>
       <circle cx="248" cy="198" r="7" fill="#FFFFFF" opacity="0.65"/>
       ${glow}
@@ -314,14 +335,18 @@ function faceSVG(
         <circle cx="193" cy="136" r="1.6" fill="#FFFFFF"/>`
     : '';
   const blush = blushColor
-    ? `<ellipse cx="121" cy="162" rx="13" ry="7.5" fill="${blushColor}" opacity="0.45"/>
-        <ellipse cx="199" cy="162" rx="13" ry="7.5" fill="${blushColor}" opacity="0.45"/>`
+    ? // 径向渐变的腮红：中间稍深、边缘晕开，比纯色椭圆柔和
+      `<ellipse cx="120" cy="162" rx="16" ry="10" fill="url(#blushGrad_${uid})"/>
+        <ellipse cx="200" cy="162" rx="16" ry="10" fill="url(#blushGrad_${uid})"/>
+        <circle cx="117" cy="160" r="1.4" fill="#FFFFFF" opacity="0.7"/>
+        <circle cx="203" cy="160" r="1.4" fill="#FFFFFF" opacity="0.7"/>`
     : '';
   const openEye = (cx: number, cy: number, flip: number) => `<ellipse cx="${cx}" cy="${cy}" rx="12.5" ry="13.5" fill="#FFFFFF"/>
             <ellipse cx="${cx + 0.5 * flip}" cy="${cy + 1}" rx="9.5" ry="11" fill="url(#eyeIris_${uid})"/>
             <circle cx="${cx + 0.5 * flip}" cy="${cy + 2}" r="5" fill="#2E1065"/>
             <circle cx="${cx - 3.5 * flip}" cy="${cy - 4}" r="3.6" fill="#FFFFFF"/>
-            <circle cx="${cx + 4.5 * flip}" cy="${cy + 6}" r="1.8" fill="#FFFFFF"/>`;
+            <circle cx="${cx + 4.5 * flip}" cy="${cy + 6}" r="1.8" fill="#FFFFFF"/>
+            <path d="M${cx - 5.5} ${cy + 7.5} Q${cx} ${cy + 10.5} ${cx + 5.5} ${cy + 7.5}" fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="2" stroke-linecap="round"/>`;
   const browL = 'M119 144 Q134 132 148 143';
   const browR = 'M172 143 Q186 132 201 144';
   const closedL = 'M122 150 Q134 139 146 150';
@@ -399,6 +424,17 @@ function crownSVG(crown: ItemDef | undefined, uid: string): string {
         ${flower(124, 86, '#F9A8D4')}${flower(148, 76, '#FFFFFF')}${flower(172, 76, '#F9A8D4')}${flower(196, 86, '#FFFFFF')}
       </g>`;
   }
+  if (crown.id === 'crown_star_moon') {
+    // 星月水晶冠：一弯水晶色的新月配一颗金星，戴在细细的水晶发箍上
+    return `<g class="layer-crown">
+        <path d="M128 84 Q160 74 192 84" fill="none" stroke="#DDD6FE" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="140" cy="82" r="2.6" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1"/>
+        <circle cx="180" cy="82" r="2.6" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1"/>
+        <path d="M154 46 A19 19 0 1 0 154 80 A25 25 0 0 1 154 46 Z" fill="${crown.color}" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M146 60 A9 9 0 0 0 150 72" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+        ${star(176, 60, 9.5, '#FDE047')}${star(190, 77, 4.5, '#F9A8D4')}
+      </g>`;
+  }
   return `<g class="layer-crown">
       <path d="M130 78 L136 48 L150 64 L160 40 L170 64 L184 48 L190 78 Z" fill="url(#goldCrown_${uid})" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
       <circle cx="160" cy="66" r="4.5" fill="#EC4899" stroke="#fff" stroke-width="1.4"/>
@@ -411,7 +447,8 @@ function crownSVG(crown: ItemDef | undefined, uid: string): string {
 function handheldSVG(wand: ItemDef | undefined, bag: ItemDef | undefined, uid: string): string {
   let out = '';
   if (wand && !wand.none) {
-    const rainbow = wand.variant !== 'heart';
+    // 只有彩虹魔法棒用极光渐变；星星魔法棒是金黄色的（以前没写 variant 的魔法棒都被画成了极光色）
+    const rainbow = wand.id === 'wand_rainbow';
     const head = wand.variant === 'heart'
       ? heart(0, -66, 22, '#FB7185', 1)
       : `<path d="M0 -90 L7 -74 L24 -72 L11 -61 L15 -45 L0 -54 L-15 -45 L-11 -61 L-24 -72 L-7 -74 Z" fill="${rainbow ? `url(#auroraDress_${uid})` : '#FDE047'}" stroke="#F59E0B" stroke-width="2"/>`;
@@ -422,7 +459,17 @@ function handheldSVG(wand: ItemDef | undefined, bag: ItemDef | undefined, uid: s
         <circle cx="0" cy="-68" r="4.5" fill="#FFFFFF" opacity="0.85"/>
       </g>`;
   }
-  if (bag && !bag.none) {
+  if (bag && !bag.none && bag.id === 'bag_basket') {
+    // 鲜花小提篮：编织的小提篮，上面插着几朵小花
+    const bloom = (x: number, y: number, color: string) =>
+      `${[0, 72, 144, 216, 288].map((deg) => `<circle cx="${(x + 3.4 * Math.cos((deg * Math.PI) / 180)).toFixed(1)}" cy="${(y + 3.4 * Math.sin((deg * Math.PI) / 180)).toFixed(1)}" r="2.9" fill="${color}"/>`).join('')}<circle cx="${x}" cy="${y}" r="1.6" fill="#FDE047"/>`;
+    out += `<g class="layer-bag" transform="translate(88, 268)">
+        <path d="M-9 4 C-9 -12, 9 -12, 9 4" fill="none" stroke="#B45309" stroke-width="3"/>
+        <path d="M-14 4 L14 4 L10 27 L-10 27 Z" fill="${bag.color}" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-12.6 11 L12.6 11 M-11.4 19 L11.4 19 M-7 4 L-5 27 M0 4 L0 27 M7 4 L5 27" stroke="#D97706" stroke-width="1.2"/>
+        ${bloom(-8, 1, '#FB7185')}${bloom(0, -3, '#FDE047')}${bloom(8, 1, '#F472B6')}
+      </g>`;
+  } else if (bag && !bag.none) {
     const body = bag.color ?? '#FF6FA8';
     const emblem = bag.id === 'bag_star'
       ? `<path d="M0 4 L2.4 10 L9 10.5 L4 14.6 L5.6 21 L0 17.3 L-5.6 21 L-4 14.6 L-9 10.5 L-2.4 10 Z" fill="#F59E0B"/>`
@@ -452,6 +499,7 @@ export function renderCharacterSVG(look: Partial<Look> | null | undefined, conte
   const lipsColor = item(outfit.lips)?.color ?? '#F79BB5';
   const blushItem = item(outfit.blush);
   const eyeItem = item(outfit.eyeshadow);
+  const blushColor = blushItem && !blushItem.none ? blushItem.color : undefined;
   const inner = `
         <defs>
           <radialGradient id="skinGrad_${uid}" cx="50%" cy="40%" r="60%">
@@ -480,14 +528,24 @@ export function renderCharacterSVG(look: Partial<Look> | null | undefined, conte
             <stop offset="0%" stop-color="#FFFFFF"/>
             <stop offset="100%" stop-color="#E9D5FF"/>
           </linearGradient>
+          <radialGradient id="blushGrad_${uid}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${blushColor ?? '#FF7EB6'}" stop-opacity="0.62"/>
+            <stop offset="68%" stop-color="${blushColor ?? '#FF7EB6'}" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="${blushColor ?? '#FF7EB6'}" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="hairSheen_${uid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+            <stop offset="45%" stop-color="${hairColor?.color ?? '#FCD34D'}" stop-opacity="0"/>
+            <stop offset="100%" stop-color="${hairColor?.shade ?? '#D97706'}" stop-opacity="0.28"/>
+          </linearGradient>
         </defs>
         ${opts.shadow === false ? '' : '<ellipse cx="160" cy="384" rx="76" ry="11" fill="rgba(236, 72, 153, 0.14)"/>'}
         ${wingsSVG(item(outfit.wings), uid)}
         ${backHair(hairStyle, hairColor?.color ?? '#FCD34D', hairColor?.shade ?? '#D97706')}
         ${ears(species)}
         ${dress ? dressSVG(dress, item(outfit.shoes), pose, skin, uid) : ''}
-        ${faceSVG(skin, lipsColor, blushItem && !blushItem.none ? blushItem.color : undefined, eyeItem && !eyeItem.none ? eyeItem.color : undefined, expression, opts.still !== false, uid)}
-        ${frontHair(hairStyle, hairColor?.color ?? '#FCD34D', hairColor?.shade ?? '#D97706')}
+        ${faceSVG(skin, lipsColor, blushColor, eyeItem && !eyeItem.none ? eyeItem.color : undefined, expression, Boolean(opts.still), uid)}
+        ${frontHair(hairStyle, hairColor?.color ?? '#FCD34D', hairColor?.shade ?? '#D97706', uid)}
         ${crownSVG(item(outfit.crown), uid)}
         ${handheldSVG(item(outfit.wand), item(outfit.bag), uid)}
       `;

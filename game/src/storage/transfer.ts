@@ -6,7 +6,7 @@
  */
 import type { Content } from '../core/content';
 import type { SaveData } from '../core/types';
-import { SCHEMA_VERSION, SLOTS } from '../core/types';
+import { FLOWER_IDS, SCHEMA_VERSION, SLOTS } from '../core/types';
 import type { AlbumRecord } from '../core/types';
 import { fillSaveDefaults } from '../core/default';
 import { pruneQuests } from '../core/quests';
@@ -16,7 +16,8 @@ import { LEGACY_LABEL, convertLegacy, parseLegacy } from './legacy';
 import type { Repository } from './repository';
 
 export const EXPORT_FORMAT = 'dreamtown-save';
-export const EXPORT_VERSION = 1;
+// v2（P1）：每个角色多了 garden（魔法花园）。v1 的文件仍然可以导入，没有 garden 就从空花园开始
+export const EXPORT_VERSION = 2;
 export const MAX_IMPORT_BYTES = 24 * 1024 * 1024;
 export const MAX_BACKUPS = 3;
 const BACKUP_PREFIX = 'backup:';
@@ -38,6 +39,8 @@ type S =
   | { k: 'bool' }
   | { k: 'enum'; values: readonly string[] }
   | { k: 'union'; of: S[] }
+  /** 可以是 null */
+  | { k: 'nullable'; of: S }
   | { k: 'arr'; item: S; max: number }
   | { k: 'obj'; fields: Record<string, S>; opt?: readonly string[] }
   | { k: 'dict'; value: S; max: number; key?: RegExp };
@@ -47,6 +50,7 @@ const int = (min: number, max: number): S => ({ k: 'num', min, max, integer: tru
 const num = (min: number, max: number): S => ({ k: 'num', min, max });
 const bool: S = { k: 'bool' };
 const en = (...values: string[]): S => ({ k: 'enum', values });
+const nullable = (of: S): S => ({ k: 'nullable', of });
 const arr = (item: S, max: number): S => ({ k: 'arr', item, max });
 const obj = (fields: Record<string, S>, opt?: readonly string[]): S => ({ k: 'obj', fields, opt });
 const dict = (value: S, max: number, key?: RegExp): S => ({ k: 'dict', value, max, key });
@@ -194,18 +198,30 @@ const SETTINGS = obj(
   },
   ['migrateLegacyAsked', 'voiceEn'],
 );
-const PROFILE_BUNDLE = obj({
-  profile: PROFILE,
-  progress: PROGRESS,
-  inventory: INVENTORY,
-  rooms: arr(ROOM, 4),
-  pet: PET,
-  npcs: NPCS,
-  quests: arr(QUEST, 20),
-  album: arr(PHOTO, 60),
-  learning: LEARNING,
-  settings: SETTINGS,
+/** 魔法花园：4 块花圃、花篮里每种花的数量、包好的花束数 */
+const GARDEN = obj({
+  characterId: ID,
+  plots: arr(obj({ id: int(0, 3), flower: nullable(en(...FLOWER_IDS)), stage: int(0, 3) }), 4),
+  flowers: dict(int(0, 999), 4, /^(rose|tulip|sunflower|lily)$/),
+  bouquets: int(0, 1_000_000_000),
 });
+const PROFILE_BUNDLE = obj(
+  {
+    profile: PROFILE,
+    progress: PROGRESS,
+    inventory: INVENTORY,
+    rooms: arr(ROOM, 4),
+    pet: PET,
+    npcs: NPCS,
+    quests: arr(QUEST, 20),
+    album: arr(PHOTO, 60),
+    learning: LEARNING,
+    settings: SETTINGS,
+    // 魔法花园（P1）。v1 导出的文件里没有它
+    garden: GARDEN,
+  },
+  ['garden'],
+);
 const BUNDLE = obj(
   {
     format: en(EXPORT_FORMAT),
@@ -263,6 +279,9 @@ export function checkShape(schema: S, value: unknown, path: string, errors: stri
       break;
     case 'enum':
       if (typeof value !== 'string' || !schema.values.includes(value)) bad('不在允许的取值里');
+      break;
+    case 'nullable':
+      if (value !== null) checkShape(schema.of, value, path, errors);
       break;
     case 'union': {
       if (!schema.of.some((s) => {
@@ -376,8 +395,8 @@ function profileFromBundle(p: Record<string, unknown>, content: Content): { save
   const errors: string[] = [];
   const b = p as unknown as ExportProfile;
   const id = b.profile.characterId;
-  for (const rec of [b.progress, b.inventory, b.pet, b.npcs, b.learning, b.settings]) {
-    if (rec.characterId !== id) errors.push(`角色 ${id}：各集合的 characterId 不一致`);
+  for (const rec of [b.progress, b.inventory, b.pet, b.npcs, b.learning, b.settings, b.garden]) {
+    if (rec && rec.characterId !== id) errors.push(`角色 ${id}：各集合的 characterId 不一致`);
   }
   for (const room of b.rooms) {
     if (room.characterId !== id || room.roomId !== `${id}:home` && room.roomId !== `${id}:bakery`) {
@@ -463,6 +482,7 @@ function reassignCharacterId(save: SaveData, newId: string): void {
   save.npcs.characterId = newId;
   save.learning.characterId = newId;
   save.settings.characterId = newId;
+  if (save.garden) save.garden.characterId = newId;
   for (const room of save.rooms) {
     const suffix = room.roomId.endsWith(':bakery') ? 'bakery' : 'home';
     room.characterId = newId;

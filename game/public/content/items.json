@@ -35,10 +35,15 @@
     { "id": "dress_berry", "slot": "dress", "en": "red dress", "zh": "莓果蕾丝裙", "price": 28, "color": "#E11D48", "accent": "#FECDD3", "trim": "hearts", "words": ["red", "dress"], "tags": ["red"], "assetId": "item.dress_berry" },
     { "id": "dress_night", "slot": "dress", "en": "blue dress", "zh": "星夜礼服", "price": 30, "color": "#4F46E5", "accent": "#C7D2FE", "trim": "starry", "words": ["blue", "dress"], "tags": ["blue", "star", "night"], "assetId": "item.dress_night" },
     { "id": "dress_aurora", "slot": "dress", "en": "rainbow dress", "zh": "星光极光裙", "price": 50, "color": "#F472B6", "accent": "#A78BFA", "trim": "none", "gradient": "aurora", "words": ["rainbow", "dress"], "tags": ["rainbow", "star", "night", "ocean"], "assetId": "item.dress_aurora" },
+    { "id": "dress_fairy_forest", "slot": "dress", "en": "green dress", "zh": "森精灵花瓣裙", "price": 36, "color": "#34D399", "accent": "#ECFDF5", "trim": "lace", "words": ["green", "dress", "flower"], "tags": ["green", "flower"], "assetId": "item.dress_fairy_forest" },
+    { "id": "dress_mermaid", "slot": "dress", "en": "blue dress", "zh": "人鱼星海礼服", "price": 48, "color": "#38BDF8", "accent": "#E0F2FE", "trim": "starry", "words": ["blue", "dress", "star"], "tags": ["blue", "ocean", "star"], "assetId": "item.dress_mermaid" },
+    { "id": "dress_strawberry_cake", "slot": "dress", "en": "pink dress", "zh": "草莓蛋糕蓬蓬裙", "price": 56, "color": "#F472B6", "accent": "#FFF1F2", "trim": "hearts", "words": ["pink", "dress", "strawberry"], "tags": ["pink", "red", "birthday"], "assetId": "item.dress_strawberry_cake" },
+    { "id": "dress_cloud_rainbow", "slot": "dress", "en": "rainbow dress", "zh": "云端彩虹礼裙", "price": 68, "color": "#C084FC", "accent": "#FEF08A", "trim": "ruffle", "gradient": "aurora", "words": ["rainbow", "dress"], "tags": ["rainbow", "white", "star", "ocean"], "assetId": "item.dress_cloud_rainbow" },
 
     { "id": "shoes_pink", "slot": "shoes", "en": "pink shoes", "zh": "粉色小皮鞋", "price": 0, "color": "#FF6FA8", "words": ["pink", "shoes"], "tags": ["pink"], "assetId": "item.shoes_pink" },
     { "id": "shoes_white", "slot": "shoes", "en": "white shoes", "zh": "白色小皮鞋", "price": 0, "color": "#FFFFFF", "words": ["white", "shoes"], "tags": ["white"], "assetId": "item.shoes_white" },
     { "id": "shoes_glass", "slot": "shoes", "en": "glass shoes", "zh": "水晶鞋", "price": 12, "color": "#BAE6FD", "glass": true, "words": ["shoes"], "tags": ["blue", "white", "ocean"], "assetId": "item.shoes_glass" },
+    { "id": "shoes_ribbon", "slot": "shoes", "en": "pink shoes", "zh": "蝴蝶结芭蕾鞋", "price": 16, "color": "#F472B6", "words": ["pink", "shoes", "bow"], "tags": ["pink", "birthday"], "assetId": "item.shoes_ribbon" },
 
     { "id": "lips_natural", "slot": "lips", "en": "natural lips", "zh": "水润淡唇", "price": 0, "color": "#F79BB5", "words": ["mouth"], "tags": [], "assetId": "item.lips_natural" },
     { "id": "lips_red", "slot": "lips", "en": "red lips", "zh": "草莓红口红", "price": 0, "color": "#E11D48", "words": ["red", "mouth"], "tags": ["red"], "assetId": "item.lips_red" },
@@ -62,15 +67,18 @@
     { "id": "crown_bow", "slot": "crown", "en": "pink bow", "zh": "粉色蝴蝶结", "price": 0, "color": "#EC4899", "words": ["pink", "bow"], "tags": ["pink"], "assetId": "item.crown_bow" },
     { "id": "crown_pearl", "slot": "crown", "en": "pearl crown", "zh": "珍珠皇冠", "price": 20, "color": "#E9D5FF", "words": ["crown"], "tags": ["white", "purple"], "assetId": "item.crown_pearl" },
     { "id": "crown_flower", "slot": "crown", "en": "flower crown", "zh": "小花环", "price": 12, "color": "#F9A8D4", "words": ["crown", "flower"], "tags": ["flower", "pink"], "assetId": "item.crown_flower" },
+    { "id": "crown_star_moon", "slot": "crown", "en": "star crown", "zh": "星月水晶冠", "price": 32, "color": "#A78BFA", "words": ["star", "crown"], "tags": ["purple", "star", "gold", "night"], "assetId": "item.crown_star_moon" },
 
     { "id": "bag_none", "slot": "bag", "en": "no bag", "zh": "不拎包包", "price": 0, "color": "none", "none": true, "words": [], "tags": [], "assetId": "item.bag_none" },
     { "id": "bag_heart", "slot": "bag", "en": "pink bag", "zh": "爱心小拎包", "price": 0, "color": "#FB7185", "words": ["pink", "bag"], "tags": ["pink", "red"], "assetId": "item.bag_heart" },
     { "id": "bag_star", "slot": "bag", "en": "yellow bag", "zh": "星星小包", "price": 10, "color": "#FDE047", "words": ["yellow", "bag"], "tags": ["yellow", "gold", "star"], "assetId": "item.bag_star" },
+    { "id": "bag_basket", "slot": "bag", "en": "flower basket", "zh": "鲜花小提篮", "price": 18, "color": "#F59E0B", "words": ["flower", "basket"], "tags": ["flower", "yellow", "brown"], "assetId": "item.bag_basket" },
 
     { "id": "wings_none", "slot": "wings", "en": "no wings", "zh": "不戴翅膀", "price": 0, "color": "none", "none": true, "words": [], "tags": [], "assetId": "item.wings_none" },
     { "id": "wings_pink", "slot": "wings", "en": "pink wings", "zh": "粉色精灵翅", "price": 0, "color": "#F9A8D4", "words": ["pink", "wings"], "tags": ["pink"], "assetId": "item.wings_pink" },
     { "id": "wings_sakura", "slot": "wings", "en": "sakura wings", "zh": "樱花水晶翅", "price": 22, "color": "#F472B6", "variant": "sakura", "words": ["pink", "wings"], "tags": ["pink", "flower", "purple"], "assetId": "item.wings_sakura" },
     { "id": "wings_blue", "slot": "wings", "en": "blue wings", "zh": "蓝天羽翼", "price": 28, "color": "#93C5FD", "words": ["blue", "wings"], "tags": ["blue", "white", "ocean"], "assetId": "item.wings_blue" },
+    { "id": "wings_butterfly", "slot": "wings", "en": "rainbow wings", "zh": "梦幻蝶翼", "price": 42, "color": "#F472B6", "variant": "butterfly", "words": ["rainbow", "wings"], "tags": ["rainbow", "flower", "pink"], "assetId": "item.wings_butterfly" },
 
     { "id": "wand_none", "slot": "wand", "en": "no wand", "zh": "收起魔杖", "price": 0, "color": "none", "none": true, "words": [], "tags": [], "assetId": "item.wand_none" },
     { "id": "wand_star", "slot": "wand", "en": "magic wand", "zh": "星星魔法棒", "price": 0, "color": "#FBBF24", "words": ["wand"], "tags": ["gold", "star"], "assetId": "item.wand_star" },
@@ -111,11 +119,18 @@
     { "id": "sign", "name": "甜甜圈招牌", "en": "sign", "zh": "招牌", "w": 3, "h": 1, "wall": true, "artW": 120, "artH": 58, "price": 12, "rooms": ["bakery"], "interactive": [], "words": [], "assetId": "furn.sign" },
     { "id": "menu", "name": "菜单立牌", "en": "menu", "zh": "菜单", "w": 1, "h": 1, "artW": 40, "artH": 62, "price": 8, "rooms": ["bakery"], "interactive": [], "words": [], "assetId": "furn.menu" },
     { "id": "displayshelf", "name": "甜品展示架", "en": "display shelf", "zh": "展示架", "w": 2, "h": 1, "artW": 80, "artH": 112, "price": 15, "rooms": ["bakery"], "interactive": [], "words": [], "assetId": "furn.displayshelf" },
-    { "id": "oven", "name": "魔法烤箱", "en": "oven", "zh": "烤箱", "w": 2, "h": 1, "artW": 80, "artH": 90, "price": 18, "rooms": ["bakery"], "interactive": ["bake"], "words": [], "assetId": "furn.oven" }
+    { "id": "oven", "name": "魔法烤箱", "en": "oven", "zh": "烤箱", "w": 2, "h": 1, "artW": 80, "artH": 90, "price": 18, "rooms": ["bakery"], "interactive": ["bake"], "words": [], "assetId": "furn.oven" },
+
+    { "id": "flower_stand", "name": "落地鲜花架", "en": "flower shelf", "zh": "鲜花架", "w": 2, "h": 1, "artW": 80, "artH": 106, "price": 22, "rooms": ["home", "bakery"], "interactive": ["bloom"], "words": ["flower"], "assetId": "furn.flower_stand" },
+    { "id": "star_tent", "name": "星星小帐篷", "en": "tent", "zh": "小帐篷", "w": 2, "h": 2, "artW": 84, "artH": 96, "price": 35, "rooms": ["home"], "interactive": ["light", "sit"], "canHoldPet": true, "words": ["star", "tent"], "assetId": "furn.star_tent" },
+    { "id": "pet_tub", "name": "泡泡宠物浴盆", "en": "bathtub", "zh": "宠物浴盆", "w": 2, "h": 1, "artW": 80, "artH": 56, "price": 24, "rooms": ["home"], "interactive": ["bubbles"], "canHoldPet": true, "words": ["tub"], "assetId": "furn.pet_tub" },
+    { "id": "dessert_case", "name": "玻璃甜品柜", "en": "cake cabinet", "zh": "甜品柜", "w": 3, "h": 1, "artW": 120, "artH": 88, "price": 32, "rooms": ["bakery"], "interactive": ["light"], "words": ["cake"], "assetId": "furn.dessert_case" }
   ],
   "roomThemes": [
-    { "id": "strawberry", "name": "草莓小屋", "price": 0, "wall": "#FFE1EE", "wallPattern": "#FFC2DF", "floor": "#FAD9B8", "floorLine": "#EFC09A", "curtain": "#FF8AC2", "accent": "#FF8AC2", "assetId": "theme.strawberry" },
-    { "id": "starry", "name": "星空小屋", "price": 50, "wall": "#DDE4FF", "wallPattern": "#8FA7F5", "floor": "#CFE0F7", "floorLine": "#B4CBEA", "curtain": "#7C9CF5", "accent": "#7C9CF5", "assetId": "theme.starry" },
-    { "id": "garden", "name": "花园小屋", "price": 50, "wall": "#E2F6E6", "wallPattern": "#8FD9A5", "floor": "#F3E3C3", "floorLine": "#E5CF9F", "curtain": "#6EE7B7", "accent": "#4ADE80", "assetId": "theme.garden" }
+    { "id": "strawberry", "name": "草莓小屋", "price": 0, "starter": true, "wall": "#FFE1EE", "wallPattern": "#FFC2DF", "floor": "#FAD9B8", "floorLine": "#EFC09A", "curtain": "#FF8AC2", "accent": "#FF8AC2", "assetId": "theme.strawberry" },
+    { "id": "starry", "name": "星空小屋", "price": 50, "starter": true, "wall": "#DDE4FF", "wallPattern": "#8FA7F5", "floor": "#CFE0F7", "floorLine": "#B4CBEA", "curtain": "#7C9CF5", "accent": "#7C9CF5", "assetId": "theme.starry" },
+    { "id": "garden", "name": "花园小屋", "price": 50, "starter": true, "wall": "#E2F6E6", "wallPattern": "#8FD9A5", "floor": "#F3E3C3", "floorLine": "#E5CF9F", "curtain": "#6EE7B7", "accent": "#4ADE80", "assetId": "theme.garden" },
+    { "id": "ocean", "name": "人鱼海洋屋", "price": 55, "wall": "#DFF6FF", "wallPattern": "#93C5FD", "floor": "#FDE6C4", "floorLine": "#F3CFA0", "curtain": "#38BDF8", "accent": "#38BDF8", "assetId": "theme.ocean" },
+    { "id": "patisserie", "name": "奶油甜点屋", "price": 55, "wall": "#FFF3E0", "wallPattern": "#FBCFE8", "floor": "#F5D0A9", "floorLine": "#E6B88A", "curtain": "#F472B6", "accent": "#FB7185", "assetId": "theme.patisserie" }
   ]
 }

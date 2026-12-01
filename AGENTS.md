@@ -11,13 +11,14 @@
 | 环境、工具、Skills 的背景 | `docs/10-Agent开发环境与Skills准备指南.md`；本机实测见 `docs/11-开发环境版本清单与实测记录.md` |
 | 某一类任务的具体流程 | `.agents/skills/` 下对应的 Skill（见第 5 节） |
 | 新工程现在有什么、怎么跑 | `game-next/README.md` |
+| 旧工程 `game/` 的改动（P1 及之后） | 玩法扩容方案 `docs/old-game/03-P1玩法扩容与界面美化升级方案.md`；做到了哪一步、验证过什么 `docs/old-game/04-P1实现与验证.md`；命令在 `game/` 里执行（`npm run manifest`、`npm run voice -- --only-missing`、`npm run test:all`），见 `game/README.md` |
 
-- `game-next/` 是新工程（Phaser 3.90 + TypeScript + Vite）。`game/` 是旧工程，保持可运行，只作对照和素材来源。
-- `docs/7.md`、`docs/8-实现与验证.md`、`starlight_princess_dreamhouse.html` 是历史参考。旧测试通过不代表新版本通过。
+- `game-next/` 是新工程（Phaser 3.90 + TypeScript + Vite）。`game/` 是旧工程（Vite + 原生 DOM / SVG）：不换框架，在原框架上继续做玩法扩容（2026-12-01 起），也仍是新工程的对照和素材来源。
+- `docs/old-game/` 是旧工程的四份文档：`01` 总体计划、`02` P0 实现与验证、`03` P1 玩法扩容方案、`04` P1 实现与验证。`starlight_princess_dreamhouse.html` 是更早的原型。旧测试通过不代表新版本通过。
 
 ## 2. 硬性约束
 
-1. **不动旧工程**：不把 `game/` 改成新框架，不改旧原型；新架构在 `game-next/` 里做。
+1. **旧工程不换框架**：不把 `game/` 改成新框架，不改旧原型；新架构在 `game-next/` 里做。`game/` 里只做原框架上的改动（玩法扩容方案见 `docs/old-game/03-P1玩法扩容与界面美化升级方案.md`）。
 2. **分层**：`domain/` 不 import Phaser、DOM、IndexedDB 或网络；视图只读快照、提交命令，不得直接发金币或改学习记录。单测不 import Phaser。
 3. **运行时纯静态**：游戏运行不依赖 AI API、远程 CDN、后端、分析追踪。不提交外链、密钥、个人信息、模型输出缓存。
 4. **不重复造轮子**：整页只有一个 `Phaser.Game`；不在各场景里各写一套随机、存档、金币、技能、弹窗、坐标换算。

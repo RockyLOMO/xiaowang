@@ -70,6 +70,8 @@ export interface SaveSnapshot {
   learning: Row | null;
   pet: Row | null;
   npcs: Row | null;
+  /** 魔法花园（P1）：花圃、花篮、包好的花束数 */
+  garden: Row | null;
   quests: Row[];
   rooms: Row[];
   album: PhotoRow[];
@@ -93,7 +95,7 @@ export async function readSave(page: Page, characterId?: string): Promise<SaveSn
             request.onsuccess = () => resolve(request.result as Array<Record<string, unknown>>);
             request.onerror = () => reject(request.error);
           });
-        const names = ['profiles', 'inventory', 'settings', 'progress', 'learning', 'pets', 'npcs', 'quests', 'rooms', 'album'];
+        const names = ['profiles', 'inventory', 'settings', 'progress', 'learning', 'pets', 'npcs', 'quests', 'rooms', 'album', 'garden'];
         const entries = await Promise.all(names.map(async (name) => [name, await all(name)] as const));
         const rows = Object.fromEntries(entries) as Record<string, Array<Record<string, unknown>>>;
         const one = (store: string) => rows[store].find((r) => r.characterId === id) ?? null;
@@ -106,6 +108,7 @@ export async function readSave(page: Page, characterId?: string): Promise<SaveSn
           learning: one('learning'),
           pet: one('pets'),
           npcs: one('npcs'),
+          garden: one('garden'),
           quests: many('quests'),
           rooms: many('rooms'),
           album: many('album').map((a) => ({
@@ -448,10 +451,27 @@ export function mathAnswer(question: string): number {
   return n.reduce((a, b) => a + b, 0);
 }
 
-export type CashierInput = 'keypad' | 'money' | 'objects';
+/** 新的两种题（P1）的答案直接从画面上读：图形题数要数的那种图形有几个，测量题看丝带从哪个刻度到哪个刻度 */
+async function pictureAnswer(page: Page): Promise<{ answer: number; ruler?: { start: number; end: number } } | null> {
+  const tray = page.locator('.cashier .shape-tray');
+  if (await tray.count()) {
+    const ask = ((await tray.getAttribute('data-ask')) ?? '').split(',');
+    const answer = await tray.locator('.shape-gem').evaluateAll((gems, wanted) => gems.filter((gem) => wanted.includes(gem.getAttribute('data-shape') ?? '')).length, ask);
+    return { answer };
+  }
+  const ruler = page.locator('.cashier .ruler');
+  if (await ruler.count()) {
+    const start = Number(await ruler.getAttribute('data-start'));
+    const end = Number(await ruler.getAttribute('data-end'));
+    return { answer: end - start, ruler: { start, end } };
+  }
+  return null;
+}
+
+export type CashierInput = 'keypad' | 'money' | 'objects' | 'shapes' | 'ruler';
 
 /**
- * 在收银台作答。三种输入方式（玩具纸币 / 数字键盘 / 实物教具）里挑题目支持的一种；
+ * 在收银台作答。各种输入方式（玩具纸币 / 数字键盘 / 实物教具 / 点图形 / 用直尺）里挑题目支持的一种；
  * wrongFirst = true 时先故意答错一次，验证温柔提示和自动展开的魔法提示，再答对。
  */
 export async function answerCashier(
@@ -460,13 +480,18 @@ export async function answerCashier(
 ): Promise<{ question: string; answer: number; input: CashierInput }> {
   const cashier = page.locator('.cashier');
   const question = (await cashier.locator('.math-eq').innerText()).trim();
-  const answer = mathAnswer(question);
+  const pictured = await pictureAnswer(page);
+  const answer = pictured ? pictured.answer : mathAnswer(question);
   expect(Number.isInteger(answer) && answer >= 0 && answer <= 99, `答案应是 0–99 的整数：${question}`).toBe(true);
 
   const modeButton = (input: CashierInput) =>
-    cashier.locator('.input-mode-btn', { hasText: { keypad: '数字键盘', money: '纸币硬币', objects: '草莓' }[input] });
+    cashier.locator('.input-mode-btn', { hasText: { keypad: '数字键盘', money: '纸币硬币', objects: '草莓', shapes: '点图形', ruler: '用直尺' }[input] });
   const active = async (): Promise<CashierInput> =>
-    (await cashier.locator('.keypad').count()) ? 'keypad' : (await cashier.locator('.ten-frames').count()) ? 'objects' : 'money';
+    (await cashier.locator('.keypad').count()) ? 'keypad'
+      : (await cashier.locator('.ten-frames').count()) ? 'objects'
+        : (await cashier.locator('.shape-tray').count()) ? 'shapes'
+          : (await cashier.locator('.ruler').count()) ? 'ruler'
+            : 'money';
   const switchTo = async (input: CashierInput) => {
     if ((await modeButton(input).count()) > 0) await modeButton(input).click();
     expect(await active(), `题目不支持 ${input} 输入方式`).toBe(input);
@@ -506,6 +531,29 @@ export async function answerCashier(
   } else if (input === 'objects') {
     await switchTo('objects');
     for (let i = 0; i < answer; i++) await cashier.locator('.frame-cell:not(.prefilled):not(.added)').first().click();
+    await confirm(answer);
+  } else if (input === 'shapes') {
+    // 把要数的那种图形一个一个点出来（每点一下画面会重画，所以每次重新找）
+    await switchTo('shapes');
+    const tray = cashier.locator('.shape-tray');
+    const ask = ((await tray.getAttribute('data-ask')) ?? '').split(',');
+    const count = await tray.locator('.shape-gem').count();
+    expect(count, '画面上的图形总数应不少于要数的数量').toBeGreaterThanOrEqual(answer);
+    for (let index = 0; index < count; index++) {
+      const gem = tray.locator('.shape-gem').nth(index);
+      if (ask.includes((await gem.getAttribute('data-shape')) ?? '')) await gem.click();
+    }
+    await expect(cashier.locator('.shape-gem.picked')).toHaveCount(answer);
+    await confirm(answer);
+  } else if (input === 'ruler') {
+    // 用键盘移动直尺上的放大镜（指针）：先按到最左边的 0 刻度，再一格一格按到丝带的另一头
+    await switchTo('ruler');
+    const { end } = pictured!.ruler!;
+    const pointer = cashier.locator('.ruler-pointer');
+    await pointer.focus();
+    await page.keyboard.press('Home');
+    for (let step = 0; step < end; step++) await page.keyboard.press('ArrowRight');
+    expect(await pointer.evaluate((el: HTMLInputElement) => el.value), '按方向键时焦点应一直留在放大镜上').toBe(String(end));
     await confirm(answer);
   } else {
     await typeKeypad(answer);

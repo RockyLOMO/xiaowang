@@ -58,14 +58,15 @@ function wallPattern(theme: RoomTheme, tag: string): string {
   return `<pattern id="wallpat_${tag}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${theme.wall}"/>${motif}</pattern>`;
 }
 
-/** 固定的窗户：外面是白天 / 夜晚 / 晴天 / 雨天 */
-function windowSVG(room: RoomRecord): string {
+/** 固定的窗户：外面是白天 / 夜晚 / 晴天 / 雨天。晴天白天时，窗外的阳光斜斜地洒进来一束 */
+function windowSVG(room: RoomRecord, tag: string): string {
   const x = WINDOW_X * CELL;
   const y = (WINDOW_Y + WALL_ROWS) * CELL;
   const w = WINDOW_W * CELL;
   const h = WINDOW_H * CELL;
   const night = room.ambience.time === 'night';
   const rain = room.ambience.weather === 'rainy';
+  const sunny = !night && !rain;
   const sky = rain ? (night ? '#3B4470' : '#94A3B8') : night ? '#312E81' : '#BAE6FD';
   let inside = '';
   if (night) {
@@ -83,9 +84,18 @@ function windowSVG(room: RoomRecord): string {
   } else {
     inside = `<circle cx="${x + 18}" cy="${y + 18}" r="9" fill="#FDE047"/><ellipse cx="${x + 54}" cy="${y + 30}" rx="13" ry="6" fill="#FFFFFF"/><ellipse cx="${x + 62}" cy="${y + 26}" rx="8" ry="5" fill="#FFFFFF"/>`;
   }
-  return `<g class="room-window">
+  // 晴天白天：从窗口斜射到地板上的一束暖光，越远越淡。画在家具之前，所以不会盖住家具
+  const sunbeam = sunny
+    ? `<defs><linearGradient id="sunbeam_${tag}" x1="0" y1="0" x2="0.25" y2="1">
+         <stop offset="0%" stop-color="#FFF7E0" stop-opacity="0.24"/>
+         <stop offset="100%" stop-color="#FFF7E0" stop-opacity="0"/>
+       </linearGradient></defs>
+       <path d="M${x} ${y + h} L${x + w} ${y + h} L${x + w + 72} ${y + h + 122} Q${x + w / 2} ${y + h + 150} ${x + 16} ${y + h + 128} Z" fill="url(#sunbeam_${tag})"/>`
+    : '';
+  return `${sunbeam}<g class="room-window">
+      <defs><linearGradient id="roomSky_${tag}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${sunny ? '#E0F2FE' : sky}"/><stop offset="100%" stop-color="${sky}"/></linearGradient></defs>
       <rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="8" fill="#FFFFFF" stroke="#FDE68A" stroke-width="2.4"/>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${sky}"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${sunny ? `url(#roomSky_${tag})` : sky}"/>
       ${inside}
       <rect x="${x + w / 2 - 2}" y="${y}" width="4" height="${h}" fill="#FFFFFF" opacity="0.9"/>
       <rect x="${x}" y="${y + h / 2 - 2}" width="${w}" height="4" fill="#FFFFFF" opacity="0.9"/>
@@ -119,9 +129,11 @@ const INTERACT_VERB: Record<string, string> = {
   mirror: '去美妆间',
   music: '听一听',
   bake: '烤一烤',
+  bloom: '让鲜花开放或合上',
+  bubbles: '搓出泡泡或放掉',
 };
 /** 开关类互动对应的状态字段：开着的时候读屏软件会读出「已按下」 */
-const TOGGLE_FLAG: Record<string, string> = { light: 'on', sleep: 'sleeping', open: 'open', sit: 'sitting', tea: 'tea' };
+const TOGGLE_FLAG: Record<string, string> = { light: 'on', sleep: 'sleeping', open: 'open', sit: 'sitting', tea: 'tea', bloom: 'bloom', bubbles: 'bubbles' };
 
 function furnitureGroup(def: FurnitureDef, p: PlacedFurniture, theme: RoomTheme, selected: boolean, arrange: boolean): string {
   const body = strip(renderFurnitureSVG(def, { accent: theme.accent, state: p.state }));
@@ -184,7 +196,7 @@ export function renderRoomSVG(content: Content, room: RoomRecord, opts: RoomRend
     }
   }
 
-  // 夜晚：整体压暗，开着的灯在暗色之上点亮一圈暖光
+  // 夜晚：整体压暗，开着的灯在暗色之上点亮一圈暖光。光晕是径向渐变（中心暖黄，边缘透明），一开灯周围就亮起来
   let nightMarkup = '';
   if (night) {
     const glows = sorted
@@ -192,10 +204,10 @@ export function renderRoomSVG(content: Content, room: RoomRecord, opts: RoomRend
       .map((p) => {
         const def = defs.get(p.furnitureId)!;
         const t = artTransform(def, p);
-        return `<circle cx="${t.x + def.artW / 2}" cy="${t.y + def.artH * 0.4}" r="70" fill="rgba(253,230,138,0.3)"/>`;
+        return `<ellipse cx="${t.x + def.artW / 2}" cy="${t.y + def.artH * 0.45}" rx="${Math.max(96, def.artW * 1.5)}" ry="${Math.max(84, def.artH * 1.2)}" fill="url(#lampGlow_${tag})"/>`;
       })
       .join('');
-    nightMarkup = `<g class="night-veil"><rect width="${ROOM_W}" height="${ROOM_H}" fill="rgba(45,35,110,0.34)"/>${glows}</g>`;
+    nightMarkup = `<g class="night-veil"><defs><radialGradient id="lampGlow_${tag}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FEF08A" stop-opacity="0.42"/><stop offset="60%" stop-color="#FEF08A" stop-opacity="0.18"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/></radialGradient></defs><rect width="${ROOM_W}" height="${ROOM_H}" fill="rgba(45,35,110,0.34)"/>${glows}</g>`;
   }
 
   // 摆家具模式：半透明的落点预览，不改动正式布局
@@ -230,7 +242,7 @@ export function renderRoomSVG(content: Content, room: RoomRecord, opts: RoomRend
     <rect y="${floorStart}" width="${ROOM_W}" height="${FLOOR_ROWS * CELL}" fill="${theme.floor}"/>
     ${planks}${joints}
     <rect y="${floorStart - 6}" width="${ROOM_W}" height="6" fill="#FFFFFF" opacity="0.75"/>
-    ${windowSVG(room)}
+    ${windowSVG(room, tag)}
     ${wallItems.map((p) => furnitureGroup(defs.get(p.furnitureId)!, p, theme, opts.selectedId === p.instanceId, arrange)).join('')}
     ${petEarly}
     ${floorItems.map((p) => furnitureGroup(defs.get(p.furnitureId)!, p, theme, opts.selectedId === p.instanceId, arrange)).join('')}

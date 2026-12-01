@@ -2,17 +2,21 @@
  * 闪耀美妆衣帽间：自由装扮 / 接待客人（英语听选）/ 时装秀 / 拍照。
  * - 自由模式没有任务限制，也没有错误提示；可以试穿还没买的衣服，离开试衣间自动恢复原样。
  * - 营业模式听客人的英文愿望来打扮她：听错只会重复或缩小选项，不扣奖励。
+ * - P1 难度星级：接待客人可以选 ★ 轻松单（1 件）/ ★★ 进阶单（2 件）/ ★★★ 派对大单（3 件）。
+ *   心愿板上有这个星级的心愿就接它；没有就来一位临时客人，按星级发星星币。
+ *   三星单不看中文提示、一次听对，另有「听音辨词」的额外奖励。
  */
 import type { Game } from '../game';
 import type { Scene } from '../ui/shell';
 import type { Child } from '../ui/dom';
-import type { EnglishTarget, EnglishWish, Expression, ItemCategory, ItemDef, Look, Outfit, Pose, Slot, Species, StickerPlacement } from '../core/types';
+import type { EnglishTarget, EnglishWish, Expression, ItemCategory, ItemDef, Look, Outfit, Pose, Slot, Species, StickerPlacement, Tier } from '../core/types';
 import { draftOf, offerWishes, subjectLook, subjectOutfit } from '../core/quests';
 import { makeEnglishWish } from '../core/english';
 import { fashionMatch } from '../core/progress';
-import { Rng } from '../core/rng';
+import { Rng, makeId } from '../core/rng';
+import { rewardText, tierLabel, tierOf, tierReward } from '../core/tiers';
 import { h, mount, svgNode, downloadBlob } from '../ui/dom';
-import { burst, candyBtn, celebrate, openModal, toast, type ModalHandle } from '../ui/feedback';
+import { burst, candyBtn, celebrate, flyCoinsFrom, flyCoinsToHud, openModal, toast, type ModalHandle } from '../ui/feedback';
 import { artNode } from '../ui/art';
 import { npcAvatar, priceTag, sceneHint, tabBar } from '../ui/kit';
 import { backgroundMarkup, composePhotoSVG } from '../renderers/backgrounds';
@@ -28,6 +32,8 @@ interface ServeState {
   npc: string;
   targets: EnglishTarget[];
   wish: EnglishWish;
+  /** 难度星级：心愿按模板的，临时客人按孩子选的 */
+  tier: Tier;
   wrong: number;
   zh: boolean;
   read: boolean;
@@ -89,6 +95,10 @@ export function salonScene(game: Game): Scene {
   let petTry: string | null = null;
   let theme = 'starry';
   let serve: ServeState | null = null;
+  /** 接待客人时孩子选的难度星级（下一份心愿或临时客人按它来） */
+  let serveTier: Tier = 1;
+  /** 角色「开心地跳一下」跳到什么时候为止 */
+  let celebrateUntil = 0;
   let lastWord = 'Click an item to dress up!';
   const photo = {
     background: 'castle',
@@ -131,7 +141,7 @@ export function salonScene(game: Game): Scene {
         type: 'button',
         class: `item-tile${selected ? ' selected' : ''}${owned ? '' : ' locked'}${targets.has(item.id) ? ' is-target' : ''}`,
         'aria-label': `${item.en}，${item.zh}${owned ? '' : `，还没拥有，${item.price} 星星币`}${selected ? '，穿着中' : ''}`,
-        onclick: () => onItem(item),
+        onclick: (e: MouseEvent) => onItem(item, e.currentTarget as HTMLElement),
       },
       owned ? null : priceTag(item.price),
       h('span', { class: 'item-svg-thumb' }, artNode(c(), item.assetId, { size: 56 })),
@@ -173,10 +183,10 @@ export function salonScene(game: Game): Scene {
     );
   };
 
-  const onItem = (item: ItemDef): void => {
+  const onItem = (item: ItemDef, tileEl: Element | null): void => {
     const owned = !!item.none || game.s.inventory.ownedItems.includes(item.id);
     if (tab === 'serve') {
-      serveApply(item, owned);
+      serveApply(item, owned, tileEl);
       return;
     }
     if (isPet()) {
@@ -267,9 +277,11 @@ export function salonScene(game: Game): Scene {
       const def = c().petDef(game.s.pet.kind);
       if (def) holder.innerHTML = renderPetSVG(game.s.pet.kind, def, { accessory: petTry ?? game.s.pet.accessory, happy: true, size: 280 });
     } else if (tab === 'serve') {
-      if (serve) holder.innerHTML = renderCharacterSVG(lookOf(serve.npc), c(), { species: speciesOf(serve.npc), expression: serve.done ? 'happy' : 'smile', label: c().npcs.get(serve.npc)?.name });
+      // 刚接待完的那一下：角色开心地跳一下（跳完之前舞台怎么重画都带着这个动作，跳完自动恢复）
+      const celebrating = Date.now() < celebrateUntil ? ' is-celebrate' : '';
+      if (serve) holder.innerHTML = renderCharacterSVG(lookOf(serve.npc), c(), { species: speciesOf(serve.npc), expression: serve.done ? 'happy' : 'smile', label: c().npcs.get(serve.npc)?.name, className: `is-alive${celebrating}` });
     } else {
-      holder.innerHTML = renderCharacterSVG(shownLook(), c(), { species: speciesOf(subject), expression: tab === 'show' ? 'happy' : 'smile', label: c().npcs.get(subject)?.name ?? game.s.profile.nickname });
+      holder.innerHTML = renderCharacterSVG(shownLook(), c(), { species: speciesOf(subject), expression: tab === 'show' ? 'happy' : 'smile', label: c().npcs.get(subject)?.name ?? game.s.profile.nickname, className: 'is-alive' });
     }
     box.appendChild(holder);
     if (tab === 'serve') {
@@ -303,7 +315,12 @@ export function salonScene(game: Game): Scene {
     return h(
       'div',
       { class: 'speech serve-speech' },
-      h('b', null, npc?.name ?? ''),
+      h(
+        'div',
+        { class: 'row between wrap' },
+        h('b', null, npc?.name ?? ''),
+        h('span', { class: `tier-badge tier-${sv.tier}`, 'data-tier': sv.tier }, tierLabel(sv.tier)),
+      ),
       readFirst || sv.read
         ? h('p', { class: 'serve-en', lang: 'en' }, ...sv.wish.parts.map((p) => (p.key ? h('span', { class: 'kw-highlight' }, p.text) : p.text)))
         : h('p', null, '听听客人想换什么。'),
@@ -476,17 +493,20 @@ export function salonScene(game: Game): Scene {
   ];
 
   // ───────────────────── 右侧：接待客人 ─────────────────────
-  const makeLocalCustomer = (): ServeState => {
+  /** 临时来的客人（不在心愿板上的营业单）：星级决定她想要几件东西 */
+  const makeLocalCustomer = (tier: Tier): ServeState => {
     const rng = new Rng(`local:${Date.now()}`);
     const npc = rng.pick([...c().npcs.keys()].filter((id) => c().npcs.get(id)?.role !== 'guide'));
     const worn = subjectOutfit(game.s, npc, c());
     const pool = c().raw.items.items.filter((i) => !i.none && i.slot !== 'petAcc' && i.slot !== 'hairStyle' && game.s.inventory.ownedItems.includes(i.id) && worn[i.slot as Slot] !== i.id);
     const targets: EnglishTarget[] = [];
+    // 想要几件：一星 1 件；二星 2 件（多半是一条裙子加一件配饰）；三星 3 件（整套造型）。同一个部位只要一件
+    const want = tier;
     for (const item of rng.shuffle(pool)) {
-      if (targets.length >= (rng.chance(0.6) ? 1 : 2)) break;
+      if (targets.length >= want) break;
       if (!targets.some((t) => t.slot === item.slot)) targets.push({ slot: item.slot, itemId: item.id, en: item.en, zh: item.zh });
     }
-    return { source: 'local', npc, targets, wish: makeEnglishWish(targets, rng, c()), wrong: 0, zh: false, read: false, hinted: false, done: false };
+    return { source: 'local', npc, targets, wish: makeEnglishWish(targets, rng, c()), tier, wrong: 0, zh: false, read: false, hinted: false, done: false };
   };
 
   /** 找出当前该接待的客人：优先正在进行的心愿，其次临时来的客人 */
@@ -503,26 +523,67 @@ export function salonScene(game: Game): Scene {
       return item && item.slot !== 'petAcc' ? [{ slot: item.slot, itemId: id, en: item.en, zh: item.zh }] : [];
     });
     if (!targets.length) return prev;
-    return { source: 'quest', npc: q.npc, targets, wish: makeEnglishWish(targets, new Rng(q.questId), c()), wrong: 0, zh: false, read: false, hinted: false, done: false, questId: q.questId };
+    return { source: 'quest', npc: q.npc, targets, wish: makeEnglishWish(targets, new Rng(q.questId), c()), tier: tierOf(c(), q.templateId), wrong: 0, zh: false, read: false, hinted: false, done: false, questId: q.questId };
   };
 
-  const enterServe = async (): Promise<void> => {
+  /**
+   * 把「现在该接待的客人」请上台。
+   * - 做到一半的客人不动（听错的次数、看过的提示都要留着）；她的心愿要是被放弃了她就离开，不会再有奖励；
+   * - 舞台上没有客人，或者上一位已经道过谢、孩子又点了「请下一位客人」时，换成现在该接待的那位。
+   * 道谢的画面要留到孩子自己请下一位为止，不能刚说完「谢谢」就被下一位顶掉。
+   */
+  const syncServe = (): void => {
+    const current = serve;
+    if (current?.source === 'quest' && current.questId && !current.done && !game.s.quests.some((q) => q.questId === current.questId)) {
+      // 她的心愿不在了：要的东西都已经穿上，说明心愿刚完成（道谢和奖励由 afterServe 接着处理）；
+      // 还有没有穿上的，就是心愿被放弃了，客人离开
+      const served = current.targets.every((t) => subjectOutfit(game.s, current.npc, c())[t.slot as Slot] === t.itemId);
+      if (!served) serve = null;
+    }
+    if (!serve || !serve.done) serve = resolveServe(serve);
+  };
+
+  /** 进「接待客人」。不指定星级时用孩子上次选的 */
+  const enterServe = async (tier?: Tier): Promise<void> => {
     tab = 'serve';
     subject = 'self';
     tryOn = false;
     category = 'dress';
+    if (tier) serveTier = tier;
     const s = game.s;
-    if (!s.quests.some((x) => x.kind === 'wish' && x.status === 'active' && x.scene === 'salon') && (!serve || serve.done)) {
-      // 没有客人：从心愿板请一位（她的心愿就成了这次营业）。多取几个候选，再挑美妆间的
-      const offer = offerWishes(s, c(), c().raw.economy.maxActiveWishes, 'english').find((o) => o.scene === 'salon');
-      if (offer) await game.do({ type: 'startQuest', templateId: offer.templateId, seed: offer.seed });
-      else serve = makeLocalCustomer();
+    // 做到一半的客人不打扰；上一位已经道过谢、或者舞台上没有客人时才请下一位
+    if (!serve || serve.done) {
+      serve = null;
+      if (!s.quests.some((x) => x.kind === 'wish' && x.status === 'active' && x.scene === 'salon')) {
+        // 没有客人：从心愿板请一位（她的心愿就成了这次营业），优先孩子选的那个星级的心愿；
+        // 心愿板上没有美妆间的心愿时，来一位临时客人。多看一些候选，三星心愿排在后面也能被找到
+        const offers = offerWishes(s, c(), 24, 'english').filter((o) => o.scene === 'salon');
+        const offer = offers.find((o) => tierOf(c(), o.templateId) === serveTier) ?? offers[0];
+        if (offer) await game.do({ type: 'startQuest', templateId: offer.templateId, seed: offer.seed });
+        else serve = makeLocalCustomer(serveTier);
+      }
     }
     draw();
     if (serve && !serve.done) game.speakEn(serve.wish.sentence);
   };
 
-  const serveApply = (item: ItemDef, owned: boolean): void => {
+  /** 一个控件的中心（页面坐标）。要趁它还在页面上时取：保存后界面会重画，原来的元素就不在了 */
+  const centerOf = (el: Element | null): { x: number; y: number } | null => {
+    const r = el?.getBoundingClientRect();
+    return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+  };
+
+  /** 角色开心地跳一下。舞台每次保存后都会重画，所以记一个「跳到什么时候」，重画时照样带着这个动作，跳完再恢复 */
+  const celebrateActor = (): void => {
+    celebrateUntil = Date.now() + 720;
+    draw();
+    window.setTimeout(() => {
+      celebrateUntil = 0;
+      if (root) draw();
+    }, 740);
+  };
+
+  const serveApply = (item: ItemDef, owned: boolean, tileEl: Element | null): void => {
     const sv = serve;
     if (!sv || sv.done) return;
     if (!owned) {
@@ -543,26 +604,42 @@ export function salonScene(game: Game): Scene {
       draw();
       return;
     }
+    // 金币从这个衣橱格子的位置飞出来：先记下位置，保存以后格子会被重画
+    const origin = centerOf(tileEl);
     const current = subjectOutfit(game.s, sv.npc, c());
     void game.do({ type: 'setOutfit', subject: sv.npc, outfit: { ...current, [item.slot]: item.id } }).then((ok) => {
       if (!ok || !root || tab !== 'serve' || serve !== sv) return;
       game.speakEn(item.en);
       if (stageEl) burst(stageEl, ['✨', '💖', '🌟'], 12);
-      afterServe();
+      const wasDone = sv.done;
+      afterServe(origin);
       draw();
+      if (!wasDone && sv.done) celebrateActor();
     });
   };
-
-  const afterServe = (): void => {
+  const afterServe = (origin: { x: number; y: number } | null): void => {
     const sv = serve;
     if (!sv || sv.done) return;
     const s = game.s;
+    // 心愿：她要的都穿上了才算完成。心愿被放弃的情况在 syncServe 里已经让她离开了
     const finished =
-      sv.source === 'quest' ? !s.quests.some((q) => q.questId === sv.questId) : sv.targets.every((t) => subjectOutfit(s, sv.npc, c())[t.slot as Slot] === t.itemId);
+      sv.source === 'quest'
+        ? sv.targets.every((t) => subjectOutfit(s, sv.npc, c())[t.slot as Slot] === t.itemId) && !s.quests.some((q) => q.questId === sv.questId)
+        : sv.targets.every((t) => subjectOutfit(s, sv.npc, c())[t.slot as Slot] === t.itemId);
     if (!finished) return;
     sv.done = true;
-    if (sv.source === 'local') void game.emit({ type: 'serve', scene: 'salon' });
-    void game.do({ type: 'learning', skillIds: sv.wish.skillIds, outcome: sv.wrong || sv.hinted ? 'hinted' : 'independent', label: '客人的愿望' });
+    const outcome = sv.wrong || sv.hinted ? 'hinted' : 'independent';
+    if (sv.source === 'local') {
+      // 临时客人：按星级发一次奖励；三星单一次听对另有听音辨词的额外奖励
+      if (origin) flyCoinsToHud(origin.x, origin.y, sv.tier * 2);
+      else flyCoinsFrom(stageEl, sv.tier * 2);
+      void game.do({ type: 'localOrder', orderId: makeId('lo'), tier: sv.tier, outcome, skillIds: sv.wish.skillIds });
+    } else {
+      void game.do({ type: 'learning', skillIds: sv.wish.skillIds, outcome, label: '客人的愿望' }).then((ok) =>
+        // 心愿的奖励已经由任务发了；三星心愿一次听对时再补一份听音辨词的额外奖励
+        ok && sv.tier === 3 && outcome === 'independent' ? game.do({ type: 'orderBonus', key: sv.questId ?? '', outcome: 'independent' }) : Promise.resolve(false),
+      );
+    }
     game.audio.fanfare();
     celebrate();
     game.speakEn('Thank you! I love it!');
@@ -581,6 +658,24 @@ export function salonScene(game: Game): Scene {
               tab = 'free';
               draw();
             }),
+      ),
+      // 难度星级：星星越多，客人想要的东西越多，星星币也越多
+      h(
+        'div',
+        { class: 'tier-picker', role: 'group', 'aria-label': '接待客人的难度星级' },
+        ([1, 2, 3] as Tier[]).map((tier) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: `mini-chip tier-pick${serveTier === tier ? ' active' : ''}`,
+              'aria-pressed': serveTier === tier ? 'true' : 'false',
+              disabled: !serve || serve.done ? null : true,
+              onclick: () => void enterServe(tier),
+            },
+            `${tierLabel(tier)} · ${tier} 件 · ${rewardText(tierReward(c(), tier))}`,
+          ),
+        ),
       ),
     ),
     wardrobe(),
@@ -788,7 +883,7 @@ export function salonScene(game: Game): Scene {
   // ───────────────────── 整体绘制 ─────────────────────
   const draw = (): void => {
     if (!root) return;
-    if (tab === 'serve' && (!serve || !serve.done)) serve = resolveServe(serve);
+    if (tab === 'serve') syncServe();
     const hint = sceneHint(game, 'salon');
     mount(
       root,

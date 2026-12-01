@@ -18,7 +18,15 @@ export const METRIC_LABELS: Record<string, string> = {
   catwalks: '时装秀',
   rainPlayed: '雨天场景',
   nightPlayed: '夜晚场景',
+  harvests: '采摘的鲜花',
+  bouquets: '包好的花束',
+  englishSets: '英语屋独立完成的组数',
 };
+
+/** 魔法花园的开放条件：去过美妆间，也去过甜品魔法屋（两种活动都体验过） */
+export function gardenReady(visited: Record<string, number>): boolean {
+  return (visited.salon ?? 0) > 0 && (visited.bakery ?? 0) > 0;
+}
 
 export function bump(progress: ProgressRecord, key: string, n = 1): void {
   progress.metrics[key] = (progress.metrics[key] ?? 0) + n;
@@ -139,8 +147,7 @@ export function featureUnlocked(id: string, save: SaveData): boolean {
   const visited = save.progress.visited;
   switch (id) {
     case 'petpark':
-    case 'garden':
-      return (visited.salon ?? 0) > 0 && (visited.bakery ?? 0) > 0;
+      return gardenReady(visited);
     case 'party':
       return recipesKnown(save) >= 6 && (save.progress.metrics.wishes ?? 0) >= 3;
     case 'adventure':

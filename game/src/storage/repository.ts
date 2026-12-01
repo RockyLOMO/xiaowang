@@ -8,6 +8,7 @@ import type { Content } from '../core/content';
 import type {
   AlbumRecord,
   Appearance,
+  GardenRecord,
   InventoryRecord,
   LearningRecord,
   NpcRecord,
@@ -81,6 +82,8 @@ interface Records {
   npcs?: NpcRecord;
   learning?: LearningRecord;
   settings?: SettingsRecord;
+  /** v1 的数据库里没有这条记录（魔法花园是 P1 才加的），缺了由 fillSaveDefaults 补 */
+  garden?: GardenRecord;
   rooms: RoomRecord[];
   quests: QuestRecord[];
   album: AlbumRecord[];
@@ -103,6 +106,7 @@ function recordsToSave(r: Records, content: Content): SaveData {
       album: r.album,
       learning: r.learning ?? (emptyRecord(id) as LearningRecord),
       settings: r.settings ?? (emptyRecord(id) as SettingsRecord),
+      garden: r.garden ?? (emptyRecord(id) as GardenRecord),
     },
     content,
   );
@@ -137,7 +141,7 @@ async function readRecords(tx: IDBTransaction, characterId: string): Promise<Rec
   const many = (store: (typeof MULTI_STORES)[number]) =>
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     safe(tx.objectStore(store).index('byCharacter').getAll(characterId)) as Promise<any[]>;
-  const [profile, progress, inventory, pet, npcs, learning, settings] = await Promise.all([
+  const [profile, progress, inventory, pet, npcs, learning, settings, garden] = await Promise.all([
     one('profiles'),
     one('progress'),
     one('inventory'),
@@ -145,10 +149,11 @@ async function readRecords(tx: IDBTransaction, characterId: string): Promise<Rec
     one('npcs'),
     one('learning'),
     one('settings'),
+    one('garden'),
   ]);
   if (!profile) return null;
   const [rooms, quests, album] = await Promise.all([many('rooms'), many('quests'), many('album')]);
-  return { profile, progress, inventory, pet, npcs, learning, settings, rooms, quests, album };
+  return { profile, progress, inventory, pet, npcs, learning, settings, garden, rooms, quests, album };
 }
 
 async function writeRecords(tx: IDBTransaction, save: SaveData, prev: Records): Promise<void> {
@@ -161,6 +166,7 @@ async function writeRecords(tx: IDBTransaction, save: SaveData, prev: Records): 
     put('npcs', save.npcs),
     put('learning', save.learning),
     put('settings', save.settings),
+    put('garden', save.garden ?? emptyRecord(save.profile.characterId)),
   ]);
   const sync = async <R>(
     store: (typeof MULTI_STORES)[number],

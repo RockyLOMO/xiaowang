@@ -4,6 +4,7 @@
  * 不认识的物品 ID 不会写进造型，而是保留在「兼容记录」里。
  */
 import { SYSTEM_VOICE, type Content } from './content';
+import { normalizeGarden } from './garden';
 import type {
   Appearance,
   Look,
@@ -355,6 +356,9 @@ export function fillSaveDefaults(save: SaveData, content: Content): SaveData {
     streaks: lr.streaks && typeof lr.streaks === 'object' ? { ...lr.streaks } : {},
     recent: Array.isArray(lr.recent) ? lr.recent : [],
   };
+
+  // 花园（P1 新增）：这个功能上线之前存的档没有这一项，补成 4 块空花圃
+  s.garden = normalizeGarden(s.garden, s.profile.characterId);
 
   const st = s.settings ?? ({} as SaveData['settings']);
   s.settings = {

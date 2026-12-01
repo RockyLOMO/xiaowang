@@ -3,7 +3,7 @@
  * applyAction 是同步纯函数——存储层在同一个事务里调用它，成功才落盘，抛错整体回滚。
  */
 import { SYSTEM_VOICE, type Content } from './content';
-import type { MathTemplateId } from './types';
+import type { FlowerId, MathTemplateId, Outcome, PlantStage, Tier } from './types';
 import type {
   Action,
   Appearance,
@@ -18,13 +18,16 @@ import type {
   StickerPlacement,
   QuestTemplate,
 } from './types';
-import { RuleError, SLOTS, SCENE_IDS } from './types';
+import { FLOWER_IDS, RuleError, SLOTS, SCENE_IDS } from './types';
 import { Rng, clone, hashSeed, makeId } from './rng';
-import { bump, evaluateMilestones, evaluateStickers } from './progress';
+import { bump, evaluateMilestones, evaluateStickers, gardenReady } from './progress';
 import { adjustLevel, levelCapFor, recordLearning } from './learning';
 import { canPlace, normalizeRotation, roomKey } from './room';
 import { isSafeSvg } from './sanitize';
 import { advanceQuest, canStart, draftOf, instantiate, makeQuestRecord, orderQuests, resolveParams, subjectOf, subjectOutfit } from './quests';
+import { defaultGarden, HARVEST_YIELD, MAX_FLOWERS } from './garden';
+import { englishTopic } from './englishTopics';
+import { isTier, tierReward } from './tiers';
 import {
   DEFAULT_THEME,
   NICKNAME_MAX,
@@ -158,11 +161,57 @@ function applyEvent(save: SaveData, event: GameEvent, content: Content, ctx: Rul
       }
       break;
     }
+    case 'harvest':
+      bump(p, 'harvests');
+      break;
     case 'pay':
     case 'petPlace':
       break;
   }
   for (const q of save.quests) advanceQuest(q, save, content, event);
+}
+
+/**
+ * 魔法花园：去过美妆间和甜品魔法屋之后自动开放。
+ * 每次操作收尾时都查一遍，所以花园上线之前就已经两个店都去过的存档，下一次操作时就会开放。
+ */
+function syncUnlocks(save: SaveData, ctx: RuleContext): boolean {
+  const p = save.progress;
+  if (p.unlocks.includes('garden') || !gardenReady(p.visited)) return false;
+  p.unlocks.push('garden');
+  ctx.journal.push({ kind: 'unlock', id: 'garden' });
+  return true;
+}
+
+/** 这个角色的花园记录；读不到时（更早的存档）补成 4 块空花圃 */
+function gardenOf(save: SaveData): NonNullable<SaveData['garden']> {
+  if (!save.garden) save.garden = defaultGarden(save.profile.characterId);
+  return save.garden;
+}
+
+const isOutcome = (value: unknown): value is Outcome => value === 'independent' || value === 'hinted' || value === 'skipped';
+const isFlower = (value: unknown): value is FlowerId => (FLOWER_IDS as readonly unknown[]).includes(value);
+
+/** 场景报上来的技能 id 里只留下真实存在的英语单词，别把不认识的东西写进练习记录 */
+function wordSkills(skillIds: readonly string[], content: Content): string[] {
+  return skillIds.filter((id) => id.startsWith('en.word.') && !!content.word(id.slice('en.word.'.length)));
+}
+
+/** 动作里的难度星级：不写按 fallback 算，写错了这次操作不算 */
+function tierArg(value: unknown, fallback: Tier): Tier {
+  if (value === undefined) return fallback;
+  if (!isTier(value)) throw new RuleError('INVALID_TIER');
+  return value;
+}
+
+/** 重复提交同一单时直接拒绝：奖励本来就只发一次，但花不能扣两次、练习记录不能记两次 */
+function assertFresh(save: SaveData, eventId: string): void {
+  if (save.progress.claimedEventIds.includes(eventId)) throw new RuleError('ORDER_DONE', '这一单已经完成啦');
+}
+
+/** 三星单的「听音辨词」额外奖励：没看中文提示、没听错就答对才有，同一单只发一次 */
+function grantBonus(save: SaveData, ctx: RuleContext, key: string, content: Content): void {
+  grantReward(save, ctx, `bonus:${key}`, content.raw.economy.listenBonus, '听音辨词奖励');
 }
 
 function completeQuest(save: SaveData, q: SaveData['quests'][number], content: Content, ctx: RuleContext): void {
@@ -230,6 +279,7 @@ function startQuestInternal(
 function settle(save: SaveData, content: Content, ctx: RuleContext): void {
   for (let guard = 0; guard < 24; guard++) {
     let changed = false;
+    if (syncUnlocks(save, ctx)) changed = true;
     for (const q of save.quests) {
       if (advanceQuest(q, save, content)) changed = true;
     }
@@ -327,6 +377,7 @@ export function createNewSave(input: NewProfileInput, content: Content, now = Da
     album: [],
     learning: { characterId: id, skills: {}, levels: {}, streaks: {}, recent: [] },
     settings: defaultSettings(id, eco.restDefaultMinutes, content.defaultVoice()),
+    garden: defaultGarden(id),
   };
   const ctx: RuleContext = { now, journal: [] };
   const intro = content.templates.get('story_new_home');
@@ -726,11 +777,11 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
     case 'orderServed': {
       const def = content.recipes.get(action.recipe);
       if (!def) throw new RuleError('UNKNOWN_RECIPE');
-      const eco = content.raw.economy;
-      // 心愿 / 故事订单的奖励来自任务本身；散客订单按订单号只发一次奖励、只计一次「完成订单」
+      const tier = tierArg(action.tier, 1);
+      // 心愿 / 故事订单的奖励来自任务本身；散客订单按接单时选的难度星级，按订单号只发一次奖励、只计一次「完成订单」
       const eventId = `order:${action.orderId}`;
       const first = action.source === 'walkin' && !save.progress.claimedEventIds.includes(eventId);
-      if (action.source === 'walkin') grantReward(save, ctx, eventId, eco.walkinOrder, `${def.name}订单`);
+      if (action.source === 'walkin') grantReward(save, ctx, eventId, tierReward(content, tier), `${def.name}订单`);
       if (first) bump(save.progress, 'orders');
       applyEvent(save, { type: 'cook', recipe: def.id, toppings: [...action.toppings] }, content, ctx);
       if (action.math) {
@@ -755,6 +806,105 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
       recordLearning(save.learning, ['math.add100'], action.outcome, ctx.now, '帮忙收银');
       adjustLevel(save.learning, 'math.add100', action.outcome, levelCapFor(save.settings.curriculum, 'add100'));
       applyEvent(save, { type: 'pay', templateId: 'add100', outcome: action.outcome }, content, ctx);
+      break;
+    }
+
+    // ───────────────────── P1：难度星级、英语屋、魔法花园 ─────────────────────
+    case 'localOrder': {
+      // 美妆间里不在心愿板上的临时客人：按难度星级发一次奖励，记一次英语练习
+      if (typeof action.orderId !== 'string' || !action.orderId) throw new RuleError('INVALID_ORDER');
+      if (!isOutcome(action.outcome)) throw new RuleError('INVALID_OUTCOME');
+      const tier = tierArg(action.tier, 1);
+      const key = `local:${action.orderId}`;
+      assertFresh(save, key);
+      const skillIds = wordSkills(action.skillIds, content);
+      recordLearning(save.learning, skillIds, action.outcome, ctx.now, '客人的愿望');
+      grantReward(save, ctx, key, tierReward(content, tier), '客人的愿望');
+      if (tier === 3 && action.outcome === 'independent') grantBonus(save, ctx, key, content);
+      applyEvent(save, { type: 'serve', scene: 'salon' }, content, ctx);
+      break;
+    }
+
+    case 'orderBonus': {
+      // 心愿里的三星单：没看中文提示、没听错就完成时的「听音辨词」额外奖励。用了提示就什么都不发，也不提示
+      if (typeof action.key === 'string' && action.key && action.outcome === 'independent') grantBonus(save, ctx, action.key, content);
+      break;
+    }
+
+    case 'englishSet': {
+      // 星光英语屋做完一组题。整组都独立完成才发奖励；第几组记在指标里，所以同一组不会发两次。
+      const topic = englishTopic(action.topic);
+      if (!topic) throw new RuleError('UNKNOWN_TOPIC');
+      if (!action.independent) break;
+      const key = `en:${topic.id}`;
+      const round = (save.progress.metrics[key] ?? 0) + 1;
+      const mode = action.mode === 'sentence' ? 'sentence' : 'word';
+      if (grantReward(save, ctx, `en-set:${topic.id}:${round}`, content.raw.economy.englishRound[mode], `英语屋 · ${topic.title}`)) {
+        bump(save.progress, key);
+        bump(save.progress, 'englishSets');
+      }
+      break;
+    }
+
+    case 'gardenPlant': {
+      const plot = gardenOf(save).plots[action.plot];
+      if (!plot) throw new RuleError('NO_SUCH_PLOT');
+      if (!isFlower(action.flower)) throw new RuleError('UNKNOWN_FLOWER');
+      if (plot.stage !== 0) throw new RuleError('PLOT_BUSY', '这块花圃已经种上花啦');
+      plot.flower = action.flower;
+      plot.stage = 1;
+      break;
+    }
+
+    case 'gardenCare': {
+      const plot = gardenOf(save).plots[action.plot];
+      if (!plot) throw new RuleError('NO_SUCH_PLOT');
+      if (!plot.flower || plot.stage < 1 || plot.stage > 2) throw new RuleError('PLOT_NOT_READY', plot.stage === 3 ? '花已经开啦，快来采摘' : '这块花圃还没有种花哦');
+      plot.stage = (plot.stage + 1) as PlantStage;
+      break;
+    }
+
+    case 'gardenHarvest': {
+      const garden = gardenOf(save);
+      const plot = garden.plots[action.plot];
+      if (!plot) throw new RuleError('NO_SUCH_PLOT');
+      if (!plot.flower || plot.stage !== 3) throw new RuleError('PLOT_NOT_READY', '花还没开呢，再浇浇水、晒晒太阳吧');
+      const flower = plot.flower;
+      plot.flower = null;
+      plot.stage = 0;
+      garden.flowers[flower] = Math.min(MAX_FLOWERS, garden.flowers[flower] + HARVEST_YIELD);
+      applyEvent(save, { type: 'harvest', flower }, content, ctx);
+      break;
+    }
+
+    case 'gardenBouquet': {
+      const garden = gardenOf(save);
+      if (typeof action.orderId !== 'string' || !action.orderId) throw new RuleError('INVALID_ORDER');
+      if (!isOutcome(action.outcome)) throw new RuleError('INVALID_OUTCOME');
+      const tier = tierArg(action.tier, 1);
+      if (tier === 3) throw new RuleError('INVALID_TIER');
+      const key = `bouquet:${action.orderId}`;
+      assertFresh(save, key);
+      // 花篮里的花才拿得出来：每一种都不能超过现有的，花束里至少要有一朵
+      const used = { rose: 0, tulip: 0, sunflower: 0, lily: 0 } as Record<FlowerId, number>;
+      for (const id of FLOWER_IDS) {
+        const count = action.used?.[id];
+        if (count === undefined) continue;
+        if (!Number.isInteger(count) || count < 0) throw new RuleError('INVALID_BOUQUET');
+        used[id] = count;
+        if (count > garden.flowers[id]) throw new RuleError('NOT_ENOUGH_FLOWERS', '花篮里的花还不够，去苗圃再种一些吧');
+      }
+      if (!FLOWER_IDS.some((id) => used[id] > 0)) throw new RuleError('EMPTY_BOUQUET', '花束里还没有花哦');
+      for (const id of FLOWER_IDS) garden.flowers[id] -= used[id];
+      garden.bouquets += 1;
+      bump(save.progress, 'bouquets');
+      const skillIds = wordSkills(action.skillIds ?? [], content);
+      if (action.skillIds?.includes('math.count')) skillIds.push('math.count');
+      recordLearning(save.learning, skillIds, action.outcome, ctx.now, '花束订单');
+      for (const id of skillIds) {
+        if (id.startsWith('math.')) adjustLevel(save.learning, id, action.outcome, levelCapFor(save.settings.curriculum, id.slice(5) as MathTemplateId));
+      }
+      grantReward(save, ctx, key, content.raw.economy.gardenBouquet[`tier${tier}`], '花束订单');
       break;
     }
 

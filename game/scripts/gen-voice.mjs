@@ -2,8 +2,11 @@
 // 三套声音的配置在 scripts/voices.mjs。
 //
 // 用法（在 game/ 下）：
-//   npm run voice              生成全部三套，再更新素材清单
-//   npm run voice -- cori      只生成某一套（maisie / cori / cori-bright）
+//   npm run voice                      生成全部三套，再更新素材清单
+//   npm run voice -- cori              只生成某一套（maisie / cori / cori-bright）
+//   npm run voice -- --only-missing    只补还没有文件的片段：已有的文件原样保留，不重做（新增了几个单词时用，几分钟就好）
+//   npm run voice -- cori --only-missing   只给某一套补缺失的片段
+// 参数直接传给本脚本，所以上面两种写法都可以；本脚本做完会接着重新生成素材清单（scripts/gen-manifest.mjs）。
 //
 // 需要：
 //   - Node 20 以上；
@@ -111,7 +114,10 @@ const clips = spokenEntries({ items: readContent('items'), skills: readContent('
 if (new Set(clips.map((clip) => clip.key)).size !== clips.length) throw new Error('有英文片段整理成文件名后重名');
 if (!clips.some((clip) => clip.key === SAMPLE_WORD)) throw new Error(`试听单词 ${SAMPLE_WORD} 不在要生成的片段里`);
 
-const wanted = process.argv.slice(2);
+const args = process.argv.slice(2);
+// 只补缺失的片段：已有的文件不动，目录也不清空。内容里删掉的英文这时不会跟着删掉，要清理就用一次完整生成
+const onlyMissing = args.includes('--only-missing');
+const wanted = args.filter((arg) => arg !== '--only-missing');
 const voices = wanted.length ? VOICES.filter((v) => wanted.includes(v.id)) : VOICES;
 if (!voices.length) throw new Error(`没有这样的声音：${wanted.join(' ')}（可选：${VOICES.map((v) => v.id).join(' / ')}）`);
 
@@ -121,14 +127,23 @@ for (const voice of voices) {
   const started = Date.now();
   const model = voice.engine === 'piper' ? await piperModel() : null;
   const outDir = pathOf(`public/assets/audio/voice/${voice.id}/`);
-  // 整个目录重新生成，内容里删掉的英文不会留下旧文件
-  rmSync(outDir, { recursive: true, force: true });
-  mkdirSync(outDir, { recursive: true });
+  if (onlyMissing) {
+    mkdirSync(outDir, { recursive: true });
+  } else {
+    // 整个目录重新生成，内容里删掉的英文不会留下旧文件
+    rmSync(outDir, { recursive: true, force: true });
+    mkdirSync(outDir, { recursive: true });
+  }
   let failed = 0;
+  let kept = 0;
   let bytes = 0;
   let seconds = 0;
   for (const clip of clips) {
     const output = `${outDir}${clip.key}.mp3`;
+    if (onlyMissing && existsSync(output)) {
+      kept += 1;
+      continue;
+    }
     try {
       const isEdge = voice.engine === 'edge';
       const raw = `${WORK}${voice.id}-${clip.key}.${isEdge ? 'mp3' : 'wav'}`;
@@ -146,12 +161,19 @@ for (const voice of voices) {
     }
   }
   failures += failed;
-  const count = clips.length - failed;
+  const count = clips.length - failed - kept;
   console.log(
-    `${voice.id}（${voice.label}）：${count}/${clips.length} 段，共 ${(bytes / 1024).toFixed(0)} KB，平均每段 ${(seconds / Math.max(count, 1)).toFixed(2)} 秒，用时 ${((Date.now() - started) / 1000).toFixed(0)} 秒`,
+    `${voice.id}（${voice.label}）：${kept ? `补做 ${count} 段，已有的 ${kept} 段没有重做` : `${count}/${clips.length} 段`}，新做 ${count} 段共 ${(bytes / 1024).toFixed(0)} KB，平均每段 ${(seconds / Math.max(count, 1)).toFixed(2)} 秒，用时 ${((Date.now() - started) / 1000).toFixed(0)} 秒`,
   );
 }
 rmSync(WORK, { recursive: true, force: true });
 
 if (failures) process.exitCode = 1;
-console.log(failures ? `有 ${failures} 段没有生成成功，见上面的「失败」。` : '完成。接着运行 npm run manifest 更新素材清单（npm run voice 会自动做这一步）。');
+// 清单要跟着音频文件走：有文件就是 ready，没有就是 pending。放在这里做是因为 npm 会把 `npm run voice -- xxx` 的参数接在整条命令的最后，
+// 清单那一步不能和生成音频写在同一个 npm script 里用 && 连起来（那样参数会落到清单那一步，音频那一步收不到，变成整套重做）
+const manifest = spawnSync(process.execPath, [pathOf('scripts/gen-manifest.mjs')], { stdio: 'inherit' });
+if (manifest.status !== 0) {
+  process.exitCode = 1;
+  console.log('素材清单没有更新成功，请手动运行 npm run manifest。');
+}
+console.log(failures ? `有 ${failures} 段没有生成成功，见上面的「失败」。` : '完成，素材清单已更新。');

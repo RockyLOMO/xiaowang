@@ -243,6 +243,58 @@ const ART: Record<string, (o: FurnitureArtOptions) => string> = {
       <ellipse cx="40" cy="47" rx="13" ry="6" fill="#FDBA74" stroke="#D97706" stroke-width="1.2"/><path d="M33 45 Q40 40 47 45" stroke="#FCD34D" stroke-width="2" fill="none"/>
       <rect x="14" y="66" width="52" height="6" rx="3" fill="#A78BFA"/>
       <rect x="12" y="84" width="8" height="6" rx="2" fill="#7C3AED"/><rect x="60" y="84" width="8" height="6" rx="2" fill="#7C3AED"/>`,
+  // ───────── P1 新家具 ─────────
+  // 落地鲜花架：两层白色小梯架，摆着三盆花。点一下（bloom）花从花苞开成花
+  flower_stand: ({ state }) => {
+    const open = !!state?.bloom;
+    const pot = (x: number, y: number, color: string) =>
+      `<path d="M${x} ${y - 8} L${x} ${y - 20} M${x - 2} ${y - 10} L${x - 8} ${y - 14} M${x + 2} ${y - 12} L${x + 8} ${y - 16}" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round"/>` +
+      (open
+        ? `${[0, 72, 144, 216, 288].map((deg) => `<circle cx="${(x + 4.6 * Math.cos((deg * Math.PI) / 180)).toFixed(1)}" cy="${(y - 21 + 4.6 * Math.sin((deg * Math.PI) / 180)).toFixed(1)}" r="3.7" fill="${color}"/>`).join('')}<circle cx="${x}" cy="${y - 21}" r="2.2" fill="#FDE047"/>`
+        : `<ellipse cx="${x}" cy="${y - 20}" rx="3.4" ry="4.8" fill="#A7F3D0" stroke="#34D399" stroke-width="1.2"/>`) +
+      `<path d="M${x - 8} ${y - 9} L${x + 8} ${y - 9} L${x + 6} ${y} L${x - 6} ${y} Z" fill="#FDBA74" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round"/>`;
+    return `
+      <rect x="8" y="14" width="5" height="88" rx="2.5" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1.8"/>
+      <rect x="67" y="14" width="5" height="88" rx="2.5" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1.8"/>
+      ${pot(22, 40, '#FB7185')}${pot(58, 40, '#FDE047')}${pot(40, 77, '#C4B5FD')}
+      <rect x="4" y="40" width="72" height="7" rx="3.5" fill="#FBCFE8" stroke="#F472B6" stroke-width="1.8"/>
+      <rect x="4" y="77" width="72" height="7" rx="3.5" fill="#FBCFE8" stroke="#F472B6" stroke-width="1.8"/>
+      <rect x="0" y="100" width="80" height="6" rx="3" fill="#F9A8D4"/>`;
+  },
+  // 星星小帐篷：紫色的小尖帐篷。可以开灯（门帘里透出暖光），小伙伴可以待在里面
+  star_tent: ({ state }) => `
+      ${state?.on ? '<ellipse cx="42" cy="84" rx="40" ry="12" fill="rgba(253,230,138,0.55)"/>' : ''}
+      <path d="M34 16 L30 3 M50 16 L54 3" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M4 92 L42 8 L80 92 Z" fill="#C4B5FD" stroke="#7C3AED" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M19 59 L65 59 M27 41 L57 41 M34 25 L50 25" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/>
+      ${star(42, 31, 5.5, '#FDE047')}${star(22, 76, 4, '#FFFFFF')}${star(62, 76, 4, '#FFFFFF')}${heart(42, 84, 4, '#F9A8D4')}
+      <path d="M29 92 L42 52 L55 92 Z" fill="${state?.on ? '#FFF7C2' : '#4C1D95'}" stroke="#7C3AED" stroke-width="1.6" stroke-linejoin="round"/>
+      <rect x="2" y="90" width="80" height="6" rx="3" fill="#E9D5FF" stroke="#C4B5FD" stroke-width="1.2"/>`,
+  // 泡泡宠物浴盆：给小伙伴洗澡的圆浴盆。点一下（bubbles）搓出泡泡
+  pet_tub: ({ state }) => `
+      <ellipse cx="40" cy="50" rx="34" ry="5" fill="rgba(120, 80, 140, 0.12)"/>
+      <path d="M72 26 L72 14 Q72 6 63 8" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M6 24 L10 45 Q12 53 22 53 L58 53 Q68 53 70 45 L74 24 Z" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="40" cy="24" rx="34" ry="9" fill="#BAE6FD" stroke="#93C5FD" stroke-width="2"/>
+      <ellipse cx="40" cy="24" rx="27" ry="6" fill="#E0F2FE"/>
+      <path d="M18 38 Q22 34 26 38 M50 44 Q54 40 58 44" stroke="#38BDF8" stroke-width="2" fill="none" stroke-linecap="round"/>
+      ${
+        state?.bubbles
+          ? `<path d="M12 21 Q18 12 24 20 Q30 11 36 19 Q42 10 48 19 Q54 11 60 20 Q64 13 68 21" fill="#FFFFFF" stroke="#E0F2FE" stroke-width="1.4"/>
+             <circle cx="30" cy="12" r="4" fill="rgba(255,255,255,0.9)" stroke="#93C5FD" stroke-width="1.2"/><circle cx="43" cy="5" r="5.5" fill="rgba(255,255,255,0.9)" stroke="#93C5FD" stroke-width="1.2"/><circle cx="56" cy="11" r="3.4" fill="rgba(255,255,255,0.9)" stroke="#93C5FD" stroke-width="1.2"/><circle cx="20" cy="5" r="2.8" fill="rgba(255,255,255,0.9)" stroke="#93C5FD" stroke-width="1.2"/>
+             <circle cx="42" cy="4" r="1.4" fill="#FFFFFF"/><circle cx="29" cy="11" r="1.1" fill="#FFFFFF"/>`
+          : `<ellipse cx="30" cy="16" rx="8" ry="3" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.2"/><path d="M24 13 C24 8, 36 8, 36 13 Z" fill="#FDE047"/><circle cx="31" cy="10" r="1.2" fill="#4A1D42"/>`
+      }`,
+  // 玻璃甜品柜：两层玻璃柜，摆着蛋糕和甜甜圈。可以开灯
+  dessert_case: ({ state }) => `
+      <rect x="8" y="6" width="104" height="74" rx="8" fill="${state?.on ? 'rgba(254,240,138,0.6)' : 'rgba(224,242,254,0.75)'}" stroke="#38BDF8" stroke-width="2.4"/>
+      <rect x="15" y="13" width="34" height="30" rx="3" fill="rgba(255,255,255,0.5)"/>
+      <rect x="10" y="43" width="100" height="5" rx="2" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1"/>
+      <g transform="translate(34 43)"><path d="M-10 -8 L10 -8 L9 0 L-9 0 Z" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1"/><rect x="-9.6" y="-5" width="19.2" height="2.6" fill="#FDA4AF"/><path d="M-11 -8 Q-6 -12 0 -8 Q6 -12 11 -8 L10 -6 L-10 -6 Z" fill="#fff"/><circle cy="-11" r="2.2" fill="#F43F5E"/></g>
+      ${miniDonut(62, 43, 0.85)}${miniCupcake(90, 43, 0.85)}
+      ${miniCupcake(34, 79, 0.9)}${miniDonut(60, 79, 0.9)}
+      <rect x="2" y="0" width="116" height="8" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
+      <rect x="2" y="79" width="116" height="9" rx="4" fill="#FBCFE8" stroke="#F472B6" stroke-width="1.8"/>`,
 };
 
 export function renderFurnitureSVG(def: FurnitureDef, options: FurnitureArtOptions = {}): string {

@@ -565,6 +565,13 @@ export class RoomEditor {
       case 'tea':
         next.tea = !state.tea;
         break;
+      // P1 新家具：鲜花架的花开 / 合上，宠物浴盆的泡泡
+      case 'bloom':
+        next.bloom = !state.bloom;
+        break;
+      case 'bubbles':
+        next.bubbles = !state.bubbles;
+        break;
     }
     game.audio.pop();
     void game
@@ -712,7 +719,8 @@ export class RoomEditor {
       const def = content.petDef(cur.pet.kind);
       if (!def) return;
       const stage = h('div', { class: 'pet-stage' });
-      stage.innerHTML = renderPetSVG(cur.pet.kind, def, { action, accessory: cur.pet.accessory, sleeping: cur.pet.sleeping, happy: true, size: 150 });
+      // pet-alive：待机时轻轻弹跳（关闭动效时停）
+      stage.innerHTML = renderPetSVG(cur.pet.kind, def, { action, accessory: cur.pet.accessory, sleeping: cur.pet.sleeping, happy: true, size: 150 }).replace('<svg ', '<svg class="pet-alive" ');
       const spot = this.room.petSpot;
       const spotBtn = (label: string, target: PetSpot, title: string) =>
         h(

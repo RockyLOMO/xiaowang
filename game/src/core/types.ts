@@ -4,9 +4,13 @@
  */
 
 // ───────────────────── 场景 ─────────────────────
-export type SceneId = 'town' | 'home' | 'salon' | 'bakery' | 'shop' | 'album';
-export const SCENE_IDS: readonly SceneId[] = ['town', 'home', 'salon', 'bakery', 'shop', 'album'];
+export type SceneId = 'town' | 'home' | 'salon' | 'bakery' | 'shop' | 'album' | 'garden';
+export const SCENE_IDS: readonly SceneId[] = ['town', 'home', 'salon', 'bakery', 'shop', 'album', 'garden'];
 export type RoomId = 'home' | 'bakery';
+
+/** 难度星级：1 轻松单 / 2 进阶单 / 3 派对大单。星级越高，要听和算的越多，星星币也越多 */
+export type Tier = 1 | 2 | 3;
+export const TIERS: readonly Tier[] = [1, 2, 3];
 
 // ───────────────────── 角色外观 ─────────────────────
 /** 造型槽位：发型、发色、裙子、鞋子、皇冠、包包、翅膀、魔法棒、眼影、腮红、口红 */
@@ -68,15 +72,20 @@ export interface FurnitureDef {
   wall?: boolean;
   layer?: 'rug';
   rotatable?: boolean;
+  /** 能做的互动，第一个是点一下家具时的动作；键名只能是 FURNITURE_INTERACTIONS 里的 */
   interactive: string[];
   canHoldPet?: boolean;
   words: string[];
   assetId: string;
 }
+/** 家具互动的全部键名：睡觉、开灯、打开、坐下、摆茶点、去美妆间、听音乐、烤一烤；P1 新增：鲜花开放（bloom）、搓泡泡（bubbles） */
+export const FURNITURE_INTERACTIONS = ['sleep', 'light', 'open', 'sit', 'tea', 'mirror', 'music', 'bake', 'bloom', 'bubbles'] as const;
 export interface RoomTheme {
   id: string;
   name: string;
   price: number;
+  /** 建号时可以免费选的主题（只能从这几套里选；后面新加的主题都要在精品店买） */
+  starter?: boolean;
   wall: string;
   wallPattern: string;
   floor: string;
@@ -168,10 +177,23 @@ export interface EconomyContent {
   maxPresets: number;
   maxPhotos: number;
   restDefaultMinutes: number;
-  walkinOrder: { coins: [number, number]; stars: number };
   discovery: { coins: number; stars: number };
   petFirstAction: { coins: number; stars: number };
   shopHelp: { coins: [number, number]; stars: number };
+  /** 三档难度星级的奖励：散客订单按接单时选的档位发；心愿模板的 reward 和它所在档位一致（单测核对） */
+  tierRewards: Record<'1' | '2' | '3', RewardRange>;
+  /** 三星单里没看中文提示、没听错就答对的「听音辨词」额外奖励 */
+  listenBonus: RewardRange;
+  /** 星光英语屋：一组题全部独立完成（没听错、没看提示）时的奖励 */
+  englishRound: { word: RewardRange; sentence: RewardRange };
+  /** 魔法花园的花束订单 */
+  gardenBouquet: { tier1: RewardRange; tier2: RewardRange };
+}
+
+/** 一段星星币区间（按事件 id 确定，同一事件金额固定）和星星数 */
+export interface RewardRange {
+  coins: [number, number];
+  stars: number;
 }
 
 export interface SceneDef {
@@ -281,7 +303,9 @@ export type StepDef =
   | { type: 'pet'; actions?: string[] }
   | { type: 'petPlace'; furniture: string; relation: string }
   | { type: 'find'; discovery: string }
-  | { type: 'interact'; key: string };
+  | { type: 'interact'; key: string }
+  /** 在魔法花园采摘某种花（跨场景故事用） */
+  | { type: 'harvest'; flower: FlowerId };
 
 export type QuestKind = 'story' | 'wish' | 'challenge';
 export interface Reward {
@@ -319,6 +343,8 @@ export interface QuestTemplate {
   autoStart?: boolean;
   skippable?: boolean;
   repeat: 'once' | 'refill';
+  /** 难度星级；不写按 1 算 */
+  tier?: Tier;
   params?: { name: string; pick: ParamPick }[];
   steps: StepDef[];
   stepTexts?: string[];
@@ -343,17 +369,24 @@ export interface RawContent {
 }
 
 // ───────────────────── 数学与英语题目 ─────────────────────
-export type MathTemplateId = 'add20' | 'change' | 'mul' | 'share' | 'count' | 'add100';
-export const MATH_TEMPLATE_IDS: readonly MathTemplateId[] = ['add20', 'change', 'mul', 'share', 'count', 'add100'];
-export type MathTopic = 'add' | 'sub' | 'mul' | 'div' | 'count';
-export type MathInput = 'money' | 'keypad' | 'objects';
+export type MathTemplateId = 'add20' | 'change' | 'mul' | 'share' | 'count' | 'add100' | 'shape' | 'measure';
+export const MATH_TEMPLATE_IDS: readonly MathTemplateId[] = ['add20', 'change', 'mul', 'share', 'count', 'add100', 'shape', 'measure'];
+export type MathTopic = 'add' | 'sub' | 'mul' | 'div' | 'count' | 'shape' | 'measure';
+export type MathInput = 'money' | 'keypad' | 'objects' | 'shapes' | 'ruler';
+/** 图形题里的四种图形（苏教版一年级下「认识图形」） */
+export type ShapeKind = 'rectangle' | 'square' | 'triangle' | 'circle';
+export const SHAPE_KINDS: readonly ShapeKind[] = ['rectangle', 'square', 'triangle', 'circle'];
 export type MathHint =
   | { kind: 'make10'; a: number; b: number; need: number; rem: number }
   | { kind: 'change'; paid: number; total: number; change: number }
   | { kind: 'mul'; qty: number; unit: number }
   | { kind: 'share'; total: number; groups: number; each: number }
   | { kind: 'count'; have: number; need: number; add: number }
-  | { kind: 'add100'; a: number; b: number };
+  | { kind: 'add100'; a: number; b: number }
+  /** 图形分类：shapes 是打乱后的排列，ask 是要数的图形（一种，或两种求和），counts 是每种图形的数量 */
+  | { kind: 'shape'; shapes: ShapeKind[]; ask: ShapeKind[]; counts: Record<ShapeKind, number> }
+  /** 厘米测量：物体从直尺的 start 刻度到 end 刻度 */
+  | { kind: 'measure'; start: number; end: number; length: number };
 export interface MathTask {
   templateId: MathTemplateId;
   level: number;
@@ -365,6 +398,8 @@ export interface MathTask {
   answerLabel: string;
   input: MathInput[];
   hint: MathHint;
+  /** 答案后面的单位；不写时按知识点是「元」还是「颗」 */
+  unit?: string;
 }
 export type Outcome = 'independent' | 'hinted' | 'skipped';
 
@@ -550,6 +585,24 @@ export interface SettingsRecord {
   migrateLegacyAsked?: boolean;
 }
 
+// ───────────────────── 魔法花园 ─────────────────────
+export type FlowerId = 'rose' | 'tulip' | 'sunflower' | 'lily';
+export const FLOWER_IDS: readonly FlowerId[] = ['rose', 'tulip', 'sunflower', 'lily'];
+/** 花圃里一块地的阶段：0 空地 / 1 刚播种 / 2 发芽 / 3 开花，可以采摘 */
+export type PlantStage = 0 | 1 | 2 | 3;
+export interface GardenPlot {
+  id: number;
+  flower: FlowerId | null;
+  stage: PlantStage;
+}
+/** 花园里每个角色一份的记录：花圃、花篮里已有的花、包好的花束数 */
+export interface GardenRecord {
+  characterId: string;
+  plots: GardenPlot[];
+  flowers: Record<FlowerId, number>;
+  bouquets: number;
+}
+
 /** 一个角色的完整存档快照 */
 export interface SaveData {
   profile: ProfileRecord;
@@ -562,6 +615,8 @@ export interface SaveData {
   album: AlbumRecord[];
   learning: LearningRecord;
   settings: SettingsRecord;
+  /** P1 新增；这个功能上线之前存的档没有这一项，读取时补成 4 块空花圃 */
+  garden?: GardenRecord;
 }
 
 // ───────────────────── 事件与动作 ─────────────────────
@@ -580,7 +635,8 @@ export type GameEvent =
   | { type: 'pet'; action: string }
   | { type: 'petPlace'; furniture: string; relation: string }
   | { type: 'find'; discovery: string }
-  | { type: 'interact'; key: string };
+  | { type: 'interact'; key: string }
+  | { type: 'harvest'; flower: FlowerId };
 
 export type Action =
   | { type: 'event'; event: GameEvent }
@@ -611,8 +667,20 @@ export type Action =
   | { type: 'saveCustomRecipe'; recipe: Omit<CustomRecipe, 'id' | 'createdAt'> }
   | { type: 'deleteCustomRecipe'; id: string }
   | { type: 'learning'; skillIds: string[]; outcome: Outcome; label?: string }
-  | { type: 'orderServed'; orderId: string; source: 'walkin' | 'quest'; recipe: string; toppings: string[]; math?: { templateId: MathTemplateId; outcome: Outcome } }
+  /** tier：散客订单接单时选的难度星级（不写按 1），决定这单的奖励 */
+  | { type: 'orderServed'; orderId: string; source: 'walkin' | 'quest'; recipe: string; toppings: string[]; math?: { templateId: MathTemplateId; outcome: Outcome }; tier?: Tier }
+  /** 美妆间里不在心愿板上的临时客人：按难度星级发一次奖励；三星单独立听对时另有额外奖励 */
+  | { type: 'localOrder'; orderId: string; tier: Tier; outcome: Outcome; skillIds: string[] }
+  /** 心愿里的三星单：没看中文提示、没听错就完成时的「听音辨词」额外奖励（同一单只发一次） */
+  | { type: 'orderBonus'; key: string; outcome: Outcome }
+  /** 星光英语屋做完一组题：整组都独立完成才发奖励；第几组记在指标里，同一组只发一次 */
+  | { type: 'englishSet'; topic: string; mode: 'word' | 'sentence'; independent: boolean }
   | { type: 'shopHelp'; orderId: string; outcome: Outcome }
+  // 魔法花园：播种 → 浇水 / 晒太阳 → 采摘 → 包花束
+  | { type: 'gardenPlant'; plot: number; flower: FlowerId }
+  | { type: 'gardenCare'; plot: number }
+  | { type: 'gardenHarvest'; plot: number }
+  | { type: 'gardenBouquet'; orderId: string; tier: 1 | 2; used: Partial<Record<FlowerId, number>>; outcome: Outcome; skillIds?: string[] }
   | { type: 'setSettings'; patch: Partial<SettingsRecord> }
   | { type: 'setNickname'; nickname: string }
   | { type: 'finishTutorial' };

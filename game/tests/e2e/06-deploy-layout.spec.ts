@@ -17,6 +17,7 @@ import {
   openParentCenter,
   parentTab,
   playIntroStory,
+  readSave,
   test,
   trackInto,
 } from './helpers';
@@ -185,6 +186,18 @@ test.describe('各种屏幕', () => {
           for (const name of [/自由装扮/, /接待客人/, /时装秀/, /拍照/]) {
             await visit(`美妆间 · ${name.source}`, () => gotoScene(page, 'salon').then(() => tab(name)));
           }
+          // P1：魔法花园（去过美妆间和魔法屋后开放）、星光英语屋
+          for (const name of [/种花苗圃/, /花束包装台/]) {
+            await visit(`魔法花园 · ${name.source}`, () => gotoScene(page, 'garden').then(() => tab(name)));
+          }
+          await visit('魔法花园 · 花束订单', () => page.getByRole('button', { name: /接一单双色大花束/ }).click());
+          await visit('星光英语屋', () => gotoScene(page, 'english'));
+          await visit('魔法屋 · 上菜后的选择（难度星级）', async () => {
+            await gotoScene(page, 'bakery');
+            await cookWholeOrder(page);
+            await page.getByRole('button', { name: /直接端给客人/ }).click();
+            await closeAllDialogs(page);
+          });
           for (const name of [/裙子/, /美妆/, /配饰/, /鞋子/, /发型/, /家具/, /房间主题/]) {
             await visit(`精品店 · ${name.source}`, () => gotoScene(page, 'shop').then(() => tab(name)));
           }
@@ -281,6 +294,13 @@ test.describe('键盘与减少动效（桌面）', () => {
       await page.locator('.salon-side .item-tile').nth(1).click();
       await expect(page.locator('.salon-side .item-tile').nth(1)).toHaveClass(/selected/);
       expect(await page.locator('.fx-particle').count()).toBe(0);
+      // 发奖励时也不飞金币：做完一份散客单直接上菜
+      await gotoScene(page, 'bakery');
+      await cookWholeOrder(page);
+      await page.getByRole('button', { name: /直接端给客人/ }).click();
+      await expect(page.locator('.order-done')).toBeVisible();
+      expect(await page.locator('.fx-coin-fly, .fx-particle').count()).toBe(0);
+      expect((await readSave(page))!.inventory?.coins).toBeGreaterThan(25);
       expect(issues).toEqual([]);
     } finally {
       await context.close();

@@ -14,6 +14,7 @@ const QUICK: Array<{ scene: SceneId; icon: string; label: string }> = [
   { scene: 'home', icon: '🏠', label: '回家' },
   { scene: 'salon', icon: '👑', label: '美妆间' },
   { scene: 'bakery', icon: '🍩', label: '魔法屋' },
+  { scene: 'garden', icon: '🌻', label: '花园' },
   { scene: 'shop', icon: '🛍️', label: '精品店' },
   { scene: 'album', icon: '📖', label: '图鉴' },
 ];
@@ -69,7 +70,8 @@ export function townScene(game: Game): Scene {
     const locks: Record<string, string> = {};
     for (const sc of content.raw.scenes.scenes) if (sc.unlock !== 'always') locks[sc.id] = sc.unlockHint ?? '还没有开放哦';
     const soon = content.raw.scenes.comingSoon.map((c) => ({ scene: c.id, hint: c.hint, unlocked: featureUnlocked(c.id, s) }));
-    const svg = svgNode(renderTownSVG(content, { open, locks, soon, busy: busyScenes(s, content), found: s.progress.discovered }), {
+    const busy = busyScenes(s, content);
+    const svg = svgNode(renderTownSVG(content, { open, locks, soon, busy, found: s.progress.discovered }), {
       class: 'town-canvas',
       role: 'group',
       'aria-label': '小镇地图：点建筑进入',
@@ -108,7 +110,8 @@ export function townScene(game: Game): Scene {
               'button',
               {
                 type: 'button',
-                class: `quick-btn${content.sceneUnlocked(q.scene, s.progress.unlocks).ok ? '' : ' locked'}`,
+                // 有故事正等着去这个场景做下一步时，入口轻轻呼吸，提醒孩子该去哪儿
+                class: `quick-btn${content.sceneUnlocked(q.scene, s.progress.unlocks).ok ? '' : ' locked'}${busy.includes(q.scene) ? ' pulse-guide' : ''}`,
                 onclick: () => game.goScene(q.scene),
               },
               h('span', { class: 'quick-icon', 'aria-hidden': 'true' }, q.icon),

@@ -58,10 +58,13 @@ export function adjustLevel(learning: LearningRecord, key: string, outcome: Outc
   return learning.levels[key];
 }
 
-/** 家长选择的课程范围对应的数学模板 */
+/**
+ * 家长选择的课程范围对应的数学模板。
+ * 一年级：凑十加、找零、数一数、认识图形；二年级：表内乘法、平均分、百以内加法、找零、厘米测量。
+ */
 export function templatesForCurriculum(curriculum: SettingsRecord['curriculum']): MathTemplateId[] {
-  if (curriculum === 'g1') return ['add20', 'change', 'count'];
-  if (curriculum === 'g2') return ['mul', 'share', 'add100', 'change'];
+  if (curriculum === 'g1') return ['add20', 'change', 'count', 'shape'];
+  if (curriculum === 'g2') return ['mul', 'share', 'add100', 'change', 'measure'];
   return [...MATH_TEMPLATE_IDS];
 }
 

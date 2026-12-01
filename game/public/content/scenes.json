@@ -6,11 +6,11 @@
     { "id": "salon", "name": "闪耀美妆衣帽间", "icon": "👑", "unlock": "always" },
     { "id": "bakery", "name": "甜甜圈魔法屋", "icon": "🍩", "unlock": "always" },
     { "id": "shop", "name": "小镇精品店", "icon": "🛍️", "unlock": "shop", "unlockHint": "完成新手故事后开放" },
+    { "id": "garden", "name": "魔法花园", "icon": "🌻", "unlock": "garden", "unlockHint": "去过美妆间和甜品魔法屋后开放" },
     { "id": "album", "name": "魔法贴纸图鉴", "icon": "📖", "unlock": "always" }
   ],
   "comingSoon": [
     { "id": "petpark", "name": "萌宠乐园", "icon": "🎈", "unlock": "petpark", "hint": "体验过美妆和甜品两种活动后开放" },
-    { "id": "garden", "name": "魔法花园", "icon": "🌻", "unlock": "garden", "hint": "体验过美妆和甜品两种活动后开放" },
     { "id": "jewel", "name": "皇冠珠宝与裁缝铺", "icon": "💎", "unlock": "jewel", "hint": "后续版本开放" },
     { "id": "party", "name": "派对厅", "icon": "🎉", "unlock": "party", "hint": "学会 6 种甜品并完成 3 个居民心愿后开放" },
     { "id": "adventure", "name": "童话探险区", "icon": "🗺️", "unlock": "adventure", "hint": "完成派对故事后开放" },
@@ -38,6 +38,7 @@
     { "id": "st_first_photo", "name": "第一张照片", "art": { "src": "icon", "id": "photo" }, "unlock": { "type": "metric", "id": "photos", "count": 1 } },
     { "id": "st_party", "name": "兔兔生日派对", "art": { "src": "icon", "id": "party" }, "unlock": { "type": "story", "id": "story_bunny_birthday" } },
     { "id": "st_dreamer", "name": "星光派对", "art": { "src": "icon", "id": "star" }, "unlock": { "type": "story", "id": "story_starlight_party" } },
+    { "id": "st_garden_tea", "name": "魔法花园下午茶", "art": { "src": "food", "id": "jelly" }, "unlock": { "type": "story", "id": "story_garden_tea" } },
     { "id": "st_chef_1", "name": "小厨师", "art": { "src": "food", "id": "cookie" }, "unlock": { "type": "metric", "id": "cooks", "count": 1 } },
     { "id": "st_chef_6", "name": "甜品达人", "art": { "src": "food", "id": "sundae" }, "unlock": { "type": "recipes", "count": 6 } },
     { "id": "st_chef_8", "name": "菜谱大师", "art": { "src": "furn", "id": "oven" }, "unlock": { "type": "recipes", "count": 8 } },

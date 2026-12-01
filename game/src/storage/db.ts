@@ -2,7 +2,7 @@
  * IndexedDB 打开与版本迁移。数据库是玩家数据的唯一权威存储。
  */
 export const DB_NAME = 'dreamtown';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export const STORES = [
   'profiles',
@@ -15,12 +15,13 @@ export const STORES = [
   'album',
   'learning',
   'settings',
+  'garden',
   'meta',
 ] as const;
 export type StoreName = (typeof STORES)[number];
 
 /** 每个角色一条记录的集合 */
-export const SINGLETON_STORES = ['profiles', 'progress', 'inventory', 'pets', 'npcs', 'learning', 'settings'] as const;
+export const SINGLETON_STORES = ['profiles', 'progress', 'inventory', 'pets', 'npcs', 'learning', 'settings', 'garden'] as const;
 /** 每个角色多条记录的集合（带 characterId 索引） */
 export const MULTI_STORES = ['rooms', 'quests', 'album'] as const;
 
@@ -47,6 +48,10 @@ const MIGRATIONS: Record<number, Migration> = {
     const album = db.createObjectStore('album', { keyPath: 'photoId' });
     album.createIndex('byCharacter', 'characterId', { unique: false });
     db.createObjectStore('meta', { keyPath: 'key' });
+  },
+  // v2（P1 魔法花园）：每个角色多一条花园记录。已有的集合都不动，旧存档原样保留
+  2: (db) => {
+    if (!db.objectStoreNames.contains('garden')) db.createObjectStore('garden', { keyPath: 'characterId' });
   },
 };
 

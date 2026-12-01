@@ -84,10 +84,13 @@ describe('数学任务模板', () => {
   });
 
   it('家长选择的课程范围决定可用模板', () => {
-    expect(templatesForCurriculum('g1')).toEqual(['add20', 'change', 'count']);
-    expect(templatesForCurriculum('g2')).toEqual(['mul', 'share', 'add100', 'change']);
-    expect(templatesForCurriculum('both')).toHaveLength(6);
+    // P1：一年级加了认识图形（shape），二年级加了厘米测量（measure）
+    expect(templatesForCurriculum('g1')).toEqual(['add20', 'change', 'count', 'shape']);
+    expect(templatesForCurriculum('g2')).toEqual(['mul', 'share', 'add100', 'change', 'measure']);
+    expect(templatesForCurriculum('both')).toHaveLength(8);
     expect(curriculumAllows('g1', 'mul' as MathTemplateId)).toBe(false);
     expect(curriculumAllows('g2', 'add20' as MathTemplateId)).toBe(false);
+    expect(curriculumAllows('g1', 'shape' as MathTemplateId)).toBe(true);
+    expect(curriculumAllows('g2', 'measure' as MathTemplateId)).toBe(true);
   });
 });

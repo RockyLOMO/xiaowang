@@ -7,7 +7,7 @@
  *
  * 走的流程和端到端测试里的第一轮相同：
  *   建号 → 向导 → 拖动小床 → 照顾宠物 → 第一份奖励 → 做甜品并上菜 → 精品店买挂画 → 回家挂到墙上 →
- *   保存 / 套用房间方案 → 拍照入册 → 地图预告 → 刷新后进度都在
+ *   保存 / 套用房间方案 → 拍照入册 → 地图预告 → 魔法花园种一朵花（P1） → 刷新后进度都在
  * 每一步都直接读 IndexedDB 核对结果；全程不允许出现脚本错误和失败的请求。
  *
  * 用法（在 game/ 下）：
@@ -150,7 +150,7 @@ const readSave = () =>
           const request = indexedDB.open('dreamtown');
           request.onsuccess = () => {
             const db = request.result;
-            const names = ['profiles', 'inventory', 'rooms', 'album', 'progress'];
+            const names = ['profiles', 'inventory', 'rooms', 'album', 'progress', 'garden'];
             const transaction = db.transaction(names, 'readonly');
             const rows = {};
             let left = names.length;
@@ -171,6 +171,8 @@ const readSave = () =>
                   painting: home?.furniture.find((item) => item.furnitureId === 'painting'),
                   albumCount: mine('album').length,
                   hasPng: mine('album').some((photo) => photo.png instanceof Blob),
+                  // 魔法花园（P1）：花圃、花篮
+                  garden: mine('garden')[0] ?? null,
                 });
               };
               reading.onerror = () => reject(reading.error);
@@ -289,13 +291,14 @@ try {
   await step('厨房做甜品并上菜', async () => {
     await must('拿一个', { scope: '.kitchen' });
     await sleep(200);
-    // 配方里还差哪种材料（读配方列表里的「已有 / 需要」），就点对应的材料
+    // 配方里还差哪种材料（读配方列表里的「已有 / 需要」），就点对应的材料。
+    // 材料名只读 .ingredient-name：列表里还有一句「还需 N 份 / 已配齐」，整段读会把名字拼成「面粉 还需 2 份」而找不到按钮
     const needs = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('.kitchen .recipe-ingredients li')].map((li) => {
           const counter = li.querySelector('b');
           const [have, count] = (counter?.textContent ?? '0/0').split('/').map(Number);
-          return { zh: (li.textContent ?? '').replace(counter?.textContent ?? '', '').trim(), have, count };
+          return { zh: (li.querySelector('.ingredient-name')?.textContent ?? '').trim(), have, count };
         }),
       );
     for (let guard = 0; guard < 60; guard++) {
@@ -401,7 +404,8 @@ try {
 
   await step('地图和未开放的建筑', async () => {
     await goScene('town', '.town-canvas', '13-town');
-    for (const [scene, name] of [['garden', '魔法花园'], ['petpark', '萌宠乐园'], ['party', '派对厅']]) {
+    // 魔法花园（P1）现在是正式场景，去美妆间拍过照、也在魔法屋做过甜品，所以已经开放；这里只看还没开放的两处
+    for (const [scene, name] of [['petpark', '萌宠乐园'], ['party', '派对厅']]) {
       await page.evaluate((id) => document.querySelector(`.town-canvas [data-scene="${id}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true })), scene);
       // 弹窗里的话是一个字一个字出来的，等它说完。新手故事做完以后，预告会从「先去别的地方玩」变成「还在装修中」
       await page.waitForFunction((title) => [...document.querySelectorAll('.modal-box')].some((modal) => modal.textContent.includes(title) && /现在先去别的地方玩吧|还在装修中/.test(modal.textContent)), name, { timeout: 10000 });
@@ -410,6 +414,27 @@ try {
       await sleep(200);
     }
     await goScene('bakery', '.bakery', '14-bakery');
+  });
+
+  await step('魔法花园：种一朵粉郁金香，浇水、晒太阳、采摘', async () => {
+    await goScene('garden', '.garden', '15-garden');
+    await must('粉郁金香的种子', { scope: '.seed-row' });
+    await sleep(200);
+    const plot = '.plot-tile[data-plot="0"]';
+    const label = () => page.evaluate((selector) => document.querySelector(selector)?.getAttribute('aria-label') ?? '', plot);
+    assert.equal(await label(), '第 1 块花圃：空地，点我种花');
+    for (const expected of ['粉郁金香，该浇水了', '粉郁金香，该晒太阳了', '粉郁金香开花啦，快来采摘']) {
+      await page.evaluate((selector) => document.querySelector(selector).click(), plot);
+      await page.waitForFunction(({ selector, part }) => (document.querySelector(selector)?.getAttribute('aria-label') ?? '').includes(part), { selector: plot, part: expected }, { timeout: 10000 });
+    }
+    await shot('15-garden-bloom');
+    await page.evaluate((selector) => document.querySelector(selector).click(), plot);
+    const save = await saveUntil((s) => s.garden?.flowers?.tulip === 2, '采下的花没有放进花篮');
+    assert.equal(save.garden.plots.length, 4, '应该有 4 块花圃');
+    assert.equal(save.garden.plots[0].stage, 0, '采摘后花圃应该回到空地');
+    assert.ok(save.unlocks.includes('garden'), '魔法花园应该已经开放');
+    await waitFor('.toast-pill.show');
+    await shot('15-garden-harvested');
   });
 
   await step('刷新后进度都在', async () => {

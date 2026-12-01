@@ -61,7 +61,6 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     await expect(page.locator('.shop')).toHaveCount(0);
     // 还没开放的建筑只给预览：不会跳去别的页面，也不会当成可以进入的场景
     for (const [scene, name] of [
-      ['garden', /魔法花园/],
       ['petpark', /萌宠乐园/],
       ['party', /派对厅/],
     ] as const) {
@@ -71,6 +70,16 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
       await soon.getByRole('button', { name: '知道啦' }).click();
       await expect(page.locator('.town-canvas')).toBeVisible();
     }
+    // 魔法花园（P1）是正式场景：去过美妆间和魔法屋才开放。现在只去过家，点它只提示一句
+    const gardenBuilding = page.locator('.town-canvas [data-scene="garden"]');
+    await expect(gardenBuilding).toHaveAttribute('aria-label', '魔法花园（未开放）');
+    await gardenBuilding.click();
+    await expect(page.locator('.toast-pill.show')).toContainText('去过美妆间和甜品魔法屋后开放');
+    await expect(page.locator('.town-canvas')).toBeVisible();
+    await gotoScene(page, 'garden');
+    await expect(page.locator('.toast-pill.show')).toContainText('去过美妆间和甜品魔法屋后开放');
+    await expect(page.locator('.town-canvas')).toBeVisible();
+    await expect(page.locator('.garden')).toHaveCount(0);
 
     // ── 新手故事 → 选「做第一份甜品」 ──
     await page.reload();

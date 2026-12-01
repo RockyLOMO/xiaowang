@@ -45,6 +45,35 @@ const DESSERTS: Record<string, string> = {
   cookie: `<circle cx="32" cy="34" r="20" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
     <path d="M32 18 L36.4 27.4 L46.6 28.4 L39 35 L41.2 45 L32 40 L22.8 45 L25 35 L17.4 28.4 L27.6 27.4 Z" fill="#FFF7D6" stroke="#F59E0B" stroke-width="1.4" stroke-linejoin="round"/>
     <circle cx="20" cy="40" r="1.8" fill="#B45309"/><circle cx="44" cy="40" r="1.8" fill="#B45309"/><circle cx="24" cy="22" r="1.6" fill="#B45309"/>`,
+  // ───────── P1 新甜品 ─────────
+  // 草莓甜甜圈：金黄的圈，上面淋着草莓糖霜和彩针
+  donut: `<ellipse cx="32" cy="39" rx="22" ry="16" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
+    <path d="M11 35 C11 21, 53 21, 53 35 C50 30, 42 27, 32 27 C22 27, 14 30, 11 35 Z" fill="#FB7185" stroke="#BE123C" stroke-width="1.6"/>
+    <path d="M16 31 Q19 35 22 30 M29 29 Q32 33 35 29 M43 30 Q46 34 49 31" fill="#FB7185"/>
+    <path d="M20 28 L23 30 M28 25 L31 27 M37 25 L40 27 M45 29 L48 31 M25 32 L27 34 M40 32 L42 34" stroke="#A855F7" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M24 27 L26 29 M34 29 L36 31 M43 26 L45 28" stroke="#34D399" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="32" cy="38" rx="7.5" ry="5" fill="#FFF7ED" stroke="#D97706" stroke-width="1.4"/>`,
+  // 蜂蜜华夫饼：金黄的格子饼，淋着蜂蜜，摆一颗草莓
+  waffle: `<path d="M12 26 L52 26 L48 52 L16 52 Z" fill="#FCD34D" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M19 26 L21.5 52 M26 26 L27.5 52 M32.5 26 L32.5 52 M39 26 L37.5 52 M46 26 L42.5 52 M14 33 L50 33 M15 40 L49 40 M16 46.5 L48 46.5" stroke="#D97706" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M14 26 Q22 20 32 24 Q42 20 50 26 Z" fill="#FFFFFF" opacity="0.92"/>
+    <path d="M16 27 Q24 32 32 27 Q40 32 48 27" fill="none" stroke="#FBBF24" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="24" cy="20" r="4.4" fill="#F43F5E" stroke="#BE123C" stroke-width="1.3"/>
+    <path d="M21.5 17 L24 14.5 L26.5 17 Z" fill="#10B981"/>`,
+  // 蓝莓泡泡奶昔：一杯蓝色的奶昔，插着吸管，冒着小泡泡
+  smoothie: `<path d="M20 12 L44 12 L40 54 L24 54 Z" fill="rgba(191,219,254,0.92)" stroke="#60A5FA" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M22 26 L42 26 L40.5 40 L23.5 40 Z" fill="#3B82F6" opacity="0.7"/>
+    <circle cx="28" cy="48" r="2" fill="#BFDBFE"/><circle cx="34" cy="50" r="1.6" fill="#BFDBFE"/><circle cx="36" cy="45" r="1.4" fill="#BFDBFE"/>
+    <path d="M23 17 Q25 15 27 17" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.85"/>
+    <line x1="41" y1="8" x2="36" y2="28" stroke="#EC4899" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="27" cy="9" r="2.4" fill="rgba(255,255,255,0.9)" stroke="#93C5FD" stroke-width="1"/><circle cx="32" cy="5.5" r="3" fill="rgba(255,255,255,0.9)" stroke="#93C5FD" stroke-width="1"/>`,
+  // 玫瑰鲜花果冻：粉红色的果冻，上面一层奶油、一瓣玫瑰和一片薄荷叶
+  jelly: `<path d="M17 22 L47 22 L43 54 L21 54 Z" fill="rgba(251,113,133,0.84)" stroke="#BE123C" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M19 29 Q26 34 32 29 Q38 34 45 29" fill="none" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+    <path d="M24 37 Q27 35 30 37" stroke="#FFFFFF" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.75"/>
+    <path d="M22 16 L42 16 Q45.5 16 44 20.5 L20 20.5 Q18.5 16 22 16 Z" fill="#FFF1F2" stroke="#F9A8D4" stroke-width="1.4"/>
+    <path d="M28.5 12 C24 12, 23 17.5, 32 19.5 C41 17.5, 40 12, 35.5 12 C33 12, 32 14.2, 32 14.2 C32 14.2, 31 12, 28.5 12 Z" fill="#FB7185" stroke="#BE123C" stroke-width="1.2"/>
+    <path d="M36 9.5 C40 5, 45.5 7, 43.5 11.5 C40.5 13.5, 37 12.5, 36 9.5 Z" fill="#34D399" stroke="#059669" stroke-width="1"/>`,
 };
 
 /** 顶料小图标（20×20 视区里的内容） */
@@ -68,6 +97,10 @@ function toppingGlyph(id: string): string {
       return `<rect x="-5" y="-6" width="10" height="13" rx="2.5" fill="#FFF7ED" stroke="#D97706" stroke-width="1.2"/><circle cx="-2" cy="0" r="1.6" fill="#78350F"/><circle cx="2" cy="1" r="1.6" fill="#78350F"/><circle cx="0" cy="4" r="1.6" fill="#78350F"/>`;
     case 'mint':
       return `<path d="M-6 2 C-6 -5, 4 -7, 6 -1 C4 5, -3 6, -6 2 Z" fill="#34D399" stroke="#059669" stroke-width="1.1"/><path d="M-4 1 L4 -1" stroke="#A7F3D0" stroke-width="1"/>`;
+    case 'rose_petal':
+      return `<path d="M-1 -7 C-6 -7, -7 -1, 0 5 C7 -1, 6 -7, 1 -7 C0 -7, 0 -5, 0 -5 C0 -5, 0 -7, -1 -7 Z" fill="#FB7185" stroke="#BE123C" stroke-width="1.1"/><path d="M-2.5 -3 Q0 -0.5 2.5 -3" fill="none" stroke="#FDA4AF" stroke-width="1"/>`;
+    case 'honey':
+      return `<path d="M-3 -7 L3 -7 L3 -2.5 C6.5 -0.5, 5.5 6, 0 6 C-5.5 6, -6.5 -0.5, -3 -2.5 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.1"/><circle cx="-1" cy="2" r="1.5" fill="#FDE68A"/>`;
     default:
       return `<rect x="-2.5" y="-6" width="5" height="10" rx="1" fill="#FEF08A" stroke="#F59E0B" stroke-width="1"/><path d="M0 -6 C-2 -9, 2 -11, 0 -13 C3 -11, 2 -8, 0 -6 Z" fill="#FB7185"/>`;
   }
@@ -120,6 +153,8 @@ const INGREDIENT_COLORS: Record<string, [string, string]> = {
   pearl: ['#78350F', '#78350F'],
   mint: ['#34D399', '#059669'],
   candle: ['#FDE047', '#F59E0B'],
+  rose_petal: ['#FB7185', '#BE123C'],
+  honey: ['#FBBF24', '#D97706'],
 };
 
 /** 配料图标（48×48） */
@@ -127,6 +162,14 @@ export function renderIngredientSVG(id: string, en: string, zh: string, size = 4
   const [c, s] = INGREDIENT_COLORS[id] ?? ['#FFF7ED', '#D97706'];
   let body: string;
   switch (id) {
+    // 玫瑰花瓣：两片粉红色的花瓣
+    case 'rose_petal':
+      body = `<path d="M20 8 C10 8, 7 20, 14 28 C17 32, 20 37, 20 37 C20 37, 23 32, 26 28 C33 20, 30 8, 20 8 Z" fill="${c}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 12 L20 33" stroke="#FDA4AF" stroke-width="1.3"/><path d="M32 20 C38 20, 40 27, 36 33 C34 36, 32 40, 32 40 C32 40, 30 36, 28 33 C25 27, 27 20, 32 20 Z" fill="#FDA4AF" stroke="${s}" stroke-width="1.5" stroke-linejoin="round"/>`;
+      break;
+    // 蜂蜜：一罐金黄色的蜂蜜
+    case 'honey':
+      body = `<rect x="11" y="16" width="26" height="27" rx="5" fill="${c}" stroke="${s}" stroke-width="2"/><rect x="15" y="9" width="18" height="8" rx="2.5" fill="#B45309"/><path d="M15 23 Q24 19 33 23" stroke="#FDE68A" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="24" cy="32" r="5" fill="#FFF7ED" stroke="#B45309" stroke-width="1.2"/><path d="M21 32 H27 M24 29 V35" stroke="#B45309" stroke-width="1.2"/>`;
+      break;
     case 'egg':
       body = `<path d="M24 8 C32 8, 38 22, 38 30 C38 38, 32 42, 24 42 C16 42, 10 38, 10 30 C10 22, 16 8, 24 8 Z" fill="#FFFDF5" stroke="#FBBF24" stroke-width="2"/><ellipse cx="20" cy="22" rx="4" ry="6" fill="#FEF3C7"/>`;
       break;

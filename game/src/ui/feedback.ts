@@ -2,6 +2,7 @@
  * 弹窗、轻提示、粒子特效。
  */
 import { Child, h, mount } from './dom';
+import { renderIconSVG } from '../renderers/icons';
 
 export type ToastKind = 'info' | 'gentle' | 'success';
 
@@ -198,4 +199,71 @@ export function burst(target: Element | { x: number; y: number }, symbols: strin
 export function celebrate(): void {
   if (!motionOn()) return;
   burst({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.42 }, ['✨', '🎉', '⭐️', '💖', '👑', '🌸'], 24);
+}
+
+// ───────────────────── 金币飞向顶部栏 ─────────────────────
+const COIN_FLY = renderIconSVG('coin', 24);
+const HUD_BUMP_MS = 450;
+/** 最后一批金币落进徽章的时刻；在此之前星星币数字变了也不单独弹跳，免得弹两次 */
+let landingAt = 0;
+
+/**
+ * 奖励发放时，从触发位置（页面坐标）飞出几枚星星币，落进顶部栏的星星币徽章，并让徽章弹一下。
+ * 关闭了动效（家长的设置或系统的「减少动效」）时什么都不做。
+ */
+export function flyCoinsToHud(originX: number, originY: number, count = 5): void {
+  if (!motionOn()) return;
+  const target = document.querySelector<HTMLElement>('[data-hud="coins"]')?.closest<HTMLElement>('.stat-badge');
+  const fx = document.getElementById('fx-layer');
+  if (!target || !fx) return;
+  const rect = target.getBoundingClientRect();
+  const txBase = rect.left + rect.width / 2;
+  const tyBase = rect.top + rect.height / 2;
+  // 低端设备保护：和粒子用同一个上限
+  if (fx.childElementCount > 140) return;
+  const coins = Math.min(count, 7);
+  for (let i = 0; i < coins; i++) {
+    const coin = document.createElement('span');
+    coin.className = 'fx-coin-fly';
+    const sx = originX + (Math.random() - 0.5) * 44;
+    const sy = originY + (Math.random() - 0.5) * 28;
+    coin.style.left = `${sx}px`;
+    coin.style.top = `${sy}px`;
+    coin.style.setProperty('--tx', `${txBase - sx}px`);
+    coin.style.setProperty('--ty', `${tyBase - sy}px`);
+    coin.style.animationDelay = `${i * 55}ms`;
+    // 金币用项目自己的矢量图标：老设备上没有「硬币」表情的字形
+    coin.innerHTML = COIN_FLY;
+    fx.appendChild(coin);
+    window.setTimeout(() => coin.remove(), 900 + i * 55);
+  }
+  // 最后一枚币落进徽章时弹一下
+  landingAt = Date.now() + 560 + (coins - 1) * 55;
+  window.setTimeout(() => {
+    landingAt = 0;
+    bumpCoinHud();
+  }, 560 + (coins - 1) * 55);
+}
+
+/** 从某个控件（刚点的按钮）中心飞出金币 */
+export function flyCoinsFrom(el: Element | null, count = 5): void {
+  if (!el || !motionOn()) return;
+  const r = el.getBoundingClientRect();
+  flyCoinsToHud(r.left + r.width / 2, r.top + r.height / 2, count);
+}
+
+/** 有金币正飞向徽章：这时星星币数字变了不用再单独弹一次 */
+export function coinsLanding(): boolean {
+  return Date.now() < landingAt;
+}
+
+/** 让顶部栏的星星币徽章弹一下（关闭动效时什么都不做） */
+export function bumpCoinHud(): void {
+  if (!motionOn()) return;
+  const target = document.querySelector<HTMLElement>('[data-hud="coins"]')?.closest<HTMLElement>('.stat-badge');
+  if (!target) return;
+  target.classList.remove('is-bump');
+  void target.offsetWidth;
+  target.classList.add('is-bump');
+  window.setTimeout(() => target.classList.remove('is-bump'), HUD_BUMP_MS + 60);
 }

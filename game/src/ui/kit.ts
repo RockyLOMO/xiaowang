@@ -2,9 +2,10 @@
  * 跨场景复用的界面组件：向导、心愿板、居民对话、奖励展示。
  */
 import type { Content } from '../core/content';
-import type { JournalEntry, Look, QuestRecord, QuestTemplate, SaveData, SceneId, Species } from '../core/types';import { draftOf, offerWishes, questStepScene, stepText, subjectLook } from '../core/quests';
+import type { JournalEntry, Look, QuestRecord, QuestTemplate, SaveData, SceneId, Species, Tier } from '../core/types';import { draftOf, offerWishes, offeredStories, questStepScene, stepText, subjectLook } from '../core/quests';
 import { storyDone } from '../core/progress';
 import { Rng } from '../core/rng';
+import { tierLabel, tierOf } from '../core/tiers';
 import type { Game } from '../game';
 import { h, mount, svgNode, withKeptFocus, type Child } from './dom';
 import { artNode } from './art';
@@ -234,8 +235,9 @@ export function openGuide(game: Game): ModalHandle {
 }
 
 // ───────────────────── 心愿板 ─────────────────────
-function wishCard(game: Game, avatarId: string, title: string, text: string, actions: Child[]): HTMLElement {
-  return h('div', { class: 'wish-card' }, npcAvatar(game, avatarId, 56), h('div', { class: 'wish-info' }, h('b', null, title), h('span', null, text)), h('div', { class: 'wish-actions' }, ...actions));
+/** 一张心愿卡片。tier 是难度星级：标题后面画一个星级徽章 */
+function wishCard(game: Game, avatarId: string, title: string, text: string, actions: Child[], tier?: Tier): HTMLElement {
+  return h('div', { class: 'wish-card' }, npcAvatar(game, avatarId, 56), h('div', { class: 'wish-info' }, h('b', { class: 'wish-title' }, title, tier ? h('span', { class: `tier-badge tier-${tier}` }, tierLabel(tier)) : null), h('span', null, text)), h('div', { class: 'wish-actions' }, ...actions));
 }
 
 export function openWishes(game: Game): ModalHandle {
@@ -246,29 +248,58 @@ export function openWishes(game: Game): ModalHandle {
     const s = game.s;
     const active = s.quests.filter((q) => q.kind === 'wish' && q.status === 'active');
     const offers = offerWishes(s, content, max - active.length, s.settings.subjectRatio);
-    const story = activeStory(s);
     const choice = pendingStoryChoice(content, s);
+    // 正在讲的故事（可能同时有几段），和还没开始、等孩子来接的故事
+    const stories = s.quests.filter((q) => q.kind === 'story' && q.status === 'active');
+    const offered = offeredStories(content, s);
+    const goStory = (q: QuestRecord) => {
+      closeModal(handle);
+      game.go(questStepScene(q, s, content) as SceneId);
+    };
     return h(
       'div',
       { class: 'wish-board' },
-      story || choice
+      choice || stories.length || offered.length
         ? h(
             'div',
             { class: 'wish-group' },
             h('h4', null, '📖 我的故事'),
-            story
-              ? wishCard(game, story.npc || content.guide().id, story.title, stepText(story, s, content), [
-                  pill('去看看', 'pink', () => {
-                    closeModal(handle);
-                    window.setTimeout(() => openGuide(game), 140);
-                  }),
-                ])
-              : wishCard(game, content.guide().id, '新家的钥匙', '向导在等你选择接下来做什么～', [
+            choice
+              ? wishCard(game, content.guide().id, '新家的钥匙', '向导在等你选择接下来做什么～', [
                   pill('去选择', 'pink', () => {
                     closeModal(handle);
                     window.setTimeout(() => openGuide(game), 140);
                   }),
-                ]),
+                ])
+              : null,
+            ...stories.map((q) =>
+              wishCard(
+                game,
+                q.npc || content.guide().id,
+                q.title,
+                stepText(q, s, content),
+                [
+                  // 排在最前面的那段故事照旧由向导来讲（可以先跳过一步）；同时还有别的故事在讲时，直接去它这一步所在的场景
+                  activeStory(s) === q
+                    ? pill('去看看', 'pink', () => {
+                        closeModal(handle);
+                        window.setTimeout(() => openGuide(game), 140);
+                      })
+                    : pill('去看看 →', 'pink', () => goStory(q)),
+                ],
+                content.templates.get(q.templateId)?.tier,
+              ),
+            ),
+            // 不会自动开始的故事（比如魔法花园的下午茶）：在这里列出来，孩子想接再接
+            ...offered.map((t) =>
+              wishCard(game, t.npc ?? content.guide().id, t.title, t.summary ?? '', [
+                pill('开始这个故事 →', 'pink', () =>
+                  game.do({ type: 'startQuest', templateId: t.id }).then((ok) => {
+                    if (ok) game.go(t.scene);
+                  }),
+                ),
+              ]),
+            ),
           )
         : null,
       h(
@@ -286,7 +317,7 @@ export function openWishes(game: Game): ModalHandle {
                     closeModal(handle);
                     game.go(questStepScene(q, s, content) as SceneId);
                   }),
-                ]),
+                ], tierOf(content, q.templateId)),
               ),
             )
           : h('p', { class: 'muted' }, '暂时没有进行中的心愿'),
@@ -295,6 +326,7 @@ export function openWishes(game: Game): ModalHandle {
         'div',
         { class: 'wish-group' },
         h('h4', null, '🌟 小镇居民的心愿'),
+        h('p', { class: 'muted small' }, '星级越多越难：★ 轻松单、★★ 进阶单、★★★ 派对大单，星星币也一档比一档多。'),
         offers.length
           ? h(
               'div',
@@ -308,7 +340,7 @@ export function openWishes(game: Game): ModalHandle {
                       game.go(o.scene);
                     }),
                   ),
-                ]),
+                ], tierOf(content, o.templateId)),
               ),
             )
           : h('p', { class: 'muted' }, active.length >= max ? '心愿板满了，先完成或放弃一个心愿吧' : '暂时没有新的心愿，去小镇里逛逛吧'),
@@ -353,6 +385,7 @@ export function openDialogue(game: Game, npcId: string): ModalHandle {
 // ───────────────────── 奖励展示 ─────────────────────
 const UNLOCK_LABELS: Record<string, string> = {
   shop: '🛍️ 小镇精品店开门啦！',
+  garden: '🌻 魔法花园开张啦！去小镇地图看看吧',
   'pet.brush': '小伙伴解锁了新动作：梳毛',
   'pet.wash': '小伙伴解锁了新动作：洗澡',
   'pet.sleep': '小伙伴解锁了新动作：睡觉',

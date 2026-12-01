@@ -2,16 +2,19 @@
  * 甜甜圈魔法屋：营业 / 自由厨房 / 店铺布置。
  * 营业时可以选「直接端给客人」（不算账），也可以进收银台算一算；
  * 客人没有会离开的倒计时，食材免费且无限。
+ * P1：散客订单有三档难度星级（★ 基础散客 / ★★ 双份甜品 / ★★★ 派对大订单），星级决定点几份、算什么题、给多少星星币；
+ * 心愿和故事的订单按模板的星级算。
  */
 import type { Game } from '../game';
-import type { MathTask, MathTemplateId, Outcome, RecipeDef, StepDef } from '../core/types';
+import type { MathTask, MathTemplateId, Outcome, RecipeDef, StepDef, Tier } from '../core/types';
 import { draftOf, questStepScene } from '../core/quests';
 import { generateMathTask } from '../core/mathgen';
 import { levelCapFor, levelOf, templatesForCurriculum } from '../core/learning';
 import { Rng, makeId } from '../core/rng';
+import { rewardText, tierLabel, tierLevel, tierOf, tierPool, tierReward } from '../core/tiers';
 import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
-import { candyBtn } from '../ui/feedback';
+import { candyBtn, flyCoinsFrom } from '../ui/feedback';
 import { artNode, svgSpan } from '../ui/art';
 import { npcAvatar, sceneHint, tabBar } from '../ui/kit';
 import { Kitchen } from '../activities/kitchen';
@@ -38,6 +41,8 @@ interface Order {
   payOptional: boolean;
   questId?: string;
   line: string;
+  /** 难度星级：散客按接单时选的，心愿 / 故事按模板的 */
+  tier: Tier;
 }
 
 const MUL_RANGE: Array<[number, number, number]> = [
@@ -73,6 +78,8 @@ export function bakeryScene(game: Game): Scene {
 
   const known = (): RecipeDef[] => game.s.inventory.recipes.map((id) => c().recipes.get(id)).filter((r): r is RecipeDef => !!r);
   const level = (templateId: MathTemplateId): number => levelOf(game.s.learning, `math.${templateId}`, levelCapFor(game.s.settings.curriculum, templateId));
+  /** 孩子当前的难度档，再限制在这一档星级允许的范围里（一星单不超过难度 0，三星单的乘法一律是大单） */
+  const levelFor = (tier: Tier, templateId: MathTemplateId): number => tierLevel(tier, templateId, level(templateId));
 
   const itemLine = (it: OrderItem): string => {
     const def = c().recipes.get(it.recipe);
@@ -106,9 +113,18 @@ export function bakeryScene(game: Game): Scene {
       i++;
     }
     const pay = rest[i];
-    const mathTemplate = pay?.type === 'pay' ? (pay.templates?.[0] as MathTemplateId | undefined) : undefined;
+    // 结账练习从步骤指定的模板里挑：家长选的课程范围允许的优先；同一个订单每次挑到的都一样，重试时题目不变
+    const listed = pay?.type === 'pay' ? (pay.templates as MathTemplateId[] | undefined) : undefined;
+    let mathTemplate: MathTemplateId | undefined;
+    if (listed?.length) {
+      const allowed = templatesForCurriculum(s.settings.curriculum);
+      const usable = listed.filter((t) => allowed.includes(t));
+      const pickFrom = usable.length ? usable : listed;
+      mathTemplate = pickFrom[new Rng(q.questId).int(0, pickFrom.length - 1)];
+    }
     const payOptional = pay?.type === 'pay' ? !!pay.optional : true;
-    if (mathTemplate === 'mul') items[0].qty = mulQty();
+    const tier = tierOf(c(), q.templateId);
+    if (mathTemplate === 'mul') items[0].qty = mulQty(tier);
     return {
       id: q.questId,
       source: 'quest',
@@ -118,37 +134,45 @@ export function bakeryScene(game: Game): Scene {
       payOptional,
       questId: q.questId,
       line: `${items.map(itemLine).join('，还有')}，可以帮我做吗？`,
+      tier,
     };
   };
 
-  const mulQty = (): number => {
-    const [qmin, qmax] = MUL_RANGE[level('mul')];
+  const mulQty = (tier: Tier): number => {
+    const [qmin, qmax] = MUL_RANGE[levelFor(tier, 'mul')];
     return qmin + Math.floor(Math.random() * (qmax - qmin + 1));
   };
 
-  /** 散客：按家长设置的难度范围和课程范围挑一种结账练习，再据此决定点什么 */
-  const walkInOrder = (): Order => {
+  /**
+   * 散客：按孩子选的难度星级和家长的课程范围挑一种结账练习，再据此决定点什么。
+   * ★ 基础散客：数一数、简单凑十加、10 元内找零；★★ 双份甜品：20 / 50 元找零、百以内加法、表内乘法（2–6）；
+   * ★★★ 派对大订单：乘法大单（2–9）、平均分、图形分类、厘米测量。
+   */
+  const walkInOrder = (tier: Tier): Order => {
     const s = game.s;
     const rng = new Rng(makeId('o'));
     const menu = known();
-    const weights: Record<string, number> = { add20: 3, change: 3, mul: 2, share: 1, count: 2, add100: 0 };
-    const pool = templatesForCurriculum(s.settings.curriculum).filter((t) => weights[t] > 0);
-    const total = pool.reduce((n, t) => n + weights[t], 0);
+    const pool = tierPool(tier, s.settings.curriculum);
+    const total = pool.reduce((n, [, weight]) => n + weight, 0);
     let roll = rng.next() * total;
-    let templateId: MathTemplateId = pool[0] ?? 'change';
-    for (const t of pool) {
-      roll -= weights[t];
+    let templateId: MathTemplateId = pool[0][0];
+    for (const [id, weight] of pool) {
+      roll -= weight;
       if (roll <= 0) {
-        templateId = t;
+        templateId = id;
         break;
       }
     }
     const one = (r: RecipeDef, qty = 1): OrderItem[] => [{ recipe: r.id, toppings: [], qty }];
+    const twoDifferent = (): OrderItem[] => {
+      if (menu.length < 2) return one(rng.pick(menu));
+      const [a, b] = rng.shuffle(menu);
+      return [...one(a), ...one(b)];
+    };
     let items: OrderItem[];
-    const lv = level(templateId);
     switch (templateId) {
       case 'add20': {
-        const hi = [15, 18, 20][lv];
+        const hi = [15, 18, 20][levelFor(tier, 'add20')];
         const pairs = pairsOf(menu).filter(([a, b]) => a.price + b.price > 10 && a.price + b.price <= hi);
         if (pairs.length) {
           const [a, b] = rng.pick(pairs);
@@ -156,14 +180,14 @@ export function bakeryScene(game: Game): Scene {
           break;
         }
         templateId = 'change';
-        items = changeItems(rng, level('change'));
+        items = changeItems(rng, levelFor(tier, 'change'));
         break;
       }
       case 'change':
-        items = changeItems(rng, lv);
+        items = changeItems(rng, levelFor(tier, 'change'));
         break;
       case 'mul': {
-        const [, qmax, umax] = MUL_RANGE[lv];
+        const [, qmax, umax] = MUL_RANGE[levelFor(tier, 'mul')];
         const list = menu.filter((r) => r.price <= umax);
         items = one(rng.pick(list.length ? list : menu), rng.int(2, qmax));
         break;
@@ -171,11 +195,21 @@ export function bakeryScene(game: Game): Scene {
       case 'share':
         items = one(c().recipes.get('pudding') ?? menu[0]);
         break;
+      case 'count':
+        // 数草莓的题配一份蛋糕最合适
+        items = one(menu.find((r) => r.id === 'cake') ?? menu[0]);
+        break;
+      case 'add100':
+      case 'shape':
+      case 'measure':
+        // 大单：两份不一样的甜品
+        items = twoDifferent();
+        break;
       default:
         items = one(rng.pick(menu));
     }
     const npc = rng.pick([...c().npcs.keys()].filter((id) => id !== c().guide().id));
-    return { id: makeId('order'), source: 'walkin', npc, items, mathTemplate: templateId, payOptional: true, line: `${items.map(itemLine).join('，还有')}，谢谢！` };
+    return { id: makeId('order'), source: 'walkin', npc, items, mathTemplate: templateId, payOptional: true, line: `${items.map(itemLine).join('，还有')}，谢谢！`, tier };
   };
 
   function changeItems(rng: Rng, lv: number): OrderItem[] {
@@ -201,13 +235,13 @@ export function bakeryScene(game: Game): Scene {
   /** 这道结账题和订单严格对应：名字、单价、数量都来自订单 */
   const mathTask = (o: Order, templateId: MathTemplateId): MathTask => {
     const first = c().recipes.get(o.items[0].recipe) ?? c().raw.recipes.recipes[0];
-    const lv = level(templateId);
+    const lv = levelFor(o.tier, templateId);
     if (templateId === 'mul') {
       // 难度档的单价上限比这份甜品便宜时，按甜品价格抬到能容纳它的最低一档
       const fit = first.price <= MUL_RANGE[0][2] ? 0 : first.price <= MUL_RANGE[1][2] ? 1 : 2;
       return generateMathTask('mul', new Rng(o.id), Math.max(lv, fit), { names: [first.name], prices: [first.price], qty: o.items[0].qty });
     }
-    if (o.items.length === 1 && o.items[0].qty > 1) {
+    if (o.items.length === 1 && o.items[0].qty > 1 && templateId === 'change') {
       return generateMathTask('change', new Rng(o.id), Math.max(lv, 2), { names: [`${o.items[0].qty} 份${first.name}`], prices: [first.price * o.items[0].qty] });
     }
     const names = o.items.map((it) => c().recipes.get(it.recipe)?.name ?? it.recipe);
@@ -234,10 +268,12 @@ export function bakeryScene(game: Game): Scene {
     draw();
   };
 
-  const complete = async (math?: { templateId: MathTemplateId; outcome: Outcome }): Promise<void> => {
+  /** origin：孩子点的那个按钮，金币从那里飞向顶部栏 */
+  const complete = async (math?: { templateId: MathTemplateId; outcome: Outcome }, origin?: Element | null): Promise<void> => {
     const o = order;
     if (!o || completing) return;
     completing = true;
+    if (o.source === 'walkin') flyCoinsFrom(origin ?? null, o.tier * 2);
     for (const [i, it] of o.items.entries()) {
       const last = i === o.items.length - 1;
       await game.do({
@@ -247,6 +283,7 @@ export function bakeryScene(game: Game): Scene {
         recipe: it.recipe,
         toppings: made[i]?.toppings ?? [],
         math: last && math ? math : undefined,
+        tier: o.tier,
       });
     }
     completing = false;
@@ -255,8 +292,9 @@ export function bakeryScene(game: Game): Scene {
     draw();
   };
 
-  const nextOrder = (): void => {
-    order = questOrder() ?? walkInOrder();
+  /** 招呼下一位客人。tier 是散客订单的难度星级（心愿 / 故事的订单不看它） */
+  const nextOrder = (tier: Tier = 1): void => {
+    order = questOrder() ?? walkInOrder(tier);
     phase = 'cook';
     itemIndex = 0;
     made = [];
@@ -274,8 +312,8 @@ export function bakeryScene(game: Game): Scene {
     if (!order) return;
     const templateId = resolveTemplate(order);
     cashier = new Cashier(game, mathTask(order, templateId), {
-      onDone: (outcome) => void complete({ templateId, outcome }),
-      onSkip: () => void complete({ templateId, outcome: 'skipped' }),
+      onDone: (outcome) => void complete({ templateId, outcome }, cashier?.el.querySelector('.cashier-confirm') ?? null),
+      onSkip: () => void complete({ templateId, outcome: 'skipped' }, cashier?.el.querySelector('.cashier-confirm') ?? null),
       skipLabel: '跳过算账，直接上菜',
     });
     phase = 'math';
@@ -318,6 +356,7 @@ export function bakeryScene(game: Game): Scene {
     const npc = c().npcs.get(order?.npc ?? 'bear');
     const done = phase === 'done';
     const required = order?.items.flatMap((it) => it.toppings) ?? [];
+    const o = order;
     return h(
       'section',
       { class: 'glass-card bakery-stage' },
@@ -328,13 +367,24 @@ export function bakeryScene(game: Game): Scene {
         h(
           'div',
           { class: 'speech-bubble' },
-          h('div', { class: 'customer-name-tag' }, npc?.name ?? ''),
-          h('p', { class: 'order-text' }, done ? '太好吃啦！算得又准又快，谢谢小掌柜 💖' : `我想要${order?.line ?? ''}`),
-          order
+          h(
+            'div',
+            { class: 'customer-name-tag' },
+            npc?.name ?? '',
+            // 难度星级：这一单有几星、能拿多少星星币
+            o ? h('span', { class: `tier-badge tier-${o.tier}`, 'data-tier': o.tier }, tierLabel(o.tier)) : null,
+            o && o.source === 'walkin' ? h('span', { class: 'tier-reward' }, `${rewardText(tierReward(c(), o.tier))} · ${o.tier} 颗星`) : null,
+          ),
+          h('p', { class: 'order-text' }, done
+            ? o?.tier === 3
+              ? '太好吃啦！这场派对太棒了，谢谢小掌柜 💖'
+              : '太好吃啦！算得又准又快，谢谢小掌柜 💖'
+            : `我想要${o?.line ?? ''}`),
+          o
             ? h(
                 'div',
                 { class: 'order-visual-chips' },
-                ...order.items.map((it, i) => h('span', { class: `order-chip${i < made.length ? ' fulfilled' : ''}` }, svgSpan(renderFoodSVG(c().recipes.get(it.recipe)!, it.toppings, 30)), `${c().recipes.get(it.recipe)?.name ?? ''}${it.qty > 1 ? ` ×${it.qty}` : ''}`)),
+                ...o.items.map((it, i) => h('span', { class: `order-chip${i < made.length ? ' fulfilled' : ''}` }, svgSpan(renderFoodSVG(c().recipes.get(it.recipe)!, it.toppings, 30)), `${c().recipes.get(it.recipe)?.name ?? ''}${it.qty > 1 ? ` ×${it.qty}` : ''}`)),
                 ...[...new Set(required)].map((t) => h('span', { class: 'order-chip topping' }, `+${c().ingredients.get(t)?.zh ?? ''}`)),
               )
             : null,
@@ -362,7 +412,7 @@ export function bakeryScene(game: Game): Scene {
       );
       right.appendChild(kitchen.el);
     } else if (phase === 'choose') {
-      const simple = candyBtn('🍓 直接端给客人', 'mint', () => void complete());
+      const simple = candyBtn('🍓 直接端给客人', 'mint', (e: MouseEvent) => void complete(undefined, e.currentTarget as HTMLElement));
       const mathBtn = candyBtn('🛎️ 算一算账', 'gold', () => startMath());
       right.append(
         h('div', { class: 'step-pill-bar' }, h('span', { class: 'step-pill done' }, '① 听客人点单'), h('span', { class: 'step-pill done' }, '② 制作'), h('span', { class: 'step-pill active' }, '③ 上菜 / 收银')),
@@ -377,14 +427,37 @@ export function bakeryScene(game: Game): Scene {
     } else if (phase === 'math' && cashier) {
       right.append(h('div', { class: 'step-pill-bar' }, h('span', { class: 'step-pill done' }, '① 听客人点单'), h('span', { class: 'step-pill done' }, '② 制作'), h('span', { class: 'step-pill active' }, '③ 趣味小收银')), cashier.el);
     } else {
+      const next = (tier: Tier, label: string, variant: 'gold' | 'purple' | 'pink') =>
+        h(
+          'button',
+          { type: 'button', class: `candy-btn btn-${variant}`, 'data-tier': tier, onclick: () => nextOrder(tier) },
+          h('span', { class: 'btn-tier', 'aria-hidden': 'true' }, '★'.repeat(tier)),
+          label,
+        );
+      const walkin = o.source === 'walkin';
+      const tierName = { 1: '基础散客', 2: '双份甜品单', 3: '派对大订单' }[o.tier];
       right.appendChild(
         h(
           'div',
           { class: 'order-done' },
           h('div', { class: 'order-done-art' }, ...made.map((m) => svgSpan(renderFoodSVG(c().recipes.get(m.recipe)!, m.toppings, 80)))),
-          h('p', null, h('b', null, '🎉 上菜成功！'), ' ', o.source === 'walkin' ? '散客留下了星星币。' : '客人给的心愿奖励已经在你的口袋里啦。'),
+          h('p', null, h('b', null, '🎉 上菜成功！'), ' ', walkin
+            ? o.tier === 1
+              ? '散客留下了星星币。'
+              : `这是${tierName}，客人留下了 ${rewardText(tierReward(c(), o.tier))}星星币。`
+            : '客人给的心愿奖励已经在你的口袋里啦。'),
           h('p', { class: 'muted small' }, made.some((m) => !wasKnown.has(m.recipe)) ? '这道甜品你已经学会啦，以后在自由厨房也能做。' : '每做一次甜品，都会更熟练一点。'),
-          h('div', { class: 'row wrap' }, candyBtn('🍰 招待下一位客人', 'gold', () => nextOrder()), candyBtn('🛍️ 去精品店逛逛', 'pink', () => game.goScene('shop')), candyBtn('🏠 回家', 'cream', () => game.goScene('home'))),
+          // 下一位客人可以选难度星级：星星越多，要做的甜品越多、算的题越难，星星币也越多
+          h('p', { class: 'tray-label' }, '下一位客人想接几星的单？'),
+          h(
+            'div',
+            { class: 'row wrap order-next' },
+            next(1, '招待下一位客人', 'gold'),
+            next(2, '双份甜品单', 'purple'),
+            next(3, '派对大订单', 'pink'),
+            candyBtn('🛍️ 去精品店逛逛', 'pink', () => game.goScene('shop')),
+            candyBtn('🏠 回家', 'cream', () => game.goScene('home')),
+          ),
         ),
       );
     }

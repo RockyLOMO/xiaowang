@@ -812,3 +812,145 @@ h4 {
 @media (min-width: 900px) {
   .hud-btn { padding: 0 14px; }
 }
+
+/* =========================================================
+   P1 绘本级视觉美化与轻动效增强补丁
+   卡片的描边和高光、按钮的果冻回弹和扫光、难度星级徽章、
+   顶部栏星星币的弹跳、角色呼吸、地图建筑的抬升、飞向顶部栏的金币。
+   动效开关在前面（系统「减少动效」和家长的设置都带 !important），这里的动画都会跟着停掉。
+   ========================================================= */
+:root {
+  --storybook-border: rgba(255, 204, 227, 0.95);
+  --shadow-storybook: 0 12px 28px rgba(219, 39, 119, 0.13), 0 3px 0 rgba(251, 207, 232, 0.85);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 1. 绘本卡片双层描边 + 柔和高光 */
+.glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 247, 252, 0.88) 100%);
+  border-color: var(--storybook-border);
+  box-shadow: var(--shadow-storybook), inset 0 2px 0 rgba(255, 255, 255, 0.98);
+}
+
+/* 2. 糖果按钮：果冻回弹 + 柔光扫过 */
+.candy-btn {
+  transition: transform 0.18s var(--spring), box-shadow 0.16s ease, filter 0.16s ease;
+}
+.candy-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.04);
+}
+.candy-btn:active:not(:disabled),
+.candy-btn:hover:active:not(:disabled) {
+  transform: translateY(3px) scale(0.95);
+  filter: none;
+}
+.candy-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.36) 48%, transparent 64%);
+  transform: translateX(-130%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+.candy-btn:hover:not(:disabled)::after {
+  transform: translateX(130%);
+}
+
+/* 3. 难度星级徽章（美妆间 / 甜品屋 / 花园的订单卡片，心愿板） */
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 900;
+  border: 2px solid transparent;
+  white-space: nowrap;
+}
+.tier-badge.tier-1 { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+.tier-badge.tier-2 { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+.tier-badge.tier-3 {
+  background: linear-gradient(90deg, #fce7f3, #f3e8ff, #fef3c7);
+  border-color: #f472b6;
+  color: #9d174d;
+  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.22);
+}
+
+/* 4. 顶部 HUD 数值变动弹跳 */
+.stat-badge.is-bump {
+  animation: hudBump 0.45s var(--spring);
+}
+@keyframes hudBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18) rotate(-3deg); }
+  100% { transform: scale(1); }
+}
+
+/* 5. 角色呼吸、开心转圈，宠物待机弹跳 */
+.character-svg.is-alive {
+  animation: charBreathe 3.8s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.character-svg.is-celebrate {
+  animation: charCelebrate 0.72s var(--spring);
+  transform-origin: center bottom;
+}
+.pet-alive {
+  animation: petIdle 2.8s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+@keyframes charBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-3px) scaleY(1.012); }
+}
+@keyframes charCelebrate {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-16px) scale(1.06) rotate(-4deg); }
+  70% { transform: translateY(-6px) scale(1.03) rotate(4deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes petIdle {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-3px) scale(1.03, 0.97); }
+}
+
+/* 6. 小镇建筑悬浮微抬升 & 引导呼吸光圈 */
+.town-canvas [data-scene] {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 0.22s var(--spring), filter 0.22s ease;
+}
+.town-canvas [data-scene]:hover,
+.town-canvas [data-scene]:focus-visible {
+  transform: translateY(-4px) scale(1.04);
+  filter: drop-shadow(0 8px 12px rgba(219, 39, 119, 0.22));
+}
+.pulse-guide {
+  animation: guideRing 1.8s ease-in-out infinite;
+}
+@keyframes guideRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.45); }
+  60% { box-shadow: 0 0 0 10px rgba(236, 72, 153, 0); }
+}
+
+/* 7. 飞向顶部 HUD 的金币（金币是项目自己的矢量图标） */
+.fx-coin-fly {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 210;
+  display: grid;
+  place-items: center;
+  animation: coinFly 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.fx-coin-fly svg { width: 24px; height: 24px; filter: drop-shadow(0 2px 3px rgba(180, 83, 9, 0.45)); }
+@keyframes coinFly {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+  50% { transform: translate(calc(var(--tx) * 0.55), calc(var(--ty) * 0.55 - 42px)) scale(1.15); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0.55); opacity: 0.2; }
+}

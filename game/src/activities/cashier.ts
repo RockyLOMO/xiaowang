@@ -1,9 +1,10 @@
 /**
- * 收银台：一道数学题 + 三种等价的输入方式（玩具纸币 / 数字键盘 / 实物教具）。
+ * 收银台：一道数学题 + 几种等价的输入方式（玩具纸币 / 数字键盘 / 实物教具 / 数图形 / 用直尺量）。
  * 答错只有温柔提示和自动展开的「魔法提示」，没有红叉、不扣分。
  */
 import type { Game } from '../game';
-import type { MathHint, MathInput, MathTask, Outcome } from '../core/types';
+import type { MathHint, MathInput, MathTask, Outcome, ShapeKind } from '../core/types';
+import { RULER_MAX, SHAPE_ZH } from '../core/mathgen';
 import { h, mount, svgNode } from '../ui/dom';
 
 const DENOMS = [1, 5, 10, 20, 50];
@@ -27,7 +28,35 @@ function starDots(n: number, cls: string): string {
   return Array.from({ length: n }, () => `<span class="dot-star ${cls}">★</span>`).join('');
 }
 
-/** 可视化提示：凑十法十格阵 / 找零 / 乘法点阵 / 平均分 / 数一数 / 百以内加法 */
+/** 图形题里的四种图形：颜色固定，长方形绿、正方形蓝、三角形粉、圆形黄 */
+const SHAPE_COLOR: Record<ShapeKind, [string, string]> = {
+  rectangle: ['#6EE7B7', '#059669'],
+  square: ['#93C5FD', '#2563EB'],
+  triangle: ['#F9A8D4', '#DB2777'],
+  circle: ['#FDE047', '#D97706'],
+};
+
+/** 一个图形小饼干（size × size） */
+function shapeSvg(kind: ShapeKind, size: number): string {
+  const [fill, stroke] = SHAPE_COLOR[kind];
+  const attrs = `fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"`;
+  const shine = (d: string) => `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>`;
+  const body =
+    kind === 'rectangle'
+      ? `<rect x="6" y="14" width="36" height="20" rx="3" ${attrs}/>${shine('M13 21 L27 21')}`
+      : kind === 'square'
+        ? `<rect x="9" y="9" width="30" height="30" rx="3" ${attrs}/>${shine('M14 20 L20 14')}`
+        : kind === 'triangle'
+          ? `<path d="M24 6 L43 41 L5 41 Z" ${attrs}/>${shine('M19 22 L23 15')}`
+          : `<circle cx="24" cy="24" r="18" ${attrs}/><circle cx="31" cy="17" r="4" fill="#FFFFFF" opacity="0.75"/><circle cx="20" cy="27" r="1.8" fill="#B45309"/><circle cx="27" cy="31" r="1.8" fill="#B45309"/><circle cx="28" cy="22" r="1.6" fill="#B45309"/>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" class="shape-svg">${body}</svg>`;
+}
+
+/** 直尺上放大镜（滑块）的一半宽度。刻度和丝带都按这个留白对齐，放大镜的中心正好落在刻度上 */
+const RULER_PAD = 14;
+const rulerPos = (cm: number): string => `calc(${RULER_PAD}px + (100% - ${RULER_PAD * 2}px) * ${cm / RULER_MAX})`;
+
+/** 可视化提示：凑十法十格阵 / 找零 / 乘法点阵 / 平均分 / 数一数 / 百以内加法 / 图形分类 / 厘米测量 */
 function hintText(hint: MathHint): HTMLElement {
   switch (hint.kind) {
     case 'make10':
@@ -90,6 +119,40 @@ function hintText(hint: MathHint): HTMLElement {
         h('div', { class: 'hint-title' }, '✨ 先算十位，再算个位'),
         h('p', { class: 'hint-text' }, `${Math.floor(hint.a / 10) * 10} + ${Math.floor(hint.b / 10) * 10} = ${Math.floor(hint.a / 10) * 10 + Math.floor(hint.b / 10) * 10}，${hint.a % 10} + ${hint.b % 10} = ${(hint.a % 10) + (hint.b % 10)}，再合起来。`),
       );
+    case 'shape': {
+      // 把要数的那一种（或两种）图形单独排成一排，编上号：数一数有几个
+      const names = hint.ask.map((kind) => SHAPE_ZH[kind]);
+      const target = hint.shapes.filter((kind) => hint.ask.includes(kind));
+      return h(
+        'div',
+        null,
+        h('div', { class: 'hint-title' }, `✨ 只看${names.join('和')}`),
+        h('p', { class: 'hint-text' }, `先把${names.join('、')}挑出来放在一起，再指着下面的图形一个一个数：1、2、3……`),
+        h('div', { class: 'hint-shape-row' }, ...target.map((kind, i) => h('span', { class: 'hint-shape' }, svgNode(shapeSvg(kind, 30), { class: 'shape-svg', 'aria-hidden': 'true' }), h('i', null, String(i + 1))))),
+      );
+    }
+    case 'measure': {
+      // 一把小尺子：从起点刻度到终点刻度的格子涂上颜色，一格就是 1 厘米
+      const cells = Array.from({ length: RULER_MAX + 1 }, (_, cm) => cm);
+      return h(
+        'div',
+        null,
+        h('div', { class: 'hint-title' }, '✨ 数一数中间有几格'),
+        h(
+          'p',
+          { class: 'hint-text' },
+          hint.start === 0
+            ? `丝带的一头对着 0 刻度，另一头对着 ${hint.end} 刻度。从 0 开始，一格一格数到 ${hint.end}。`
+            : `这把尺子是从 ${hint.start} 刻度开始的。丝带的一头对着 ${hint.start}，另一头对着 ${hint.end}：不是直接读 ${hint.end}，要数一数中间隔了几格。`,
+        ),
+        h(
+          'div',
+          { class: 'measure-cells' },
+          ...cells.map((cm) => h('span', { class: `measure-cell${cm >= hint.start && cm <= hint.end ? ' in-range' : ''}${cm === hint.start ? ' is-start' : ''}${cm === hint.end ? ' is-end' : ''}` }, String(cm))),
+        ),
+        h('p', { class: 'hint-text' }, `涂色的格子从 ${hint.start} 到 ${hint.end}，一共 ${hint.length} 格，每格 1 厘米，所以丝带长 ${hint.length} 厘米。`),
+      );
+    }
   }
 }
 
@@ -106,6 +169,10 @@ export class Cashier {
   private chips: number[] = [];
   private digits = '';
   private added = 0;
+  /** 数图形：点过的图形在排列里的序号 */
+  private picked = new Set<number>();
+  /** 用直尺量：放大镜指着几厘米 */
+  private pointer = 0;
   private wrong = 0;
   private hintOpen = false;
   private usedHint = false;
@@ -120,17 +187,25 @@ export class Cashier {
   ) {
     this.task = task;
     this.mode = task.input.includes('money') ? 'money' : task.input[0];
+    if (this.mode === 'ruler') this.pointer = (task.hint as { start: number }).start;
     // 构造时就渲染好：调用方可以直接把 el 挂到页面上
     this.render();
   }
 
   private get unit(): string {
-    return this.task.topic === 'div' || this.task.topic === 'count' ? '颗' : '元';
+    return this.task.unit ?? (this.task.topic === 'div' || this.task.topic === 'count' ? '颗' : '元');
+  }
+
+  /** 这种输入方式本身已经帮孩子做了一部分（十格阵摆好、点图形自动归类、断尺时自动相减）：算「提示后完成」 */
+  private get assisted(): boolean {
+    return this.mode === 'objects' || this.mode === 'shapes' || (this.mode === 'ruler' && (this.task.hint as { start: number }).start !== 0);
   }
 
   private value(): number | null {
     if (this.mode === 'money') return this.chips.length ? this.chips.reduce((a, b) => a + b, 0) : null;
     if (this.mode === 'objects') return this.added || null;
+    if (this.mode === 'shapes') return this.picked.size || null;
+    if (this.mode === 'ruler') return this.pointer > (this.task.hint as { start: number }).start ? this.pointer - (this.task.hint as { start: number }).start : null;
     return this.digits ? Number(this.digits) : null;
   }
 
@@ -143,6 +218,7 @@ export class Cashier {
     this.chips = [];
     this.digits = '';
     this.added = 0;
+    this.picked.clear();
   }
 
   private confirm(): void {
@@ -150,7 +226,8 @@ export class Cashier {
     const val = this.value();
     if (val === null) {
       this.game.audio.gentle();
-      this.feedback = { kind: 'gentle', text: '🌸 先点一点纸币、数字或草莓，再按确认哦～' };
+      const prompt = { money: '先点一点纸币或硬币，再按确认哦～', objects: '先点一点草莓，再按确认哦～', shapes: '先把要数的图形点出来，再按确认哦～', ruler: '先把直尺上的小放大镜移到丝带的另一头～', keypad: '先点一点数字，再按确认哦～' }[this.mode];
+      this.feedback = { kind: 'gentle', text: `🌸 ${prompt}` };
       this.render();
       return;
     }
@@ -160,7 +237,7 @@ export class Cashier {
       window.setTimeout(() => this.game.audio.fanfare(), 160);
       this.feedback = { kind: 'success', text: `🎉 答对啦！正好是 ${this.task.answer} ${this.unit}！` };
       this.render();
-      const outcome: Outcome = this.wrong > 0 || this.usedHint || this.mode === 'objects' ? 'hinted' : 'independent';
+      const outcome: Outcome = this.wrong > 0 || this.usedHint || this.assisted ? 'hinted' : 'independent';
       window.setTimeout(() => this.cb.onDone(outcome), 1100);
       return;
     }
@@ -182,6 +259,8 @@ export class Cashier {
       [
         { id: 'money', label: '💴 用纸币硬币' },
         { id: 'objects', label: '🍓 用草莓数一数' },
+        { id: 'shapes', label: '🔷 点图形数一数' },
+        { id: 'ruler', label: '📏 用直尺量一量' },
         { id: 'keypad', label: '🔢 用数字键盘' },
       ] as Array<{ id: MathInput; label: string }>
     ).filter((m) => t.input.includes(m.id));
@@ -247,7 +326,92 @@ export class Cashier {
               ),
               h('p', { class: 'muted small center' }, `已经放了 ${this.added} 颗，盘子里一共 ${hintHave(t) + this.added} 颗（需要 ${(t.hint as { need: number }).need} 颗）`),
             )
-          : h(
+          : this.mode === 'shapes'
+            ? (() => {
+                const hint = t.hint as Extract<MathHint, { kind: 'shape' }>;
+                const names = hint.ask.map((kind) => SHAPE_ZH[kind]).join('和');
+                return h(
+                  'div',
+                  { class: 'shape-tray-wrap' },
+                  h(
+                    'div',
+                    { class: 'shape-tray', 'data-ask': hint.ask.join(',') },
+                    // 排列来自题目数据（已经打乱过），每次重绘都一样
+                    ...hint.shapes.map((kind, i) =>
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          class: `shape-gem${this.picked.has(i) ? ' picked' : ''}`,
+                          'data-shape': kind,
+                          'aria-pressed': this.picked.has(i) ? 'true' : 'false',
+                          'aria-label': `${SHAPE_ZH[kind]}，第 ${i + 1} 个`,
+                          disabled,
+                          onclick: () => {
+                            if (this.picked.has(i)) this.picked.delete(i);
+                            else this.picked.add(i);
+                            this.game.audio.pop();
+                            this.render();
+                          },
+                        },
+                        svgNode(shapeSvg(kind, 44), { class: 'shape-svg', 'aria-hidden': 'true' }),
+                      ),
+                    ),
+                  ),
+                  h('p', { class: 'muted small center' }, `把${names}都点出来，再按确认。已经点了 ${this.picked.size} 个（点错了可以再点一下取消）。`),
+                );
+              })()
+            : this.mode === 'ruler'
+              ? (() => {
+                  const hint = t.hint as Extract<MathHint, { kind: 'measure' }>;
+                  return h(
+                    'div',
+                    { class: 'ruler-wrap' },
+                    // 丝带：一头对着起点刻度，另一头对着终点刻度
+                    h(
+                      'div',
+                      { class: 'ruler-object', 'aria-hidden': 'true' },
+                      h(
+                        'span',
+                        { class: 'ruler-ribbon', style: { left: rulerPos(hint.start), width: `calc((100% - ${RULER_PAD * 2}px) * ${hint.length / RULER_MAX})` } },
+                        h('span', { class: 'ruler-bow' }),
+                      ),
+                    ),
+                    h(
+                      'div',
+                      { class: 'ruler', 'data-start': hint.start, 'data-end': hint.end },
+                      ...Array.from({ length: RULER_MAX * 2 + 1 }, (_, half) =>
+                        h('span', { class: `ruler-tick${half % 2 === 0 ? ' ruler-tick-cm' : ''}`, style: { left: rulerPos(half / 2) } }, half % 2 === 0 ? String(half / 2) : ''),
+                      ),
+                      h('span', { class: 'ruler-pointer-label', style: { left: rulerPos(this.pointer) }, 'aria-hidden': 'true' }, String(this.pointer)),
+                      h('input', {
+                        type: 'range',
+                        class: 'ruler-pointer',
+                        min: 0,
+                        max: RULER_MAX,
+                        step: 1,
+                        value: this.pointer,
+                        disabled,
+                        'aria-label': '直尺上的小放大镜：指着几厘米',
+                        'aria-valuetext': `${this.pointer} 厘米`,
+                        // 拖动放大镜时只改这几个数字，不重绘整块收银台：重绘会换掉正在拖的滑块，也会丢掉键盘焦点
+                        oninput: (e: Event) => {
+                          this.pointer = Number((e.target as HTMLInputElement).value);
+                          const label = this.el.querySelector<HTMLElement>('.ruler-pointer-label');
+                          if (label) {
+                            label.textContent = String(this.pointer);
+                            label.style.left = rulerPos(this.pointer);
+                          }
+                          (e.target as HTMLInputElement).setAttribute('aria-valuetext', `${this.pointer} 厘米`);
+                          const shown = this.el.querySelector('.answer-value');
+                          if (shown) shown.textContent = String(this.value() ?? '?');
+                        },
+                      }),
+                    ),
+                    h('p', { class: 'muted small center' }, '沿着直尺移动小放大镜，对准丝带的另一头，读出丝带有多长。'),
+                  );
+                })()
+              : h(
               'div',
               { class: 'keypad' },
               ...['1', '2', '3', '4', '5', '6', '7', '8', '9', '清空', '0', '⌫'].map((k) =>

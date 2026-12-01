@@ -57,6 +57,30 @@
     { "id": "rabbit", "en": "rabbit", "zh": "兔子", "theme": "pet", "gradeHint": "grade1_down" },
     { "id": "bear", "en": "bear", "zh": "熊", "theme": "pet", "gradeHint": "grade1_down" },
 
+    { "id": "rose", "en": "rose", "zh": "玫瑰", "theme": "garden", "gradeHint": "grade1_down" },
+    { "id": "tulip", "en": "tulip", "zh": "郁金香", "theme": "garden", "gradeHint": "grade2_up" },
+    { "id": "sunflower", "en": "sunflower", "zh": "向日葵", "theme": "garden", "gradeHint": "grade2_up" },
+    { "id": "lily", "en": "lily", "zh": "百合花", "theme": "garden", "gradeHint": "grade2_down" },
+    { "id": "seed", "en": "seed", "zh": "种子", "theme": "garden", "gradeHint": "grade1_down" },
+    { "id": "water", "en": "water", "zh": "水", "theme": "garden", "gradeHint": "grade1_up" },
+    { "id": "sun", "en": "sun", "zh": "太阳", "theme": "garden", "gradeHint": "grade1_up" },
+    { "id": "basket", "en": "basket", "zh": "花篮", "theme": "garden", "gradeHint": "grade2_up" },
+
+    { "id": "donut", "en": "donut", "zh": "甜甜圈", "theme": "food", "gradeHint": "grade1_down" },
+    { "id": "honey", "en": "honey", "zh": "蜂蜜", "theme": "food", "gradeHint": "grade2_up" },
+    { "id": "waffle", "en": "waffle", "zh": "华夫饼", "theme": "food", "gradeHint": "grade2_down" },
+    { "id": "jelly", "en": "jelly", "zh": "果冻", "theme": "food", "gradeHint": "grade1_down" },
+    { "id": "smoothie", "en": "smoothie", "zh": "奶昔", "theme": "food", "gradeHint": "grade2_down" },
+
+    { "id": "star", "en": "star", "zh": "星星", "theme": "shape", "gradeHint": "grade1_up" },
+    { "id": "circle", "en": "circle", "zh": "圆形", "theme": "shape", "gradeHint": "grade1_down" },
+    { "id": "square", "en": "square", "zh": "正方形", "theme": "shape", "gradeHint": "grade1_down" },
+    { "id": "triangle", "en": "triangle", "zh": "三角形", "theme": "shape", "gradeHint": "grade1_down" },
+    { "id": "rectangle", "en": "rectangle", "zh": "长方形", "theme": "shape", "gradeHint": "grade1_down" },
+
+    { "id": "tent", "en": "tent", "zh": "小帐篷", "theme": "home", "gradeHint": "grade2_up" },
+    { "id": "tub", "en": "bathtub", "zh": "浴盆", "theme": "home", "gradeHint": "grade2_down" },
+
     { "id": "in", "en": "in", "zh": "在……里", "theme": "prep", "gradeHint": "grade2_down" },
     { "id": "on", "en": "on", "zh": "在……上", "theme": "prep", "gradeHint": "grade2_down" },
     { "id": "under", "en": "under", "zh": "在……下面", "theme": "prep", "gradeHint": "grade2_down" },
@@ -80,6 +104,10 @@
     { "id": "wouldlike", "en": "I would like {art} {a} and {art} {b}, please.", "zh": "我想要 {a} 和 {b}，谢谢。", "slots": 2 },
     { "id": "party", "en": "Put on {a} and {b} for the party!", "zh": "舞会开始啦！快换上 {a} 和 {b}！", "slots": 2 },
     { "id": "canhave", "en": "Can I have {a} and {b}?", "zh": "我可以要 {a} 和 {b} 吗？", "slots": 2 },
+    { "id": "dress_party", "en": "I want {art} {a} and {art} {b} for the garden party!", "zh": "花园派对要开始啦，我想要 {a} 和 {b}！", "slots": 2 },
+    { "id": "garden_pick", "en": "Pick {a} and {b} for my basket!", "zh": "帮我摘 {a} 和 {b} 放进花篮吧！", "slots": 2, "kinds": ["garden"] },
+    { "id": "want3", "en": "Please give me {art} {a}, {art} {b} and {art} {c}!", "zh": "请给我 {a}、{b} 和 {c}！", "slots": 3 },
+    { "id": "party3", "en": "For the party I want {art} {a}, {art} {b} and {art} {c}!", "zh": "派对上我想要 {a}、{b}，还有 {c}！", "slots": 3 },
     { "id": "havesome", "en": "Have some {a}, please.", "zh": "请吃一点 {a}。", "slots": 1, "kinds": ["food"] },
     { "id": "likefood", "en": "I like {a}.", "zh": "我喜欢 {a}。", "slots": 1, "kinds": ["food"] },
     { "id": "putpet", "en": "Put the {pet} {prep} the {furniture}!", "zh": "把{petZh}放到{furnitureZh}{prepZh}！", "slots": 0 }

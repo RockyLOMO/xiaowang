@@ -7,7 +7,7 @@
     开发时用 -Dev：改了代码，浏览器会自动刷新。
 .EXAMPLE
     .\start-game.ps1
-    浏览器自动打开 http://0.0.0.0:4173/
+    浏览器自动打开 http://0.0.0.0:5200/
 .EXAMPLE
     .\start-game.ps1 -Dev
     开发模式：http://0.0.0.0:5173/，改代码自动刷新
@@ -20,7 +20,7 @@ param(
     # 不自动打开浏览器
     [switch]$NoOpen,
 
-    # 端口。不写的话，「玩」用 4173，「开发」用 5173
+    # 端口。不写的话，「玩」用 5200，「开发」用 5173
     [int]$Port = 0
 )
 
@@ -125,7 +125,7 @@ try {
 
 # ───────────────────── 4. 启动服务器 ─────────────────────
 if ($Port -le 0) {
-    if ($Dev) { $Port = 5173 } else { $Port = 4173 }
+    if ($Dev) { $Port = 5173 } else { $Port = 5200 }
 }
 $viteArgs = @("`"$viteBin`"")
 if (-not $Dev) { $viteArgs += 'preview' }

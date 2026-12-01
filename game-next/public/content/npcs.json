@@ -1,0 +1,96 @@
+{
+  "version": "1.0.0",
+  "npcs": [
+    {
+      "id": "mimi",
+      "name": "米米兔",
+      "en": "Mimi",
+      "species": "rabbit",
+      "role": "guide",
+      "likes": ["star", "carrot"],
+      "home": "town",
+      "look": {
+        "appearance": { "skin": "peach", "eyes": "brown" },
+        "outfit": { "hairStyle": "hair_bob", "hairColor": "hairc_pink", "dress": "dress_pink", "shoes": "shoes_white", "crown": "crown_bow", "bag": "bag_none", "wings": "wings_none", "wand": "wand_none", "lips": "lips_natural", "blush": "blush_pink", "eyeshadow": "eyes_none" }
+      },
+      "hello": ["Hello! 我是米米兔，是你的小镇向导。", "Good morning! 今天想去哪里玩呀？"],
+      "bye": ["Goodbye! 下次再来找我玩哦～"],
+      "lines": ["需要帮忙的时候，点一点右下角的我就可以啦！", "每个地方都可以随便玩，做错了也没关系。"]
+    },
+    {
+      "id": "princess",
+      "name": "白雪小公主",
+      "en": "Princess",
+      "species": "princess",
+      "likes": ["dress", "crown"],
+      "home": "salon",
+      "look": {
+        "appearance": { "skin": "peach", "eyes": "violet" },
+        "outfit": { "hairStyle": "hair_long", "hairColor": "hairc_black", "dress": "dress_pink", "shoes": "shoes_white", "crown": "crown_gold", "bag": "bag_none", "wings": "wings_pink", "wand": "wand_none", "lips": "lips_red", "blush": "blush_pink", "eyeshadow": "eyes_purple" }
+      },
+      "hello": ["Hello! 我是白雪小公主。", "我最喜欢漂亮的裙子和皇冠啦。"],
+      "bye": ["Thank you! You're so kind!", "Goodbye!"],
+      "lines": ["听说星空主题的时装秀快要开始了呢。", "美妆间里可以自由试穿，怎么搭配都可以。"]
+    },
+    {
+      "id": "bear",
+      "name": "蜂蜜小熊",
+      "en": "Bear",
+      "species": "bear",
+      "likes": ["cake", "honey"],
+      "home": "bakery",
+      "look": {
+        "appearance": { "skin": "honey", "eyes": "brown" },
+        "outfit": { "hairStyle": "hair_buns", "hairColor": "hairc_brown", "dress": "dress_yellow", "shoes": "shoes_white", "crown": "crown_none", "bag": "bag_none", "wings": "wings_none", "wand": "wand_none", "lips": "lips_natural", "blush": "blush_peach", "eyeshadow": "eyes_none" }
+      },
+      "hello": ["Hello! 我是蜂蜜小熊，最喜欢吃蛋糕。", "Have some cake, please. 这是我的口头禅！"],
+      "bye": ["Thank you! 下次再做给我吃哦。"],
+      "lines": ["香甜的草莓蛋糕要放进烤箱烤一烤才好吃。", "如果算账算错了也没关系，再试一次就好。"]
+    },
+    {
+      "id": "kitty",
+      "name": "星星小猫咪",
+      "en": "Kitty",
+      "species": "kitty",
+      "likes": ["macaron", "ribbon"],
+      "home": "salon",
+      "look": {
+        "appearance": { "skin": "cream", "eyes": "blue" },
+        "outfit": { "hairStyle": "hair_twin", "hairColor": "hairc_yellow", "dress": "dress_blue", "shoes": "shoes_pink", "crown": "crown_bow", "bag": "bag_heart", "wings": "wings_none", "wand": "wand_star", "lips": "lips_pink", "blush": "blush_pink", "eyeshadow": "eyes_blue" }
+      },
+      "hello": ["Hello! 我是星星小猫咪。", "I like pink bows!"],
+      "bye": ["Goodbye! 下次再一起玩哦～"],
+      "lines": ["蝴蝶结要戴在头上才最可爱。", "帮我换个发型好不好？"]
+    },
+    {
+      "id": "fox",
+      "name": "桔桔狐",
+      "en": "Fox",
+      "species": "fox",
+      "likes": ["juice", "orange"],
+      "home": "town",
+      "look": {
+        "appearance": { "skin": "peach", "eyes": "green" },
+        "outfit": { "hairStyle": "hair_pony", "hairColor": "hairc_brown", "dress": "dress_yellow", "shoes": "shoes_white", "crown": "crown_none", "bag": "bag_heart", "wings": "wings_none", "wand": "wand_star", "lips": "lips_coral", "blush": "blush_peach", "eyeshadow": "eyes_pink" }
+      },
+      "hello": ["Hello! 我是桔桔狐，我喜欢橙色的东西。", "I like peach juice."],
+      "bye": ["Goodbye! 记得多喝果汁哦。"],
+      "lines": ["橙色的裙子配花环，是不是很好看？", "果园里的桃子成熟啦。"]
+    },
+    {
+      "id": "sheep",
+      "name": "云朵羊",
+      "en": "Sheep",
+      "species": "sheep",
+      "likes": ["soft", "rain"],
+      "home": "town",
+      "look": {
+        "appearance": { "skin": "cream", "eyes": "violet" },
+        "outfit": { "hairStyle": "hair_curly", "hairColor": "hairc_yellow", "dress": "dress_blue", "shoes": "shoes_white", "crown": "crown_bow", "bag": "bag_none", "wings": "wings_none", "wand": "wand_none", "lips": "lips_natural", "blush": "blush_pink", "eyeshadow": "eyes_purple" }
+      },
+      "hello": ["Hello! 我是云朵羊，最喜欢软软的东西。", "下雨天的时候，记得开灯哦。"],
+      "bye": ["Goodbye! 要好好休息呀。"],
+      "lines": ["抱着我的小宠物一起午睡，最舒服了。", "白色的云朵裙是我想象出来的呢。"]
+    }
+  ]
+}

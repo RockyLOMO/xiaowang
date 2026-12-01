@@ -1,0 +1,7 @@
+<svg width="120" height="84" viewBox="0 0 40 28" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="下午茶茶具">
+      <ellipse cx="17" cy="17" rx="10" ry="7.5" fill="#C084FC" stroke="#7E22CE" stroke-width="1.4"/>
+      <path d="M7 16 L2 12" stroke="#7E22CE" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M24 15 C29 15, 29 21, 24 20" fill="none" stroke="#7E22CE" stroke-width="1.4"/>
+      <ellipse cx="17" cy="9.5" rx="4" ry="2" fill="#E9D5FF" stroke="#7E22CE"/><circle cx="17" cy="6.8" r="1.6" fill="#FDE047"/>
+      <path d="M30 18 L39 18 L37.5 25.5 L31.5 25.5 Z" fill="#FFF" stroke="#A855F7" stroke-width="1.2"/>
+      <path d="M23 13 Q26 9 24 6 M34 14 Q37 10 35 7" stroke="#C4B5FD" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>

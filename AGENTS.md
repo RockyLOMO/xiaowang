@@ -6,7 +6,8 @@
 
 | 要做的事 | 读哪里 |
 |---|---|
-| 新工程 `game-next/` 的任何实现 | `docs/9-Phaser技术架构与完整玩法实施方案.md`（技术章节 2、11–16 优先） |
+| 新工程 `game-next/` 的任何实现 | `docs/9-Phaser技术架构与完整玩法实施方案.md`（技术章节 2、11–16 优先）；基线决定（版本、目录、设备、分层）见 `docs/adr/ADR-001-新工程基线.md` |
+| 新工程做到了哪一步、验证过什么、还欠什么 | `docs/12-game-next实现与验证.md` |
 | 环境、工具、Skills 的背景 | `docs/10-Agent开发环境与Skills准备指南.md`；本机实测见 `docs/11-开发环境版本清单与实测记录.md` |
 | 某一类任务的具体流程 | `.agents/skills/` 下对应的 Skill（见第 5 节） |
 | 新工程现在有什么、怎么跑 | `game-next/README.md` |
@@ -41,7 +42,7 @@
 | TypeScript | 5.9.3 | Phaser 3.90 声明的是 `^5.3.3`；官方 Vite 模板同在 5.x |
 | Vite / Vitest | 6.4.6 / 4.1.12 | Phaser 官方 Vite 模板的版本线 |
 | @playwright/test | 1.65.1 | 自带 `playwright-core` 和 Playwright CLI；用系统 Chrome |
-| idb | 8.0.4 | 已锁定，代码里还没有用到 |
+| idb | 8.0.4 | Phaser 之外唯一的运行时依赖：IndexedDB 存档（`src/storage/idb.ts`） |
 | @types/node | 24.19.4 | 对应 Node 24 |
 | Pillow | 13.0.0 | `game-next/tools`（uv，Python 3.12.10） |
 
@@ -60,12 +61,17 @@
 | `npx playwright cli <子命令>` | Playwright CLI，试玩用（见 game-playtest Skill） |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest 单测（`tests/unit/`） |
+| `npm run content:check` | 只跑内容校验的单测：`public/content` 的结构和交叉引用 |
+| `npm run assets:build` | 素材流水线（`scripts/assets-build.mjs`）。内容和素材变化后运行 |
+| `npm run assets:check` | 核对素材清单：文件、哈希、许可、帧的范围，内容和代码用到的素材都在 |
 | `npm run build` | 类型检查加正式构建，输出 `dist/`，不含调试入口 |
-| `npm run test:e2e` | 正式构建 → 核对无调试入口 → 测试构建 `dist-e2e/` → 系统 Chrome 跑 `tests/e2e/` |
+| `npm run test:e2e` | 素材核对 → 正式构建 → 核对无调试入口 → 测试构建 `dist-e2e/` → 系统 Chrome 跑 `tests/e2e/` |
 | `npm run test:all` | 单测加上面全部 |
 | `cd tools; uv sync --locked` | 重建素材工具的 Python 环境 |
 
 仓库根目录：`pwsh -File scripts/check-env.ps1` 做环境体检（加 `-Json` 供解析；加 `-Strict` 把强烈推荐项也当失败）。它只读，不安装。
+
+仓库根目录：`start-game-next.bat`（双击或运行）是给人用的启动入口：按需装依赖 → 构建 → 启动并打开浏览器 http://127.0.0.1:4176/，服务器监听所有网卡，窗口里同时列出手机、平板可打开的地址。`-Dev` 开发模式，`-Port <端口>`，`-NoOpen`。逻辑在 `start-game-next.ps1`。它给人玩用；Agent 验证改动还是走下面的命令和 game-playtest Skill。
 
 ## 5. Skills
 
@@ -84,7 +90,8 @@
 
 ## 6. 试玩与调试桥
 
-- 只读快照 `window.__xiaowangDebug`（Phaser 版本、渲染器、激活场景、逻辑尺寸、最近一次按下的游戏坐标）。只在 `npm run dev` 和测试构建里存在，正式构建里被剔除，`game-next/scripts/check-dist.mjs` 负责核对。禁止往里加任何写入接口。
+- 只读快照 `window.__xiaowangDebug`（Phaser 版本、渲染器、激活场景、逻辑尺寸、世界区域、资源计数、可点东西的位置、最近一次按下的游戏坐标、当前委托的答案）。只在 `npm run dev` 和测试构建里存在，正式构建里被剔除，`game-next/scripts/check-dist.mjs` 负责核对。禁止往里加任何写入接口。
+- 测试构建和开发服务器还认两个地址栏参数：`?seed=<字符串>` 固定随机种子；`?xwTimeScale=<倍数>` 让休息提醒的时钟走快。它们的读取代码同样不进正式构建。新增这类调试入口时，把名字登记进 `check-dist.mjs` 的标记列表。
 - Playwright CLI 在 `game-next/` 里运行。它的工作区是「向上找到的第一个含 `.playwright/` 的目录」，从别处运行会落进全机器共用的会话桶。不要经 `npm run` 转发它的参数，npm 会吃掉 `--raw`、`--filename`。
 - 浏览器固定为系统 Chrome、隔离的内存 profile、只允许访问 127.0.0.1 和 localhost。不 attach 用户的真实浏览器，不上传截图。结束时 `close`。
 
@@ -93,7 +100,9 @@
 - 配置了 HTTP(S)_PROXY：Node 进程访问 127.0.0.1 要绕过代理。端到端测试已在 `playwright.config.ts` 里处理；自己写访问本机服务的脚本时要设 `NO_PROXY`。
 - 系统字体很旧：默认以文本呈现的 emoji 后面要补变体选择符（U+FE0F），部分新 emoji 没有字形。
 - 没有 winget，工具用 Scoop 管理（用户级）。`docker`、`jq`、`tesseract` 未安装，用之前先查。
-- 含中文的 `.ps1` 要存成带 BOM 的 UTF-8，否则 Windows PowerShell 5.1 会解析错。
+- 含中文的 `.ps1` 要存成带 BOM 的 UTF-8，否则 Windows PowerShell 5.1 会解析错。`.bat` 保持纯 ASCII、CRLF 换行（`goto` 标签在 LF 换行下会出错）。
+- **网页地址的默认打开方式是悬空的**：`http://` 登记给了 `IE.HTTP`，但 IE 没有安装。脚本里不要用 `Start-Process <网址>` 打开网页，那不会打开 Chrome；先从 `App Paths` 或常见安装目录找到 `chrome.exe` / `msedge.exe` 再打开（`start-game-next.ps1` 里的 `Open-InBrowser`）。
+- **本机防火墙对专用网络和公用网络都没有启用**：任何监听 `0.0.0.0` 的服务都会立刻对所在网络开放。不要未经用户同意绑定所有网卡；要验证局域网功能，用只绑定回环地址的办法代替。
 
 ## 8. Git
 

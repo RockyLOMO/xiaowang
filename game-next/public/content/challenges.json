@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "note": "委托模板（docs/9 §10.1）。tier 是这类委托的难度档，必须不超过 skills 里每个技能族的 maxImplementedTier。skills 是门槛技能族：每一步都必须真的考到它（content:check 和生成器自检都会核对），所以 D1 的题攒够证据后 D2 才可能解锁；副技能（颜色词、计数）的证据照常记录，但不在这里列门槛。generator 对应 domain/generators 里的一个纯函数。lengthFactor 1 是常规短委托。",
+  "templates": [
+    {
+      "id": "salon.listen.word",
+      "scene": "salon",
+      "profession": "stylist",
+      "npc": "princess",
+      "skills": ["en.listen.clothes"],
+      "tier": 1,
+      "generator": "salon.outfit",
+      "lengthFactor": 1,
+      "rewardPolicy": "standard",
+      "contentVersion": 2,
+      "steps": [{ "kind": "listenSelect", "required": true }],
+      "title": "听单词选衣服",
+      "label": "听一个颜色或衣物单词，选出对应的物品"
+    },
+    {
+      "id": "salon.listen.phrase",
+      "scene": "salon",
+      "profession": "stylist",
+      "npc": "princess",
+      "skills": ["en.listen.clothes"],
+      "tier": 2,
+      "generator": "salon.outfit",
+      "lengthFactor": 1,
+      "rewardPolicy": "standard",
+      "contentVersion": 2,
+      "steps": [{ "kind": "listenSelect", "required": true }],
+      "title": "听句子选衣服",
+      "label": "听一句话，颜色和物品都要对上"
+    },
+    {
+      "id": "salon.listen.two_items",
+      "scene": "salon",
+      "profession": "stylist",
+      "npc": "princess",
+      "skills": ["en.listen.clothes"],
+      "tier": 3,
+      "generator": "salon.outfit",
+      "lengthFactor": 1,
+      "rewardPolicy": "standard",
+      "contentVersion": 2,
+      "steps": [
+        { "kind": "listenSelect", "required": true },
+        { "kind": "listenSelect", "required": true }
+      ],
+      "title": "听两件搭配",
+      "label": "一句话里有两件物品，都要找出来"
+    },
+    {
+      "id": "salon.listen.sequence",
+      "scene": "salon",
+      "profession": "stylist",
+      "npc": "princess",
+      "skills": ["en.listen.clothes"],
+      "tier": 4,
+      "generator": "salon.outfit",
+      "lengthFactor": 1,
+      "rewardPolicy": "standard",
+      "contentVersion": 2,
+      "steps": [
+        { "kind": "listenSelect", "required": true },
+        { "kind": "listenSelect", "required": true }
+      ],
+      "ordered": true,
+      "title": "按顺序换装",
+      "label": "先做哪一步、再做哪一步，顺序不能反"
+    },
+    {
+      "id": "bakery.count.place",
+      "scene": "bakery",
+      "profession": "baker",
+      "npc": "bear",
+      "skills": ["math.count"],
+      "tier": 1,
+      "generator": "bakery.count",
+      "lengthFactor": 1,
+      "rewardPolicy": "standard",
+      "contentVersion": 2,
+      "steps": [{ "kind": "countObjects", "required": true }],
+      "title": "按数量装盘",
+      "label": "数一数，把对数量的水果放到盘子里"
+    },
+    {
+      "id": "bakery.count.top_up",
+      "scene": "bakery",
+      "profession": "baker",
+      "npc": "bear",
+      "skills": ["math.add20"],
+      "tier": 1,
+      "generator": "bakery.count",
+      "lengthFactor": 1,
+      "rewardPolicy": "standard",
+      "contentVersion": 2,
+      "steps": [{ "kind": "countObjects", "required": true }],
+      "title": "把盘子添满",
+      "label": "盘子里已经有几个，算算还要添几个"
+    },
+    {
+      "id": "bakery.count.top_up_20",
+      "scene": "bakery",
+      "profession": "baker",
+      "npc": "bear",
+      "skills": ["math.add20"],
+      "tier": 2,
+      "generator": "bakery.count",
+      "lengthFactor": 1,
+      "rewardPolicy": "standard",
+      "contentVersion": 2,
+      "steps": [{ "kind": "countObjects", "required": true }],
+      "title": "凑到二十以内",
+      "label": "有 8 颗，还差几颗到 13"
+    }
+  ]
+}

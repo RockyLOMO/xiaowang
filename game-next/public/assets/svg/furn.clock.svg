@@ -1,0 +1,6 @@
+<svg width="132" height="138" viewBox="0 0 44 46" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="猫咪挂钟">
+      <path d="M10 18 L6 4 L19 11 Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M34 18 L38 4 L25 11 Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="22" cy="27" r="19" fill="#FFF" stroke="#F472B6" stroke-width="2.4"/>
+      <circle cx="15" cy="24" r="1.5" fill="#FDA4AF"/><circle cx="29" cy="24" r="1.5" fill="#FDA4AF"/>
+      <line x1="22" y1="27" x2="22" y2="15" stroke="#4A1D42" stroke-width="2.2" stroke-linecap="round"/><line x1="22" y1="27" x2="30" y2="30" stroke="#4A1D42" stroke-width="2.2" stroke-linecap="round"/><circle cx="22" cy="27" r="2" fill="#EC4899"/></svg>

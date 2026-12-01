@@ -1,0 +1,6 @@
+<svg width="138" height="300" viewBox="0 0 46 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="穿衣镜">
+      <path d="M12 97 L23 72 L34 97" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="23" cy="42" rx="20" ry="38" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+      <ellipse cx="23" cy="42" rx="16" ry="34" fill="#E0F2FE" stroke="#BAE6FD"/>
+      <path d="M14 28 C18 18, 28 16, 32 22" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <circle cx="23" cy="4" r="3.4" fill="#FDE047" stroke="#B45309"/></svg>

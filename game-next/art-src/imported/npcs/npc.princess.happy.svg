@@ -1,0 +1,8 @@
+<svg width="300" height="300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="npc-svg" role="img" aria-label="小镇居民">
+        <circle cx="50" cy="54" r="34" fill="#F9A8D4" opacity="0.35"/>
+        <path d="M24 54 C26 30, 74 30, 76 54 C68 42, 58 40, 50 46 C42 40, 32 42, 24 54 Z" fill="#2F2A44"/>
+        <circle cx="50" cy="58" r="26" fill="#FFE6D5"/>
+        <path d="M24 54 C26 30, 74 30, 76 54 C66 42, 58 40, 50 46 C42 40, 34 42, 24 54 Z" fill="#2F2A44"/>
+        <path d="M36 26 L42 12 L50 20 L58 12 L64 26 Z" fill="#FDE047" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M33 52 Q38 46 43 52" fill="none" stroke="#4A1D42" stroke-width="2.8" stroke-linecap="round"/><path d="M57 52 Q62 46 67 52" fill="none" stroke="#4A1D42" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="30" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/><ellipse cx="70" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/><path d="M41 64 Q50 74 59 64 Z" fill="#FB7185" stroke="#BE185D" stroke-width="1.6"/>
+      </svg>

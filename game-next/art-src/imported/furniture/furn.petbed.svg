@@ -1,0 +1,5 @@
+<svg width="240" height="126" viewBox="0 0 80 42" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="宠物小窝">
+      <path d="M4 25 C4 6, 76 6, 76 25" fill="#FED7AA" stroke="#EA580C" stroke-width="2.2"/>
+      <ellipse cx="40" cy="26" rx="38" ry="13" fill="#FDBA74" stroke="#EA580C" stroke-width="2.2"/>
+      <ellipse cx="40" cy="28" rx="28" ry="8" fill="#FFF7ED"/>
+      <path d="M40 32.5 C35.5 28, 35.95 23.5, 38.2 23.5 C39.55 23.5, 40 25.75, 40 26.2 C40 25.75, 40.45 23.5, 41.8 23.5 C44.05 23.5, 44.5 28, 40 32.5 Z" fill="#FF8AC2"/></svg>

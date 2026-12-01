@@ -1,18 +1,1029 @@
+/* 《苏小莓的梦幻小镇》DOM 界面样式。绘本风：柔和明亮的粉色和紫色，圆角卡片。 */
+
+:root {
+  --xw-pink: #ff8ac2;
+  --xw-pink-deep: #db2777;
+  --xw-pink-soft: #ffd1e8;
+  --xw-purple: #a855f7;
+  --xw-purple-soft: #ede9fe;
+  --xw-ink: #4a1d42;
+  --xw-ink-soft: #9b6a8c;
+  --xw-bg: #f8e8f4;
+  --xw-card: #ffffff;
+  --xw-cream: #fff7fb;
+  --xw-line: #f3d3e6;
+  --xw-green: #10b981;
+  --xw-amber: #f59e0b;
+  --xw-blue: #60a5fa;
+  --xw-radius: 16px;
+  --xw-shadow: 0 6px 18px rgba(160, 90, 140, 0.18);
+  --xw-font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  /* 触控目标的最小边长：按屏幕上的实际 CSS 像素计（docs/9 §11.2） */
+  --xw-touch: 48px;
+  color-scheme: light;
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
-  background: #f8e8f4;
+  background: var(--xw-bg);
+  color: var(--xw-ink);
+  font-family: var(--xw-font);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #game-root {
-  width: 100%;
-  height: 100%;
+  position: fixed;
+  inset: 0;
 }
 
 /* 画布上的手势交给游戏处理，不让浏览器拿去滚动或缩放 */
 #game-root canvas {
   display: block;
-  margin: 0 auto;
   touch-action: none;
+  outline: none;
+}
+
+.xw-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+}
+
+/* ───────────── 界面层 ───────────── */
+
+.xw-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.xw-ui > * {
+  pointer-events: auto;
+}
+
+.xw-ui [hidden] {
+  display: none !important;
+}
+
+/* ───────────── 按钮 ───────────── */
+
+.xw-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--xw-touch);
+  min-height: var(--xw-touch);
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--xw-card);
+  color: var(--xw-ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--xw-line);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.xw-btn:hover {
+  background: var(--xw-cream);
+}
+
+.xw-btn:focus-visible {
+  outline: 3px solid var(--xw-purple);
+  outline-offset: 2px;
+}
+
+.xw-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--xw-line);
+}
+
+.xw-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.xw-btn-primary {
+  background: var(--xw-pink);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--xw-pink-deep);
+}
+
+.xw-btn-primary:hover {
+  background: #ff9dcc;
+}
+
+.xw-btn-ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+.xw-btn-icon {
+  padding: 0;
+  border-radius: 50%;
+}
+
+.xw-btn-sm {
+  min-width: var(--xw-touch);
+  min-height: var(--xw-touch);
+  padding: 4px 14px;
+  font-size: 15px;
+}
+
+/* ───────────── HUD ───────────── */
+
+.xw-hud {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+:root[data-xw-mode="landscape"] .xw-hud,
+html:not([data-xw-mode]) .xw-hud {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(64px + env(safe-area-inset-right, 0px));
+  padding: 8px calc(8px + env(safe-area-inset-right, 0px)) 8px 8px;
+  flex-direction: column;
+}
+
+:root[data-xw-mode="portrait"] .xw-hud {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  flex-wrap: wrap;
+  background: linear-gradient(to top, rgba(255, 247, 251, 0.96), rgba(255, 247, 251, 0));
+}
+
+.xw-chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--xw-touch);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(160, 90, 140, 0.16);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+:root[data-xw-mode="landscape"] .xw-chip {
+  flex-direction: column;
+  gap: 0;
+  min-width: 48px;
+  padding: 4px 2px;
+  line-height: 1.15;
+}
+
+.xw-hud-notice {
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+  text-align: center;
+  writing-mode: vertical-rl;
+}
+
+:root[data-xw-mode="portrait"] .xw-hud-notice {
+  order: -1;
+  width: 100%;
+  writing-mode: horizontal-tb;
+}
+
+/* ───────────── 故事提示条 ───────────── */
+
+/* 外层：横贯画布顶边的一整条。它自己不接收点击，只用来占位，让世界区域从它下面开始 */
+.xw-story {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 8px;
+  pointer-events: none;
+}
+
+/* 里面看得见的圆角条 */
+.xw-story-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--xw-shadow);
+  pointer-events: auto;
+}
+
+.xw-story-text {
+  min-width: 0;
+  font-size: 16px;
+}
+
+/* ───────────── 场景底部的操作栏 ───────────── */
+
+.xw-dock {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: linear-gradient(to top, rgba(255, 247, 251, 0.97), rgba(255, 247, 251, 0.86));
+}
+
+/* ───────────── 场景面板 ───────────── */
+
+.xw-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  /* 设定的宽度就是量出来的宽度：布局按它和画布边缘的距离判断贴在哪条边 */
+  box-sizing: border-box;
+  border-radius: var(--xw-radius);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--xw-shadow);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* ───────────── 卡片、列表、表单 ───────────── */
+
+.xw-card {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--xw-cream);
+}
+
+.xw-card + .xw-card {
+  margin-top: 8px;
+}
+
+.xw-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.xw-muted {
+  color: var(--xw-ink-soft);
+  font-size: 14px;
+}
+
+.xw-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.xw-row-between {
+  justify-content: space-between;
+}
+
+.xw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.xw-grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.xw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.xw-input {
+  box-sizing: border-box;
+  min-height: var(--xw-touch);
+  padding: 8px 12px;
+  border: 2px solid var(--xw-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--xw-ink);
+  font: inherit;
+  font-size: 18px;
+}
+
+.xw-input:focus-visible {
+  outline: 3px solid var(--xw-purple);
+  outline-offset: 1px;
+}
+
+/* 分段选择：一组互斥的小按钮 */
+.xw-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.xw-seg > .xw-btn {
+  min-height: var(--xw-touch);
+  padding: 4px 14px;
+  font-size: 15px;
+}
+
+.xw-seg > .xw-btn[aria-pressed="true"] {
+  background: var(--xw-purple-soft);
+  box-shadow: 0 3px 0 var(--xw-purple);
+}
+
+/* ───────────── 弹窗 ───────────── */
+
+.xw-modal-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(74, 29, 66, 0.35);
+  z-index: 30;
+}
+
+.xw-modal {
+  width: min(560px, 100%);
+  max-height: 100%;
+  display: flex;
+}
+
+.xw-modal-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--xw-card);
+  box-shadow: 0 18px 48px rgba(74, 29, 66, 0.3);
+  outline: none;
+}
+
+.xw-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.xw-modal-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.xw-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* 弹窗里的按钮：焦点环画在按钮内侧，不会被滚动区域裁掉一角 */
+.xw-modal .xw-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 对话和选择里的主要按钮：一整行，好点 */
+.xw-modal-dialog .xw-btn-primary {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 56px;
+  font-size: 18px;
+}
+
+/* 休息提醒：两个选择各占一整行，文字都居中 */
+.xw-modal-rest .xw-btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  font-size: 18px;
+}
+
+/* 心愿板里「故事委托」那张卡片 */
+.xw-offer[data-testid="offer-story"] {
+  background: var(--xw-purple-soft);
+}
+
+/* ───────────── 轻提示与加载遮罩 ───────────── */
+
+.xw-toast {
+  position: absolute;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(74, 29, 66, 0.88);
+  color: #fff;
+  font-size: 16px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.xw-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(248, 232, 244, 0.72);
+  z-index: 50;
+}
+
+.xw-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(360px, 100%);
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--xw-card);
+  box-shadow: var(--xw-shadow);
+  text-align: center;
+}
+
+.xw-spinner {
+  width: 44px;
+  height: 44px;
+  border: 5px solid var(--xw-pink-soft);
+  border-top-color: var(--xw-pink);
+  border-radius: 50%;
+  animation: xw-spin 0.9s linear infinite;
+}
+
+@keyframes xw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.xw-loading-status {
+  margin: 0;
+  font-size: 16px;
+}
+
+.xw-loading-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--xw-pink-soft);
+  overflow: hidden;
+}
+
+.xw-loading-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--xw-pink);
+  transition: width 0.2s ease-out;
+}
+
+.xw-loading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.xw-loading-actions:empty {
+  display: none;
+}
+
+/* ───────────── 选择用的带图按钮、小图、色点 ───────────── */
+
+.xw-choice {
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+.xw-choice[aria-pressed="true"] {
+  background: var(--xw-pink-soft);
+  box-shadow: 0 3px 0 var(--xw-pink-deep);
+}
+
+.xw-thumb {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.xw-thumb-dot {
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: var(--xw-line);
+  box-shadow: 0 0 0 1px var(--xw-line);
+}
+
+.xw-swatch {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--xw-line);
+}
+
+.xw-none-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  border: 2px dashed #c4b5fd;
+  border-radius: 12px;
+  color: var(--xw-ink-soft);
+  font-size: 13px;
+}
+
+.xw-subtitle {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.xw-warning {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* 文件选择框不直接显示，由「导入备份」按钮代为打开 */
+.xw-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.xw-character-name {
+  font-weight: 700;
+}
+
+.xw-pad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  justify-items: center;
+}
+
+/* ───────────── 标签页、表格 ───────────── */
+
+.xw-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.xw-tabs > .xw-btn {
+  min-height: var(--xw-touch);
+  padding: 4px 14px;
+  font-size: 15px;
+}
+
+.xw-tabs > .xw-btn[aria-selected="true"] {
+  background: var(--xw-purple-soft);
+  box-shadow: 0 3px 0 var(--xw-purple);
+}
+
+.xw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.xw-table th,
+.xw-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--xw-line);
+  text-align: left;
+}
+
+/* ───────────── 委托卡、徽章 ───────────── */
+
+/* 衣橱：分类页签 + 网格缩略图（美妆衣帽间的「随便搭一搭」） */
+.xw-panel-wardrobe {
+  /* 衣橱比常规的任务板宽一些：横屏时占画布右侧约一半 */
+  width: min(480px, 58vw);
+}
+
+.xw-cat-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.xw-cat-tabs::-webkit-scrollbar { display: none; }
+
+.xw-cat-tabs > .xw-btn {
+  flex: none;
+  min-height: var(--xw-touch);
+  padding: 4px 12px;
+  font-size: 13px;
+  border-radius: 12px;
+}
+
+.xw-cat-tabs > .xw-btn[aria-selected="true"] {
+  background: var(--xw-purple-soft);
+  color: #6d28d9;
+  box-shadow: 0 3px 0 var(--xw-purple);
+}
+
+.xw-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.xw-item-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 122px;
+  padding: 8px 6px 6px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff, #fff6fa);
+  border: 2.5px solid var(--xw-line);
+  box-shadow: 0 4px 0 #f9cfe3;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.xw-item-tile:hover { transform: translateY(-2px); border-color: var(--xw-pink); }
+.xw-item-tile:active { transform: translateY(2px) scale(0.96); }
+
+.xw-item-tile[aria-pressed="true"] {
+  background: linear-gradient(180deg, #fffdf0, #ffe4f0);
+  border-color: var(--xw-pink);
+  box-shadow: 0 4px 0 var(--xw-pink), 0 0 0 3px rgba(236, 72, 153, 0.18);
+}
+
+.xw-item-thumb {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.xw-item-en {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.xw-item-zh {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9d6b84;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.xw-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--xw-purple-soft);
+  color: #6d28d9;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.xw-offer {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--xw-cream);
+}
+
+.xw-offer-title {
+  margin: 6px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.xw-offer p {
+  margin: 2px 0 6px;
+}
+
+.xw-offer-coins {
+  font-weight: 700;
+}
+
+/* ───────────── 对话 ───────────── */
+
+.xw-dialog {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.xw-dialog-portrait {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--xw-cream);
+  overflow: hidden;
+}
+
+.xw-dialog-portrait img,
+.xw-dialog-portrait svg {
+  width: 100%;
+  height: 100%;
+}
+
+.xw-dialog-initial {
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--xw-pink-deep);
+}
+
+.xw-dialog-speaker {
+  margin: 0;
+  font-weight: 700;
+}
+
+.xw-dialog-line {
+  margin: 4px 0 0;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+/* ───────────── 任务板 ───────────── */
+
+.xw-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.xw-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 2px 10px 2px 4px;
+  border-radius: 999px;
+  background: var(--xw-cream);
+  color: var(--xw-ink-soft);
+  font-size: 14px;
+}
+
+.xw-step-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--xw-line);
+  font-weight: 700;
+}
+
+.xw-step-now {
+  background: var(--xw-purple-soft);
+  color: var(--xw-ink);
+}
+
+.xw-step-now .xw-step-mark {
+  background: var(--xw-purple);
+  color: #fff;
+}
+
+.xw-step-done .xw-step-mark {
+  background: var(--xw-green);
+  color: #fff;
+}
+
+.xw-speech {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.xw-replay {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+}
+
+.xw-replay .xw-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.xw-bubble {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--xw-cream);
+}
+
+/* 气泡指向小喇叭 */
+.xw-bubble::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  margin-top: -8px;
+  border-width: 8px 10px 8px 0;
+  border-style: solid;
+  border-color: transparent var(--xw-cream) transparent transparent;
+}
+
+.xw-prompt {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.45;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.xw-bubble p + p {
+  margin-top: 4px;
+}
+
+.xw-candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.xw-candidates .xw-choice {
+  flex-direction: column;
+  min-height: 84px;
+  font-size: 15px;
+}
+
+.xw-candidates .xw-thumb {
+  width: 48px;
+  height: 48px;
+}
+
+.xw-count-row {
+  padding: 4px 6px;
+  border-radius: 14px;
+  background: var(--xw-cream);
+}
+
+.xw-count-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.xw-count-value {
+  min-width: 36px;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.xw-cheer {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #d8f3ea;
+  color: #065f46;
+  font-weight: 700;
+}
+
+.xw-task-actions {
+  margin-top: auto;
+}
+
+/* ───────────── 结算 ───────────── */
+
+.xw-settle-lead {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.xw-settle-gain {
+  color: #b45309;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.xw-settle-note {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--xw-purple-soft);
+}
+
+/* ───────────── 商店 ───────────── */
+
+.xw-panel-shop {
+  width: min(420px, 46vw);
+}
+
+.xw-product {
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--xw-cream);
+  gap: 6px;
+}
+
+.xw-product .xw-grow {
+  min-width: 90px;
+  font-size: 15px;
+}
+
+.xw-product > .xw-btn {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+/* ───────────── 减少动态效果（docs/9 §11.7） ───────────── */
+
+.xw-reduced-motion .xw-spinner,
+:root[data-xw-reduced-motion="true"] .xw-spinner {
+  animation: none;
+  border-top-color: var(--xw-purple);
+}
+
+.xw-reduced-motion *,
+:root[data-xw-reduced-motion="true"] .xw-ui * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xw-spinner {
+    animation: none;
+    border-top-color: var(--xw-purple);
+  }
+
+  .xw-ui * {
+    transition: none !important;
+  }
 }

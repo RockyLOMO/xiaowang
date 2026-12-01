@@ -1,0 +1,83 @@
+{
+  "$comment": "纸娃娃骨架与部件清单的唯一来源。npm run assets:build 据此生成 public/assets 里的图集帧和 public/content/characters.json；那两个是产物，不要手改。坐标：设计坐标是 256×384（所有模板的 viewBox），SVG 输出 1024×1536，scale 是「每个 SVG 像素生成几个纹理像素」。template 是 templates/ 目录下渲染函数的名字（去掉 .mjs）。",
+  "rig": "girl.v1",
+  "template": {
+    "designWidth": 256,
+    "designHeight": 384,
+    "svgWidth": 1024,
+    "svgHeight": 1536
+  },
+  "anchors": {
+    "origin": [0, 0],
+    "headTop": [512, 120],
+    "neck": [512, 648],
+    "waist": [512, 912],
+    "handL": [328, 1008],
+    "handR": [696, 1008],
+    "feet": [512, 1488]
+  },
+  "layers": [
+    { "key": "shadow", "order": 0 },
+    { "key": "backFx", "order": 10 },
+    { "key": "backHair", "order": 20 },
+    { "key": "body", "order": 30 },
+    { "key": "legsWear", "order": 40 },
+    { "key": "clothing", "order": 50 },
+    { "key": "arms", "order": 60 },
+    { "key": "face", "order": 70 },
+    { "key": "makeup", "order": 75 },
+    { "key": "frontHair", "order": 80 },
+    { "key": "headWear", "order": 90 },
+    { "key": "handItem", "order": 100 },
+    { "key": "frontFx", "order": 110 }
+  ],
+  "skins": {
+    "peach": { "base": "#FFE2CE", "leg": "#FFE6D5", "light": "#FFF4EA", "stroke": "#EFB59C" },
+    "cream": { "base": "#FFF0E2", "leg": "#FFF3E8", "light": "#FFFAF4", "stroke": "#E6C3AA" },
+    "honey": { "base": "#F5CFAE", "leg": "#F6D6B8", "light": "#FBE3CB", "stroke": "#C68A60" },
+    "cocoa": { "base": "#B97B56", "leg": "#BE835E", "light": "#D19A74", "stroke": "#77432A" }
+  },
+  "irises": {
+    "violet": { "dark": "#4C1D95", "mid": "#9333EA", "light": "#F472B6" },
+    "brown": { "dark": "#3B2110", "mid": "#8B5A2B", "light": "#D9A066" },
+    "blue": { "dark": "#1E3A8A", "mid": "#2563EB", "light": "#7DD3FC" },
+    "green": { "dark": "#064E3B", "mid": "#059669", "light": "#6EE7B7" }
+  },
+  "hairColors": {
+    "yellow": { "color": "#FCD34D", "shade": "#D97706" },
+    "pink": { "color": "#F9A8D4", "shade": "#DB2777" },
+    "brown": { "color": "#B47252", "shade": "#7C4329" },
+    "purple": { "color": "#C4B5FD", "shade": "#7C3AED" },
+    "blue": { "color": "#93C5FD", "shade": "#1D4ED8" },
+    "black": { "color": "#4B4B63", "shade": "#1E1B2E" }
+  },
+  "hairStyles": ["long", "twin", "bob", "buns", "curly", "pony"],
+  "groups": [
+    { "template": "shadow", "assetId": "char.fx.shadow", "scale": 0.5 },
+    { "template": "body.back", "forEach": { "name": "skin", "of": "skins" }, "assetId": "char.body.back.{skin}", "scale": 0.5 },
+    { "template": "body.front", "forEach": { "name": "skin", "of": "skins" }, "assetId": "char.body.front.{skin}", "scale": 0.5 },
+    { "template": "eyes.open", "forEach": { "name": "iris", "of": "irises" }, "assetId": "char.eyes.{iris}", "scale": 0.5 },
+    { "template": "eyes.closed", "assetId": "char.eyes.closed", "scale": 0.5 },
+    { "template": "mouth", "assetId": "char.mouth.default", "scale": 0.5 },
+    { "template": "hair.back", "styles": true, "forEach": { "name": "hair", "of": "hairColors" }, "assetId": "char.hair.back.{style}.{hair}", "scale": 0.4 },
+    { "template": "hair.front", "styles": true, "forEach": { "name": "hair", "of": "hairColors" }, "assetId": "char.hair.front.{style}.{hair}", "scale": 0.4 }
+  ],
+  "wear": {
+    "dress": { "template": "dress", "layers": ["clothing"], "kind": "wear", "anchor": "waist", "coverTags": ["torso", "upperLeg"], "scale": 0.4 },
+    "shoes": { "template": "shoes", "layers": ["legsWear"], "kind": "wear", "anchor": "feet", "coverTags": ["feet"], "scale": 0.5 },
+    "crown": {
+      "byId": { "crown_gold": "crown.gold", "crown_pearl": "crown.pearl", "crown_bow": "crown.bow", "crown_flower": "crown.flower" },
+      "layers": ["headWear"],
+      "kind": "wear",
+      "anchor": "headTop",
+      "coverTags": ["hair"],
+      "scale": 0.5
+    },
+    "bag": { "byId": { "bag_heart": "bag.heart", "bag_star": "bag.star" }, "layers": ["handItem"], "kind": "wear", "anchor": "handL", "coverTags": [], "scale": 0.5 },
+    "wings": { "template": "wings", "layers": ["backFx"], "kind": "wear", "anchor": "neck", "coverTags": [], "scale": 0.4 },
+    "wand": { "byId": { "wand_star": "wand.star", "wand_heart": "wand.heart", "wand_rainbow": "wand.rainbow" }, "layers": ["handItem"], "kind": "wear", "anchor": "handR", "coverTags": [], "scale": 0.5 },
+    "lips": { "template": "lips", "layers": ["makeup"], "kind": "makeup", "anchor": "origin", "coverTags": [], "scale": 0.5 },
+    "blush": { "template": "blush", "layers": ["makeup"], "kind": "makeup", "anchor": "origin", "coverTags": [], "scale": 0.5 },
+    "eyeshadow": { "template": "eyeshadow", "layers": ["makeup"], "kind": "makeup", "anchor": "origin", "coverTags": [], "scale": 0.5 }
+  }
+}

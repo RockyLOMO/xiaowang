@@ -9,7 +9,23 @@ description: Add or change xiaowang game-next learning content and question gene
 
 ## 现状
 
-`src/domain/generators/`、`src/domain/learning/`、`public/content/learning-levels.json` 等尚未实现（P0-R 第 5–6 项）。本文件目前只有规则。
+学习和奖励的规则已经实现，全部在 `game-next/src/domain/` 里（纯函数，不依赖 Phaser）：
+
+| 要做的事 | 在哪里 |
+|---|---|
+| 技能族、每一档的定义、实现到第几档 | `public/content/learning-levels.json`（`maxImplementedTier`） |
+| 词表和句型 | `public/content/skills.json`（59 个单词、19 个句型；`verified: false`，没有对照教材人工校验） |
+| 委托模板 | `public/content/challenges.json`。`generator` 只能取 `src/domain/generators/registry.ts` 里登记的 ID |
+| 题目生成 | `src/domain/generators/`：`salon.ts`（听选）、`bakery.ts`（数物）、`english.ts`（句型渲染） |
+| 家长范围、能不能接某一档、委托怎么挑 | `src/domain/learning/scope.ts` |
+| 自适应难度（升档、推荐降档、冷却） | `src/domain/learning/adaptive.ts` |
+| 委托实例、步骤证据、提示阶梯 | `src/domain/tasks/`（`challenge.ts`、`activities.ts`、`flow.ts`） |
+| 奖励报价和结算 | `src/domain/economy/rewards.ts`，价格和档位在 `public/content/economy.json` |
+| 界面上看到的任务板 | `src/ui/TaskBoard.ts`（只收集孩子的操作，不判断对错） |
+
+现在有 4 个技能族：听懂衣物要求（D1–D4）、听颜色（D1–D4）、计数（D1–D2）、20 以内加减（D1–D2）；7 个委托模板（衣帽间 4 个、甜品屋 3 个）。
+
+**没有声音时**：本地语音文件还没有带进来。现在「本地语音 → 系统朗读 → 没有声音」，前两者都不可用时任务板显示英文文字，这一步按阅读记证据，不算听力。
 
 ## 动手前先确认
 
@@ -33,5 +49,5 @@ description: Add or change xiaowang game-next learning content and question gene
 ## 测试
 
 - 每个生成器 × 每一档 × 每种课程范围，至少 300 个确定性 seed 样本：正确答案、唯一目标或全部合法解、无超纲、素材引用有效、所有权或借用规则成立。
-- 单测放 `tests/unit/`，不 import Phaser。
-- 改了题目后用 game-playtest 实际做一遍：关声音、用提示、跳过各来一次。
+- 单测放 `tests/unit/`，不 import Phaser。现有的：`generators.test.ts`（题目）、`learning.test.ts`（升降档与证据）、`rewards.test.ts`（各档各结果的收入）、`content.test.ts`（真实内容包的校验，也就是 `npm run content:check`）。
+- 改了题目后用 game-playtest 实际做一遍：关声音、用提示、跳过各来一次。端到端测试 `tests/e2e/02-challenges.spec.ts` 里有这些流程，照着加。

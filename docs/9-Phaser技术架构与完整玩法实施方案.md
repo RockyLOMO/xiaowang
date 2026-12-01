@@ -1,6 +1,6 @@
 # 《苏小莓的梦幻小镇》—— Phaser 技术架构、完整玩法与学习成长实施方案
 
-> 版本：v2.0（2026-11-30）；状态：设计规格，尚未实现。
+> 版本：v2.0（2026-11-30）；状态：设计规格。P0-R 和 P1-A 的工程部分已按本文实现（2026-12-01，实现与验证记录见 [12-game-next实现与验证.md](12-game-next实现与验证.md)）；之后的阶段尚未实现。
 > 项目：RockyLOMO/xiaowang；目标：从产品目标重新选择技术架构，而不是受现有 DOM/SVG 界面限制。
 > 本文合并此前 P1–P3 内容整合计划和 Phaser 技术选型，作为新一代游戏唯一实施主规格。docs/7.md、docs/8-实现与验证.md 和旧 game/ 作为历史参考，不覆盖、不删除、不把旧测试当作新版本通过。
 > 目标年龄：6–8 岁起步，可随能力成长。首发纯前端静态 Web、单人、无需注册和后端、数据本机存储、素材入库；APK 为可选后续。
@@ -736,7 +736,9 @@ challenge sequence 持久单调分配。每个角色存 closedThrough 连续关�
 
 ## 13. 分阶段开发与可执行验收
 
-历史 P0 已存在于旧 game/；下文 P0-R 是新架构验证，不代表已实现。每一阶段保持可运行、独立 git commit、测试与文档。
+历史 P0 已存在于旧 game/；下文 P0-R 是新架构验证。每一阶段保持可运行、独立 git commit、测试与文档。
+
+实现进度（2026-12-01）：P0-R 和 P1-A 的工程部分已完成并通过自动化验证；门槛里的真机触控、真实儿童试玩没有做。逐项状态见下面的任务清单，证据见 [12-game-next实现与验证.md](12-game-next实现与验证.md)。
 
 | 阶段 | 必做内容 | 可交付门槛 |
 |---|---|---|
@@ -754,14 +756,16 @@ challenge sequence 持久单调分配。每个角色存 closedThrough 连续关�
 
 ### P0-R / P1-A 开发任务拆分（优先级严格按顺序）
 
-1. [ ] ADR-001 版本、目录、目标设备、UI 与 domain 分离；npm lock、CI、Vite base、单例 GameApp。
-2. [ ] BootScene、TownScene、HomeScene、SceneScope、DOM HUD、布局与触控；测试反复切换、resize、WebGL/Canvas。
-3. [ ] art pipeline：原始模板、两件服装、一个 NPC/宠物、三件家具、一个甜品、图集 manifest、许可与占位。
-4. [ ] PaperDoll、RoomGrid、PlaceFurniture、PetActor、可访问点选；保存角色和房间。
-5. [ ] ContentCatalog/schema、seeded RNG、技能树、家长白名单、ListenSelect/CountObjects 两个活动、纯生成器/validator。
-6. [ ] ChallengeInstance、稳定序号、StepEvidence、RewardQuote、钱包、职业和小镇 XP、事务、复习与适应策略。
-7. [ ] 新手故事、美妆和厨房最小订单、商店目录、试穿购买、愿望单、回小屋装扮。
-8. [ ] 本地备份/恢复、语音无声回退、休息提醒、家长报告；补真实儿童/设备验证后进入 P1-B。
+清单里的勾只代表「工程部分完成并经过自动化验证」，不代表真机或真实儿童验证过（那两项都还没有做）。
+
+1. [x] ADR-001 版本、目录、目标设备、UI 与 domain 分离；npm lock、CI、Vite base、单例 GameApp。（记录在 `docs/adr/ADR-001-新工程基线.md`。**CI 没有配置**，等确认后再加。）
+2. [x] BootScene、TownScene、HomeScene、SceneScope、DOM HUD、布局与触控；测试反复切换、resize、WebGL/Canvas。（另有 Loader、Salon、Bakery、Shop 场景。）
+3. [x] art pipeline：原始模板、两件服装、一个 NPC/宠物、三件家具、一个甜品、图集 manifest、许可与占位。（实际带进来的多得多：209 帧、125 个 SVG、6 个音效。英语语音和背景音乐还没有。）
+4. [x] PaperDoll、RoomGrid、PlaceFurniture、PetActor、可访问点选；保存角色和房间。
+5. [x] ContentCatalog/schema、seeded RNG、技能树、家长白名单、ListenSelect/CountObjects 两个活动、纯生成器/validator。（4 个技能族：英语到 D4、数学到 D2。）
+6. [x] ChallengeInstance、稳定序号、StepEvidence、RewardQuote、钱包、职业和小镇 XP、事务、复习与适应策略。
+7. [x] 新手故事、美妆和厨房最小订单、商店目录、试穿购买、愿望单、回小屋装扮。
+8. [ ] 本地备份/恢复、语音无声回退、休息提醒、家长报告；补真实儿童/设备验证后进入 P1-B。（前四项已完成；**真实儿童和真机验证未做**，只能由用户安排。）
 
 每个新区域先交付一条自由互动、一条真实学习委托、奖励消费产物、至少三级难度、退出恢复，再扩充数据与高级档；不以区域数量代替完成度。独立 issue 应包含输入、输出、依赖、禁止项、验收测试和内容清单。没有实现的难度不展示高额奖励。旧工程保留至替换经确认，不要求兼容旧表现层。
 

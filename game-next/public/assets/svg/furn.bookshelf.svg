@@ -1,0 +1,8 @@
+<svg width="240" height="354" viewBox="0 0 80 118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="绘本书架">
+      <rect x="6" y="4" width="68" height="110" rx="6" fill="#E8B98A" stroke="#D97706" stroke-width="2.2"/>
+      <g stroke="#fff" stroke-width="1">
+        <rect x="12" y="12" width="7" height="25" fill="#FF8AC2"/><rect x="21" y="16" width="8" height="21" fill="#60A5FA"/><rect x="31" y="13" width="6" height="24" fill="#FDE047"/><rect x="39" y="18" width="9" height="19" fill="#6EE7B7"/><rect x="50" y="12" width="7" height="25" fill="#C084FC"/><path d="M60 37 L60 15 L68 20 L68 37 Z" fill="#FB7185"/>
+        <rect x="12" y="48" width="8" height="25" fill="#6EE7B7"/><rect x="22" y="52" width="6" height="21" fill="#FB7185"/><rect x="30" y="47" width="9" height="26" fill="#60A5FA"/><ellipse cx="54" cy="61" rx="9" ry="8" fill="#FBCFE8"/><circle cx="54" cy="61" r="4" fill="#E5AE78"/>
+        <rect x="12" y="84" width="10" height="25" fill="#FDE047"/><rect x="24" y="88" width="7" height="21" fill="#C084FC"/><rect x="33" y="85" width="9" height="24" fill="#FF8AC2"/><rect x="46" y="94" width="22" height="15" rx="2" fill="#A78BFA"/>
+      </g>
+      <rect x="8" y="38" width="64" height="5" fill="#C98A5B"/><rect x="8" y="74" width="64" height="5" fill="#C98A5B"/><rect x="8" y="110" width="64" height="4" fill="#C98A5B"/></svg>

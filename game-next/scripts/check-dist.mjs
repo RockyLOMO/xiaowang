@@ -5,8 +5,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = process.argv[2] ?? 'dist';
-/** 调试桥的全局名字。以后新增别的调试入口时，把名字加到这里。 */
-const MARKERS = ['__xiaowangDebug'];
+/**
+ * 调试桥的全局名字和只给测试用的地址栏参数。以后新增别的调试入口时，把名字加到这里。
+ * xwTimeScale 是休息提醒时钟的倍速（GameApp 只在调试构建里读它），正式构建里不能残留。
+ */
+const MARKERS = ['__xiaowangDebug', 'xwTimeScale'];
 
 function walk(dir) {
   const out = [];

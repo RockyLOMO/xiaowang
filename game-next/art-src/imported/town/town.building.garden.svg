@@ -1,0 +1,17 @@
+<svg width="288" height="366" viewBox="1186 1140 96 122" xmlns="http://www.w3.org/2000/svg" class="bld-thumb"><g class="bld bld-open" data-scene="garden" data-hint="" role="button" tabindex="0" aria-label="魔法花园">
+      <ellipse cx="1234" cy="1241" rx="44" ry="7" fill="rgba(120, 80, 140, 0.14)"/>
+      <rect x="1190" y="1188" width="88" height="52" rx="10" fill="#F0FDF4" stroke="#4ADE80" stroke-width="2.4"/>
+      <path d="M1184 1194 Q1234 1148 1284 1194 Z" fill="#4ADE80" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="1234" cy="1170" r="4.5" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="1224" y="1214" width="20" height="26" rx="10" fill="#4ADE80" stroke="#FFFFFF" stroke-width="1.6"/>
+      <circle cx="1239" cy="1228" r="1.8" fill="#FDE047"/>
+      <circle cx="1212" cy="1212" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M1204 1212 L1220 1212 M1212 1204 L1212 1220" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="1256" cy="1212" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M1248 1212 L1264 1212 M1256 1204 L1256 1220" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="1234" cy="1206" r="13" fill="#FFFFFF" opacity="0.95"/>
+      <circle cx="1239.5" cy="1206" r="4" fill="#F9A8D4"/><circle cx="1235.6995934690622" cy="1211.2308108396232" r="4" fill="#F9A8D4"/><circle cx="1229.5504065309378" cy="1209.2328188876086" r="4" fill="#F9A8D4"/><circle cx="1229.5504065309378" cy="1202.7671811123914" r="4" fill="#F9A8D4"/><circle cx="1235.6995934690622" cy="1200.7691891603768" r="4" fill="#F9A8D4"/><circle cx="1234" cy="1206" r="2.8" fill="#FDE047"/>
+      
+      
+      
+    </g></svg>

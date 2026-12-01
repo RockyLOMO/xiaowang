@@ -1,0 +1,22 @@
+{
+  "version": "1.2.0",
+  "note": "全部为初始参考值，试玩后可调整。金额均为整数星星币。前 7 个键沿用旧工程的取值；tiers 及之后的键是 docs/9 §8.1、§9.2 新增的五档奖励、长度系数和等级曲线。",
+  "startCoins": 25,
+  "maxProfiles": 5,
+  "maxActiveWishes": 3,
+  "restDefaultMinutes": 15,
+  "rewardPolicyVersion": 2,
+  "tiers": [
+    { "tier": 1, "baseCoins": 6, "independentBonus": 2, "townXP": 6, "professionXP": 5 },
+    { "tier": 2, "baseCoins": 9, "independentBonus": 3, "townXP": 9, "professionXP": 7 },
+    { "tier": 3, "baseCoins": 13, "independentBonus": 4, "townXP": 13, "professionXP": 10 },
+    { "tier": 4, "baseCoins": 18, "independentBonus": 5, "townXP": 18, "professionXP": 14 },
+    { "tier": 5, "baseCoins": 25, "independentBonus": 7, "townXP": 25, "professionXP": 19 }
+  ],
+  "lengthFactors": [1, 1.3, 1.6],
+  "lifeThanksCoins": 2,
+  "petFirstActionCoins": 2,
+  "denominations": [1, 5, 10, 20, 50],
+  "townLevel": { "max": 30, "base": 40, "step": 15 },
+  "professionLevel": { "max": 10, "base": 24, "step": 12 }
+}

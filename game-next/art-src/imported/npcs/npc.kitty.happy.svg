@@ -1,0 +1,10 @@
+<svg width="300" height="300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="npc-svg" role="img" aria-label="小镇居民">
+        <path d="M22 46 L24 18 L44 32 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M78 46 L76 18 L56 32 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="50" cy="56" r="28" fill="#FEF3C7" stroke="#D97706" stroke-width="2.4"/>
+        <path d="M33 52 Q38 46 43 52" fill="none" stroke="#4A1D42" stroke-width="2.8" stroke-linecap="round"/><path d="M57 52 Q62 46 67 52" fill="none" stroke="#4A1D42" stroke-width="2.8" stroke-linecap="round"/>
+        <line x1="16" y1="58" x2="28" y2="59" stroke="#B45309" stroke-width="1.8"/><line x1="17" y1="64" x2="28" y2="63" stroke="#B45309" stroke-width="1.8"/>
+        <line x1="84" y1="58" x2="72" y2="59" stroke="#B45309" stroke-width="1.8"/><line x1="83" y1="64" x2="72" y2="63" stroke="#B45309" stroke-width="1.8"/>
+        <ellipse cx="30" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/><ellipse cx="70" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/><circle cx="50" cy="58" r="2.6" fill="#F43F5E"/><path d="M41 64 Q50 74 59 64 Z" fill="#FB7185" stroke="#BE185D" stroke-width="1.6"/>
+        <path d="M50 30 L52 35 L57 36 L53 39 L54 44 L50 41.5 L46 44 L47 39 L43 36 L48 35 Z" fill="#F472B6"/>
+      </svg>

@@ -1,0 +1,8 @@
+<svg width="300" height="300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="npc-svg" role="img" aria-label="小镇居民">
+        <ellipse cx="34" cy="24" rx="9" ry="22" transform="rotate(-10 34 24)" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+        <ellipse cx="34" cy="24" rx="4.5" ry="13" transform="rotate(-10 34 24)" fill="#FFC2DF"/>
+        <ellipse cx="66" cy="24" rx="9" ry="22" transform="rotate(10 66 24)" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+        <ellipse cx="66" cy="24" rx="4.5" ry="13" transform="rotate(10 66 24)" fill="#FFC2DF"/>
+        <circle cx="50" cy="58" r="28" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+        <path d="M33 52 Q38 46 43 52" fill="none" stroke="#4A1D42" stroke-width="2.8" stroke-linecap="round"/><path d="M57 52 Q62 46 67 52" fill="none" stroke="#4A1D42" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="30" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/><ellipse cx="70" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/><circle cx="50" cy="58" r="2.8" fill="#FB7185"/><path d="M41 64 Q50 74 59 64 Z" fill="#FB7185" stroke="#BE185D" stroke-width="1.6"/>
+      </svg>

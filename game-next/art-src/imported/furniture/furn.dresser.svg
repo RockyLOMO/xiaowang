@@ -1,0 +1,7 @@
+<svg width="240" height="234" viewBox="0 0 80 78" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="小斗柜">
+      <rect x="4" y="6" width="72" height="64" rx="8" fill="#FBCFE8" stroke="#F472B6" stroke-width="2.2"/>
+      <path d="M66 23.6 C62.4 20, 62.76 16.4, 64.56 16.4 C65.64 16.4, 66 18.2, 66 18.56 C66 18.2, 66.36 16.4, 67.44 16.4 C69.24 16.4, 69.6 20, 66 23.6 Z" fill="#F472B6"/><path d="M14 41.6 C10.4 38, 10.76 34.4, 12.56 34.4 C13.64 34.4, 14 36.2, 14 36.56 C14 36.2, 14.36 34.4, 15.44 34.4 C17.240000000000002 34.4, 17.6 38, 14 41.6 Z" fill="#F472B6"/><path d="M66 53 L67.68 55.32 L70 57 L67.68 58.68 L66 61 L64.32 58.68 L62 57 L64.32 55.32 Z" fill="#FBBF24" opacity="1"/>
+      <rect x="10" y="12" width="52" height="15" rx="4" fill="#FFF7FA" stroke="#F9A8D4" stroke-width="1.4"/><circle cx="36" cy="19.5" r="2.2" fill="#FBBF24"/>
+      <rect x="10" y="31" width="52" height="15" rx="4" fill="#FFF7FA" stroke="#F9A8D4" stroke-width="1.4"/><circle cx="36" cy="38.5" r="2.2" fill="#FBBF24"/>
+      <rect x="10" y="50" width="52" height="15" rx="4" fill="#FFF7FA" stroke="#F9A8D4" stroke-width="1.4"/><circle cx="36" cy="57.5" r="2.2" fill="#FBBF24"/>
+      <rect x="10" y="70" width="8" height="7" rx="2" fill="#DB2777"/><rect x="62" y="70" width="8" height="7" rx="2" fill="#DB2777"/></svg>

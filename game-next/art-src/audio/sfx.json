@@ -1,0 +1,11 @@
+{
+  "$comment": "音效全是用 ffmpeg 的 aevalsrc 合成的（没有用任何第三方音频），所以许可是「本项目合成」。expr 是 ffmpeg 的表达式：t 是秒。sfx.wrong 故意做得又低又软，不用刺耳的错误音。",
+  "sfx": [
+    { "id": "tap", "seconds": 0.1, "expr": "0.2*sin(2*PI*620*t)*exp(-t*60)" },
+    { "id": "pop", "seconds": 0.14, "expr": "0.28*sin(2*PI*(520+2200*t)*t)*exp(-t*38)" },
+    { "id": "correct", "seconds": 0.7, "expr": "0.4*sin(2*PI*1046.5*t)*exp(-t*9)*lt(t,0.16)+0.44*sin(2*PI*1318.5*(t-0.09))*exp(-(t-0.09)*8)*gte(t,0.09)" },
+    { "id": "wrong", "seconds": 0.42, "expr": "0.24*sin(2*PI*(310-80*t)*t)*exp(-t*7)" },
+    { "id": "coin", "seconds": 0.7, "expr": "0.4*sin(2*PI*1318.5*t)*exp(-t*11)*lt(t,0.12)+0.44*sin(2*PI*1760*(t-0.07))*exp(-(t-0.07)*9)*gte(t,0.07)" },
+    { "id": "star", "seconds": 1.1, "expr": "0.36*sin(2*PI*1046.5*t)*exp(-t*7)*lt(t,0.18)+0.36*sin(2*PI*1318.5*(t-0.1))*exp(-(t-0.1)*7)*gte(t,0.1)*lt(t,0.28)+0.36*sin(2*PI*1568*(t-0.2))*exp(-(t-0.2)*7)*gte(t,0.2)*lt(t,0.38)+0.4*sin(2*PI*2093*(t-0.3))*exp(-(t-0.3)*5)*gte(t,0.3)" }
+  ]
+}

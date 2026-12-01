@@ -1,0 +1,17 @@
+<svg width="300" height="342" viewBox="1254 1238 100 114" xmlns="http://www.w3.org/2000/svg" class="bld-thumb"><g class="bld bld-open" data-scene="library" data-hint="" role="button" tabindex="0" aria-label="图书馆与邮局">
+      <ellipse cx="1304" cy="1331" rx="46" ry="7" fill="rgba(120, 80, 140, 0.14)"/>
+      <rect x="1258" y="1286" width="92" height="44" rx="10" fill="#FAF5FF" stroke="#A78BFA" stroke-width="2.4"/>
+      <path d="M1252 1292 Q1304 1246 1356 1292 Z" fill="#A78BFA" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="1304" cy="1268" r="4.5" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="1294" y="1304" width="20" height="26" rx="10" fill="#A78BFA" stroke="#FFFFFF" stroke-width="1.6"/>
+      <circle cx="1309" cy="1318" r="1.8" fill="#FDE047"/>
+      <circle cx="1280" cy="1310" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M1272 1310 L1288 1310 M1280 1302 L1280 1318" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="1328" cy="1310" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M1320 1310 L1336 1310 M1328 1302 L1328 1318" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="1304" cy="1304" r="13" fill="#FFFFFF" opacity="0.95"/>
+      <rect x="1295" y="1298" width="18" height="12" rx="2" fill="#fff" stroke="#A78BFA" stroke-width="1.2"/><path d="M1295 1298 L1304 1305 L1313 1298" fill="none" stroke="#A78BFA" stroke-width="1.2"/><circle cx="1310" cy="1307" r="2" fill="#7C3AED"/>
+      
+      
+      
+    </g></svg>

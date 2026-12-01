@@ -1,0 +1,4 @@
+<svg width="256" height="256" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="焦糖布丁"><ellipse cx="32" cy="57" rx="30" ry="6.5" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1.6"/><ellipse cx="32" cy="57" rx="21" ry="3.8" fill="none" stroke="#FBCFE8" stroke-width="1" stroke-dasharray="3 2"/><ellipse cx="32" cy="53" rx="24" ry="6" fill="#FFF" stroke="#F9A8D4" stroke-width="1.8"/>
+    <path d="M16 50 L21 24 C23 19, 41 19, 43 24 L48 50 Z" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
+    <path d="M21 25 C22 19, 42 19, 43 25 C43 30, 38 28, 36 32 C34 35, 30 28, 27 32 C24 34, 20 29, 21 25 Z" fill="#B45309"/>
+    <circle cx="32" cy="18" r="4.5" fill="#F43F5E"/><g transform="translate(10 34)"><circle r="9" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.6"/><path d="M-6 -3 L6 -3 L4 5 L-4 5 Z" fill="#92400E"/><path d="M-3 -3 L-3 -7 L3 -7 L3 -3" fill="#78350F"/></g></svg>

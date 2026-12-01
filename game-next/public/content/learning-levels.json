@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "note": "技能族的分档（docs/9 §4）。D1–D5 是某个技能族自己的难度，不是年级。implemented=false 的档位只有规划文字，没有真实题目，不会出现，也不展示高额奖励。maxImplementedTier 必须与 tiers 里的 implemented 一致，由内容校验核对。en.listen.color 是副技能：证据照常记录、给家长报告看，但 P1-A 没有以它为门槛的委托。",
+  "families": [
+    {
+      "id": "en.listen.clothes",
+      "subject": "en",
+      "label": "听懂衣物要求",
+      "curriculum": "g1",
+      "maxImplementedTier": 4,
+      "tiers": [
+        { "tier": 1, "label": "听单个词", "implemented": true, "plan": "听到 pink 或 dress，在 2–3 件对比明显的物品里选出对的那件。" },
+        { "tier": 2, "label": "听一句话", "implemented": true, "plan": "I'd like a blue dress, please. 颜色和物品都要对上。" },
+        { "tier": 3, "label": "一句话里两件物品", "implemented": true, "plan": "A pink dress and white shoes, please. 两件都要听清，先后不限。" },
+        { "tier": 4, "label": "两步顺序指令", "implemented": true, "plan": "First … Then … 按先后顺序换上两件。" },
+        { "tier": 5, "label": "短情景对话", "implemented": false, "plan": "2–3 句舞会造型清单，含预算和拍照交付（P1-B）。" }
+      ]
+    },
+    {
+      "id": "en.listen.color",
+      "subject": "en",
+      "label": "听颜色",
+      "curriculum": "g1",
+      "maxImplementedTier": 4,
+      "tiers": [
+        { "tier": 1, "label": "听单个颜色词", "implemented": true, "plan": "听到 pink，选出粉色的物品。" },
+        { "tier": 2, "label": "句子里的颜色", "implemented": true, "plan": "a blue hat 这类短语，颜色和物品都要对上。" },
+        { "tier": 3, "label": "两件物品的颜色", "implemented": true, "plan": "一句话里两件带颜色的物品。" },
+        { "tier": 4, "label": "顺序指令里的颜色", "implemented": true, "plan": "First … Then … 按先后顺序换上两件。" },
+        { "tier": 5, "label": "短情景对话", "implemented": false, "plan": "2–3 句舞会造型清单（P1-B）。" }
+      ]
+    },
+    {
+      "id": "math.count",
+      "subject": "math",
+      "label": "计数",
+      "curriculum": "g1",
+      "maxImplementedTier": 2,
+      "tiers": [
+        { "tier": 1, "label": "10 以内数一数", "implemented": true, "plan": "按数量把水果放到盘子里。" },
+        { "tier": 2, "label": "11–20 数一数", "implemented": true, "plan": "往已经有几个的盘子里添到二十以内。" },
+        { "tier": 3, "label": "百以内按组计数", "implemented": false, "plan": "几个一组地数（P1-B 甜品屋 D3）。" },
+        { "tier": 4, "label": "按组计数与平均分", "implemented": false, "plan": "4 个客人每人 3 块这类等组（P1-B 甜品屋 D4）。" },
+        { "tier": 5, "label": "多步计数", "implemented": false, "plan": "先摆后送，数出剩余（P1-B 甜品屋 D5）。" }
+      ]
+    },
+    {
+      "id": "math.add20",
+      "subject": "math",
+      "label": "20 以内加减",
+      "curriculum": "g1",
+      "maxImplementedTier": 2,
+      "tiers": [
+        { "tier": 1, "label": "10 以内凑数", "implemented": true, "plan": "盘子里已有几个，再添几个凑到目标。" },
+        { "tier": 2, "label": "20 以内进位凑数", "implemented": true, "plan": "有 8 颗，还差几颗到 13。" },
+        { "tier": 3, "label": "20 以内减法", "implemented": false, "plan": "拿走几个还剩几个（P1-B）。" },
+        { "tier": 4, "label": "等组数量", "implemented": false, "plan": "4 个客人每人 3 块（P1-B）。" },
+        { "tier": 5, "label": "两步应用", "implemented": false, "plan": "5 盘各 4 块，送出 7 块后剩多少（P1-B）。" }
+      ]
+    }
+  ]
+}

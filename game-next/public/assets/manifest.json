@@ -1,0 +1,2497 @@
+{
+ "version": 3,
+ "generatedBy": "scripts/assets-build.mjs",
+ "licenses": {
+  "original": {
+   "name": "本项目原创素材",
+   "note": "纸娃娃的分层图由 art-src/character/templates 里的矢量模板生成。"
+  },
+  "legacy": {
+   "name": "来自旧工程的矢量图（本项目原创）",
+   "source": "game/src/renderers",
+   "note": "art-src/imported 里是从旧工程导出的独立 SVG 源文件。"
+  },
+  "synthesized": {
+   "name": "本项目用 ffmpeg 合成的音效",
+   "note": "定义在 art-src/audio/sfx.json，没有使用任何第三方音频。"
+  }
+ },
+ "packs": [
+  {
+   "id": "common",
+   "atlases": [
+    {
+     "name": "common-0",
+     "image": "packs/common-0.webp",
+     "json": "packs/common-0.json",
+     "width": 2048,
+     "height": 1792,
+     "sha256": "26b1c226358a4b7978b53e3092f40229a9a46e880ed2e61cbaa15d0bf1db0d21",
+     "size": 280834
+    },
+    {
+     "name": "common-1",
+     "image": "packs/common-1.webp",
+     "json": "packs/common-1.json",
+     "width": 2048,
+     "height": 2048,
+     "sha256": "e2ef35fb2a2bfb08f9b1701fc94e102b22ea1d3543f0ea661d2c5df06209b8d7",
+     "size": 438606
+    },
+    {
+     "name": "common-2",
+     "image": "packs/common-2.webp",
+     "json": "packs/common-2.json",
+     "width": 512,
+     "height": 256,
+     "sha256": "38b2b44a1552996d566a862426c7e67beec03c22938ff33f1caad8c917556751",
+     "size": 924
+    }
+   ],
+   "assets": [
+    {
+     "assetId": "char.body.front.cocoa",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.body.front.cocoa",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.body.front.cream",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.body.front.cream",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.body.front.honey",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.body.front.honey",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.body.front.peach",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.body.front.peach",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.body.back.cocoa",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.body.back.cocoa",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.body.back.cream",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.body.back.cream",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.body.back.honey",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.body.back.honey",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.body.back.peach",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.body.back.peach",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.long.black",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.long.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.long.blue",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.long.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.long.brown",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.long.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.long.pink",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.long.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.long.purple",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.long.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.long.yellow",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.long.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.twin.black",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.twin.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.twin.blue",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.twin.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "pet.rabbit.sleep",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "pet.rabbit.sleep",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "char.hair.back.twin.brown",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.twin.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.twin.pink",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.twin.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.twin.purple",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.twin.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.twin.yellow",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.twin.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "pet.rabbit",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "pet.rabbit",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "pet.rabbit.happy",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "pet.rabbit.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "char.hair.back.pony.black",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.pony.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.pony.blue",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.pony.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.pony.brown",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.pony.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.pony.pink",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.pony.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.pony.purple",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.pony.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.pony.yellow",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.pony.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.curly.black",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.curly.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.curly.blue",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.curly.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.curly.brown",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.curly.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.wand_heart",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.wear.wand_heart",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.curly.pink",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.curly.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.curly.purple",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.curly.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.curly.yellow",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.curly.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.buns.black",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.buns.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.buns.blue",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.buns.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.buns.brown",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.buns.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.buns.pink",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.hair.back.buns.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.wand_star",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.wear.wand_star",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.mouth.default",
+     "kind": "frame",
+     "atlas": "common-0",
+     "frame": "char.mouth.default",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.buns.purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.back.buns.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.buns.yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.back.buns.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "pet.cat.sleep",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "pet.cat.sleep",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "pet.cat",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "pet.cat",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "pet.cat.happy",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "pet.cat.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "pet.dog.sleep",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "pet.dog.sleep",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "npc.rabbit",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.rabbit",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "npc.rabbit.happy",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.rabbit.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "npc.sheep",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.sheep",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "char.wear.wings_blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.wings_blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.wings_pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.wings_pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.wings_sakura",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.wings_sakura",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "npc.sheep.happy",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.sheep.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "char.hair.back.bob.black",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.back.bob.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.bob.blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.back.bob.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.bob.brown",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.back.bob.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.bob.pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.back.bob.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.bob.purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.back.bob.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.back.bob.yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.back.bob.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "pet.dog",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "pet.dog",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "pet.dog.happy",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "pet.dog.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "npc.princess",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.princess",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "npc.princess.happy",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.princess.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "npc.fox",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.fox",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "char.hair.front.long.black",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.long.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "npc.fox.happy",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.fox.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "char.hair.front.long.blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.long.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.long.brown",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.long.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.long.pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.long.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.long.purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.long.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.long.yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.long.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_aurora",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_aurora",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_berry",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_berry",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.wand_rainbow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.wand_rainbow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_green",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_green",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_night",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_night",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_orange",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_orange",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_red",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_red",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_violet",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_violet",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_white",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_white",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.dress_yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.dress_yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.bob.black",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.bob.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.bob.blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.bob.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.bob.brown",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.bob.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.bob.pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.bob.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.bob.purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.bob.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.bob.yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.bob.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "npc.bear",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.bear",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "char.wear.crown_gold",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.crown_gold",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.bag_heart",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.bag_heart",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "npc.bear.happy",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.bear.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "npc.kitty",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.kitty",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "npc.kitty.happy",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "npc.kitty.happy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "char.hair.front.curly.black",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.curly.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.curly.blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.curly.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.curly.brown",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.curly.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.curly.pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.curly.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.curly.purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.curly.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.crown_pearl",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.crown_pearl",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.curly.yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.curly.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.bag_star",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.bag_star",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.twin.black",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.twin.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.twin.blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.twin.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.twin.brown",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.twin.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.twin.pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.twin.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.twin.purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.twin.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.twin.yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.twin.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.shoes_glass",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.shoes_glass",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.buns.black",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.buns.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.buns.blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.buns.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.buns.brown",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.buns.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.buns.pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.buns.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.buns.purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.buns.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.buns.yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.buns.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.pony.black",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.pony.black",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.pony.blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.pony.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.pony.brown",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.pony.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.pony.pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.pony.pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.pony.purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.pony.purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.hair.front.pony.yellow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.hair.front.pony.yellow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.crown_flower",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.crown_flower",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.eyes.blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.eyes.blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.eyes.brown",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.eyes.brown",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.eyes.green",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.eyes.green",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.eyes.violet",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.eyes.violet",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.shoes_pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.shoes_pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.shoes_white",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.shoes_white",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.fx.shadow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.fx.shadow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.lips_coral",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.lips_coral",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.lips_natural",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.lips_natural",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.lips_pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.lips_pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.lips_purple",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.lips_purple",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.lips_red",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.lips_red",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.wear.crown_bow",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.wear.crown_bow",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.blush_lavender",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.blush_lavender",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.blush_peach",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.blush_peach",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.blush_pink",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.blush_pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.eyes.closed",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.eyes.closed",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.eyes_blue",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.eyes_blue",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.eyes_green",
+     "kind": "frame",
+     "atlas": "common-1",
+     "frame": "char.makeup.eyes_green",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.eyes_pink",
+     "kind": "frame",
+     "atlas": "common-2",
+     "frame": "char.makeup.eyes_pink",
+     "licenseId": "original"
+    },
+    {
+     "assetId": "char.makeup.eyes_purple",
+     "kind": "frame",
+     "atlas": "common-2",
+     "frame": "char.makeup.eyes_purple",
+     "licenseId": "original"
+    }
+   ],
+   "decodedBytes": 31981568
+  },
+  {
+   "id": "home",
+   "atlases": [
+    {
+     "name": "home-0",
+     "image": "packs/home-0.webp",
+     "json": "packs/home-0.json",
+     "width": 2048,
+     "height": 768,
+     "sha256": "52f6f46e7adfba7012dffca7cebcc149f736b1dbd8237ce1a03753f18d80d0a1",
+     "size": 90976
+    }
+   ],
+   "assets": [
+    {
+     "assetId": "furn.bed",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.bed",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.bookshelf",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.bookshelf",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.wardrobe",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.wardrobe",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.vanity",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.vanity",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.mirror",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.mirror",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.lamp",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.lamp",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.dresser",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.dresser",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.rug",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.rug",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.plant",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.plant",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.nightlight",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.nightlight",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.flower",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.flower",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.sofa",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.sofa",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.painting",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.painting",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.table",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.table",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.clock",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.clock",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.toybox",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.toybox",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.teddy",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.teddy",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.petbed",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.petbed",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.wallshelf",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.wallshelf",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.musicbox",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.musicbox",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.cushion",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.cushion",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.teaset",
+     "kind": "frame",
+     "atlas": "home-0",
+     "frame": "furn.teaset",
+     "licenseId": "legacy"
+    }
+   ],
+   "decodedBytes": 6291456
+  },
+  {
+   "id": "bakery",
+   "atlases": [
+    {
+     "name": "bakery-0",
+     "image": "packs/bakery-0.webp",
+     "json": "packs/bakery-0.json",
+     "width": 2048,
+     "height": 768,
+     "sha256": "2c98806a062de1d258cee654c0bc9002c8c29d618e080778a55c693e2efff628",
+     "size": 121344
+    }
+   ],
+   "assets": [
+    {
+     "assetId": "furn.displayshelf",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "furn.displayshelf",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.oven",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "furn.oven",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "food.sundae",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "food.sundae",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "food.cake",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "food.cake",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "food.cupcake",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "food.cupcake",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "food.cookie",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "food.cookie",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "food.macaron",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "food.macaron",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "food.pudding",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "food.pudding",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "food.milktea",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "food.milktea",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "food.juice",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "food.juice",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.counter",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "furn.counter",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.sign",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "furn.sign",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.menu",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "furn.menu",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "furn.btable",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "furn.btable",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.egg",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.egg",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.milk",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.milk",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.candle",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.candle",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.strawberry",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.strawberry",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.pearl",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.pearl",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.sprinkle",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.sprinkle",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.sugar",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.sugar",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.cherry",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.cherry",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.peach",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.peach",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.flour",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.flour",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.choco",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.choco",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.mint",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.mint",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.cream",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.cream",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "ing.blueberry",
+     "kind": "frame",
+     "atlas": "bakery-0",
+     "frame": "ing.blueberry",
+     "licenseId": "legacy"
+    }
+   ],
+   "decodedBytes": 6291456
+  },
+  {
+   "id": "town",
+   "atlases": [
+    {
+     "name": "town-0",
+     "image": "packs/town-0.webp",
+     "json": "packs/town-0.json",
+     "width": 2048,
+     "height": 1536,
+     "sha256": "c4777187391837af690ae4bda06320a601a28c7a1f42d2bec2592d7dcf6e44ec",
+     "size": 126954
+    }
+   ],
+   "assets": [
+    {
+     "assetId": "town.bg",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.bg",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.bakery",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.bakery",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.salon",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.salon",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.home",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.home",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.shop",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.shop",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.album",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.album",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.garden",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.garden",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.jewel",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.jewel",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.petpark",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.petpark",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.adventure",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.adventure",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.library",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.library",
+     "licenseId": "legacy"
+    },
+    {
+     "assetId": "town.building.party",
+     "kind": "frame",
+     "atlas": "town-0",
+     "frame": "town.building.party",
+     "licenseId": "legacy"
+    }
+   ],
+   "decodedBytes": 12582912
+  }
+ ],
+ "audio": [
+  {
+   "assetId": "sfx.coin",
+   "kind": "sfx",
+   "path": "audio/sfx/coin.mp3",
+   "sha256": "6863fae0ff7386b23d240b454875f504af720f0652ea385620b793dfdbdc8442",
+   "size": 6313,
+   "licenseId": "synthesized"
+  },
+  {
+   "assetId": "sfx.correct",
+   "kind": "sfx",
+   "path": "audio/sfx/correct.mp3",
+   "sha256": "87c09c8571afc3efac834a83ec2121846d7fceaaef5a1c60f204896046cf24eb",
+   "size": 6313,
+   "licenseId": "synthesized"
+  },
+  {
+   "assetId": "sfx.pop",
+   "kind": "sfx",
+   "path": "audio/sfx/pop.mp3",
+   "sha256": "fdafaa2d023041596a17ee294beb4cc88bbd5dccb63879334ca3fb8c1b1f7962",
+   "size": 1924,
+   "licenseId": "synthesized"
+  },
+  {
+   "assetId": "sfx.star",
+   "kind": "sfx",
+   "path": "audio/sfx/star.mp3",
+   "sha256": "dbbb6078185ef3be23d2909af8edbf4e2c48a114d2984943fa937dcf283cc5b5",
+   "size": 9657,
+   "licenseId": "synthesized"
+  },
+  {
+   "assetId": "sfx.tap",
+   "kind": "sfx",
+   "path": "audio/sfx/tap.mp3",
+   "sha256": "45861ca1175f0d55912c11fe10f1e32c1a84c99e68282e8202c0986fbe414d0e",
+   "size": 1506,
+   "licenseId": "synthesized"
+  },
+  {
+   "assetId": "sfx.wrong",
+   "kind": "sfx",
+   "path": "audio/sfx/wrong.mp3",
+   "sha256": "19322c052d8517a58073d60a8a2bd4c076c516ea6f0ec719d77983579efc8b2e",
+   "size": 4223,
+   "licenseId": "synthesized"
+  }
+ ],
+ "svg": [
+  {
+   "assetId": "item.bag_heart",
+   "path": "svg/item.bag_heart.svg",
+   "sha256": "db9d3654056607691ee51a07ad490f5402b182086ac53ec102ac298805bf4d46",
+   "size": 418,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.bag_star",
+   "path": "svg/item.bag_star.svg",
+   "sha256": "351dfde27c640374e9870e077200ef12a693fe4187fdd108ff1841c7ccdc33c1",
+   "size": 477,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.blush_lavender",
+   "path": "svg/item.blush_lavender.svg",
+   "sha256": "b0d33ee9d82ef7686cb2aa28461f28a1d5f59a8d1d3ce343b60bf264316514e7",
+   "size": 459,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.blush_peach",
+   "path": "svg/item.blush_peach.svg",
+   "sha256": "e5cb1799eefdfecb8a291534bd47c05b55d2fa1a029c0c25f64d6a799cda15af",
+   "size": 456,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.blush_pink",
+   "path": "svg/item.blush_pink.svg",
+   "sha256": "965ff4b742f9a8573dfccf57c410f5758b0e50758dc0cf85350a60e97cfd85ef",
+   "size": 456,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.crown_bow",
+   "path": "svg/item.crown_bow.svg",
+   "sha256": "38078360b73fc9bb341aa2dbf6474336cdf69b1af9fda2b990d2ca9157ad6139",
+   "size": 468,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.crown_flower",
+   "path": "svg/item.crown_flower.svg",
+   "sha256": "e219fc5af528ba9a193730587272232a654c65deb9447621f8c78655ec1a2e10",
+   "size": 2262,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.crown_gold",
+   "path": "svg/item.crown_gold.svg",
+   "sha256": "79074578ca020e1f77cf90533b54ad6d3a8975aa6a6c93e61bddae2af2cf6973",
+   "size": 346,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.crown_pearl",
+   "path": "svg/item.crown_pearl.svg",
+   "sha256": "e2db718dedf1f7abae20a48399c1dd90b2b5ea88e23aca9f93adfc1c2c5050ec",
+   "size": 582,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_aurora",
+   "path": "svg/item.dress_aurora.svg",
+   "sha256": "04480b112970dbb2c6925b697f86bf63512e478402fc54574fe4a525632621bf",
+   "size": 677,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_berry",
+   "path": "svg/item.dress_berry.svg",
+   "sha256": "b8de838266d330c6e98ad31020de9f83714e531ed405c54022c3cbbafc026c96",
+   "size": 960,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_blue",
+   "path": "svg/item.dress_blue.svg",
+   "sha256": "5cc81e91c1af6e1f3d957c3f12a7e5c875ff9a59da0c082639c47af0e2d06062",
+   "size": 911,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_green",
+   "path": "svg/item.dress_green.svg",
+   "sha256": "869f3e0ed0b3c684fba7de7040ef2048acf7db5fb92df970e38a4dd1b39236de",
+   "size": 881,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_night",
+   "path": "svg/item.dress_night.svg",
+   "sha256": "1ba415cc9a91323038c4fa3ff79f5c3b8b3aebd126a41995cf797326b2956729",
+   "size": 908,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_orange",
+   "path": "svg/item.dress_orange.svg",
+   "sha256": "b25463f25fbc2b9af8d65bcce07232cbdd2dd874a2f7911d74d11235efddec40",
+   "size": 1253,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_pink",
+   "path": "svg/item.dress_pink.svg",
+   "sha256": "b988e52849b5b8aaf82a59948eb7f49b541a60dffeb0c9535b504a74d90082a6",
+   "size": 666,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_purple",
+   "path": "svg/item.dress_purple.svg",
+   "sha256": "18f89c8fcd2d7b3a8212f0255e0782650e2fc8a596c22e08510cd5aefb9f4a62",
+   "size": 795,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_red",
+   "path": "svg/item.dress_red.svg",
+   "sha256": "29e612f2e28014db2485cec649355dbb2ff9db630d3d4cc1efe4ae3bae7caf62",
+   "size": 792,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_violet",
+   "path": "svg/item.dress_violet.svg",
+   "sha256": "2d2242fafa957fa623aa26b7bbe66939cd72377b80a6515eec78a5dcb2355c22",
+   "size": 795,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_white",
+   "path": "svg/item.dress_white.svg",
+   "sha256": "7866f040585a53510b3026582ae48de53d80d69c17c40aa18ac6160e3275a02c",
+   "size": 891,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.dress_yellow",
+   "path": "svg/item.dress_yellow.svg",
+   "sha256": "3cc3c86c3e76333aa20ff67e423ee793d50b4aec8d66444c8efa5149ab3c90e1",
+   "size": 1256,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.eyes_blue",
+   "path": "svg/item.eyes_blue.svg",
+   "sha256": "4e976aacc3312411b97a418053d219d123025ce44cf0450d36dcae1d76ef025a",
+   "size": 394,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.eyes_green",
+   "path": "svg/item.eyes_green.svg",
+   "sha256": "3f73d387b5e65a9bd890121e8a86618b0522e929536db0a14703b8bdc2e7eaa8",
+   "size": 394,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.eyes_pink",
+   "path": "svg/item.eyes_pink.svg",
+   "sha256": "1c4481d271775af1f7a015ef45fba8cff0c5499a222c2bef9a6b9830effdaaea",
+   "size": 394,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.eyes_purple",
+   "path": "svg/item.eyes_purple.svg",
+   "sha256": "70eb9c93b5c3492bcb8ccac00326308498d22cec8dc0d197d998ee4204ab9d6d",
+   "size": 394,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hair_bob",
+   "path": "svg/item.hair_bob.svg",
+   "sha256": "70883165e8b5b04ecf766861239376e740004ebcf22c08cb8c8c099a960435bb",
+   "size": 373,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hair_buns",
+   "path": "svg/item.hair_buns.svg",
+   "sha256": "e4f03ddb6c275132924e495295580ddebda90e3b96ab303aed791355dfa15c16",
+   "size": 405,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hair_curly",
+   "path": "svg/item.hair_curly.svg",
+   "sha256": "43eae024a18e734efb31f699d0424b683366399f8e42b8e33669f30b54d3734c",
+   "size": 483,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hair_long",
+   "path": "svg/item.hair_long.svg",
+   "sha256": "2b71cce0ac131346efdc4d843a4abbfdfd215be0f4274a57cd49468f1be06cf9",
+   "size": 394,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hair_pony",
+   "path": "svg/item.hair_pony.svg",
+   "sha256": "8ee8af839daffa6b81e10f3e32bedda15225068447da1d95a3d3decf6d861511",
+   "size": 404,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hair_twin",
+   "path": "svg/item.hair_twin.svg",
+   "sha256": "8084e914a98c0ce78d4f09d4c510a0e3f63a002e59d84319229c401cb16f3e6c",
+   "size": 546,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hairc_black",
+   "path": "svg/item.hairc_black.svg",
+   "sha256": "34f0544e24cf8389c22ec2712bd93a7468ecaa9aa11ad00b486095e7862e9a6c",
+   "size": 505,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hairc_blue",
+   "path": "svg/item.hairc_blue.svg",
+   "sha256": "f4e58fdb4b4332a002ce6fe6726b5af8c0b0a3dc50c9ef15b0d9ba759a48b035",
+   "size": 505,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hairc_brown",
+   "path": "svg/item.hairc_brown.svg",
+   "sha256": "1830936c5b343cfaf3c3d943b7a28dd4fa5a6509607fb917a529c29e860c745e",
+   "size": 505,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hairc_pink",
+   "path": "svg/item.hairc_pink.svg",
+   "sha256": "a2003cb99650b838a1b8ede537077a908a08a6f60b8c0df97b6319141b52755b",
+   "size": 505,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hairc_purple",
+   "path": "svg/item.hairc_purple.svg",
+   "sha256": "e8d302fa5ffe0ff24e4309a541aa28683362e8453b6ca49809a128531905ee74",
+   "size": 505,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.hairc_yellow",
+   "path": "svg/item.hairc_yellow.svg",
+   "sha256": "d67d2a163fb8235524a07375e1c6eb8a689a1f3997b21d4f958d555f4384a2aa",
+   "size": 505,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.lips_coral",
+   "path": "svg/item.lips_coral.svg",
+   "sha256": "37875a73eb122c140a1b8798da58444d9e71c708e73d36e59942089f8962e49f",
+   "size": 513,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.lips_natural",
+   "path": "svg/item.lips_natural.svg",
+   "sha256": "78bf0d4623d399589a23c4477d10804be60f257d6f9e22784f21d972b68ba9a2",
+   "size": 510,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.lips_pink",
+   "path": "svg/item.lips_pink.svg",
+   "sha256": "66a3129819c4a49fcd9c249d1d1e33a5b05ba49a5386d0afd45e114ba336db41",
+   "size": 513,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.lips_purple",
+   "path": "svg/item.lips_purple.svg",
+   "sha256": "2b2f330523728eaeb4e1482a085df99060e937fef0bd62bc1dc5d700ee301e5e",
+   "size": 513,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.lips_red",
+   "path": "svg/item.lips_red.svg",
+   "sha256": "88a0dc9f4f3ba9e1736e83584b0caf842a6d9e79d55fea06464b8a808919297d",
+   "size": 513,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.petacc_bow",
+   "path": "svg/item.petacc_bow.svg",
+   "sha256": "920c743b84d4e10ffe034b1e862dcaf5b45ff8e641907694e3fdf95359f97127",
+   "size": 448,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.petacc_flower",
+   "path": "svg/item.petacc_flower.svg",
+   "sha256": "cca4348c852b84094bff1ebecfb52ade9532787ee2004e3876d9d5c438b8a5f0",
+   "size": 539,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.petacc_hat",
+   "path": "svg/item.petacc_hat.svg",
+   "sha256": "f88045df4e4f5728a5d7c049deb692903d5ed0c3a035267eae4f158e01934c98",
+   "size": 373,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.shoes_glass",
+   "path": "svg/item.shoes_glass.svg",
+   "sha256": "bb5121106dd68ddfa45eee634df18ae2e2aeaa238f685036cb2772e4447ed962",
+   "size": 560,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.shoes_pink",
+   "path": "svg/item.shoes_pink.svg",
+   "sha256": "75d12abe8c35f1e5d80fa2e67859af164c1f0db26e77befc2691712bc470b4ef",
+   "size": 442,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.shoes_white",
+   "path": "svg/item.shoes_white.svg",
+   "sha256": "d409a37a8fe8e587b11be0a945c380ccd617f5082101089510e3657073992cb7",
+   "size": 442,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.wand_heart",
+   "path": "svg/item.wand_heart.svg",
+   "sha256": "1e74e3c0a5586599c759fa3bdb66d4fe330ad4bb569b0f1179ec20db0b83b3fd",
+   "size": 477,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.wand_rainbow",
+   "path": "svg/item.wand_rainbow.svg",
+   "sha256": "46787b9e4195468cc43d42fa6bc029d525e474750c16f70d00d32b6648f1d3ce",
+   "size": 591,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.wand_star",
+   "path": "svg/item.wand_star.svg",
+   "sha256": "fb310e5c51e7faabb24b0a60c8a1dd74feaa1f2b03341b6338c94e53428b5ccb",
+   "size": 588,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.wings_blue",
+   "path": "svg/item.wings_blue.svg",
+   "sha256": "67cfd7977b22d21c006b6f3f9b4ae85c183a8bd5eafa558e2ec7501a066e43bf",
+   "size": 431,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.wings_pink",
+   "path": "svg/item.wings_pink.svg",
+   "sha256": "91c65128039ac41db0004e47227533f31bc1749fb7f0255b387172adb9810dbb",
+   "size": 434,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "item.wings_sakura",
+   "path": "svg/item.wings_sakura.svg",
+   "sha256": "655a4363a8624a44df68a860f12fc3dca460b97bef574a4e78ed32eb5334459c",
+   "size": 650,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.bear.happy",
+   "path": "svg/npc.bear.happy.svg",
+   "sha256": "d2374b81973c98539ea9889469535c845a6421e1ab6b549526ae52f475d1fcf5",
+   "size": 1104,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.bear",
+   "path": "svg/npc.bear.svg",
+   "sha256": "f17df7049254b91318e1c1084e495ea014a89ae4fa95b1e75a59c06380f82dea",
+   "size": 1112,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.fox.happy",
+   "path": "svg/npc.fox.happy.svg",
+   "sha256": "9de4401628c0f199cbc1fbf237d15989276eed30addcd3dc6beb19dc21d592d4",
+   "size": 1207,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.fox",
+   "path": "svg/npc.fox.svg",
+   "sha256": "1ee2b80ad449dbb463ba107928b461cabc0b7d32e783334aa70895af40e3a9e7",
+   "size": 1215,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.kitty.happy",
+   "path": "svg/npc.kitty.happy.svg",
+   "sha256": "e480649ea0a3bb0677bb6d1767c7c2614b06c4847345e7def8bfe7b307900047",
+   "size": 1409,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.kitty",
+   "path": "svg/npc.kitty.svg",
+   "sha256": "71d98cdaa9240c6fc8266558976bb4d6f3d72770c06d542e592ae3d4be905874",
+   "size": 1417,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.princess.happy",
+   "path": "svg/npc.princess.happy.svg",
+   "sha256": "57ac9403ea48c915cebf625a30a21226a94a5590af048633d9a50a743f6e7cea",
+   "size": 1070,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.princess",
+   "path": "svg/npc.princess.svg",
+   "sha256": "025974129bbecd7c4bcc2f151f58343b6a84ddb8ade6f305fa7c18e0c6dd4141",
+   "size": 1078,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.rabbit.happy",
+   "path": "svg/npc.rabbit.happy.svg",
+   "sha256": "d9adcf5b341095d6b74834e66b43ab1aef37ddfd87cd0bc4cd8b7e8eb7346db6",
+   "size": 1191,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.rabbit",
+   "path": "svg/npc.rabbit.svg",
+   "sha256": "e40a128ada01271c7d0a76562c813f997cd84dc0471c13af9a6268f24b0ebd56",
+   "size": 1199,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.sheep.happy",
+   "path": "svg/npc.sheep.happy.svg",
+   "sha256": "9b35b8f2e2b26151add8799f28f396fc26fa34ba9f812d2682177a585162679e",
+   "size": 1423,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "npc.sheep",
+   "path": "svg/npc.sheep.svg",
+   "sha256": "6e41597debacb70cfd3afb1da8d507a59443e5f5ee38453369e678e98f960aba",
+   "size": 1431,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.cat.happy",
+   "path": "svg/pet.cat.happy.svg",
+   "sha256": "68359df0bf08c19ea062420d8a0cd6cd18b2b93df6f88e371254b0aae1952f32",
+   "size": 1985,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.cat.sleep",
+   "path": "svg/pet.cat.sleep.svg",
+   "sha256": "c9b3efc19d1cd691f2602f6d2ca2f04a312483c543806065369da9c3c4e304c4",
+   "size": 2208,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.cat",
+   "path": "svg/pet.cat.svg",
+   "sha256": "7c854e5c743488cf96e96768bf41528b5cf2c49ac7abcb198fb151c46481e972",
+   "size": 2005,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.dog.happy",
+   "path": "svg/pet.dog.happy.svg",
+   "sha256": "8aa2825335351ff7e7684e350e1708aa42962157eee19755d2646fb45bd44307",
+   "size": 1896,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.dog.sleep",
+   "path": "svg/pet.dog.sleep.svg",
+   "sha256": "b710eca736568a3be24ac2fc296b7b2e32570a11a4135952137f7856e73a6dcd",
+   "size": 2119,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.dog",
+   "path": "svg/pet.dog.svg",
+   "sha256": "10cd17b747112f09e8f1c0baf16d842c2df3fb83d65330ed2314365adf1788cd",
+   "size": 1916,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.rabbit.happy",
+   "path": "svg/pet.rabbit.happy.svg",
+   "sha256": "d14a47cca2d6e68fd6d6c6c07fbaa6330de3d6d4841ee5ca2747d4e06097a624",
+   "size": 1725,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.rabbit.sleep",
+   "path": "svg/pet.rabbit.sleep.svg",
+   "sha256": "3cf1addea4ac6d78301efb10a1e19944b2e0e556ccaf2d69bed40a4c9bc4d4de",
+   "size": 1948,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "pet.rabbit",
+   "path": "svg/pet.rabbit.svg",
+   "sha256": "8fc902d05823ee9d33713f8db4ecb815d1f1923a2042b692b1e709ac0d33ce2a",
+   "size": 1745,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.bed",
+   "path": "svg/furn.bed.svg",
+   "sha256": "377cb34b7741298d6365f23e554e235634755ac6739e85dfd7a330f5132c21b1",
+   "size": 1321,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.bookshelf",
+   "path": "svg/furn.bookshelf.svg",
+   "sha256": "34602309b247ea1e164fcf00c70dd9c2ca4cf90fb1b22d3024689ef08e150b59",
+   "size": 1358,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.btable",
+   "path": "svg/furn.btable.svg",
+   "sha256": "a2477e1d1e6e4f1ae361bdde39f292532b9e466314e2fa809764d663b45d1eb4",
+   "size": 928,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.clock",
+   "path": "svg/furn.clock.svg",
+   "sha256": "c4a63633a68f51fe05dadbca40629e8ffd31ec13598caa3161db312b1f6b7ccc",
+   "size": 797,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.counter",
+   "path": "svg/furn.counter.svg",
+   "sha256": "6fb14e77e69612a21ff81c6701b610ce7b298a338c7265f9096ffdeae6a24e17",
+   "size": 1094,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.cushion",
+   "path": "svg/furn.cushion.svg",
+   "sha256": "57f43d1dc4298ffe8244be282f97af630659b8aab9e60e99b7b0119a3ef780ec",
+   "size": 568,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.displayshelf",
+   "path": "svg/furn.displayshelf.svg",
+   "sha256": "19402cc889b878a9462d701714c20edb1f50738bcfd803e1fcd6febec4eba7a1",
+   "size": 2203,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.dresser",
+   "path": "svg/furn.dresser.svg",
+   "sha256": "62e150d3ab53bd1e12dbd810b5533f2bdac1947f38cb10b07193373bd07bb72a",
+   "size": 1313,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.flower",
+   "path": "svg/furn.flower.svg",
+   "sha256": "82279418a78cf13683236dddb40590bacb7e59fe177081f0c7edf394ec032f33",
+   "size": 751,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.lamp",
+   "path": "svg/furn.lamp.svg",
+   "sha256": "27dfc8d25df59a19249b26e085ba289c834c04cd48e3caf1d16edd5345be9802",
+   "size": 597,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.menu",
+   "path": "svg/furn.menu.svg",
+   "sha256": "fabe7bb0c945659a5584b0b8717e53e4d42edd417e75c17bbc6ed5c40a710fa6",
+   "size": 769,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.mirror",
+   "path": "svg/furn.mirror.svg",
+   "sha256": "895a777b700a7234f1e62d0ccb1dd024b14200433c81a93cab1aa235033e7680",
+   "size": 601,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.musicbox",
+   "path": "svg/furn.musicbox.svg",
+   "sha256": "67c6ce8b99d8707530255d783c30d4f50b4933f02851807ea1284bb061444600",
+   "size": 620,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.nightlight",
+   "path": "svg/furn.nightlight.svg",
+   "sha256": "f08ae2d2708e9d7e1a2862d0b1cd07c200276fb343cb4d7b9d9b0d171d0c8c52",
+   "size": 505,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.oven",
+   "path": "svg/furn.oven.svg",
+   "sha256": "8fd06c678fc9a02ca824e55d76dfaed6d3b59ffca57a1041d19b2228e799afe3",
+   "size": 1054,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.painting",
+   "path": "svg/furn.painting.svg",
+   "sha256": "8b3f40fc6e91c68f66861ddec22c3ba159591ba67259e85c94313544f501e6a9",
+   "size": 787,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.petbed",
+   "path": "svg/furn.petbed.svg",
+   "sha256": "2373839d3dca9f0288355e7d21a045433382efdf744710aabe65566b7aa575bc",
+   "size": 555,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.plant",
+   "path": "svg/furn.plant.svg",
+   "sha256": "492ded00a520b6ab15ed06fe773f3a09fff7828dfd0f40f51ba055e30d0680ee",
+   "size": 793,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.rug",
+   "path": "svg/furn.rug.svg",
+   "sha256": "c89b33ed2eb125aa118a8f027e72527274479c6ff23b0974820a0291d884e3dd",
+   "size": 979,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.sign",
+   "path": "svg/furn.sign.svg",
+   "sha256": "a5c415928385b97516e33efa3304858ec30a964f4778e32a26dfaba8b088989b",
+   "size": 1201,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.sofa",
+   "path": "svg/furn.sofa.svg",
+   "sha256": "44a4fdcff7cc95cd01b62fc23207a4990fb600fdaf2f36ba20ab60682961d260",
+   "size": 773,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.table",
+   "path": "svg/furn.table.svg",
+   "sha256": "bf64686b75d1b4f34066f60dffd438e32a00045893de3dd13017a87582de4485",
+   "size": 619,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.teaset",
+   "path": "svg/furn.teaset.svg",
+   "sha256": "df57b4e6848f35537d5d8114467c8bef4d7b08a8a010eef9e2faa609ff2ec139",
+   "size": 774,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.teddy",
+   "path": "svg/furn.teddy.svg",
+   "sha256": "f63727ef3a087992f1b4a9df90292d39731ce6bca85a5d315385328876441c84",
+   "size": 720,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.toybox",
+   "path": "svg/furn.toybox.svg",
+   "sha256": "d6ca8a50a30be595958ceaf8d5e534063d1e59c7e0060f09ae8f151bb15129bc",
+   "size": 469,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.vanity",
+   "path": "svg/furn.vanity.svg",
+   "sha256": "f5507fb03155eaa5ee77cd8c658a61c9bb9282586c974f72558056be537cd552",
+   "size": 1005,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.wallshelf",
+   "path": "svg/furn.wallshelf.svg",
+   "sha256": "f6d21942c8272635f7c87f3523d9ef49428a6b14a4aa0472c58e9466106312a8",
+   "size": 828,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "furn.wardrobe",
+   "path": "svg/furn.wardrobe.svg",
+   "sha256": "b59954fbf40b059fbcd675fdfa25d0fa8b396a89c06f0136a33dd385c82475cc",
+   "size": 1082,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "food.cake",
+   "path": "svg/food.cake.svg",
+   "sha256": "026e687335cc8fdbd9bf0e23407eab1caa0605e7d8233d9655483c552062109c",
+   "size": 1457,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "food.cookie",
+   "path": "svg/food.cookie.svg",
+   "sha256": "8ff130e323c7cb91539ab2e76bfc07df6f7d4f43a0cb5bf26e2e7f128116f9b5",
+   "size": 1347,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "food.cupcake",
+   "path": "svg/food.cupcake.svg",
+   "sha256": "39c333792928b0350cab54d6b398474f7a180cc86fdbbd3d457e397c27657699",
+   "size": 1526,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "food.juice",
+   "path": "svg/food.juice.svg",
+   "sha256": "d97fe5424810334908ec553cb2a709450cc3c7e0e02b3a0fe2c58fdf2db40148",
+   "size": 1141,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "food.macaron",
+   "path": "svg/food.macaron.svg",
+   "sha256": "9394e571ed7b3ea4a972426e047b41323767e0fbc6091538c7f235e822dc0dd2",
+   "size": 1149,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "food.milktea",
+   "path": "svg/food.milktea.svg",
+   "sha256": "1ed16c960964b799be5c674b39eecb8480979d4bddaa0e3fb63ab3f5da41e947",
+   "size": 956,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "food.pudding",
+   "path": "svg/food.pudding.svg",
+   "sha256": "18e6205ae34c143cb2d868aee7c3006163a7ee1e62778008888eee49bd26fac4",
+   "size": 918,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "food.sundae",
+   "path": "svg/food.sundae.svg",
+   "sha256": "197df8ecdf5ec5c5eabc465243a222ddf837054318d194b7ec937201f6906dff",
+   "size": 1710,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.blueberry",
+   "path": "svg/ing.blueberry.svg",
+   "sha256": "3cadf2908c29331935f79e497702bda14135749c8bc4dc3a17fb7e823087bb78",
+   "size": 384,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.candle",
+   "path": "svg/ing.candle.svg",
+   "sha256": "8389fea8a995d47566d8ff6709e2cc2b023d5bfee53eaf21da3d413ff5d82bb5",
+   "size": 386,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.cherry",
+   "path": "svg/ing.cherry.svg",
+   "sha256": "7fe11065e011e2614c74ed05790b90fc0c64c5ca7fc38c55f57d261b21f9ea1d",
+   "size": 421,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.choco",
+   "path": "svg/ing.choco.svg",
+   "sha256": "ac303a3bd08995b0cda243fdff471216d3baef72ce4d30c592b8803676df9ca5",
+   "size": 381,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.cream",
+   "path": "svg/ing.cream.svg",
+   "sha256": "74c647c1df97ff29e067e79fb48a48fb5e835e059f1b7906e8c55dca53113243",
+   "size": 293,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.egg",
+   "path": "svg/ing.egg.svg",
+   "sha256": "3b0ee8149dafa8dac979dbf0c5748b25d0d3b3f38535180c1b5d13c1b0b767b9",
+   "size": 336,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.flour",
+   "path": "svg/ing.flour.svg",
+   "sha256": "5c0ff2704c50ecddfbe169fbebe845190fbb909b954ad92c6342ceb0a80c51ee",
+   "size": 369,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.milk",
+   "path": "svg/ing.milk.svg",
+   "sha256": "d908e7734897c656a95fc1a695b4d885abbc534d4e7e77eb8d417fbcdb6fc6f3",
+   "size": 376,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.mint",
+   "path": "svg/ing.mint.svg",
+   "sha256": "7730376a805efdc0ef5c066e3f12cc28e3f8a41bb4f2422097d4b385628ce529",
+   "size": 308,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.peach",
+   "path": "svg/ing.peach.svg",
+   "sha256": "d06420e6723db17e5aa767b70469f7191f207dac9901297bd1be8859689a6025",
+   "size": 440,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.pearl",
+   "path": "svg/ing.pearl.svg",
+   "sha256": "0b5d378e6562ae59f448a77623b3b6132eb8dc28bed1ce235b9f68fd7f8722cf",
+   "size": 559,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.sprinkle",
+   "path": "svg/ing.sprinkle.svg",
+   "sha256": "4f25005c851f0f0a547a6ef5d903fc29b585c175517cc9f671a770aa28cdf251",
+   "size": 616,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.strawberry",
+   "path": "svg/ing.strawberry.svg",
+   "sha256": "762bc06afbeabfd2d2e1e53f950967f58630f2e43894bbb4dec8fb62b3d8b55c",
+   "size": 436,
+   "licenseId": "legacy"
+  },
+  {
+   "assetId": "ing.sugar",
+   "path": "svg/ing.sugar.svg",
+   "sha256": "952a37ee82af829e2188f3f7d7bec77a2577c773cd8df7ab9410a5d40f635813",
+   "size": 413,
+   "licenseId": "legacy"
+  }
+ ]
+}

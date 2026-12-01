@@ -1,0 +1,6 @@
+<svg width="132" height="312" viewBox="0 0 44 104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="星星台灯">
+      
+      <ellipse cx="22" cy="99" rx="13" ry="4.5" fill="#FBBF24" stroke="#B45309" stroke-width="1.6"/>
+      <rect x="19.5" y="46" width="5" height="52" rx="2.5" fill="#FBBF24" stroke="#B45309" stroke-width="1.2"/>
+      <path d="M8 48 L36 48 L31 16 L13 16 Z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M22 26 L24.52 29.48 L28 32 L24.52 34.52 L22 38 L19.48 34.52 L16 32 L19.48 29.48 Z" fill="#FB7185" opacity="1"/></svg>

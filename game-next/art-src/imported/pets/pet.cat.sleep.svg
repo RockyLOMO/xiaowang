@@ -1,0 +1,20 @@
+<svg width="300" height="300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="pet-svg" role="img" aria-label="小猫咪">
+    <ellipse cx="50" cy="94" rx="25" ry="4.5" fill="rgba(219,39,119,0.12)"/>
+    <path d="M69 80 C84 78, 84 62, 76 60" fill="none" stroke="#D97706" stroke-width="7" stroke-linecap="round"/><path d="M69 80 C84 78, 84 62, 76 60" fill="none" stroke="#FEF3C7" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="50" cy="76" rx="21" ry="17" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+    <ellipse cx="40" cy="91" rx="6.5" ry="3.6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+    <ellipse cx="60" cy="91" rx="6.5" ry="3.6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+    <ellipse cx="50" cy="80" rx="11" ry="8" fill="#FFF" opacity="0.55"/>
+    
+    <path d="M30 36 L24 10 L46 26 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M70 36 L76 10 L54 26 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M33 31 L30 18 L41 26 Z" fill="#F9A8D4"/><path d="M67 31 L70 18 L59 26 Z" fill="#F9A8D4"/>
+    <circle cx="50" cy="46" r="25" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+    <path d="M38 28 C42 22, 50 24, 50 30 C46 34, 40 33, 38 28 Z" fill="#FDE68A"/>
+    <path d="M35 48 Q40 44 45 48" fill="none" stroke="#7C2D12" stroke-width="2.4" stroke-linecap="round"/><path d="M55 48 Q60 44 65 48" fill="none" stroke="#7C2D12" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="33" cy="55" rx="4.5" ry="2.8" fill="#FDA4AF" opacity="0.7"/>
+    <ellipse cx="67" cy="55" rx="4.5" ry="2.8" fill="#FDA4AF" opacity="0.7"/>
+    <ellipse cx="50" cy="55" rx="3.2" ry="2.4" fill="#FB7185"/><path d="M50 58 Q46 62 43 59 M50 58 Q54 62 57 59" fill="none" stroke="#7C2D12" stroke-width="1.6" stroke-linecap="round"/><path d="M22 52 L33 53 M22 58 L33 57 M78 52 L67 53 M78 58 L67 57" stroke="#D97706" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+    
+    <g fill="#A78BFA" font-family="'Comic Sans MS','Microsoft YaHei',sans-serif" font-weight="700"><text x="72" y="26" font-size="13">z</text><text x="82" y="14" font-size="10">z</text></g>
+  </svg>

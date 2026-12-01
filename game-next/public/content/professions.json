@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "note": "职业。升级曲线在 economy.json 的 professionLevel 里：升到下一级需要 24 + 12 × (当前等级 − 1) 点职业经验，上限 10 级。职业等级只解锁功能，不自动突破学科难度。",
+  "professions": [
+    { "id": "stylist", "scene": "salon", "label": "造型师", "description": "在闪耀美妆衣帽间听客人的要求，帮他们换装。" },
+    { "id": "baker", "scene": "bakery", "label": "甜品师", "description": "在甜甜圈魔法屋按数量装盘、算账、做甜品。" }
+  ]
+}

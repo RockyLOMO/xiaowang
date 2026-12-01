@@ -1,0 +1,1182 @@
+{
+  "version": 1,
+  "rig": {
+    "id": "girl.v1",
+    "templateWidth": 1024,
+    "templateHeight": 1536,
+    "anchors": {
+      "origin": [
+        0,
+        0
+      ],
+      "headTop": [
+        512,
+        120
+      ],
+      "neck": [
+        512,
+        648
+      ],
+      "waist": [
+        512,
+        912
+      ],
+      "handL": [
+        328,
+        1008
+      ],
+      "handR": [
+        696,
+        1008
+      ],
+      "feet": [
+        512,
+        1488
+      ]
+    }
+  },
+  "layers": [
+    {
+      "key": "shadow",
+      "order": 0
+    },
+    {
+      "key": "backFx",
+      "order": 10
+    },
+    {
+      "key": "backHair",
+      "order": 20
+    },
+    {
+      "key": "body",
+      "order": 30
+    },
+    {
+      "key": "legsWear",
+      "order": 40
+    },
+    {
+      "key": "clothing",
+      "order": 50
+    },
+    {
+      "key": "arms",
+      "order": 60
+    },
+    {
+      "key": "face",
+      "order": 70
+    },
+    {
+      "key": "makeup",
+      "order": 75
+    },
+    {
+      "key": "frontHair",
+      "order": 80
+    },
+    {
+      "key": "headWear",
+      "order": 90
+    },
+    {
+      "key": "handItem",
+      "order": 100
+    },
+    {
+      "key": "frontFx",
+      "order": 110
+    }
+  ],
+  "bodies": [
+    {
+      "skin": "peach",
+      "back": "char.body.back.peach",
+      "front": "char.body.front.peach"
+    },
+    {
+      "skin": "cream",
+      "back": "char.body.back.cream",
+      "front": "char.body.front.cream"
+    },
+    {
+      "skin": "honey",
+      "back": "char.body.back.honey",
+      "front": "char.body.front.honey"
+    },
+    {
+      "skin": "cocoa",
+      "back": "char.body.back.cocoa",
+      "front": "char.body.front.cocoa"
+    }
+  ],
+  "eyes": [
+    {
+      "eyes": "violet",
+      "open": "char.eyes.violet"
+    },
+    {
+      "eyes": "brown",
+      "open": "char.eyes.brown"
+    },
+    {
+      "eyes": "blue",
+      "open": "char.eyes.blue"
+    },
+    {
+      "eyes": "green",
+      "open": "char.eyes.green"
+    }
+  ],
+  "eyesClosed": "char.eyes.closed",
+  "mouthDefault": "char.mouth.default",
+  "shadow": "char.fx.shadow",
+  "hairColors": [
+    {
+      "itemId": "hairc_yellow",
+      "key": "yellow"
+    },
+    {
+      "itemId": "hairc_pink",
+      "key": "pink"
+    },
+    {
+      "itemId": "hairc_brown",
+      "key": "brown"
+    },
+    {
+      "itemId": "hairc_purple",
+      "key": "purple"
+    },
+    {
+      "itemId": "hairc_blue",
+      "key": "blue"
+    },
+    {
+      "itemId": "hairc_black",
+      "key": "black"
+    }
+  ],
+  "parts": [
+    {
+      "id": "part.hair_long",
+      "itemId": "hair_long",
+      "slot": "hairStyle",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "hair",
+      "layers": [
+        "backHair",
+        "frontHair"
+      ],
+      "anchor": "headTop",
+      "coverTags": [],
+      "assetIds": [
+        "char.hair.back.{style}.{color}",
+        "char.hair.front.{style}.{color}"
+      ],
+      "styleKey": "long"
+    },
+    {
+      "id": "part.hair_twin",
+      "itemId": "hair_twin",
+      "slot": "hairStyle",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "hair",
+      "layers": [
+        "backHair",
+        "frontHair"
+      ],
+      "anchor": "headTop",
+      "coverTags": [],
+      "assetIds": [
+        "char.hair.back.{style}.{color}",
+        "char.hair.front.{style}.{color}"
+      ],
+      "styleKey": "twin"
+    },
+    {
+      "id": "part.hair_bob",
+      "itemId": "hair_bob",
+      "slot": "hairStyle",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "hair",
+      "layers": [
+        "backHair",
+        "frontHair"
+      ],
+      "anchor": "headTop",
+      "coverTags": [],
+      "assetIds": [
+        "char.hair.back.{style}.{color}",
+        "char.hair.front.{style}.{color}"
+      ],
+      "styleKey": "bob"
+    },
+    {
+      "id": "part.hair_buns",
+      "itemId": "hair_buns",
+      "slot": "hairStyle",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "hair",
+      "layers": [
+        "backHair",
+        "frontHair"
+      ],
+      "anchor": "headTop",
+      "coverTags": [],
+      "assetIds": [
+        "char.hair.back.{style}.{color}",
+        "char.hair.front.{style}.{color}"
+      ],
+      "styleKey": "buns"
+    },
+    {
+      "id": "part.hair_curly",
+      "itemId": "hair_curly",
+      "slot": "hairStyle",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "hair",
+      "layers": [
+        "backHair",
+        "frontHair"
+      ],
+      "anchor": "headTop",
+      "coverTags": [],
+      "assetIds": [
+        "char.hair.back.{style}.{color}",
+        "char.hair.front.{style}.{color}"
+      ],
+      "styleKey": "curly"
+    },
+    {
+      "id": "part.hair_pony",
+      "itemId": "hair_pony",
+      "slot": "hairStyle",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "hair",
+      "layers": [
+        "backHair",
+        "frontHair"
+      ],
+      "anchor": "headTop",
+      "coverTags": [],
+      "assetIds": [
+        "char.hair.back.{style}.{color}",
+        "char.hair.front.{style}.{color}"
+      ],
+      "styleKey": "pony"
+    },
+    {
+      "id": "part.dress_pink",
+      "itemId": "dress_pink",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_pink"
+      ]
+    },
+    {
+      "id": "part.dress_blue",
+      "itemId": "dress_blue",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_blue"
+      ]
+    },
+    {
+      "id": "part.dress_yellow",
+      "itemId": "dress_yellow",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_yellow"
+      ]
+    },
+    {
+      "id": "part.dress_purple",
+      "itemId": "dress_purple",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_purple"
+      ]
+    },
+    {
+      "id": "part.dress_red",
+      "itemId": "dress_red",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_red"
+      ]
+    },
+    {
+      "id": "part.dress_green",
+      "itemId": "dress_green",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_green"
+      ]
+    },
+    {
+      "id": "part.dress_orange",
+      "itemId": "dress_orange",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_orange"
+      ]
+    },
+    {
+      "id": "part.dress_violet",
+      "itemId": "dress_violet",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_violet"
+      ]
+    },
+    {
+      "id": "part.dress_white",
+      "itemId": "dress_white",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_white"
+      ]
+    },
+    {
+      "id": "part.dress_berry",
+      "itemId": "dress_berry",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_berry"
+      ]
+    },
+    {
+      "id": "part.dress_night",
+      "itemId": "dress_night",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_night"
+      ]
+    },
+    {
+      "id": "part.dress_aurora",
+      "itemId": "dress_aurora",
+      "slot": "dress",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "clothing"
+      ],
+      "anchor": "waist",
+      "coverTags": [
+        "torso",
+        "upperLeg"
+      ],
+      "assetIds": [
+        "char.wear.dress_aurora"
+      ]
+    },
+    {
+      "id": "part.shoes_pink",
+      "itemId": "shoes_pink",
+      "slot": "shoes",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "legsWear"
+      ],
+      "anchor": "feet",
+      "coverTags": [
+        "feet"
+      ],
+      "assetIds": [
+        "char.wear.shoes_pink"
+      ]
+    },
+    {
+      "id": "part.shoes_white",
+      "itemId": "shoes_white",
+      "slot": "shoes",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "legsWear"
+      ],
+      "anchor": "feet",
+      "coverTags": [
+        "feet"
+      ],
+      "assetIds": [
+        "char.wear.shoes_white"
+      ]
+    },
+    {
+      "id": "part.shoes_glass",
+      "itemId": "shoes_glass",
+      "slot": "shoes",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "legsWear"
+      ],
+      "anchor": "feet",
+      "coverTags": [
+        "feet"
+      ],
+      "assetIds": [
+        "char.wear.shoes_glass"
+      ]
+    },
+    {
+      "id": "part.lips_natural",
+      "itemId": "lips_natural",
+      "slot": "lips",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.lips_natural"
+      ]
+    },
+    {
+      "id": "part.lips_red",
+      "itemId": "lips_red",
+      "slot": "lips",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.lips_red"
+      ]
+    },
+    {
+      "id": "part.lips_pink",
+      "itemId": "lips_pink",
+      "slot": "lips",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.lips_pink"
+      ]
+    },
+    {
+      "id": "part.lips_coral",
+      "itemId": "lips_coral",
+      "slot": "lips",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.lips_coral"
+      ]
+    },
+    {
+      "id": "part.lips_purple",
+      "itemId": "lips_purple",
+      "slot": "lips",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.lips_purple"
+      ]
+    },
+    {
+      "id": "part.blush_none",
+      "itemId": "blush_none",
+      "slot": "blush",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "none",
+      "layers": [],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [],
+      "none": true
+    },
+    {
+      "id": "part.blush_pink",
+      "itemId": "blush_pink",
+      "slot": "blush",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.blush_pink"
+      ]
+    },
+    {
+      "id": "part.blush_peach",
+      "itemId": "blush_peach",
+      "slot": "blush",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.blush_peach"
+      ]
+    },
+    {
+      "id": "part.blush_lavender",
+      "itemId": "blush_lavender",
+      "slot": "blush",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.blush_lavender"
+      ]
+    },
+    {
+      "id": "part.eyes_none",
+      "itemId": "eyes_none",
+      "slot": "eyeshadow",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "none",
+      "layers": [],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [],
+      "none": true
+    },
+    {
+      "id": "part.eyes_blue",
+      "itemId": "eyes_blue",
+      "slot": "eyeshadow",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.eyes_blue"
+      ]
+    },
+    {
+      "id": "part.eyes_purple",
+      "itemId": "eyes_purple",
+      "slot": "eyeshadow",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.eyes_purple"
+      ]
+    },
+    {
+      "id": "part.eyes_pink",
+      "itemId": "eyes_pink",
+      "slot": "eyeshadow",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.eyes_pink"
+      ]
+    },
+    {
+      "id": "part.eyes_green",
+      "itemId": "eyes_green",
+      "slot": "eyeshadow",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "makeup",
+      "layers": [
+        "makeup"
+      ],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [
+        "char.makeup.eyes_green"
+      ]
+    },
+    {
+      "id": "part.crown_none",
+      "itemId": "crown_none",
+      "slot": "crown",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "none",
+      "layers": [],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [],
+      "none": true
+    },
+    {
+      "id": "part.crown_gold",
+      "itemId": "crown_gold",
+      "slot": "crown",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "headWear"
+      ],
+      "anchor": "headTop",
+      "coverTags": [
+        "hair"
+      ],
+      "assetIds": [
+        "char.wear.crown_gold"
+      ]
+    },
+    {
+      "id": "part.crown_bow",
+      "itemId": "crown_bow",
+      "slot": "crown",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "headWear"
+      ],
+      "anchor": "headTop",
+      "coverTags": [
+        "hair"
+      ],
+      "assetIds": [
+        "char.wear.crown_bow"
+      ]
+    },
+    {
+      "id": "part.crown_pearl",
+      "itemId": "crown_pearl",
+      "slot": "crown",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "headWear"
+      ],
+      "anchor": "headTop",
+      "coverTags": [
+        "hair"
+      ],
+      "assetIds": [
+        "char.wear.crown_pearl"
+      ]
+    },
+    {
+      "id": "part.crown_flower",
+      "itemId": "crown_flower",
+      "slot": "crown",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "headWear"
+      ],
+      "anchor": "headTop",
+      "coverTags": [
+        "hair"
+      ],
+      "assetIds": [
+        "char.wear.crown_flower"
+      ]
+    },
+    {
+      "id": "part.bag_none",
+      "itemId": "bag_none",
+      "slot": "bag",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "none",
+      "layers": [],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [],
+      "none": true
+    },
+    {
+      "id": "part.bag_heart",
+      "itemId": "bag_heart",
+      "slot": "bag",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "handItem"
+      ],
+      "anchor": "handL",
+      "coverTags": [],
+      "assetIds": [
+        "char.wear.bag_heart"
+      ]
+    },
+    {
+      "id": "part.bag_star",
+      "itemId": "bag_star",
+      "slot": "bag",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "handItem"
+      ],
+      "anchor": "handL",
+      "coverTags": [],
+      "assetIds": [
+        "char.wear.bag_star"
+      ]
+    },
+    {
+      "id": "part.wings_none",
+      "itemId": "wings_none",
+      "slot": "wings",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "none",
+      "layers": [],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [],
+      "none": true
+    },
+    {
+      "id": "part.wings_pink",
+      "itemId": "wings_pink",
+      "slot": "wings",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "backFx"
+      ],
+      "anchor": "neck",
+      "coverTags": [],
+      "assetIds": [
+        "char.wear.wings_pink"
+      ]
+    },
+    {
+      "id": "part.wings_sakura",
+      "itemId": "wings_sakura",
+      "slot": "wings",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "backFx"
+      ],
+      "anchor": "neck",
+      "coverTags": [],
+      "assetIds": [
+        "char.wear.wings_sakura"
+      ]
+    },
+    {
+      "id": "part.wings_blue",
+      "itemId": "wings_blue",
+      "slot": "wings",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "backFx"
+      ],
+      "anchor": "neck",
+      "coverTags": [],
+      "assetIds": [
+        "char.wear.wings_blue"
+      ]
+    },
+    {
+      "id": "part.wand_none",
+      "itemId": "wand_none",
+      "slot": "wand",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "none",
+      "layers": [],
+      "anchor": "origin",
+      "coverTags": [],
+      "assetIds": [],
+      "none": true
+    },
+    {
+      "id": "part.wand_star",
+      "itemId": "wand_star",
+      "slot": "wand",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "handItem"
+      ],
+      "anchor": "handR",
+      "coverTags": [],
+      "assetIds": [
+        "char.wear.wand_star"
+      ]
+    },
+    {
+      "id": "part.wand_heart",
+      "itemId": "wand_heart",
+      "slot": "wand",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "handItem"
+      ],
+      "anchor": "handR",
+      "coverTags": [],
+      "assetIds": [
+        "char.wear.wand_heart"
+      ]
+    },
+    {
+      "id": "part.wand_rainbow",
+      "itemId": "wand_rainbow",
+      "slot": "wand",
+      "rig": "girl.v1",
+      "offset": [
+        0,
+        0
+      ],
+      "kind": "wear",
+      "layers": [
+        "handItem"
+      ],
+      "anchor": "handR",
+      "coverTags": [],
+      "assetIds": [
+        "char.wear.wand_rainbow"
+      ]
+    }
+  ]
+}

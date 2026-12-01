@@ -35,12 +35,31 @@ description: Run and visually verify xiaowang game-next Phaser gameplay after UI
      ```
 
    - 强制 Canvas 回退：地址加 `?renderer=canvas`。地址栏里带 `&` 时在 PowerShell 里用 `--%` 结束符。
+   - 开发服务器还认两个参数：`?seed=<字符串>` 固定随机种子，让委托内容可复现；`?xwTimeScale=120` 让休息提醒的时钟走 120 倍（默认的 15 分钟提醒 7.5 秒后就弹出来），不用真的等。
+   - 长脚本用 `--filename` 从文件加载，不要塞在命令行里：脚本里一有转义的引号，参数就会被截断（报 `too many arguments`，而且什么都没执行）：
+
+     ```powershell
+     npx playwright cli --raw run-code --filename=<一个内容为 "async page => { ... }" 的 .js 文件>
+     ```
+
+     文件放 `%TEMP%\ai\<日期>\<任务名>\`，不放进工程。
+   - Playwright CLI 的点按不检查界面状态：面板或弹窗开着时去点画布上的东西，点击会被弹窗层吃掉。先用 `eval` 看 `window.__xiaowangDebug.scene` 和 `.xw-modal-layer` / `.xw-panel` 的状态再决定下一步。
    - CLI 的工作区是「向上找到的第一个含 `.playwright/` 的目录」，也就是 `game-next/`。从别处运行会落进全机器共用的会话桶，`close` 也找不到刚才的会话。
    - 不要经 `npm run` 转发 CLI 参数：npm 会吃掉 `--raw`、`--filename` 这类选项。
 4. **实际查看截图**，不要只确认文件生成了。核对文字溢出、遮挡、缩放、颜色、可点区域。
 5. 按改动类型走 [references/playtest-checklist.md](references/playtest-checklist.md)。
 6. 收尾：`npx playwright cli close`，停掉开发服务器。
-7. 回归：`npm run test:all`（单测、类型检查、正式构建、调试入口核对、端到端）。
+7. 回归：`npm run test:all`（单测、素材核对、类型检查、正式构建、调试入口核对、端到端）。
+
+## 端到端测试跑过了，不等于画面是对的
+
+用例只断言它写了的东西。「按钮点得到、热区够大」的用例在面板挡住半间屋子、列表被滚到半截的情况下照样通过。所以每轮改动之后，对**这次动过的界面**：
+
+- 横屏和竖屏各截一张，并且把面板、弹窗都打开再截一张；
+- 用数字佐证眼睛：`page.evaluate` 里量出面板、世界区域（`__xiaowangDebug.world` 按画布缩放换算成页面坐标）的 `getBoundingClientRect()`，确认它们不重叠、不超出视口；
+- 截图存进 `test-results/` 的用例，要真的打开看一遍。
+
+发现的问题按性质处理：产品的缺陷改产品代码，并补一条端到端用例（放在 `tests/e2e/07-layout.spec.ts` 或对应文件里）；现有用例固化了修复前的行为时才改用例，并在汇报里说明改了哪一条、为什么。
 
 ## 本机注意（Windows 10 LTSC）
 

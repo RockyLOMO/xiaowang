@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "note": "新引擎的故事。只列已经实现的故事，步骤种类是白名单（talk / place / pet / visit / challenge / choice / buy / use）。故事里的委托由故事发奖励，委托自己不再发一份工资。前三段沿用旧工程的 ID 和奖励。",
+  "stories": [
+    {
+      "id": "story_new_home",
+      "title": "新家的钥匙",
+      "summary": "认识米米兔，摆好第一件家具，摸摸小伙伴。",
+      "npc": "mimi",
+      "prereq": {},
+      "skippable": true,
+      "steps": [
+        {
+          "type": "talk",
+          "lines": [
+            "你好呀！我是米米兔，欢迎来到你的新家！Hello! Welcome home!",
+            "这是你的秘密小屋。点一点家具可以挪动它，点一点小伙伴可以摸摸它。想怎么布置都可以！"
+          ]
+        },
+        { "type": "place", "count": 1 },
+        { "type": "pet", "count": 1 },
+        {
+          "type": "choice",
+          "prompt": "第一位客人在等你啦！你想先去帮谁？",
+          "options": [
+            { "label": "去帮客人换装", "scene": "salon", "story": "story_new_home_dress" },
+            { "label": "去给客人做甜品", "scene": "bakery", "story": "story_new_home_cook" }
+          ]
+        }
+      ],
+      "stepTexts": ["和米米兔说说话", "把一件家具摆到你喜欢的地方", "摸摸你的小伙伴", "选一位客人"],
+      "reward": { "coins": 5, "townXP": 5, "stars": 0 }
+    },
+    {
+      "id": "story_new_home_dress",
+      "title": "第一位客人",
+      "summary": "去闪耀美妆衣帽间，听客人的要求帮她换装。",
+      "npc": "mimi",
+      "prereq": { "allStories": ["story_new_home"] },
+      "exclusiveGroup": "story_first_order",
+      "skippable": true,
+      "steps": [
+        { "type": "visit", "scene": "salon" },
+        { "type": "challenge", "template": "salon.listen.word", "scene": "salon" }
+      ],
+      "stepTexts": ["去闪耀美妆衣帽间看看吧", "听听客人想要什么，帮她打扮"],
+      "reward": { "coins": 20, "townXP": 20, "stars": 1, "sticker": "st_first_order", "unlock": ["shop"] }
+    },
+    {
+      "id": "story_new_home_cook",
+      "title": "第一份甜品",
+      "summary": "去甜甜圈魔法屋，给小客人做一份甜品。",
+      "npc": "mimi",
+      "prereq": { "allStories": ["story_new_home"] },
+      "exclusiveGroup": "story_first_order",
+      "skippable": true,
+      "steps": [
+        { "type": "visit", "scene": "bakery" },
+        { "type": "challenge", "template": "bakery.count.place", "scene": "bakery" }
+      ],
+      "stepTexts": ["去甜甜圈魔法屋看看吧", "按数量把水果装盘，做成一份甜品"],
+      "reward": { "coins": 20, "townXP": 20, "stars": 1, "sticker": "st_first_order", "unlock": ["shop"] }
+    },
+    {
+      "id": "story_first_decor",
+      "title": "挑一件心爱的小物",
+      "summary": "用赚到的星星币挑一件喜欢的东西，带回小屋用起来。",
+      "npc": "mimi",
+      "prereq": { "anyStories": ["story_new_home_cook", "story_new_home_dress"] },
+      "skippable": true,
+      "steps": [
+        { "type": "visit", "scene": "shop" },
+        { "type": "buy" },
+        { "type": "visit", "scene": "home" },
+        { "type": "use" }
+      ],
+      "stepTexts": ["去小镇精品店逛逛吧", "挑一件你喜欢的衣服或家具", "带着新东西回小屋", "穿上新衣服，或者把新家具摆出来"],
+      "reward": { "coins": 15, "townXP": 15, "stars": 1, "sticker": "st_first_decor" }
+    }
+  ]
+}

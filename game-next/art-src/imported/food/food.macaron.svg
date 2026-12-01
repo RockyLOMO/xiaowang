@@ -1,0 +1,6 @@
+<svg width="256" height="256" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="粉红马卡龙"><ellipse cx="32" cy="57" rx="30" ry="6.5" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1.6"/><ellipse cx="32" cy="57" rx="21" ry="3.8" fill="none" stroke="#FBCFE8" stroke-width="1" stroke-dasharray="3 2"/><ellipse cx="26" cy="40" rx="16" ry="7" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.6"/>
+    <rect x="11" y="34" width="30" height="5" rx="2.5" fill="#FEF08A"/>
+    <ellipse cx="26" cy="32" rx="16" ry="8" fill="#FFC2DF" stroke="#DB2777" stroke-width="1.6"/>
+    <ellipse cx="42" cy="28" rx="14" ry="6.5" fill="#C4B5FD" stroke="#7C3AED" stroke-width="1.6"/>
+    <rect x="29" y="23" width="26" height="4" rx="2" fill="#FFF"/>
+    <ellipse cx="42" cy="21" rx="14" ry="7" fill="#DDD6FE" stroke="#7C3AED" stroke-width="1.6"/><g transform="translate(10 34)"><circle r="9" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.6"/><path d="M0 -7 C-5 -7, -6 0, 0 6 C6 0, 5 -7, 0 -7 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="1.2"/><path d="M-3 -7 L0 -9.5 L3 -7" fill="none" stroke="#10B981" stroke-width="1.6"/></g></svg>

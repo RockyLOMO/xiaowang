@@ -1,0 +1,8 @@
+<svg width="240" height="324" viewBox="0 0 80 108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="梦幻梳妆台">
+      <ellipse cx="40" cy="30" rx="22" ry="27" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+      <ellipse cx="40" cy="30" rx="18" ry="23" fill="#E0F2FE" stroke="#BAE6FD"/>
+      <path d="M30 20 C34 12, 44 12, 48 18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="26" y="48" width="8" height="12" rx="2" fill="#C084FC" stroke="#7E22CE"/><rect x="44" y="51" width="10" height="9" rx="2" fill="#FDE047" stroke="#D97706"/>
+      <rect x="4" y="60" width="72" height="9" rx="4" fill="#F9A8D4" stroke="#DB2777" stroke-width="2"/>
+      <path d="M10 69 L12 105 L20 105 L22 69 M58 69 L60 105 L68 105 L70 69" fill="#FBCFE8" stroke="#DB2777" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="26" y="73" width="28" height="14" rx="4" fill="#FFF" stroke="#F9A8D4" stroke-width="1.6"/><circle cx="40" cy="80" r="2.2" fill="#FBBF24"/></svg>

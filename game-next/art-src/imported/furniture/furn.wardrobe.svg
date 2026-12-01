@@ -1,0 +1,7 @@
+<svg width="240" height="384" viewBox="0 0 80 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="公主衣柜">
+      <path d="M6 28 Q40 6 74 28 L74 32 L6 32 Z" fill="#C084FC" stroke="#7E22CE" stroke-width="2"/>
+      <rect x="6" y="30" width="68" height="94" rx="8" fill="#E9D5FF" stroke="#A855F7" stroke-width="2.2"/>
+      <rect x="10" y="36" width="60" height="26" rx="5" fill="#F3E8FF" stroke="#C084FC" stroke-width="1.4"/>
+      <circle cx="40" cy="49" r="3.2" fill="#FBBF24"/>
+      <line x1="40" y1="68" x2="40" y2="120" stroke="#A855F7" stroke-width="2"/><circle cx="34" cy="93" r="2.8" fill="#FBBF24"/><circle cx="46" cy="93" r="2.8" fill="#FBBF24"/><path d="M20 86 C16 82, 16.4 78, 18.4 78 C19.6 78, 20 80, 20 80.4 C20 80, 20.4 78, 21.6 78 C23.6 78, 24 82, 20 86 Z" fill="#F9A8D4"/><path d="M60 86 C56 82, 56.4 78, 58.4 78 C59.6 78, 60 80, 60 80.4 C60 80, 60.4 78, 61.6 78 C63.6 78, 64 82, 60 86 Z" fill="#F9A8D4"/>
+      <rect x="10" y="122" width="8" height="6" rx="2" fill="#7E22CE"/><rect x="62" y="122" width="8" height="6" rx="2" fill="#7E22CE"/></svg>

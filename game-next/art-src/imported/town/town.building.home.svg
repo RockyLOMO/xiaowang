@@ -1,0 +1,17 @@
+<svg width="312" height="390" viewBox="1004 1018 104 130" xmlns="http://www.w3.org/2000/svg" class="bld-thumb"><g class="bld bld-open" data-scene="home" data-hint="" role="button" tabindex="0" aria-label="我的秘密小屋">
+      <ellipse cx="1056" cy="1127" rx="48" ry="7" fill="rgba(120, 80, 140, 0.14)"/>
+      <rect x="1008" y="1066" width="96" height="60" rx="10" fill="#FFF1F7" stroke="#FF8AC2" stroke-width="2.4"/>
+      <path d="M1002 1072 Q1056 1026 1110 1072 Z" fill="#FF8AC2" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="1056" cy="1048" r="4.5" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="1046" y="1100" width="20" height="26" rx="10" fill="#FF8AC2" stroke="#FFFFFF" stroke-width="1.6"/>
+      <circle cx="1061" cy="1114" r="1.8" fill="#FDE047"/>
+      <circle cx="1030" cy="1090" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M1022 1090 L1038 1090 M1030 1082 L1030 1098" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="1082" cy="1090" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M1074 1090 L1090 1090 M1082 1082 L1082 1098" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="1056" cy="1084" r="13" fill="#FFFFFF" opacity="0.95"/>
+      <path d="M1056 1091 C1046 1083, 1048 1076, 1052.5 1077 C1055 1077, 1056 1079, 1056 1080 C1056 1079, 1057 1077, 1059.5 1077 C1064 1076, 1066 1083, 1056 1091 Z" fill="#fff" stroke="#FF8AC2" stroke-width="1.4"/>
+      
+      
+      
+    </g></svg>

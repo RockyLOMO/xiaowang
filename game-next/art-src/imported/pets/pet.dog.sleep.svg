@@ -1,0 +1,19 @@
+<svg width="300" height="300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="pet-svg" role="img" aria-label="小狗">
+    <ellipse cx="50" cy="94" rx="25" ry="4.5" fill="rgba(219,39,119,0.12)"/>
+    <path d="M68 80 C82 78, 84 66, 79 62" fill="none" stroke="#92400E" stroke-width="7" stroke-linecap="round"/><path d="M68 80 C82 78, 84 66, 79 62" fill="none" stroke="#E5AE78" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="50" cy="76" rx="21" ry="17" fill="#E5AE78" stroke="#92400E" stroke-width="2.2"/>
+    <ellipse cx="40" cy="91" rx="6.5" ry="3.6" fill="#E5AE78" stroke="#92400E" stroke-width="1.6"/>
+    <ellipse cx="60" cy="91" rx="6.5" ry="3.6" fill="#E5AE78" stroke="#92400E" stroke-width="1.6"/>
+    <ellipse cx="50" cy="80" rx="11" ry="8" fill="#FFF" opacity="0.55"/>
+    
+    <ellipse cx="25" cy="46" rx="9" ry="16" transform="rotate(16 25 46)" fill="#C98852" stroke="#92400E" stroke-width="2.2"/>
+    <ellipse cx="75" cy="46" rx="9" ry="16" transform="rotate(-16 75 46)" fill="#C98852" stroke="#92400E" stroke-width="2.2"/>
+    <circle cx="50" cy="46" r="25" fill="#E5AE78" stroke="#92400E" stroke-width="2.2"/>
+    <ellipse cx="50" cy="38" rx="9" ry="6" fill="#FDE68A" opacity="0.8"/>
+    <path d="M35 48 Q40 44 45 48" fill="none" stroke="#5B2C0F" stroke-width="2.4" stroke-linecap="round"/><path d="M55 48 Q60 44 65 48" fill="none" stroke="#5B2C0F" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="33" cy="55" rx="4.5" ry="2.8" fill="#FDA4AF" opacity="0.7"/>
+    <ellipse cx="67" cy="55" rx="4.5" ry="2.8" fill="#FDA4AF" opacity="0.7"/>
+    <ellipse cx="50" cy="55" rx="3.2" ry="2.4" fill="#4A2511"/><path d="M50 58 Q46 62 43 59 M50 58 Q54 62 57 59" fill="none" stroke="#5B2C0F" stroke-width="1.6" stroke-linecap="round"/><path d="M22 52 L33 53 M22 58 L33 57 M78 52 L67 53 M78 58 L67 57" stroke="#92400E" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+    
+    <g fill="#A78BFA" font-family="'Comic Sans MS','Microsoft YaHei',sans-serif" font-weight="700"><text x="72" y="26" font-size="13">z</text><text x="82" y="14" font-size="10">z</text></g>
+  </svg>

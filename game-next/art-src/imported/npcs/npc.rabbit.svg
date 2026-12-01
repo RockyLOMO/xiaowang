@@ -1,0 +1,8 @@
+<svg width="300" height="300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="npc-svg" role="img" aria-label="小镇居民">
+        <ellipse cx="34" cy="24" rx="9" ry="22" transform="rotate(-10 34 24)" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+        <ellipse cx="34" cy="24" rx="4.5" ry="13" transform="rotate(-10 34 24)" fill="#FFC2DF"/>
+        <ellipse cx="66" cy="24" rx="9" ry="22" transform="rotate(10 66 24)" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+        <ellipse cx="66" cy="24" rx="4.5" ry="13" transform="rotate(10 66 24)" fill="#FFC2DF"/>
+        <circle cx="50" cy="58" r="28" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.5"/>
+        <circle cx="38" cy="52" r="4.5" fill="#4A1D42"/><circle cx="36.5" cy="50.5" r="1.6" fill="#fff"/><circle cx="62" cy="52" r="4.5" fill="#4A1D42"/><circle cx="60.5" cy="50.5" r="1.6" fill="#fff"/><ellipse cx="30" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/><ellipse cx="70" cy="60" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/><circle cx="50" cy="58" r="2.8" fill="#FB7185"/><path d="M44 65 Q50 70 56 65" fill="none" stroke="#BE185D" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>

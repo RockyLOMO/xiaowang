@@ -1,0 +1,6 @@
+<svg width="120" height="138" viewBox="0 0 40 46" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="泰迪小熊">
+      <circle cx="12" cy="12" r="6" fill="#D99B66" stroke="#92400E" stroke-width="1.6"/><circle cx="28" cy="12" r="6" fill="#D99B66" stroke="#92400E" stroke-width="1.6"/>
+      <ellipse cx="20" cy="33" rx="11" ry="11" fill="#E5AE78" stroke="#92400E" stroke-width="1.8"/>
+      <ellipse cx="20" cy="34" rx="6" ry="6.5" fill="#FFF3D6"/>
+      <circle cx="20" cy="19" r="12" fill="#E5AE78" stroke="#92400E" stroke-width="1.8"/>
+      <circle cx="15.5" cy="17" r="1.7" fill="#4A1D42"/><circle cx="24.5" cy="17" r="1.7" fill="#4A1D42"/><ellipse cx="20" cy="22" rx="2.4" ry="1.8" fill="#78350F"/></svg>

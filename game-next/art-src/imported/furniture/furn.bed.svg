@@ -1,0 +1,11 @@
+<svg width="240" height="354" viewBox="0 0 80 118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="草莓小床">
+      <rect x="4" y="2" width="72" height="44" rx="14" fill="#F9A8D4" stroke="#DB2777" stroke-width="2.2"/>
+      <circle cx="12" cy="8" r="8" fill="#F9A8D4" stroke="#DB2777" stroke-width="2.2"/>
+      <circle cx="68" cy="8" r="8" fill="#F9A8D4" stroke="#DB2777" stroke-width="2.2"/>
+      <path d="M40 15 L42.94 19.06 L47 22 L42.94 24.94 L40 29 L37.06 24.94 L33 22 L37.06 19.06 Z" fill="#FEF08A" opacity="1"/>
+      <rect x="8" y="38" width="64" height="72" rx="10" fill="#FFFFFF" stroke="#FBCFE8" stroke-width="2"/>
+      <ellipse cx="40" cy="50" rx="21" ry="9" fill="#FFFDF5" stroke="#C4B5FD" stroke-width="1.8"/>
+      
+      <path d="M8 64 Q16 58 24 64 Q32 58 40 64 Q48 58 56 64 Q64 58 72 64 L72 100 Q72 110 62 110 L18 110 Q8 110 8 100 Z" fill="#FF8AC2" stroke="#FFFFFF" stroke-width="2"/>
+      <circle cx="24" cy="82" r="2.4" fill="#FFFFFF" opacity="0.85"/><circle cx="44" cy="92" r="2.4" fill="#FFFFFF" opacity="0.85"/><circle cx="58" cy="78" r="2.4" fill="#FFFFFF" opacity="0.85"/><circle cx="34" cy="100" r="2" fill="#FFFFFF" opacity="0.7"/>
+      <rect x="10" y="108" width="7" height="10" rx="2" fill="#C98A5B"/><rect x="63" y="108" width="7" height="10" rx="2" fill="#C98A5B"/></svg>

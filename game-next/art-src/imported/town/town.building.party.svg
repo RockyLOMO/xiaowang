@@ -1,0 +1,17 @@
+<svg width="300" height="342" viewBox="1010 1238 100 114" xmlns="http://www.w3.org/2000/svg" class="bld-thumb"><g class="bld bld-open" data-scene="party" data-hint="" role="button" tabindex="0" aria-label="派对厅">
+      <ellipse cx="1060" cy="1331" rx="46" ry="7" fill="rgba(120, 80, 140, 0.14)"/>
+      <rect x="1014" y="1286" width="92" height="44" rx="10" fill="#FFF1F2" stroke="#FB7185" stroke-width="2.4"/>
+      <path d="M1008 1292 Q1060 1246 1112 1292 Z" fill="#FB7185" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="1060" cy="1268" r="4.5" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="1050" y="1304" width="20" height="26" rx="10" fill="#FB7185" stroke="#FFFFFF" stroke-width="1.6"/>
+      <circle cx="1065" cy="1318" r="1.8" fill="#FDE047"/>
+      <circle cx="1036" cy="1310" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M1028 1310 L1044 1310 M1036 1302 L1036 1318" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="1084" cy="1310" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M1076 1310 L1092 1310 M1084 1302 L1084 1318" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="1060" cy="1304" r="13" fill="#FFFFFF" opacity="0.95"/>
+      <ellipse cx="1060" cy="1302" rx="6" ry="7.5" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.2"/><path d="M1060 1310 Q1057 1314 1060 1316" fill="none" stroke="#DB2777" stroke-width="1"/>
+      
+      
+      
+    </g></svg>

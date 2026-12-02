@@ -9,19 +9,19 @@
 | --- | --- |
 | 当前阶段 | R0 做完；R1-A 做完，**停在 V1（待用户确认）** |
 | 原版 `game/` 有没有变 | **没有，一个字节都没动。** `game/` 暂时保持 main @ 406c019 的原样；`game-s1/` 里正式入口的构建产物（`index.html`、CSS、JS）也和原版基线 sha256 相同（见第 7 节） |
-| 新东西在哪 | 主项目里的 **`game-s1/`**：原版 `game/` 的完整副本 + S1 的东西。提交在分支 `feat/game-s1-remaster-r1` 上（见第 9 节），没有推送 |
+| 新东西在哪 | 主项目里的 **`game-s1/`**：原版 `game/` 的完整副本 + S1 的东西。已提交在 **`main`** 上（见第 9 节），没有推送 |
 | 怎么看画面 | 双击仓库根目录的 `start-game-s1.bat` → 浏览器打开 `http://127.0.0.1:4192/preview/`（只听本机） |
 | 现在能看到什么 | S1 画风的甜甜圈魔法屋：兔兔 / 小熊顾客、订单气泡、托盘、台面上的盘子、勺子和烤箱、16 样食材和 12 样顶料格、按真实制作进度变化的草莓蛋糕 |
 | 现在还看不到什么 | 其余 11 种甜品的 S1 画面（走原版厨房）、其余 4 位居民的 S1 角色、重制后的收银台（现在是原版收银台） |
-| 没有做的 | 不发奖励、不写存档、不接真实订单（小样用的是从原版录下来的示例订单）；没有推送、没有合并进 `main` |
+| 没有做的 | 不发奖励、不写存档、不接真实订单（小样用的是从原版录下来的示例订单）；没有推送；没有把 `game-s1/` 合回 `game/` |
 
-**目录的来龙去脉**：一开始按 docs/14 第 4.2 节在独立工作树的 `game/` 里改。2026-12-02 用户看完 R1-A 的报告后决定：**原版 `game/` 暂时保持原样不动，S1 重制放到主项目里单独的 `game-s1/`**。所以现在是两份工程并存——`game/` 是原版基线，`game-s1/` 是重制所在；这调整了 docs/14 第 4.2 节「在同一个 `game/` 里改、不复制整个 game/」的工作方式，docs/14 的其它要求（B01–B18、不改规则等）不变，对 `game-s1/` 同样适用。什么时候把 `game-s1/` 合回 `game/`（或替换它），到 V3 再由用户决定。
+**目录的来龙去脉**：一开始按 docs/14 第 4.2 节在独立工作树的 `game/` 里改。2026-12-02 用户看完 R1-A 的报告后决定：**原版 `game/` 暂时保持原样不动，S1 重制放到主项目里单独的 `game-s1/`**。所以现在是两份工程并存——`game/` 是原版基线，`game-s1/` 是重制所在；这调整了 docs/14 第 4.2 节「在同一个 `game/` 里改、不复制整个 game/」的工作方式，docs/14 的文首和相应章节已经加了 2026-12-02 的更新说明；其它要求（B01–B18、不改规则等）不变，对 `game-s1/` 同样适用。什么时候把 `game-s1/` 合回 `game/`（或替换它），到 V3 再由用户决定——「提交进 `main`」说的是 Git，不等于「合入正式产品」。
 
 ## 1. R0：基线保护
 
 ### 1.1 起点和版本
 
-- 起点：`main` @ `406c019`。重制先在独立工作树里做（分支 `feat/game-s1-remaster-r1`，从 `406c019` 开出），2026-12-02 按用户的决定迁回主项目：原版 `game/` 暂时保持原样不动，S1 重制放在 `game-s1/`（`game/` 的完整副本 + S1 的东西）。
+- 起点：`main` @ `406c019`。重制先在独立工作树里做（分支 `feat/game-s1-remaster-r1`，从 `406c019` 开出），2026-12-02 按用户的决定迁回主项目：原版 `game/` 暂时保持原样不动，S1 重制放在 `game-s1/`（`game/` 的完整副本 + S1 的东西），提交也并到了 `main` 上。
 - 版本（各工程保持自己锁定的版本，没有升级、没有改 lockfile）：
 
 | | `game/` 和 `game-s1/`（lockfile 相同） | 备注 |
@@ -66,7 +66,8 @@
 
 ### 1.4 方向同步
 
-- `AGENTS.md`：最高优先级改成 docs/14（R0–R7 / V1–V3）；写明当前只做 R0 + R1-A、停在 V1；暂停 `game-next`、A / B / C 三个原型和 S2（全部保留，不删除）；不换框架、不升级工具链、各自保持锁定版本；安全与版本约束没有改。用户决定目录方案之后又更新了一次：`game/` 暂时不动、重制在 `game-s1/`、提交在分支上不自动合并 `main`。
+- `AGENTS.md`：最高优先级改成 docs/14（R0–R7 / V1–V3）；写明当前只做 R0 + R1-A、停在 V1；暂停 `game-next`、A / B / C 三个原型和 S2（全部保留，不删除）；不换框架、不升级工具链、各自保持锁定版本；安全与版本约束没有改。用户决定目录方案之后又更新了一次：`game/` 暂时不动、重制在 `game-s1/`、提交直接在 `main` 上（推送仍然要用户说了才做）。
+- `docs/14`：文首加了 2026-12-02 的更新说明（原版 `game/` 暂时不动、重制在 `game-s1/`、提交直接在 `main` 上），第 0、3、4.2、4.3、12、15、16 节里与原来的「隔离分支 / 工作树、在同一个 `game/` 里改」冲突的地方各加了一句指向它；计划本身的内容没有改。
 - `prototypes/`：按 docs/14 第 4.3 节把原来的 E1 素材生成器标成**历史冻结参考**（`prototypes/art-src/working/build-art.mjs` 开头的注释、`prototypes/README.md` 第 7 节各一条）。S1 生成器唯一还在改的一份在 `game-s1/art-src/s1/`。
 
 ## 2. R1-A：甜品店画面与布局小样
@@ -379,14 +380,15 @@ cd game-s1; npm run s1:preview   # 然后自己打开 http://127.0.0.1:4192/prev
 
 ## 9. Git
 
-- 位置：主项目 `D:\projs\xiaowang`，分支 `feat/game-s1-remaster-r1`（从 `main` @ `406c019` 开出）。**`main` 没有动**（仍在 `406c019`），没有推送、没有合并——合并要用户说了才做；要并进去是一条快进：`git checkout main && git merge --ff-only feat/game-s1-remaster-r1`。
-- 一开始按 docs/14 第 4.2 节在独立工作树里做；用户决定改成 `game-s1/` 方案之后，逐个文件核对过（那个工作树的 1371 个入库文件和 160 个未入库文件在主项目里都有；内容不同的只有迁移后改过的 16 个，另外 57 个只是换行符 CRLF / LF 的差别），才把工作树删掉。它里面剩下的只有构建和测试产物（`dist/`、`test-results/`）。
-- 提交（都在上面的分支上，没有推送）：
+- 位置：主项目 `D:\projs\xiaowang`，分支 **`main`**。`main` 从 `406c019` 往后是下面的提交，比远端多 3 个，**没有推送**——推送要用户说了才做。
+- 来龙去脉：一开始按 docs/14 第 4.2 节在独立工作树里做（分支 `feat/game-s1-remaster-r1`）。用户决定改成 `game-s1/` 方案之后，逐个文件核对过（那个工作树的 1371 个入库文件和 160 个未入库文件在主项目里都有；内容不同的只有迁移后改过的 16 个，另外 57 个只是换行符 CRLF / LF 的差别），才把工作树删掉——它里面剩下的只有构建和测试产物。提交先落在 `feat/game-s1-remaster-r1` 上；随后用户要求改到 `main`，于是快进并入（没有产生合并提交），主项目目录现在停在 `main`。那个分支还留着，指向同一个提交，可以删。
+- 提交（都在 `main` 上）：
   1. `54b52a7` `feat(game-s1): add the S1 bakery remaster as its own project next to game/`——`game-s1/**`（692 个文件）和 `start-game-s1.bat` / `.ps1`
-  2. `docs: record the S1 bakery remaster R0 + R1-A implementation and verification`——本文档和 `docs/15-s1-remaster/`（56 张 WebP 共 2.3 MB + 覆盖表）
-  3. `docs: align agent scope with the S1 remaster plan and the game-s1 layout`——`AGENTS.md`，以及 `prototypes/README.md`、`prototypes/art-src/working/build-art.mjs` 里各一条「已冻结」的说明
-- **原版 `game/` 完全没有动**：这几个提交里没有任何 `game/` 下的文件，`git diff main -- game` 为空。
-- `game-s1/` 相对 `game/` 多出来的：`package.json`（4 条 `s1:*` 命令）、`public/assets/manifest.json`（+73 条 S1 登记）、`scripts/gen-manifest.mjs`、`README.md`（开头一节），以及 2.1 节列的那些新文件。`package-lock.json`、`src/core/`、`src/storage/`、`src/activities/`、`src/scenes/bakery.ts`、`public/content/` 在 `game-s1/` 里和原版相同。
+  2. `b7d09d9` `docs: record the S1 bakery remaster R0 + R1-A implementation and verification`——本文档和 `docs/15-s1-remaster/`（56 张 WebP 共 2.3 MB + 覆盖表）
+  3. `fcdb411` `docs: align agent scope with the S1 remaster plan and the game-s1 layout`——`AGENTS.md`，以及 `prototypes/README.md`、`prototypes/art-src/working/build-art.mjs` 里各一条「已冻结」的说明
+- 这三个提交里的文档当时写的是「提交在分支上、没有并入 `main`」。按用户的要求并入 `main` 之后，本文档、`AGENTS.md` 和 docs/14 里关于分支和目录的说法已经更新（docs/14 只在文首和相应章节加了带日期的更新说明，计划本身的内容没有改）。
+- 「提交进 `main`」不等于「合入正式产品」：原版 `game/` 仍然保持 `406c019` 的原样，这几个提交里没有任何 `game/` 下的文件（`git diff 406c019 -- game` 为空）；V3 通过之前不把 `game-s1/` 合回 `game/`。
+- `game-s1/` 相对 `game/` 多出来的：`package.json`（4 条 `s1:*` 命令）、`public/assets/manifest.json`（+73 条 S1 登记）、`scripts/gen-manifest.mjs`、`README.md`（开头一节），以及 2.1 节列的那些新文件。`package-lock.json`、`src/core/`、`src/storage/`、`src/activities/`、`src/scenes/bakery.ts`、`public/content/` 在 `game-s1/` 里和原版相同。仓库新增的对象一共约 4.5 MB（`game-s1/` 里 588 个文件和原版是同一个对象，不占新空间）。
 - 不入库（在 `.gitignore` 里）：`game-s1/.cache/`（原版构建副本、全部截图、对照图）、`game-s1/dist/`、`game-s1/node_modules/`、浏览器临时 profile、系统临时目录下的日志和测试脚本。
 - 新写的文本文件是 LF 行尾，仓库里原有的文件多数是 CRLF（`core.autocrlf=true`）。提交时 git 会按仓库规则归一化成 LF，不用手工处理。
 

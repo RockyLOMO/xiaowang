@@ -10,7 +10,7 @@
  */
 import type { RecipeDef } from '../../core/types';
 import { renderFoodSVG } from '../food';
-import { s1Asset, s1Img, s1RecipeArt, type S1RecipeArt } from './assets';
+import { s1Asset, s1Img, s1RecipeArt, withArtFallback, type S1RecipeArt } from './assets';
 
 /** 制作到了哪一步（和 core/cooking.ts 的 CookSession 是同一份数据） */
 export interface DishProgress {
@@ -114,6 +114,13 @@ export function s1Dish(base: string, def: RecipeDef, toppings: string[], size: n
  * name 用作无障碍名称；不给就当装饰图。
  */
 export function dishPicture(base: string, def: RecipeDef, toppings: string[], size: number, name = ''): HTMLElement {
+  const original = (): HTMLElement => {
+    const span = document.createElement('span');
+    span.className = 'ing-art s1-dish-fallback';
+    span.innerHTML = renderFoodSVG(def, toppings, size);
+    if (name) span.firstElementChild?.setAttribute('aria-label', name);
+    return span;
+  };
   const s1 = s1Dish(base, def, toppings, size);
   if (s1) {
     if (name) {
@@ -121,10 +128,7 @@ export function dishPicture(base: string, def: RecipeDef, toppings: string[], si
       s1.setAttribute('role', 'img');
       s1.setAttribute('aria-label', name);
     }
-    return s1;
+    return withArtFallback(s1, original);
   }
-  const span = document.createElement('span');
-  span.className = 'ing-art s1-dish-fallback';
-  span.innerHTML = renderFoodSVG(def, toppings, size);
-  return span;
+  return original();
 }

@@ -5,13 +5,22 @@
 
 ## 这一份是什么
 
-`game-s1/` 是**原版 `game/` 的完整副本 + S1「精致柔和绘本」美术重制**。计划见 [`../docs/game-s1/14-game原版玩法保留与S1美术重制实施方案.md`](../docs/game-s1/14-game原版玩法保留与S1美术重制实施方案.md)，做到哪一步、验证过什么见 [`../docs/game-s1/15-game-S1重制实现与验证.md`](../docs/game-s1/15-game-S1重制实现与验证.md)。
+game-s1/ 是原版 game/ 的活动开发副本。正式入口沿用原版布局、步骤、规则及存档，F1 接入草莓蛋糕、米米兔、小熊和厨房食材图层。其余甜品用原版成品图，保留同一套厨房操作。
 
-- 2026-12-02 用户决定：**原版 `game/` 暂时保持原样不动**（当基线和对照），S1 重制在这个目录里做。所以下面各节讲的就是原来那个游戏：玩法、规则、内容、存档都没有变。
-- 和 `game/`（main @ 406c019）相比只多了 S1 的东西：`src/scenes/bakeryS1/`、`src/renderers/s1/`、`src/styles/s1-bakery.css`、`src/preview/` 和 `preview/index.html`（预览页）、`art-src/s1/`（素材生成器）、`public/assets/s1/`（73 张图）、`scripts/s1-capture.mjs`、`scripts/s1-coverage.mjs`、`tests/unit/s1.test.ts`；另外 `package.json` 多了 3 条 `s1:*` 命令，素材清单多登记了 73 个 S1 素材。正式入口 `index.html` 的构建产物和 `game/` 相同（S1 画面还没有接进正式流程）。
-- 重制进度：R0 + R1-A，停在 V1 等用户确认。只有草莓蛋糕有 S1 的制作画面、只有兔兔和小熊有 S1 角色，其余走原版画面。
+- [16 素材动画融合与玩法扩充方案](../docs/game-s1/16-game-S1素材动画融合与玩法扩充方案.md)是当前实施计划。F0 + F1 完成后停在 Q1 等用户确认。
+- [F0 + F1 实测与三版截图](../docs/game-s1/16-f0-f1/README.md)收录桌面和手机视口的同场景对比。
+- [14 原版玩法保真](../docs/game-s1/14-game原版玩法保留与S1美术重制实施方案.md)保留 B01–B18。[15 历史预览](../docs/game-s1/15-game-S1重制实现与验证.md)记录既有全景方案和测试。
+- 原版 game/ 冻结供对照。历史全景预览使用 /preview/，与正式入口 / 分开。
 
-### S1 画面预览
+### 正式融合版
+
+在 game-s1/ 运行：
+
+    npm run dev -- --host 127.0.0.1 --port 4192 --strictPort
+
+打开 http://127.0.0.1:4192/。如果该端口已运行 S1 预览，可直接访问同一服务器的根路径。和原版对照时用不同端口或隔离浏览器上下文，以隔离 IndexedDB。
+
+### 历史 S1 全景预览
 
 ```bash
 npm run s1:preview   # 只监听 127.0.0.1，然后打开 http://127.0.0.1:4192/preview/
@@ -45,7 +54,7 @@ npm run s1:preview   # 只监听 127.0.0.1，然后打开 http://127.0.0.1:4192/
 
 ## 技术
 
-Vite + TypeScript + 原生 DOM / SVG / CSS，运行时零第三方依赖；界面和角色全部是程序生成的 SVG。
+Vite + TypeScript + 原生 DOM / SVG / CSS，运行时零第三方依赖。原版素材由代码绘制为 SVG，S1 素材由同源设计绘制并栅格化为 PNG 图层。
 玩家数据只存在本机的 IndexedDB 里，没有服务器、没有账号、没有统计脚本，所有网络请求都是同源的静态文件。
 
 ```text
@@ -60,7 +69,7 @@ game-s1/
     activities/ 房间编辑器（拖拽摆放）、厨房、收银台
     scenes/     角色选择、创建、小镇、小屋、美妆间、魔法屋、花园、精品店、图鉴、家长中心、英语屋；bakeryS1/ 是 S1 的甜品店画面
     preview/    S1 预览页的驱动
-    styles/     （s1-bakery.css 只作用于 S1 的甜品店）
+    styles/     s1-art.css 是共用素材样式，s1-bakery.css 仅用于历史预览
   art-src/s1/   S1 素材生成器
   public/
     content/    items / recipes / npcs / quests / skills / economy / scenes 七个 JSON
@@ -98,7 +107,7 @@ npm run build      # 先做类型检查，再生成 dist/
 放在站点根目录或任意子目录（例如 `/xiaowang/`）都可以，资源全部用相对路径，地址用 `#/场景` 的形式，刷新任何场景地址都不会 404。
 部署不需要 Node、API、Serverless 函数或数据库；正式发布请使用 HTTPS。
 
-游戏数据在浏览器本地，**换域名、换路径或从 HTTP 换到 HTTPS 都会读到另一份存档**，正式地址定下来后不要再变。
+游戏存档按浏览器来源隔离。协议、主机或端口改变会读到另一份存档，同一来源下的不同路径共享 IndexedDB。
 
 ## 测试
 

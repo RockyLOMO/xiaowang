@@ -17,14 +17,15 @@ type MoodLayer = 'ears' | 'face' | 'arms';
 export class S1Character {
   readonly el: HTMLElement;
   private readonly layers: Record<MoodLayer | 'body', HTMLImageElement>;
-  private mood: S1Mood = 'expectant';
+  private mood: S1Mood;
 
   constructor(
     private readonly who: S1CharacterId,
     private readonly base: string,
-    opts: { label?: string; className?: string } = {},
+    opts: { label?: string; className?: string; mood?: S1Mood } = {},
   ) {
     const [w, h] = S1_CHARACTER.canvas;
+    this.mood = opts.mood ?? 'expectant';
     this.el = document.createElement('span');
     this.el.className = `s1-char s1-char-${who}${opts.className ? ` ${opts.className}` : ''}`;
     // 长宽比跟着画布走：外面只要设高度

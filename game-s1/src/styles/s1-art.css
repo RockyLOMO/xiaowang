@@ -1,0 +1,19 @@
+.s1-char {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.s1-char-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.s1-dish {
+  position: relative;
+  display: block;
+}
+.s1-dish-content {
+  position: absolute;
+  inset: 0;
+}

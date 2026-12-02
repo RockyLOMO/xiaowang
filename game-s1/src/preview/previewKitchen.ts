@@ -48,7 +48,7 @@ export class PreviewKitchen {
     const host = stage.setBench([h('p', { class: 's1-fallback-note' }, `「${def.name}」还没有 S1 的图层：这一份暂时用原版的厨房画面，规则一样不少。`), h('div', { class: 's1-legacy-kitchen' })]);
     stage.setVessel(null);
     stage.hideTools();
-    this.legacy = new Kitchen(game, { recipe: def.id, requiredToppings: [...required], onReady });
+    this.legacy = new Kitchen(game, { recipe: def.id, requiredToppings: [...required], originalArt: true, onReady });
     (host.querySelector('.s1-legacy-kitchen') as HTMLElement).appendChild(this.legacy.el);
   }
 

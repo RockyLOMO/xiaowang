@@ -15,12 +15,14 @@ import { rewardText, tierLabel, tierLevel, tierOf, tierPool, tierReward } from '
 import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
 import { candyBtn, flyCoinsFrom } from '../ui/feedback';
-import { artNode, svgSpan } from '../ui/art';
+import { artNode } from '../ui/art';
 import { npcAvatar, sceneHint, tabBar } from '../ui/kit';
 import { Kitchen } from '../activities/kitchen';
 import { Cashier } from '../activities/cashier';
 import { RoomEditor } from '../activities/roomEditor';
-import { renderFoodSVG } from '../renderers/food';
+import { s1RecipeArt, withArtFallback } from '../renderers/s1/assets';
+import { S1Character, s1CharacterFor } from '../renderers/s1/character';
+import { dishPicture } from '../renderers/s1/dish';
 
 type Tab = 'serve' | 'free' | 'shop';
 type Phase = 'cook' | 'choose' | 'math' | 'done';
@@ -328,6 +330,11 @@ export function bakeryScene(game: Game): Scene {
     return (candidates[Math.floor(Math.random() * candidates.length)] as MathTemplateId | undefined) ?? 'change';
   };
 
+  const orderPicture = (recipe: string, toppings: string[], size: number, standalone = false): HTMLElement => {
+    const def = c().recipes.get(recipe)!;
+    return dishPicture(game.base, def, toppings, size, standalone ? def.name : '');
+  };
+
   const tray = (): HTMLElement =>
     h(
       'div',
@@ -339,11 +346,11 @@ export function bakeryScene(game: Game): Scene {
         ...(order
           ? order.items.map((it, i) =>
               i < made.length
-                ? h('span', { class: 'tray-item-slot pop' }, svgSpan(renderFoodSVG(c().recipes.get(it.recipe)!, made[i].toppings, 72)))
+                ? h('span', { class: 'tray-item-slot pop' }, orderPicture(it.recipe, made[i].toppings, 72, true))
                 : h(
                     'span',
                     { class: `tray-item-slot ${i === itemIndex ? 'current' : 'waiting'}` },
-                    svgSpan(renderFoodSVG(c().recipes.get(it.recipe)!, it.toppings, 64)),
+                    orderPicture(it.recipe, it.toppings, 64),
                     h('span', { class: 'tray-name' }, `${c().recipes.get(it.recipe)?.name ?? ''}${it.qty > 1 ? ` ×${it.qty}` : ''}`),
                     h('span', { class: 'tray-status' }, i === itemIndex ? '正在做…' : '等一等'),
                   ),
@@ -355,6 +362,15 @@ export function bakeryScene(game: Game): Scene {
   const customerCard = (): HTMLElement => {
     const npc = c().npcs.get(order?.npc ?? 'bear');
     const done = phase === 'done';
+    const originalAvatar = (): HTMLElement => npcAvatar(game, order?.npc ?? 'bear', 104, done);
+    const who = npc && s1CharacterFor(npc.species);
+    let avatar: HTMLElement;
+    if (who) {
+      const character = new S1Character(who, game.base, { label: npc.name, mood: done ? 'happy' : 'expectant' });
+      avatar = withArtFallback(character.el, originalAvatar);
+    } else {
+      avatar = originalAvatar();
+    }
     const required = order?.items.flatMap((it) => it.toppings) ?? [];
     const o = order;
     return h(
@@ -363,7 +379,7 @@ export function bakeryScene(game: Game): Scene {
       h(
         'div',
         { class: 'customer-row' },
-        h('div', { class: `customer-avatar-wrap${done ? ' customer-bounce' : ''}` }, npcAvatar(game, order?.npc ?? 'bear', 104, done)),
+        h('div', { class: `customer-avatar-wrap${done ? ' customer-bounce' : ''}` }, avatar),
         h(
           'div',
           { class: 'speech-bubble' },
@@ -384,7 +400,7 @@ export function bakeryScene(game: Game): Scene {
             ? h(
                 'div',
                 { class: 'order-visual-chips' },
-                ...o.items.map((it, i) => h('span', { class: `order-chip${i < made.length ? ' fulfilled' : ''}` }, svgSpan(renderFoodSVG(c().recipes.get(it.recipe)!, it.toppings, 30)), `${c().recipes.get(it.recipe)?.name ?? ''}${it.qty > 1 ? ` ×${it.qty}` : ''}`)),
+                ...o.items.map((it, i) => h('span', { class: `order-chip${i < made.length ? ' fulfilled' : ''}` }, orderPicture(it.recipe, it.toppings, 30), `${c().recipes.get(it.recipe)?.name ?? ''}${it.qty > 1 ? ` ×${it.qty}` : ''}`)),
                 ...[...new Set(required)].map((t) => h('span', { class: 'order-chip topping' }, `+${c().ingredients.get(t)?.zh ?? ''}`)),
               )
             : null,
@@ -440,7 +456,7 @@ export function bakeryScene(game: Game): Scene {
         h(
           'div',
           { class: 'order-done' },
-          h('div', { class: 'order-done-art' }, ...made.map((m) => svgSpan(renderFoodSVG(c().recipes.get(m.recipe)!, m.toppings, 80)))),
+          h('div', { class: 'order-done-art' }, ...made.map((m) => orderPicture(m.recipe, m.toppings, 80, true))),
           h('p', null, h('b', null, '🎉 上菜成功！'), ' ', walkin
             ? o.tier === 1
               ? '散客留下了星星币。'
@@ -486,7 +502,7 @@ export function bakeryScene(game: Game): Scene {
               draw();
             },
           },
-          h('span', { class: 'furn-tile-art' }, artNode(c(), r.assetId, { size: 60 })),
+          h('span', { class: 'furn-tile-art' }, s1RecipeArt(r.id) ? dishPicture(game.base, r, [], 60) : artNode(c(), r.assetId, { size: 60 })),
           h('span', { class: 'opt-name' }, r.name),
           h('span', { class: 'opt-sub' }, knownRecipe ? r.en : `✨ 新食谱 · ${r.en}`),
         );
@@ -499,7 +515,7 @@ export function bakeryScene(game: Game): Scene {
       const toppings = [...freeKitchen.session.toppings];
       const def = c().recipes.get(freeRecipe)!;
       right.append(
-        h('div', { class: 'order-done' }, h('div', { class: 'order-done-art' }, svgSpan(renderFoodSVG(def, toppings, 110))), h('p', null, h('b', null, `${def.name}做好啦！`)), h('p', { class: 'muted' }, '把它存进你的食谱册，或者再做一个不一样的。')),
+        h('div', { class: 'order-done' }, h('div', { class: 'order-done-art' }, dishPicture(game.base, def, toppings, 110)), h('p', null, h('b', null, `${def.name}做好啦！`)), h('p', { class: 'muted' }, '把它存进你的食谱册，或者再做一个不一样的。')),
         h('div', { class: 'row wrap' },
           candyBtn('📷 存进我的食谱册', 'pink', () => {
             void game.do({ type: 'saveCustomRecipe', recipe: { name: toppings.length ? `${def.name}·${toppings.map((t) => c().ingredients.get(t)?.zh ?? '').join('')}` : def.name, recipe: def.id, toppings } });

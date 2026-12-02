@@ -7,12 +7,18 @@ import type { RecipeDef } from '../core/types';
 import { addIngredient, addTopping, isFinished, newSession, progressOf, removeTopping, stageOf, undoIngredient, type CookSession } from '../core/cooking';
 import { h, mount } from '../ui/dom';
 import { toast } from '../ui/feedback';
+import { svgSpan } from '../ui/art';
 import { renderFoodSVG, renderIngredientSVG } from '../renderers/food';
+import { withArtFallback } from '../renderers/s1/assets';
+import { s1DishProgress } from '../renderers/s1/dish';
+import { ingredientPicture } from '../renderers/s1/ingredient';
 
 export interface KitchenOptions {
   recipe: string;
   /** 订单要求的顶料；自由厨房为空数组 */
   requiredToppings: string[];
+  /** 历史预览的旧版厨房保留原素材。 */
+  originalArt?: boolean;
   onReady: () => void;
 }
 
@@ -102,23 +108,39 @@ export class Kitchen {
     const box = h('div', { class: `kitchen-stage${this.busy ? ` is-busy busy-${this.busy}` : ''}`, 'aria-hidden': 'true' });
     if (!s.plate) {
       box.innerHTML = `<div class="plate-hint"><svg viewBox="0 0 96 72" width="150" height="112"><ellipse cx="48" cy="40" rx="42" ry="24" fill="none" stroke="#F9A8D4" stroke-width="2.5" stroke-dasharray="6 5"/></svg><span>先拿一个${VESSEL_NAME[this.def.vessel]}吧</span></div>`;
-    } else if (isFinished(s, this.def)) {
-      box.innerHTML = `<div class="dish">${renderFoodSVG(this.def, s.toppings, 180)}</div>`;
     } else {
-      const added = Object.entries(s.added).flatMap(([id, n]) => Array(n).fill(id));
-      const c = this.game.content;
-      const pile = added
-        .slice(0, PILE_SPOTS.length)
-        .map((id, i) => {
-          const ing = c.ingredients.get(id);
-          if (!ing) return '';
-          const [dx, dy] = PILE_SPOTS[i];
-          return `<span class="pile-item" style="left:${dx}px;top:${dy}px">${renderIngredientSVG(ing.id, ing.en, ing.zh, 34)}</span>`;
-        })
-        .join('');
-      box.innerHTML = `<div class="vessel"><svg viewBox="0 0 96 76" width="190" height="150">${VESSEL_SVG[this.def.vessel]}</svg><div class="pile">${pile}</div></div>`;
+      const art = this.opts.originalArt ? null : s1DishProgress(this.game.base, this.def, s, 164);
+      if (art && isFinished(s, this.def)) art.classList.add('s1-dish-finished');
+      box.append(art ? withArtFallback(art, () => this.originalStageArt()) : this.originalStageArt());
     }
     return box;
+  }
+
+  private originalStageArt(): HTMLElement {
+    const s = this.session;
+    if (isFinished(s, this.def)) {
+      const dish = h('div', { class: 'dish' });
+      dish.innerHTML = renderFoodSVG(this.def, s.toppings, 180);
+      return dish;
+    }
+    const pile = h('div', { class: 'pile' });
+    const added = Object.entries(s.added).flatMap(([id, n]) => Array<string>(n).fill(id));
+    for (const [i, id] of added.slice(0, PILE_SPOTS.length).entries()) {
+      const ing = this.game.content.ingredients.get(id);
+      if (!ing) continue;
+      const [x, y] = PILE_SPOTS[i];
+      pile.append(h('span', { class: 'pile-item', style: { left: `${x}px`, top: `${y}px` } }, this.ingredientArt(ing, 34)));
+    }
+    const vessel = h('div', { class: 'vessel' });
+    vessel.innerHTML = `<svg viewBox="0 0 96 76" width="190" height="150">${VESSEL_SVG[this.def.vessel]}</svg>`;
+    vessel.append(pile);
+    return vessel;
+  }
+
+  private ingredientArt(ing: { id: string; en: string; zh: string }, size: number, topping = false): HTMLElement {
+    return this.opts.originalArt
+      ? svgSpan(renderIngredientSVG(ing.id, ing.en, ing.zh, size))
+      : ingredientPicture(this.game.base, ing, size, topping);
   }
 
   private render(): void {
@@ -157,7 +179,7 @@ export class Kitchen {
                   this.render();
                 },
               },
-              renderIngredientSvgNode(ing, 28),
+              this.ingredientArt(ing, 28, true),
               ing.zh,
               ' ✕',
             )
@@ -192,22 +214,24 @@ export class Kitchen {
         h(
           'div',
           { class: 'added-list' },
-          ...Object.entries(s.added).map(([id, n]) =>
-            h(
+          ...Object.entries(s.added).map(([id, n]) => {
+            const ing = c.ingredients.get(id);
+            return h(
               'button',
               {
                 type: 'button',
                 class: 'added-chip',
-                'aria-label': `拿回一颗${c.ingredients.get(id)?.zh ?? ''}`,
+                'aria-label': `拿回一颗${ing?.zh ?? ''}`,
                 onclick: () => {
                   undoIngredient(s, id);
                   this.game.audio.click();
                   this.render();
                 },
               },
-              `${c.ingredients.get(id)?.zh ?? id} ×${n} ✕`,
-            ),
-          ),
+              ing && !this.opts.originalArt ? this.ingredientArt(ing, 20) : null,
+              `${ing?.zh ?? id} ×${n} ✕`,
+            );
+          }),
         ),
       );
     } else if (stage === 'process') {
@@ -251,7 +275,7 @@ export class Kitchen {
                       this.render();
                     },
                   },
-                  renderIngredientSvgNode(ing, 40),
+                  this.ingredientArt(ing, 40, true),
                   h('span', { class: 'opt-name' }, ing.zh),
                   this.opts.requiredToppings.includes(t) ? h('span', { class: 'need-badge' }, '客人想要') : null,
                 )
@@ -297,7 +321,7 @@ export class Kitchen {
               const d = c.ingredients.get(ing.id);
               const have = s.added[ing.id] ?? 0;
               const remaining = Math.max(0, ing.count - have);
-              return h('li', { class: remaining ? '' : 'done' }, d ? renderIngredientSvgNode(d, 28) : null,
+              return h('li', { class: remaining ? '' : 'done' }, d ? this.ingredientArt(d, 28) : null,
                 h('span', null, h('span', { class: 'ingredient-name' }, d?.zh ?? ing.id), ' ', h('b', null, `${have}/${ing.count}`),
                   h('small', { class: 'recipe-count' }, remaining ? `还需 ${remaining} 份` : '已配齐')));
             }),
@@ -320,7 +344,7 @@ export class Kitchen {
                   'aria-label': `加入${ing.zh}（${ing.en}）`,
                   onclick: () => this.add(ing.id),
                 },
-                renderIngredientSvgNode(ing, 44),
+                this.ingredientArt(ing, 44),
                 h('span', { class: 'opt-name' }, ing.zh),
                 h('span', { class: 'opt-sub' }, ing.en),
               ),
@@ -330,10 +354,4 @@ export class Kitchen {
       actions,
     );
   }
-}
-
-function renderIngredientSvgNode(ing: { id: string; en: string; zh: string }, size: number): HTMLElement {
-  const span = h('span', { class: 'ing-art' });
-  span.innerHTML = renderIngredientSVG(ing.id, ing.en, ing.zh, size);
-  return span;
 }

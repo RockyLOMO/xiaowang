@@ -78,18 +78,30 @@ export const s1Url = (base: string, id: string): string => `${base}${s1Asset(id)
 /** 一张 S1 图。width 是显示宽度（CSS 像素），不给就用设计尺寸；图是装饰性的，alt 默认为空，名字由外面的控件给 */
 export function s1Img(base: string, id: string, opts: { className?: string; width?: number; alt?: string } = {}): HTMLImageElement {
   const img = document.createElement('img');
-  img.src = s1Url(base, id);
+  const asset = s1Asset(id);
+  if (asset) img.src = `${base}${asset.file}`;
   img.alt = opts.alt ?? '';
   img.decoding = 'async';
   img.draggable = false;
   if (opts.className) img.className = opts.className;
-  const w = opts.width ?? s1Asset(id)?.logical[0];
-  const h = s1Asset(id)?.logical[1];
-  if (w && h) {
+  const w = opts.width ?? asset?.logical[0];
+  if (w && asset) {
     img.width = Math.round(w);
-    img.height = Math.round((w * h) / (s1Asset(id)?.logical[0] || w));
+    img.height = Math.round((w * asset.logical[1]) / asset.logical[0]);
   }
   return img;
+}
+
+/** 某个图层缺失时，用原版图替换整个组件，避免露出残缺的叠层。 */
+export function withArtFallback(art: HTMLElement, fallback: () => HTMLElement): HTMLElement {
+  const images = Array.from(art.querySelectorAll('img'));
+  if (images.some((img) => !img.hasAttribute('src') || (img.complete && !img.naturalWidth))) return fallback();
+  for (const img of images) {
+    img.addEventListener('error', () => {
+      if (art.parentNode) art.replaceWith(fallback());
+    }, { once: true });
+  }
+  return art;
 }
 
 /** 把一批图先解码好。失败时带着出错的 id 抛出来，不悄悄留一张空图 */

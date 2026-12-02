@@ -71,6 +71,25 @@ export const S1 = Object.freeze({
   palette: S1_PALETTE,
 });
 
+/** 白色食材卡的小图专用色，保留布景（例如置物架的蓝莓罐）的原配色。 */
+export const S1_INGREDIENT_STYLE = {
+  ...S1,
+  palette: {
+    ...S1_PALETTE,
+    food: {
+      ...S1_PALETTE.food,
+      strawberry: '#F43F5E', strawberryLight: '#FF91AB', strawberryDark: '#C92B54',
+      blueberry: '#6366E9', blueberryLight: '#A0AAF5', blueberryDark: '#4548AB',
+    },
+    pantry: {
+      ...S1_PALETTE.pantry,
+      peach: '#FFA05F', peachLight: '#FFDBBA', peachDark: '#E27046',
+      cherry: '#E33858', cherryLight: '#FA829A', cherryDark: '#B02A48',
+      mint: '#39BC78', mintLight: '#A0E5BF', mintDark: '#288658',
+    },
+  },
+};
+
 /** 三种表情：开心 / 期待 / 困惑 */
 export const EXPRESSIONS = Object.freeze(['happy', 'expectant', 'confused']);
 export const EXPRESSION_LABEL = Object.freeze({ happy: '开心', expectant: '期待', confused: '困惑' });

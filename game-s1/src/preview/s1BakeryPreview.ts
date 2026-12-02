@@ -14,6 +14,7 @@
  */
 import '../styles/base.css';
 import '../styles/scenes.css';
+import '../styles/s1-art.css';
 import '../styles/s1-bakery.css';
 import { Game } from '../game';
 import { createNewSave } from '../core/rules';

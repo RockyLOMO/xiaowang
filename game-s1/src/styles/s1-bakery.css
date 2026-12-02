@@ -161,18 +161,6 @@
 .s1-customer.is-happy {
   animation: s1-hop 0.8s ease-out;
 }
-.s1-char {
-  position: relative;
-  display: block;
-  height: 100%;
-}
-.s1-char-layer {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
 .s1-avatar-fallback {
   position: absolute;
   left: 50%;
@@ -526,18 +514,9 @@
   /* 位置在容器位里面，但它是按钮：容器位不接收点击，它要接收 */
   pointer-events: auto;
 }
-.s1-vessel-dish,
-.s1-dish {
+.s1-vessel-dish {
   position: relative;
   display: block;
-}
-.s1-dish-content,
-.s1-dish > img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
 }
 .s1-dish > .s1-dish-fallback,
 .s1-dish > .ing-art {

@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { S1, CHARACTERS, CHARACTER_LABEL, EXPRESSIONS, EXPRESSION_LABEL } from './palette.mjs';
+import { S1, S1_INGREDIENT_STYLE, CHARACTERS, CHARACTER_LABEL, EXPRESSIONS, EXPRESSION_LABEL } from './palette.mjs';
 import { resetSvgKit, createPainter, wrapSvg } from './svgkit.mjs';
 import { INGREDIENTS, TOPPINGS, KITCHEN } from './subjects-food.mjs';
 import { CHARACTER_LAYERS, drawCharacterLayer, CHARACTER } from './subjects-characters.mjs';
@@ -244,8 +244,9 @@ async function main() {
   const assets = collect();
   for (const a of assets) {
     resetSvgKit();
-    const painter = createPainter(S1);
-    const body = a.draw(painter, S1);
+    const style = a.group === 'ing' || a.group === 'top' ? S1_INGREDIENT_STYLE : S1;
+    const painter = createPainter(style);
+    const body = a.draw(painter, style);
     a.svg = wrapSvg(a.logical[0], a.logical[1], body, painter, { scale: SCALE });
   }
   fs.mkdirSync(OUT, { recursive: true });

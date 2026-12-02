@@ -3,6 +3,7 @@
  */
 import './styles/base.css';
 import './styles/scenes.css';
+import './styles/s1-art.css';
 import { Game } from './game';
 import { profilesScene } from './scenes/profiles';
 import { createScene } from './scenes/create';

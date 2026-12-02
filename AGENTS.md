@@ -6,21 +6,22 @@
 
 | 要做的事 | 读哪里 |
 |---|---|
-| **当前最高优先级**：体验优先与玩法原型探索（E0–E8，人工关卡 G1–G4） | `docs/13-体验优先与玩法原型探索实施计划.md`；原型目录的启动和当前关卡见 `prototypes/README.md`，基线和评审记录在 `prototypes/review/` |
-| 新工程 `game-next/` 的任何实现 | `docs/9-Phaser技术架构与完整玩法实施方案.md`（技术章节 2、11–16 优先）；基线决定（版本、目录、设备、分层）见 `docs/adr/ADR-001-新工程基线.md` |
+| **当前最高优先级**：game 原版玩法保留 + S1 美术重制（R0–R7，人工确认关卡 V1–V3） | `docs/14-game原版玩法保留与S1美术重制实施方案.md`。**当前只做 R0 + R1-A（甜品店画面与布局小样），停在 V1 等用户确认**；做到哪一步、验证过什么见 `docs/15-game-S1重制实现与验证.md` |
+| 体验优先探索留下的成果：E0 基线、E1 的 S1 / S2 美术小样；原定的 A / B / C 三个独立玩法原型 | `docs/13-体验优先与玩法原型探索实施计划.md`、`prototypes/README.md`、`prototypes/review/`。**A / B / C 原型和 S2 风格 2026-12-02 起暂停**（全部保留，不删除）；`prototypes/` 只读（历史冻结参考），S1 的生成工具和素材已经迁入 `game-s1/art-src/s1/`（docs/14 第 6.4 节） |
+| 新工程 `game-next/`（**2026-12-02 起冻结**：不恢复它的扩容路线，只作技术实验存档） | `docs/9-Phaser技术架构与完整玩法实施方案.md`（技术章节 2、11–16 优先）；基线决定（版本、目录、设备、分层）见 `docs/adr/ADR-001-新工程基线.md` |
 | 新工程做到了哪一步、验证过什么、还欠什么 | `docs/12-game-next实现与验证.md` |
 | 环境、工具、Skills 的背景 | `docs/10-Agent开发环境与Skills准备指南.md`；本机实测见 `docs/11-开发环境版本清单与实测记录.md` |
 | 某一类任务的具体流程 | `.agents/skills/` 下对应的 Skill（见第 5 节） |
 | 新工程现在有什么、怎么跑 | `game-next/README.md` |
-| 旧工程 `game/` 的改动（P1 及之后） | 玩法扩容方案 `docs/old-game/03-P1玩法扩容与界面美化升级方案.md`；做到了哪一步、验证过什么 `docs/old-game/04-P1实现与验证.md`；命令在 `game/` 里执行（`npm run manifest`、`npm run voice -- --only-missing`、`npm run test:all`），见 `game/README.md` |
+| S1 美术重制（在 `game-s1/` 里做）和原版 `game/` | 重制主规格 `docs/14-game原版玩法保留与S1美术重制实施方案.md`（第 5 节 B01–B18 是硬门槛）；做到哪一步、验证过什么 `docs/15-game-S1重制实现与验证.md`；原版行为基线 `docs/old-game/03-P1玩法扩容与界面美化升级方案.md`、`04-P1实现与验证.md`；命令在 `game-s1/` 里执行（`npm run s1:preview`、`npm run s1:capture`、`npm run test:all` 等），见 `game-s1/README.md`；原版自己的命令在 `game/` 里执行，见 `game/README.md` |
 
-- `game-next/` 是新工程（Phaser 3.90 + TypeScript + Vite）。`game/` 是旧工程（Vite + 原生 DOM / SVG）：不换框架，在原框架上继续做玩法扩容（2026-12-01 起），也仍是新工程的对照和素材来源。
-- **2026-12-01 起按 docs/13 暂停 `game/`、`game-next/` 的功能扩容**：只读参照，原型一律在独立的 `prototypes/` 里做（不接正式存档，默认 `http://127.0.0.1:4180`，只绑回环地址）。每一关（G1–G4）都要用户确认才算过，Agent 不自己打勾；没过 G1 不开始 E2，G4 之前不开发完整游戏、不改三个已有工程。
+- **`game/` 是原版，暂时保持原样不动**（用户 2026-12-02 决定）：Vite + TypeScript + 原生 DOM / SVG / CSS，运行时零第三方依赖。它是基线和对照，在用户说可以动之前不做任何改动（不修小缺陷、不改配置、不升级依赖）。**S1 重制在 `game-s1/` 里做**：它是 `game/`（main @ 406c019）的完整副本加上 S1 的东西，同样不重做游戏、不换引擎、不删减玩法，只在原框架上换画面和呈现（docs/14）。这调整了 docs/14 第 4.2 节「在同一个 `game/` 里改、不复制整个 game/」的工作方式，以用户的决定为准；docs/14 的其它要求不变。`game-next/` 是已冻结的技术实验（Phaser 3.90 + TypeScript + Vite）。`prototypes/` 是 E0 / E1 的实验记录，也是 S1 美术的来源。
+- **2026-12-02 起按 docs/14 执行**：暂停 `game-next`、`prototypes/` 里的 A / B / C 三个独立玩法原型和 S2 风格（全部保留，不删除）；新职业、新地图、新题库这类玩法扩展继续暂停。`game-s1/` 只做 docs/14 范围内的 S1 重制：不改规则、价格、食谱、任务、语音、存档，不换框架，不升级工具链；要动 `game-s1/src/core/`、`src/storage/` 或内容 JSON 之前，先确认它确实是 docs/14 允许的改动。重制的提交在分支 `feat/game-s1-remaster-r1` 上，主项目目录当前就停在这个分支（以 `git branch --show-current` 为准）；`main` 没有动，没有推送、没有合并——合并要用户说了才做。**当前阶段 R0 + R1-A，停在 V1**：V1 未确认不做 R1-B 及之后的工作；V3 未确认不开始 R2 和其他场景，也不把 `game-s1/` 合回 `game/`。每一关（V1–V3）都要用户确认才算过，Agent 不自己打勾。
 - `docs/old-game/` 是旧工程的四份文档：`01` 总体计划、`02` P0 实现与验证、`03` P1 玩法扩容方案、`04` P1 实现与验证。`starlight_princess_dreamhouse.html` 是更早的原型。旧测试通过不代表新版本通过。
 
 ## 2. 硬性约束
 
-1. **旧工程不换框架**：不把 `game/` 改成新框架，不改旧原型；新架构在 `game-next/` 里做。`game/` 里只做原框架上的改动（玩法扩容方案见 `docs/old-game/03-P1玩法扩容与界面美化升级方案.md`）。
+1. **`game/` 暂时不动；`game-s1/` 不换框架、不重做游戏**：原版 `game/` 在用户说可以动之前不做任何改动。S1 重制在 `game-s1/` 里做：保持 Vite + TypeScript + DOM / SVG / CSS 和运行时零第三方依赖，不引入 Phaser、React 等，不升级现有工具链。重制只换画面、布局和呈现，不重新实现规则（docs/14 第 5 节 B01–B18；第 14 节：零 schema 变更、零物品 / 食谱 ID 迁移、零经济数值改动）。不改根目录的旧原型 HTML。
 2. **分层**：`domain/` 不 import Phaser、DOM、IndexedDB 或网络；视图只读快照、提交命令，不得直接发金币或改学习记录。单测不 import Phaser。
 3. **运行时纯静态**：游戏运行不依赖 AI API、远程 CDN、后端、分析追踪。不提交外链、密钥、个人信息、模型输出缓存。
 4. **不重复造轮子**：整页只有一个 `Phaser.Game`；不在各场景里各写一套随机、存档、金币、技能、弹窗、坐标换算。
@@ -53,9 +54,11 @@
 
 版本变更要有理由，并通过 `npm run test:all`。之后的依赖升级先在临时目录解析整棵依赖树，确认没有非正式版本。
 
+`game/` 和 `game-s1/`（S1 重制所在，两份 lockfile 相同）用的是它们自己锁定的版本，和上面这张 `game-next/` 的表不一样：TypeScript 7.0.2、Vite 8.4.0、Vitest 5.1.2、@playwright/test 1.65.1、@types/node 24.19.4、fake-indexeddb 6.2.8（`game/package-lock.json`、`game-s1/package-lock.json`），Node 同为 24.22.2。三个工程**各自保持实际锁定的版本**：不要把 `game-next/` 的版本覆盖过去，也不要趁重制升级（docs/14 第 4.1 节）。
+
 ## 4. 命令
 
-除特别说明外，都在 `game-next/` 里执行。
+除特别说明外，都在 `game-next/` 里执行。`game/` 的命令（`npm run dev`、`npm run build`、`npm run test:all` 等）在 `game/` 里执行，见 `game/README.md`；S1 重制的命令在 `game-s1/` 里执行（除了同样的那些，还有 `npm run s1:preview`、`s1:build`、`s1:capture`、`s1:coverage`），见 `game-s1/README.md`。`game/` 和 `game-s1/` 的端到端测试默认都用 4179 端口，同时跑要用 `E2E_PORT` 错开。
 
 | 命令 | 作用 |
 |---|---|
@@ -75,6 +78,8 @@
 仓库根目录：`pwsh -File scripts/check-env.ps1` 做环境体检（加 `-Json` 供解析；加 `-Strict` 把强烈推荐项也当失败）。它只读，不安装。
 
 仓库根目录：`start-game-next.bat`（双击或运行）是给人用的启动入口：按需装依赖 → 构建 → 启动并打开浏览器 http://127.0.0.1:4176/，服务器监听所有网卡，窗口里同时列出手机、平板可打开的地址。`-Dev` 开发模式，`-Port <端口>`，`-NoOpen`。逻辑在 `start-game-next.ps1`。它给人玩用；Agent 验证改动还是走下面的命令和 game-playtest Skill。
+
+仓库根目录：`start-game-s1.bat`（双击或运行）打开 S1 甜品店的画面预览：起 `game-s1/` 的开发服务器并打开浏览器 http://127.0.0.1:4192/preview/，服务器只监听回环地址，不发奖励、不存档。`-NoOpen`，`-Port <端口>`。逻辑在 `start-game-s1.ps1`。端口不要用 4190（在浏览器的「不安全端口」名单上）。它给人看画面用；Agent 验证改动还是走命令。
 
 ## 5. Skills
 
@@ -103,7 +108,8 @@
 - 配置了 HTTP(S)_PROXY：Node 进程访问 127.0.0.1 要绕过代理。端到端测试已在 `playwright.config.ts` 里处理；自己写访问本机服务的脚本时要设 `NO_PROXY`。
 - 系统字体很旧：默认以文本呈现的 emoji 后面要补变体选择符（U+FE0F），部分新 emoji 没有字形。
 - 没有 winget，工具用 Scoop 管理（用户级）。`docker`、`jq`、`tesseract` 未安装，用之前先查。
-- 含中文的 `.ps1` 要存成带 BOM 的 UTF-8，否则 Windows PowerShell 5.1 会解析错。`.bat` 保持纯 ASCII、CRLF 换行（`goto` 标签在 LF 换行下会出错）。
+- 含中文的 `.ps1` 要存成带 BOM 的 UTF-8，否则 Windows PowerShell 5.1 会解析错。`.bat` 保持纯 ASCII、CRLF 换行（`goto` 标签在 LF 换行下会出错）。用脚本改写带 BOM 的文件时用 `[IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)` 读（它会剥掉 BOM），写回时只加一个 BOM：写成两个 BOM 时整段说明会被当成命令执行、`param()` 失效。改完用 `[System.Management.Automation.Language.Parser]::ParseFile` 在 5.1 和 7 各解析一次。
+- `game-s1/` 用的 Vite 8 一个工程目录同时只允许一个开发服务器（command lock）：预览开着的时候 `npm run dev` 会被拒绝，关掉一个再开另一个。
 - **网页地址的默认打开方式是悬空的**：`http://` 登记给了 `IE.HTTP`，但 IE 没有安装。脚本里不要用 `Start-Process <网址>` 打开网页，那不会打开 Chrome；先从 `App Paths` 或常见安装目录找到 `chrome.exe` / `msedge.exe` 再打开（`start-game-next.ps1` 里的 `Open-InBrowser`）。
 - **本机防火墙对专用网络和公用网络都没有启用**：任何监听 `0.0.0.0` 的服务都会立刻对所在网络开放。不要未经用户同意绑定所有网卡；要验证局域网功能，用只绑定回环地址的办法代替。
 

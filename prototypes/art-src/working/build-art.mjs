@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+// 【历史冻结参考，2026-12-02 起】S1 这一套生成器（svgkit、palette、subjects-*、build-art）已经按 docs/14 第 6.4 节
+// 迁到 game-s1/art-src/s1/：那边是唯一还在改的正式源，game-s1/ 里的素材只从那边生成（原版 game/ 不用 S1 的素材）。
+// 这里留作 E1 小样的原始记录，不再跟着改——改了这里不会影响 game-s1/ 的素材，只会让两处对不上。
+// 要改 S1 的画法：去 game-s1/art-src/s1/（见那边的 README）。
+//
 // 生成两套风格的原创矢量小样：
 //   用 svgkit 画 SVG → 本机 Chrome 栅格化 → PNG（透明、无损，给角色和物品）/ WebP（背景）
 //   → public/assets/manifest.json（id、文件、尺寸、锚点、用途、来源、许可、哈希）+ CREDITS.md

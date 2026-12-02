@@ -138,6 +138,7 @@ prototypes/
 - 两套风格共用同一套几何（姿态、构图、食材形状都一样），区别只在怎么上色、描边多粗、形体多鼓——这样比较的才是风格，而不是两张不相干的图。规定见 [art-src/style-guide.md](art-src/style-guide.md)。
 - 代码只认素材 id（`food.strawberry`、`character.bunny.face.happy`、`scene.back.phone` …），不写文件路径。`public/assets/manifest.json` 记着每个素材的文件、像素尺寸、锚点、用途、来源、许可和 sha256。
 - 改了源码或调色板后：`npm run assets:build` → `npm run assets:check` → `npm run capture`。
+- **S1 的生成器在这里已经冻结（2026-12-02 起）**：按 docs/14 第 6.4 节迁到了 `game-s1/art-src/s1/`，那边是唯一还在改的正式源（`art-src/working/build-art.mjs` 开头也写明了）。这里不要再改 S1 的画法——改了不会影响 `game-s1/` 的素材，只会让两处对不上；这里的页面只是 E1 小样的历史记录。
 
 ## 8. 边界
 

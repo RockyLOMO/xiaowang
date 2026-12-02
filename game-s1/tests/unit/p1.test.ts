@@ -1,5 +1,5 @@
 /**
- * P1 玩法扩容（docs/old-game/03）：难度星级与奖励、星光英语屋的奖励、魔法花园、
+ * P1 玩法扩容（docs/game/03）：难度星级与奖励、星光英语屋的奖励、魔法花园、
  * 两个新的数学模板、花园记录的存储 / 导入导出，以及新增素材和界面美化用到的渲染结果。
  */
 import { beforeEach, describe, expect, it } from 'vitest';

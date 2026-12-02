@@ -1,7 +1,7 @@
 # 《苏小莓的梦幻小镇》Agent 开发环境与 Skills 准备指南
 
 > 版本：v1.0（2026-11-30）
-> 对应主规格：[9-Phaser技术架构与完整玩法实施方案.md](9-Phaser技术架构与完整玩法实施方案.md)
+> 对应主规格：[9-Phaser技术架构与完整玩法实施方案.md](../game-next/9-Phaser技术架构与完整玩法实施方案.md)
 > 目标：Windows 10 本机、Codex / Claude Code 等 Coding Agent、Phaser 3.90 + TypeScript + Vite、纯静态 Web。
 > 本文是准备和实施指南，不是本机软件检测报告。命令需在实际机器验证；不默认安装全部可选工具，不要求云服务、Docker 或本地大模型。与游戏架构冲突时以 9 号文档为准。
 

@@ -5,7 +5,7 @@
 
 ## 这一份是什么
 
-`game-s1/` 是**原版 `game/` 的完整副本 + S1「精致柔和绘本」美术重制**。计划见 [`../docs/14-game原版玩法保留与S1美术重制实施方案.md`](../docs/14-game原版玩法保留与S1美术重制实施方案.md)，做到哪一步、验证过什么见 [`../docs/15-game-S1重制实现与验证.md`](../docs/15-game-S1重制实现与验证.md)。
+`game-s1/` 是**原版 `game/` 的完整副本 + S1「精致柔和绘本」美术重制**。计划见 [`../docs/game-s1/14-game原版玩法保留与S1美术重制实施方案.md`](../docs/game-s1/14-game原版玩法保留与S1美术重制实施方案.md)，做到哪一步、验证过什么见 [`../docs/game-s1/15-game-S1重制实现与验证.md`](../docs/game-s1/15-game-S1重制实现与验证.md)。
 
 - 2026-12-02 用户决定：**原版 `game/` 暂时保持原样不动**（当基线和对照），S1 重制在这个目录里做。所以下面各节讲的就是原来那个游戏：玩法、规则、内容、存档都没有变。
 - 和 `game/`（main @ 406c019）相比只多了 S1 的东西：`src/scenes/bakeryS1/`、`src/renderers/s1/`、`src/styles/s1-bakery.css`、`src/preview/` 和 `preview/index.html`（预览页）、`art-src/s1/`（素材生成器）、`public/assets/s1/`（73 张图）、`scripts/s1-capture.mjs`、`scripts/s1-coverage.mjs`、`tests/unit/s1.test.ts`；另外 `package.json` 多了 3 条 `s1:*` 命令，素材清单多登记了 73 个 S1 素材。正式入口 `index.html` 的构建产物和 `game/` 相同（S1 画面还没有接进正式流程）。
@@ -21,10 +21,10 @@ npm run s1:preview   # 只监听 127.0.0.1，然后打开 http://127.0.0.1:4192/
 重做素材用 `npm run s1:build`，原版 / S1 对照截图用 `npm run s1:capture`，资源覆盖表用 `npm run s1:coverage`；说明见 [`art-src/s1/README.md`](art-src/s1/README.md)。
 一个工程目录同时只能有一个开发服务器：预览开着的时候 `npm run dev` 会被 Vite 拒绝，关掉一个再开另一个。
 
-- 计划文档：[`../docs/old-game/01-项目计划方案.md`](../docs/old-game/01-项目计划方案.md)
-- P0 实现、验证与部署说明：[`../docs/old-game/02-P0实现与验证.md`](../docs/old-game/02-P0实现与验证.md)
-- P1 玩法扩容方案：[`../docs/old-game/03-P1玩法扩容与界面美化升级方案.md`](../docs/old-game/03-P1玩法扩容与界面美化升级方案.md)
-- P1 实现与验证：[`../docs/old-game/04-P1实现与验证.md`](../docs/old-game/04-P1实现与验证.md)
+- 计划文档：[`../docs/game/01-项目计划方案.md`](../docs/game/01-项目计划方案.md)
+- P0 实现、验证与部署说明：[`../docs/game/02-P0实现与验证.md`](../docs/game/02-P0实现与验证.md)
+- P1 玩法扩容方案：[`../docs/game/03-P1玩法扩容与界面美化升级方案.md`](../docs/game/03-P1玩法扩容与界面美化升级方案.md)
+- P1 实现与验证：[`../docs/game/04-P1实现与验证.md`](../docs/game/04-P1实现与验证.md)
 - 旧原型 `../starlight_princess_dreamhouse.html` 原样保留，没有改动
 
 ## 玩什么

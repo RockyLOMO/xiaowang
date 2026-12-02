@@ -6,18 +6,19 @@
 
 | 要做的事 | 读哪里 |
 |---|---|
-| **当前最高优先级**：game 原版玩法保留 + S1 美术重制（R0–R7，人工确认关卡 V1–V3） | `docs/14-game原版玩法保留与S1美术重制实施方案.md`。**当前只做 R0 + R1-A（甜品店画面与布局小样），停在 V1 等用户确认**；做到哪一步、验证过什么见 `docs/15-game-S1重制实现与验证.md` |
-| 体验优先探索留下的成果：E0 基线、E1 的 S1 / S2 美术小样；原定的 A / B / C 三个独立玩法原型 | `docs/13-体验优先与玩法原型探索实施计划.md`、`prototypes/README.md`、`prototypes/review/`。**A / B / C 原型和 S2 风格 2026-12-02 起暂停**（全部保留，不删除）；`prototypes/` 只读（历史冻结参考），S1 的生成工具和素材已经迁入 `game-s1/art-src/s1/`（docs/14 第 6.4 节） |
-| 新工程 `game-next/`（**2026-12-02 起冻结**：不恢复它的扩容路线，只作技术实验存档） | `docs/9-Phaser技术架构与完整玩法实施方案.md`（技术章节 2、11–16 优先）；基线决定（版本、目录、设备、分层）见 `docs/adr/ADR-001-新工程基线.md` |
-| 新工程做到了哪一步、验证过什么、还欠什么 | `docs/12-game-next实现与验证.md` |
-| 环境、工具、Skills 的背景 | `docs/10-Agent开发环境与Skills准备指南.md`；本机实测见 `docs/11-开发环境版本清单与实测记录.md` |
+| **当前最高优先级**：game 原版玩法保留 + S1 美术重制（R0–R7，人工确认关卡 V1–V3） | `docs/game-s1/14-game原版玩法保留与S1美术重制实施方案.md`。**当前只做 R0 + R1-A（甜品店画面与布局小样），停在 V1 等用户确认**；做到哪一步、验证过什么见 `docs/game-s1/15-game-S1重制实现与验证.md` |
+| 体验优先探索留下的成果：E0 基线、E1 的 S1 / S2 美术小样；原定的 A / B / C 三个独立玩法原型 | `docs/prototypes/13-体验优先与玩法原型探索实施计划.md`、`prototypes/README.md`、`prototypes/review/`。**A / B / C 原型和 S2 风格 2026-12-02 起暂停**（全部保留，不删除）；`prototypes/` 只读（历史冻结参考），S1 的生成工具和素材已经迁入 `game-s1/art-src/s1/`（docs/14 第 6.4 节） |
+| 新工程 `game-next/`（**2026-12-02 起冻结**：不恢复它的扩容路线，只作技术实验存档） | `docs/game-next/9-Phaser技术架构与完整玩法实施方案.md`（技术章节 2、11–16 优先）；基线决定（版本、目录、设备、分层）见 `docs/adr/ADR-001-新工程基线.md` |
+| 新工程做到了哪一步、验证过什么、还欠什么 | `docs/game-next/12-game-next实现与验证.md` |
+| 环境、工具、Skills 的背景 | `docs/env/10-Agent开发环境与Skills准备指南.md`；本机实测见 `docs/env/11-开发环境版本清单与实测记录.md` |
 | 某一类任务的具体流程 | `.agents/skills/` 下对应的 Skill（见第 5 节） |
 | 新工程现在有什么、怎么跑 | `game-next/README.md` |
-| S1 美术重制（在 `game-s1/` 里做）和原版 `game/` | 重制主规格 `docs/14-game原版玩法保留与S1美术重制实施方案.md`（第 5 节 B01–B18 是硬门槛）；做到哪一步、验证过什么 `docs/15-game-S1重制实现与验证.md`；原版行为基线 `docs/old-game/03-P1玩法扩容与界面美化升级方案.md`、`04-P1实现与验证.md`；命令在 `game-s1/` 里执行（`npm run s1:preview`、`npm run s1:capture`、`npm run test:all` 等），见 `game-s1/README.md`；原版自己的命令在 `game/` 里执行，见 `game/README.md` |
+| 所有文档在哪 | `docs/README.md`（`docs/` 按工程分类：`game/`、`game-s1/`、`game-next/`、`prototypes/`、`env/`、`adr/`）。正文里的「docs/14」「docs/9 §2.2」是按编号称呼文档，编号全仓库唯一，照 `docs/README.md` 的表去找 |
+| S1 美术重制（在 `game-s1/` 里做）和原版 `game/` | 重制主规格 `docs/game-s1/14-game原版玩法保留与S1美术重制实施方案.md`（第 5 节 B01–B18 是硬门槛）；做到哪一步、验证过什么 `docs/game-s1/15-game-S1重制实现与验证.md`；原版行为基线 `docs/game/03-P1玩法扩容与界面美化升级方案.md`、`04-P1实现与验证.md`；命令在 `game-s1/` 里执行（`npm run s1:preview`、`npm run s1:capture`、`npm run test:all` 等），见 `game-s1/README.md`；原版自己的命令在 `game/` 里执行，见 `game/README.md` |
 
 - **`game/` 是原版，暂时保持原样不动**（用户 2026-12-02 决定）：Vite + TypeScript + 原生 DOM / SVG / CSS，运行时零第三方依赖。它是基线和对照，在用户说可以动之前不做任何改动（不修小缺陷、不改配置、不升级依赖）。**S1 重制在 `game-s1/` 里做**：它是 `game/`（main @ 406c019）的完整副本加上 S1 的东西，同样不重做游戏、不换引擎、不删减玩法，只在原框架上换画面和呈现（docs/14）。这调整了 docs/14 第 4.2 节「在同一个 `game/` 里改、不复制整个 game/」的工作方式，以用户的决定为准（docs/14 的文首和相应章节已经加了 2026-12-02 的更新说明）；其它要求不变。`game-next/` 是已冻结的技术实验（Phaser 3.90 + TypeScript + Vite）。`prototypes/` 是 E0 / E1 的实验记录，也是 S1 美术的来源。
 - **2026-12-02 起按 docs/14 执行**：暂停 `game-next`、`prototypes/` 里的 A / B / C 三个独立玩法原型和 S2 风格（全部保留，不删除）；新职业、新地图、新题库这类玩法扩展继续暂停。`game-s1/` 只做 docs/14 范围内的 S1 重制：不改规则、价格、食谱、任务、语音、存档，不换框架，不升级工具链；要动 `game-s1/src/core/`、`src/storage/` 或内容 JSON 之前，先确认它确实是 docs/14 允许的改动。重制的提交直接在 `main` 上（用户 2026-12-02 决定；原来分支 `feat/game-s1-remaster-r1` 上的三个提交已经快进并入 `main`）；没有推送——推送仍然要用户说了才做。「提交进 main」只说 Git，不等于合入正式产品：`game/` 照旧不动。**当前阶段 R0 + R1-A，停在 V1**：V1 未确认不做 R1-B 及之后的工作；V3 未确认不开始 R2 和其他场景，也不把 `game-s1/` 合回 `game/`。每一关（V1–V3）都要用户确认才算过，Agent 不自己打勾。
-- `docs/old-game/` 是旧工程的四份文档：`01` 总体计划、`02` P0 实现与验证、`03` P1 玩法扩容方案、`04` P1 实现与验证。`starlight_princess_dreamhouse.html` 是更早的原型。旧测试通过不代表新版本通过。
+- `docs/game/` 是原版 `game/` 的四份文档：`01` 项目计划方案、`02` P0 实现与验证、`03` P1 玩法扩容方案、`04` P1 实现与验证。`starlight_princess_dreamhouse.html` 是更早的原型。旧测试通过不代表新版本通过。`docs/old-game/` 里只剩四个跳转占位：原版 `game/README.md` 还链接到旧路径，而 `game/` 冻结不动；等 `game/` 可以修改时，改掉它的四个链接并删掉那个目录。
 
 ## 2. 硬性约束
 

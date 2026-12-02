@@ -90,7 +90,7 @@ game-s1/                     原版 game/ 的完整副本（main @ 406c019）+ �
   scripts/gen-manifest.mjs    把 S1 清单合并进 public/assets/manifest.json（多 73 条登记）
   README.md                   开头多一节「这一份是什么」
 start-game-s1.bat / .ps1      预览的启动入口（仓库根目录）
-docs/15-s1-remaster/          精选对照截图（shots/）+ 资源覆盖表（asset-coverage.md）
+docs/game-s1/15-s1-remaster/  精选对照截图（shots/）+ 资源覆盖表（asset-coverage.md）
 ~~~
 
 和原版逐个文件比过：原版 592 个入库文件里 589 个在 `game-s1/` 里逐字节相同，不同的只有 `package.json`、`public/assets/manifest.json`、`scripts/gen-manifest.mjs` 三个，另有 100 个新文件（73 张 PNG + 27 个源码 / 清单）。`core/`、`storage/`、`activities/`、`scenes/bakery.ts`、内容 JSON 都没有改。
@@ -384,7 +384,7 @@ cd game-s1; npm run s1:preview   # 然后自己打开 http://127.0.0.1:4192/prev
 - 来龙去脉：一开始按 docs/14 第 4.2 节在独立工作树里做（分支 `feat/game-s1-remaster-r1`）。用户决定改成 `game-s1/` 方案之后，逐个文件核对过（那个工作树的 1371 个入库文件和 160 个未入库文件在主项目里都有；内容不同的只有迁移后改过的 16 个，另外 57 个只是换行符 CRLF / LF 的差别），才把工作树删掉——它里面剩下的只有构建和测试产物。提交先落在 `feat/game-s1-remaster-r1` 上；随后用户要求改到 `main`，于是快进并入（没有产生合并提交），主项目目录现在停在 `main`。那个分支还留着，指向同一个提交，可以删。
 - 提交（都在 `main` 上）：
   1. `54b52a7` `feat(game-s1): add the S1 bakery remaster as its own project next to game/`——`game-s1/**`（692 个文件）和 `start-game-s1.bat` / `.ps1`
-  2. `b7d09d9` `docs: record the S1 bakery remaster R0 + R1-A implementation and verification`——本文档和 `docs/15-s1-remaster/`（56 张 WebP 共 2.3 MB + 覆盖表）
+  2. `b7d09d9` `docs: record the S1 bakery remaster R0 + R1-A implementation and verification`——本文档和 `docs/game-s1/15-s1-remaster/`（56 张 WebP 共 2.3 MB + 覆盖表）
   3. `fcdb411` `docs: align agent scope with the S1 remaster plan and the game-s1 layout`——`AGENTS.md`，以及 `prototypes/README.md`、`prototypes/art-src/working/build-art.mjs` 里各一条「已冻结」的说明
 - 这三个提交里的文档当时写的是「提交在分支上、没有并入 `main`」。按用户的要求并入 `main` 之后，本文档、`AGENTS.md` 和 docs/14 里关于分支和目录的说法已经更新（docs/14 只在文首和相应章节加了带日期的更新说明，计划本身的内容没有改）。
 - 「提交进 `main`」不等于「合入正式产品」：原版 `game/` 仍然保持 `406c019` 的原样，这几个提交里没有任何 `game/` 下的文件（`git diff 406c019 -- game` 为空）；V3 通过之前不把 `game-s1/` 合回 `game/`。

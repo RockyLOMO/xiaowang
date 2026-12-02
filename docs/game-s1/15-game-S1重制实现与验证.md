@@ -8,7 +8,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 当前阶段 | R0 做完；R1-A 做完，**停在 V1（待用户确认）** |
-| 原版 `game/` 有没有变 | **没有，一个字节都没动。** `game/` 暂时保持 main @ 406c019 的原样；`game-s1/` 里正式入口的构建产物（`index.html`、CSS、JS）也和原版基线 sha256 相同（见第 7 节） |
+| 原版 `game/` 有没有变 | **代码、内容、配置都没有动。** 唯一改过的是 `README.md` 里指向文档的四个链接（`docs/old-game/` → `docs/game/`，2026-12-02 整理文档时按用户的要求）；`game-s1/` 里正式入口的构建产物（`index.html`、CSS、JS）也和原版基线 sha256 相同（见第 7 节） |
 | 新东西在哪 | 主项目里的 **`game-s1/`**：原版 `game/` 的完整副本 + S1 的东西。已提交在 **`main`** 上（见第 9 节），没有推送 |
 | 怎么看画面 | 双击仓库根目录的 `start-game-s1.bat` → 浏览器打开 `http://127.0.0.1:4192/preview/`（只听本机） |
 | 现在能看到什么 | S1 画风的甜甜圈魔法屋：兔兔 / 小熊顾客、订单气泡、托盘、台面上的盘子、勺子和烤箱、16 样食材和 12 样顶料格、按真实制作进度变化的草莓蛋糕 |
@@ -380,14 +380,15 @@ cd game-s1; npm run s1:preview   # 然后自己打开 http://127.0.0.1:4192/prev
 
 ## 9. Git
 
-- 位置：主项目 `D:\projs\xiaowang`，分支 **`main`**。`main` 从 `406c019` 往后是下面的提交，比远端多 3 个，**没有推送**——推送要用户说了才做。
+- 位置：主项目 `D:\projs\xiaowang`，分支 **`main`**。`main` 从 `406c019` 往后是下面的提交，已按用户的要求推送到远端（2026-12-02）；之后的推送仍然要用户说了才做。
 - 来龙去脉：一开始按 docs/14 第 4.2 节在独立工作树里做（分支 `feat/game-s1-remaster-r1`）。用户决定改成 `game-s1/` 方案之后，逐个文件核对过（那个工作树的 1371 个入库文件和 160 个未入库文件在主项目里都有；内容不同的只有迁移后改过的 16 个，另外 57 个只是换行符 CRLF / LF 的差别），才把工作树删掉——它里面剩下的只有构建和测试产物。提交先落在 `feat/game-s1-remaster-r1` 上；随后用户要求改到 `main`，于是快进并入（没有产生合并提交），主项目目录现在停在 `main`。那个分支还留着，指向同一个提交，可以删。
 - 提交（都在 `main` 上）：
   1. `54b52a7` `feat(game-s1): add the S1 bakery remaster as its own project next to game/`——`game-s1/**`（692 个文件）和 `start-game-s1.bat` / `.ps1`
   2. `b7d09d9` `docs: record the S1 bakery remaster R0 + R1-A implementation and verification`——本文档和 `docs/game-s1/15-s1-remaster/`（56 张 WebP 共 2.3 MB + 覆盖表）
   3. `fcdb411` `docs: align agent scope with the S1 remaster plan and the game-s1 layout`——`AGENTS.md`，以及 `prototypes/README.md`、`prototypes/art-src/working/build-art.mjs` 里各一条「已冻结」的说明
+  4. 之后是几个文档提交：`8eec259`（提交位置改成 `main` 的说明）、`c9383e9`（docs/ 按工程分类整理，索引在 `docs/README.md`；本文档和截图随之搬到 `docs/game-s1/`）、`effb7b3`（当时在 `docs/old-game/` 留的跳转占位），再把 `docs/old-game/` 并进 `docs/game/`、删掉占位的那一个。
 - 这三个提交里的文档当时写的是「提交在分支上、没有并入 `main`」。按用户的要求并入 `main` 之后，本文档、`AGENTS.md` 和 docs/14 里关于分支和目录的说法已经更新（docs/14 只在文首和相应章节加了带日期的更新说明，计划本身的内容没有改）。
-- 「提交进 `main`」不等于「合入正式产品」：原版 `game/` 仍然保持 `406c019` 的原样，这几个提交里没有任何 `game/` 下的文件（`git diff 406c019 -- game` 为空）；V3 通过之前不把 `game-s1/` 合回 `game/`。
+- 「提交进 `main`」不等于「合入正式产品」：原版 `game/` 的代码、内容、配置仍然是 `406c019` 的原样，只在整理文档时按用户的要求改了 `game/README.md` 里四个指向文档的链接（`git diff 406c019 -- game` 只有这一个文件）；V3 通过之前不把 `game-s1/` 合回 `game/`。
 - `game-s1/` 相对 `game/` 多出来的：`package.json`（4 条 `s1:*` 命令）、`public/assets/manifest.json`（+73 条 S1 登记）、`scripts/gen-manifest.mjs`、`README.md`（开头一节），以及 2.1 节列的那些新文件。`package-lock.json`、`src/core/`、`src/storage/`、`src/activities/`、`src/scenes/bakery.ts`、`public/content/` 在 `game-s1/` 里和原版相同。仓库新增的对象一共约 4.5 MB（`game-s1/` 里 588 个文件和原版是同一个对象，不占新空间）。
 - 不入库（在 `.gitignore` 里）：`game-s1/.cache/`（原版构建副本、全部截图、对照图）、`game-s1/dist/`、`game-s1/node_modules/`、浏览器临时 profile、系统临时目录下的日志和测试脚本。
 - 新写的文本文件是 LF 行尾，仓库里原有的文件多数是 CRLF（`core.autocrlf=true`）。提交时 git 会按仓库规则归一化成 LF，不用手工处理。

@@ -10,7 +10,6 @@
 | [`prototypes/`](prototypes/) | `prototypes/`（E0 / E1 美术小样，已冻结） | `13` 体验优先与玩法原型探索实施计划 |
 | [`env/`](env/) | 本机的开发环境、工具和 Skills，各工程通用 | `10` Agent 开发环境与 Skills 准备指南、`11` 开发环境版本清单与实测记录 |
 | [`adr/`](adr/) | 架构决策记录（跨工程，按编号排） | `ADR-001` 新工程 game-next 的基线 |
-| [`old-game/`](old-game/) | 只有跳转占位，见那边的说明 | 原版 `game/README.md` 还链接到这里的四个旧路径，而 `game/` 目前冻结不动 |
 
 ## 从哪里开始
 
@@ -19,7 +18,7 @@
 
 ## 2026-12-02 整理记录
 
-原来编号文档平铺在 `docs/` 下，旧工程的四份在 `docs/old-game/`。这次按工程分成上面的目录（`git mv`，历史不断），并把指向它们的链接和路径改过来：`AGENTS.md`、各工程的 `README.md`、文档相互之间的链接。原版 `game/README.md` 的四个链接没有动（`game/` 冻结），所以 `docs/old-game/` 里留了四个占位文件；等 `game/` 可以修改时，把那四个链接改成 `../docs/game/…`，再删掉 `docs/old-game/`。占位文件是在搬动之后的另一个提交里加的，这样 git 把这次搬动认成重命名，`git log --follow docs/game/01-项目计划方案.md` 这类命令还能看到搬动之前的历史。
+原来编号文档平铺在 `docs/` 下，原版 `game/` 的四份在 `docs/old-game/`。这次按工程分成上面的目录（`git mv`，历史不断：`git log --follow docs/game/01-项目计划方案.md` 能看到搬动之前的历史），并把指向它们的链接和路径改过来：`AGENTS.md`、各工程的 `README.md`、文档相互之间的链接。原版 `game/` 里只改了 `README.md` 指向文档的四个链接（`docs/old-game/` → `docs/game/`，用户要求把这两个目录并成一个），代码、内容、配置都没有动。
 
 ## 以后搬动文档时
 

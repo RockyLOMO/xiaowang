@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFE4F0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18L5 8L9.5 12L12 5L14.5 12L19 8L21 18H3Z' fill='%23FEF08A' stroke='%23FFFFFF' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='4.5' r='1.5' fill='%23FFF'/%3E%3C/svg%3E" />
+    <title>画面预览 · 甜甜圈魔法屋（R1-A）</title>
+  </head>
+  <body>
+    <!-- 和正式入口 index.html 一样的外壳：梦幻渐变背景、应用、特效层、轻提示、弹窗 -->
+    <div class="bg-decor" id="bg-decor" aria-hidden="true">
+      <div class="bg-orb orb-1"></div>
+      <div class="bg-orb orb-2"></div>
+      <div class="bg-orb orb-3"></div>
+    </div>
+
+    <div id="app" class="app-shell">
+      <main class="scene bare">
+        <div class="view boot-screen">
+          <div class="glass-card boot-card">
+            <p class="muted" role="status" aria-live="polite">画面预览正在打开……</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="fx-layer" aria-hidden="true"></div>
+    <div id="toast" class="toast-pill" role="status" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <!-- 只在开发服务器里用（npm run s1:preview）。正式构建只打 index.html，这个页面不会进 dist/ -->
+    <script type="module" src="../src/preview/s1BakeryPreview.ts"></script>
+  </body>
+</html>

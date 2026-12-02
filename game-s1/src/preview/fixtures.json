@@ -1,0 +1,89 @@
+{
+ "source": "原版 game @ 406c019（main 的基线构建）；scripts/s1-capture.mjs original，story 种子 18、walkin 种子 5",
+ "capturedAt": "2026-12-02T04:26:28.698Z",
+ "orders": {
+  "story": {
+   "key": "story",
+   "title": "新手故事 · 第一份甜品",
+   "origin": "captured",
+   "seed": 18,
+   "scenario": "story",
+   "id": "story_seed18",
+   "source": "quest",
+   "npc": "mimi",
+   "items": [
+    {
+     "recipe": "cake",
+     "toppings": [],
+     "qty": 1
+    }
+   ],
+   "payOptional": true,
+   "line": "一份草莓蛋糕，可以帮我做吗？",
+   "tier": 1,
+   "mathTemplate": "share"
+  },
+  "tier1": {
+   "key": "tier1",
+   "title": "散客 · 一星",
+   "origin": "captured",
+   "seed": 5,
+   "scenario": "walkin",
+   "id": "tier1_seed5",
+   "source": "walkin",
+   "npc": "bear",
+   "items": [
+    {
+     "recipe": "cake",
+     "toppings": [],
+     "qty": 1
+    }
+   ],
+   "payOptional": true,
+   "line": "一份草莓蛋糕，谢谢！",
+   "tier": 1
+  },
+  "tier2": {
+   "key": "tier2",
+   "title": "散客 · 二星双份",
+   "origin": "captured",
+   "seed": 5,
+   "scenario": "walkin",
+   "id": "tier2_seed5",
+   "source": "walkin",
+   "npc": "kitty",
+   "items": [
+    {
+     "recipe": "macaron",
+     "toppings": [],
+     "qty": 3
+    }
+   ],
+   "payOptional": true,
+   "line": "3 份粉红马卡龙，谢谢！",
+   "tier": 2,
+   "mathTemplate": "mul"
+  },
+  "tier3": {
+   "key": "tier3",
+   "title": "散客 · 三星派对",
+   "origin": "captured",
+   "seed": 5,
+   "scenario": "walkin",
+   "id": "tier3_seed5",
+   "source": "walkin",
+   "npc": "sheep",
+   "items": [
+    {
+     "recipe": "cupcake",
+     "toppings": [],
+     "qty": 9
+    }
+   ],
+   "payOptional": true,
+   "line": "9 份彩虹纸杯蛋糕，谢谢！",
+   "tier": 3,
+   "mathTemplate": "mul"
+  }
+ }
+}

@@ -1,0 +1,1896 @@
+{
+ "version": 1,
+ "generator": "game-s1/art-src/s1/build.mjs",
+ "source": "original-vector-program",
+ "license": "original",
+ "note": "S1「精致柔和绘本」的运行素材：本项目原创、程序绘制的矢量图，用本机 Chrome 栅格化。不是 AI 生成图，也不是第三方素材。logical 是设计尺寸（CSS 像素），width / height 是输出像素（2 倍），anchor 是归一化的锚点 [x, y]。由 art-src/s1/build.mjs 生成，不要手改。",
+ "scale": 2,
+ "characters": {
+  "canvas": [
+   440,
+   600
+  ],
+  "anchor": [
+   0.5,
+   0.975
+  ],
+  "ids": {
+   "bunny": [
+    "s1.char.bunny.body",
+    "s1.char.bunny.ears.happy",
+    "s1.char.bunny.face.happy",
+    "s1.char.bunny.arms.happy",
+    "s1.char.bunny.ears.expectant",
+    "s1.char.bunny.face.expectant",
+    "s1.char.bunny.arms.expectant",
+    "s1.char.bunny.ears.confused",
+    "s1.char.bunny.face.confused",
+    "s1.char.bunny.arms.confused"
+   ],
+   "bear": [
+    "s1.char.bear.body",
+    "s1.char.bear.ears.happy",
+    "s1.char.bear.face.happy",
+    "s1.char.bear.arms.happy",
+    "s1.char.bear.ears.expectant",
+    "s1.char.bear.face.expectant",
+    "s1.char.bear.arms.expectant",
+    "s1.char.bear.ears.confused",
+    "s1.char.bear.face.confused",
+    "s1.char.bear.arms.confused"
+   ]
+  },
+  "expressions": [
+   "happy",
+   "expectant",
+   "confused"
+  ],
+  "species": {
+   "rabbit": "bunny",
+   "bear": "bear"
+  }
+ },
+ "recipes": {
+  "cake": {
+   "vessel": [
+    "s1.kitchen.vessel.plate"
+   ],
+   "stages": {
+    "batter": "s1.kitchen.dish.cake.batter",
+    "base": "s1.kitchen.dish.cake.base"
+   },
+   "pileSpots": [
+    [
+     70,
+     112
+    ],
+    [
+     122,
+     108
+    ],
+    [
+     96,
+     100
+    ],
+    [
+     80,
+     126
+    ],
+    [
+     120,
+     124
+    ],
+    [
+     98,
+     120
+    ],
+    [
+     62,
+     118
+    ],
+    [
+     130,
+     116
+    ]
+   ],
+   "pileScale": 0.34,
+   "toppingSpots": [
+    [
+     100,
+     90
+    ],
+    [
+     70,
+     96
+    ],
+    [
+     130,
+     96
+    ],
+    [
+     100,
+     108
+    ],
+    [
+     56,
+     106
+    ],
+    [
+     144,
+     106
+    ],
+    [
+     84,
+     114
+    ],
+    [
+     116,
+     114
+    ]
+   ],
+   "toppings": {
+    "strawberry": {
+     "asset": "s1.top.strawberry",
+     "scale": 0.5,
+     "anchor": [
+      0.5,
+      0.9
+     ],
+     "flat": false
+    },
+    "blueberry": {
+     "asset": "s1.top.blueberry",
+     "scale": 0.5,
+     "anchor": [
+      0.5,
+      0.9
+     ],
+     "flat": false
+    },
+    "peach": {
+     "asset": "s1.top.peach",
+     "scale": 0.5,
+     "anchor": [
+      0.5,
+      0.9
+     ],
+     "flat": false
+    },
+    "cherry": {
+     "asset": "s1.top.cherry",
+     "scale": 0.5,
+     "anchor": [
+      0.5,
+      0.9
+     ],
+     "flat": false
+    },
+    "cream": {
+     "asset": "s1.top.cream",
+     "scale": 0.52,
+     "anchor": [
+      0.5,
+      0.92
+     ],
+     "flat": false
+    },
+    "choco": {
+     "asset": "s1.top.choco",
+     "scale": 0.7,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "flat": true
+    },
+    "sprinkle": {
+     "asset": "s1.top.sprinkle",
+     "scale": 0.7,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "flat": true
+    },
+    "pearl": {
+     "asset": "s1.top.pearl",
+     "scale": 0.46,
+     "anchor": [
+      0.5,
+      0.9
+     ],
+     "flat": false
+    },
+    "mint": {
+     "asset": "s1.top.mint",
+     "scale": 0.46,
+     "anchor": [
+      0.5,
+      0.9
+     ],
+     "flat": false
+    },
+    "candle": {
+     "asset": "s1.top.candle",
+     "scale": 0.52,
+     "anchor": [
+      0.5,
+      0.98
+     ],
+     "flat": false
+    },
+    "rose_petal": {
+     "asset": "s1.top.rose_petal",
+     "scale": 0.62,
+     "anchor": [
+      0.5,
+      0.9
+     ],
+     "flat": false
+    },
+    "honey": {
+     "asset": "s1.top.honey",
+     "scale": 0.66,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "flat": true
+    }
+   }
+  }
+ },
+ "vessels": {
+  "plate": [
+   "s1.kitchen.vessel.plate"
+  ],
+  "cup": [
+   "s1.kitchen.vessel.cup-back",
+   "s1.kitchen.vessel.cup-front"
+  ],
+  "glass": [
+   "s1.kitchen.vessel.glass-back",
+   "s1.kitchen.vessel.glass-front"
+  ]
+ },
+ "assets": [
+  {
+   "id": "s1.ing.flour",
+   "file": "assets/s1/ing/flour.png",
+   "group": "ing",
+   "label": "面粉",
+   "purpose": "食材：面粉",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 74494,
+   "sha256": "2229a94a36f81f2ebbf6942e3b0cf6af861ba0d0824c735e349f335ef8726209",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.egg",
+   "file": "assets/s1/ing/egg.png",
+   "group": "ing",
+   "label": "鸡蛋",
+   "purpose": "食材：鸡蛋",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 68361,
+   "sha256": "e9a6c9add4f78858bab61b0a1acac4adc6b1edfc017713837468f41cd3d1bf4e",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.milk",
+   "file": "assets/s1/ing/milk.png",
+   "group": "ing",
+   "label": "牛奶",
+   "purpose": "食材：牛奶",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 33268,
+   "sha256": "452e38e2d4ed30b8232eece8b0650a822a492739aac19fab48ee38e8abd4adc0",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.sugar",
+   "file": "assets/s1/ing/sugar.png",
+   "group": "ing",
+   "label": "糖",
+   "purpose": "食材：糖",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 19971,
+   "sha256": "2153ff33c77064367f32a8703b121b12c800045d5fe782bcbd03b660484e6769",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.strawberry",
+   "file": "assets/s1/ing/strawberry.png",
+   "group": "ing",
+   "label": "草莓",
+   "purpose": "食材：草莓",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 82200,
+   "sha256": "0c570748d93ffedba4ca536aae23b780f0c0a938d7263377d9ab3c22fd62e481",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.blueberry",
+   "file": "assets/s1/ing/blueberry.png",
+   "group": "ing",
+   "label": "蓝莓",
+   "purpose": "食材：蓝莓",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 89039,
+   "sha256": "b46464a36d4142e1f6f8cbc5353bca0f0989b402eecb89524969ad1f2bb2118c",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.peach",
+   "file": "assets/s1/ing/peach.png",
+   "group": "ing",
+   "label": "桃子",
+   "purpose": "食材：桃子",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 117826,
+   "sha256": "5c71d71637ea9d11d4a18210ee433e2088e560f35144572b47d8d72419838ec6",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.cherry",
+   "file": "assets/s1/ing/cherry.png",
+   "group": "ing",
+   "label": "樱桃",
+   "purpose": "食材：樱桃",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 60414,
+   "sha256": "e766020e5da4ba1cd4551a28345c7bee7ebfee3051bf65c948eef03ad4ad92d9",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.cream",
+   "file": "assets/s1/ing/cream.png",
+   "group": "ing",
+   "label": "奶油",
+   "purpose": "食材：奶油",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 78396,
+   "sha256": "35050d7a65c8dd5adb87fdddbcd8dff1b77f1c273669eb5d65630229dc5cc5bb",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.choco",
+   "file": "assets/s1/ing/choco.png",
+   "group": "ing",
+   "label": "巧克力酱",
+   "purpose": "食材：巧克力酱",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 41924,
+   "sha256": "fb17846eab4f40c80b4d8089b8055a8bc51deaa3b32389ff49aed035021a86fb",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.sprinkle",
+   "file": "assets/s1/ing/sprinkle.png",
+   "group": "ing",
+   "label": "彩针",
+   "purpose": "食材：彩针",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 21896,
+   "sha256": "6a34a9c3d154a322bfc4b64990279628214cbedb30e72cd6774d235134512f79",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.pearl",
+   "file": "assets/s1/ing/pearl.png",
+   "group": "ing",
+   "label": "珍珠",
+   "purpose": "食材：珍珠",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 42944,
+   "sha256": "b88b7f99c142f4b2ad8098620c0b1a2a110fd7969593c9405add99c640398e79",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.mint",
+   "file": "assets/s1/ing/mint.png",
+   "group": "ing",
+   "label": "薄荷叶",
+   "purpose": "食材：薄荷叶",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 57291,
+   "sha256": "248f86b2598f2a2e3ac3f454a38fd1e113a99c31c0ab3f94ba1abdea76239e93",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.candle",
+   "file": "assets/s1/ing/candle.png",
+   "group": "ing",
+   "label": "蜡烛",
+   "purpose": "食材：蜡烛",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 39402,
+   "sha256": "2588b7503332900a70fbdb2d7e8020d685e2c0d21769f064629cbf3d07e96eed",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.rose_petal",
+   "file": "assets/s1/ing/rose_petal.png",
+   "group": "ing",
+   "label": "玫瑰花瓣",
+   "purpose": "食材：玫瑰花瓣",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 45381,
+   "sha256": "db49f3a6a30ccb570984a61d39f4684bdcd2d9e161ba303a5cabd2e7754783d1",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ing.honey",
+   "file": "assets/s1/ing/honey.png",
+   "group": "ing",
+   "label": "蜂蜜",
+   "purpose": "食材：蜂蜜",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.84
+   ],
+   "type": "image/png",
+   "bytes": 17802,
+   "sha256": "266ef5eebf9ee84f954f4f75262783e170587c2800f317d026ca74fa0fcc857e",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.strawberry",
+   "file": "assets/s1/top/strawberry.png",
+   "group": "top",
+   "label": "草莓（蛋糕上）",
+   "purpose": "蛋糕上的顶料：草莓",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "type": "image/png",
+   "bytes": 18154,
+   "sha256": "5edb188e476219ac628e0a65a295fa386dfb33b446161af9c84735c2c018ed36",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.blueberry",
+   "file": "assets/s1/top/blueberry.png",
+   "group": "top",
+   "label": "蓝莓（蛋糕上）",
+   "purpose": "蛋糕上的顶料：蓝莓",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "type": "image/png",
+   "bytes": 20969,
+   "sha256": "00e0aa1b46f5303a3aff2449d8d584504cafd06003d51b0ee11e9ac5b682161b",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.peach",
+   "file": "assets/s1/top/peach.png",
+   "group": "top",
+   "label": "桃子（蛋糕上）",
+   "purpose": "蛋糕上的顶料：桃子",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "type": "image/png",
+   "bytes": 17378,
+   "sha256": "3cd97f4d30cec8989bc2ffd3741d073dd7fe974bf533444e390aa3b75894ae6c",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.cherry",
+   "file": "assets/s1/top/cherry.png",
+   "group": "top",
+   "label": "樱桃（蛋糕上）",
+   "purpose": "蛋糕上的顶料：樱桃",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "type": "image/png",
+   "bytes": 18331,
+   "sha256": "ab42f09f23814c425014e58530db0f90499e46c37aa4437585e2aa617cb4e168",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.cream",
+   "file": "assets/s1/top/cream.png",
+   "group": "top",
+   "label": "奶油（蛋糕上）",
+   "purpose": "蛋糕上的顶料：奶油",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.92
+   ],
+   "type": "image/png",
+   "bytes": 28809,
+   "sha256": "3e0f832452e2bb8169d8d142aa3e7f6cd5884ef75cfbe435d3061364562651e3",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.choco",
+   "file": "assets/s1/top/choco.png",
+   "group": "top",
+   "label": "巧克力酱（蛋糕上）",
+   "purpose": "蛋糕上的顶料：巧克力酱",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 7821,
+   "sha256": "2b4346075ce4c6a0cd5fbde2736b1b35295a4fe6188af8c9afd006e23d35688a",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.sprinkle",
+   "file": "assets/s1/top/sprinkle.png",
+   "group": "top",
+   "label": "彩针（蛋糕上）",
+   "purpose": "蛋糕上的顶料：彩针",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 9822,
+   "sha256": "a058095a5cfbc53f77cfcb55611ced4628ee689971cbb172e75d23f358dbbe3c",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.pearl",
+   "file": "assets/s1/top/pearl.png",
+   "group": "top",
+   "label": "珍珠（蛋糕上）",
+   "purpose": "蛋糕上的顶料：珍珠",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "type": "image/png",
+   "bytes": 13462,
+   "sha256": "07ae322946d79f1b37d7715da06e72a17fa536065c560b853323b5463468d3bc",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.mint",
+   "file": "assets/s1/top/mint.png",
+   "group": "top",
+   "label": "薄荷叶（蛋糕上）",
+   "purpose": "蛋糕上的顶料：薄荷叶",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "type": "image/png",
+   "bytes": 18394,
+   "sha256": "81fbb4ed891577453a032137499e509360f3d244af2c2d88f359041e892ccc72",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.candle",
+   "file": "assets/s1/top/candle.png",
+   "group": "top",
+   "label": "蜡烛（蛋糕上）",
+   "purpose": "蛋糕上的顶料：蜡烛",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.98
+   ],
+   "type": "image/png",
+   "bytes": 13086,
+   "sha256": "398d3a58e3a550ddf8621afb57ef5bb7c73296716bbe4e23db5c65ce8579578a",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.rose_petal",
+   "file": "assets/s1/top/rose_petal.png",
+   "group": "top",
+   "label": "玫瑰花瓣（蛋糕上）",
+   "purpose": "蛋糕上的顶料：玫瑰花瓣",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "type": "image/png",
+   "bytes": 14485,
+   "sha256": "3197756f4d6850fb0975ae338c4e7a9324da6b7b1f1d31388b830682a0c7eb30",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.top.honey",
+   "file": "assets/s1/top/honey.png",
+   "group": "top",
+   "label": "蜂蜜（蛋糕上）",
+   "purpose": "蛋糕上的顶料：蜂蜜",
+   "logical": [
+    100,
+    100
+   ],
+   "width": 200,
+   "height": 200,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 17456,
+   "sha256": "d0f8252f33524919da87e14e9d0d910c17a03e78eea92cce0f95498c383aa077",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.vessel.plate",
+   "file": "assets/s1/kitchen/vessel-plate.png",
+   "group": "kitchen",
+   "label": "盘子",
+   "purpose": "厨房：盘子",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 64275,
+   "sha256": "70f509bc1bce88e487b3f8f1af4ca6929416d4f018825a6bb61b3862a83ee0c0",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.vessel.cup-back",
+   "file": "assets/s1/kitchen/vessel-cup-back.png",
+   "group": "kitchen",
+   "label": "杯子（里层）",
+   "purpose": "厨房：杯子（里层）",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 10011,
+   "sha256": "3f170bee5202764f884c146c2ef24cc1610bc3ba96d100daa6b2aabfa617cf40",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.vessel.cup-front",
+   "file": "assets/s1/kitchen/vessel-cup-front.png",
+   "group": "kitchen",
+   "label": "杯子（外层）",
+   "purpose": "厨房：杯子（外层）",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 42004,
+   "sha256": "81eea90d045b0ab098a5afe2ae5cdb5ab2a02e8e54b12282216cad53bcc993d0",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.vessel.glass-back",
+   "file": "assets/s1/kitchen/vessel-glass-back.png",
+   "group": "kitchen",
+   "label": "玻璃杯（里层）",
+   "purpose": "厨房：玻璃杯（里层）",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 7781,
+   "sha256": "ca05126056ecd348bab317aa5acb2c870eba2a8287b90e45adbc600e99c7269e",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.vessel.glass-front",
+   "file": "assets/s1/kitchen/vessel-glass-front.png",
+   "group": "kitchen",
+   "label": "玻璃杯（外层）",
+   "purpose": "厨房：玻璃杯（外层）",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 13885,
+   "sha256": "e62d55d1d8d67fed4698c0839ecfc74ac56b97c01cba3bf32af2ccc8f524ac2d",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.tool.spoon",
+   "file": "assets/s1/kitchen/tool-spoon.png",
+   "group": "kitchen",
+   "label": "勺子",
+   "purpose": "厨房：勺子",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 40143,
+   "sha256": "73d0359af9715292ba1e7274546f0568f745f2a71985c492cff6ce66c653a447",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.tool.oven",
+   "file": "assets/s1/kitchen/tool-oven.png",
+   "group": "kitchen",
+   "label": "烤箱（待机）",
+   "purpose": "厨房：烤箱（待机）",
+   "logical": [
+    240,
+    240
+   ],
+   "width": 480,
+   "height": 480,
+   "anchor": [
+    0.5,
+    1
+   ],
+   "type": "image/png",
+   "bytes": 83466,
+   "sha256": "621f28a75b657017bf6fc00b92f07cfd880d1c66da0acca08a07522264b2382e",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.tool.oven-hot",
+   "file": "assets/s1/kitchen/tool-oven-hot.png",
+   "group": "kitchen",
+   "label": "烤箱（工作中）",
+   "purpose": "厨房：烤箱（工作中）",
+   "logical": [
+    240,
+    240
+   ],
+   "width": 480,
+   "height": 480,
+   "anchor": [
+    0.5,
+    1
+   ],
+   "type": "image/png",
+   "bytes": 89231,
+   "sha256": "59678e512b2fc96644b1a2674e0617fc679e9c295e6f41d9b5386ed9c5f22fa6",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.tool.oven-done",
+   "file": "assets/s1/kitchen/tool-oven-done.png",
+   "group": "kitchen",
+   "label": "烤箱（烤好了）",
+   "purpose": "厨房：烤箱（烤好了）",
+   "logical": [
+    240,
+    240
+   ],
+   "width": 480,
+   "height": 480,
+   "anchor": [
+    0.5,
+    1
+   ],
+   "type": "image/png",
+   "bytes": 98461,
+   "sha256": "c3f60fb6f28573f68e13aee0b881352a44f298a42d12c38116d8225aa9441c36",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.dish.cake.batter",
+   "file": "assets/s1/kitchen/dish-cake-batter.png",
+   "group": "kitchen",
+   "label": "蛋糕：搅好的面糊",
+   "purpose": "厨房：蛋糕：搅好的面糊",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 63037,
+   "sha256": "3aab856c59329cd18edbe2bdf18521101cb39562ac2fec019ed2d8f9751ea6d0",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.kitchen.dish.cake.base",
+   "file": "assets/s1/kitchen/dish-cake-base.png",
+   "group": "kitchen",
+   "label": "蛋糕：烤好的蛋糕胚",
+   "purpose": "厨房：蛋糕：烤好的蛋糕胚",
+   "logical": [
+    200,
+    200
+   ],
+   "width": 400,
+   "height": 400,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 51136,
+   "sha256": "6602c967427a36bbeca0aec0283c9af23ebdcce35f4b59ba7b642fe754d12a21",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.decor.window",
+   "file": "assets/s1/decor/window.png",
+   "group": "decor",
+   "label": "橱窗",
+   "purpose": "墙上的橱窗",
+   "logical": [
+    260,
+    340
+   ],
+   "width": 520,
+   "height": 680,
+   "anchor": [
+    0.5,
+    1
+   ],
+   "type": "image/png",
+   "bytes": 53775,
+   "sha256": "d7305d96147d7956a526bbbbf7b1202e361164550f7eae7a006059ed25b360da",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.decor.shelf",
+   "file": "assets/s1/decor/shelf.png",
+   "group": "decor",
+   "label": "置物架",
+   "purpose": "墙上的置物架",
+   "logical": [
+    204,
+    216
+   ],
+   "width": 408,
+   "height": 432,
+   "anchor": [
+    0.5,
+    1
+   ],
+   "type": "image/png",
+   "bytes": 101536,
+   "sha256": "0e1405f5dface864bd8a86b6a59ebd1d7d4c31db25b0c5ded1868445e5a8e7b3",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.tile.wall",
+   "file": "assets/s1/tile/wall.png",
+   "group": "tile",
+   "label": "墙",
+   "purpose": "带竖条和纸纹的墙",
+   "logical": [
+    128,
+    128
+   ],
+   "width": 256,
+   "height": 256,
+   "anchor": [
+    0,
+    0
+   ],
+   "repeat": "repeat",
+   "tile": [
+    128,
+    128
+   ],
+   "type": "image/png",
+   "bytes": 98078,
+   "sha256": "52f429aa0bdad7b324a7e6b7423022e469a8ba4888fc604d467d7d00bd1886db",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.tile.beadboard",
+   "file": "assets/s1/tile/beadboard.png",
+   "group": "tile",
+   "label": "护墙板",
+   "purpose": "护墙板",
+   "logical": [
+    96,
+    96
+   ],
+   "width": 192,
+   "height": 192,
+   "anchor": [
+    0,
+    0
+   ],
+   "repeat": "repeat",
+   "tile": [
+    96,
+    96
+   ],
+   "type": "image/png",
+   "bytes": 56492,
+   "sha256": "14ebbe7f5759730ce141f69189cd95baa2558a2f5aee26951ddce799cfad42f8",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.tile.rail",
+   "file": "assets/s1/tile/rail.png",
+   "group": "tile",
+   "label": "护墙板木条",
+   "purpose": "护墙板顶上的木条",
+   "logical": [
+    64,
+    18
+   ],
+   "width": 128,
+   "height": 36,
+   "anchor": [
+    0,
+    0
+   ],
+   "repeat": "repeat-x",
+   "tile": [
+    64,
+    18
+   ],
+   "type": "image/png",
+   "bytes": 691,
+   "sha256": "c15f6ed7a194883186e30792ff39748c8813b7bf7d5c6bef1a61f083800bb89e",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.tile.counter",
+   "file": "assets/s1/tile/counter.png",
+   "group": "tile",
+   "label": "柜台台面板",
+   "purpose": "柜台台面",
+   "logical": [
+    150,
+    36
+   ],
+   "width": 300,
+   "height": 72,
+   "anchor": [
+    0,
+    0
+   ],
+   "repeat": "repeat-x",
+   "tile": [
+    150,
+    36
+   ],
+   "type": "image/png",
+   "bytes": 1688,
+   "sha256": "c42876579f4f1f188a8b31ed3d88c68efc517897c52db3be1610d28c7b1146f2",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.tile.valance",
+   "file": "assets/s1/tile/valance.png",
+   "group": "tile",
+   "label": "垂幔",
+   "purpose": "台面板下面的垂幔",
+   "logical": [
+    34,
+    22
+   ],
+   "width": 68,
+   "height": 44,
+   "anchor": [
+    0,
+    0
+   ],
+   "repeat": "repeat-x",
+   "tile": [
+    34,
+    22
+   ],
+   "type": "image/png",
+   "bytes": 1414,
+   "sha256": "f3b220ca59169488b31530b29bcb21775f51f7f5fd868f989f3cbd99bace3c4e",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.tile.panel",
+   "file": "assets/s1/tile/panel.png",
+   "group": "tile",
+   "label": "柜身",
+   "purpose": "柜台柜身",
+   "logical": [
+    56,
+    56
+   ],
+   "width": 112,
+   "height": 112,
+   "anchor": [
+    0,
+    0
+   ],
+   "repeat": "repeat",
+   "tile": [
+    56,
+    56
+   ],
+   "type": "image/png",
+   "bytes": 19149,
+   "sha256": "ac079dad22ca2a2f831c5f92cedc529b60c37d75051c75c8fab85ac200aa7348",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.tile.pit",
+   "file": "assets/s1/tile/pit.png",
+   "group": "tile",
+   "label": "食材格",
+   "purpose": "食材托盘里的一个格",
+   "logical": [
+    72,
+    72
+   ],
+   "width": 144,
+   "height": 144,
+   "anchor": [
+    0,
+    0
+   ],
+   "repeat": "slice",
+   "slice": 20,
+   "type": "image/png",
+   "bytes": 6394,
+   "sha256": "285f48a987acf50a58eb71b6fca1549698614fed4c9a6d19c7d6c54eb039c6fa",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ui.sound",
+   "file": "assets/s1/ui/sound.png",
+   "group": "ui",
+   "label": "声音",
+   "purpose": "「听客人点单」按钮上的小喇叭",
+   "logical": [
+    48,
+    48
+   ],
+   "width": 96,
+   "height": 96,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 3824,
+   "sha256": "a626a85552d56d5228c59572b271b158608de431262f16a2ba8526806ea7cfb5",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ui.undo",
+   "file": "assets/s1/ui/undo.png",
+   "group": "ui",
+   "label": "撤销",
+   "purpose": "「拿回」按钮上的小箭头",
+   "logical": [
+    48,
+    48
+   ],
+   "width": 96,
+   "height": 96,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 1556,
+   "sha256": "f4589c99419f57011938cf00b9f49446a2714197214a8063ad9ce2e99b8f2f7f",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ui.check",
+   "file": "assets/s1/ui/check.png",
+   "group": "ui",
+   "label": "对勾",
+   "purpose": "「已经放够了」的小对勾",
+   "logical": [
+    48,
+    48
+   ],
+   "width": 96,
+   "height": 96,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 1295,
+   "sha256": "f42e29ea91ce28dc990e0ff5575d787fbcebca67f98f282b55337313dc8b83d7",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ui.star",
+   "file": "assets/s1/ui/star.png",
+   "group": "ui",
+   "label": "星星",
+   "purpose": "难度星级",
+   "logical": [
+    48,
+    48
+   ],
+   "width": 96,
+   "height": 96,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 6628,
+   "sha256": "9a806ff46530a1421affe5e3bc0e6e5a529ede40b8e84d234634b027e2eaf7ee",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.ui.heart",
+   "file": "assets/s1/ui/heart.png",
+   "group": "ui",
+   "label": "爱心",
+   "purpose": "顾客道谢时飘出来的爱心",
+   "logical": [
+    48,
+    48
+   ],
+   "width": 96,
+   "height": 96,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "type": "image/png",
+   "bytes": 8537,
+   "sha256": "e052579809a78f2ebc382b8974cdcc438cc92b5644deafddb10f0ca70b41a339",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.body",
+   "file": "assets/s1/char/bunny-body.png",
+   "group": "char",
+   "label": "兔兔·身体（三种表情共用）",
+   "purpose": "角色图层：兔兔，身体（三种表情共用）",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 425485,
+   "sha256": "b7ed46ecdc8c6fec93078286ab1ca5ca2ed218b9272f0a26a2dbb3005221e3f8",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.ears.happy",
+   "file": "assets/s1/char/bunny-ears-happy.png",
+   "group": "char",
+   "label": "兔兔·耳朵·开心",
+   "purpose": "角色图层：兔兔，耳朵·开心",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 129205,
+   "sha256": "3da154a413224aba2c2991696f8fd77052dab7bed5e47ffde0ab74df7119394a",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.face.happy",
+   "file": "assets/s1/char/bunny-face-happy.png",
+   "group": "char",
+   "label": "兔兔·表情·开心",
+   "purpose": "角色图层：兔兔，表情·开心",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 53744,
+   "sha256": "231e1bbc327ee919d7507e88424f28c761b2275221f257858254c834f275b231",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.arms.happy",
+   "file": "assets/s1/char/bunny-arms-happy.png",
+   "group": "char",
+   "label": "兔兔·胳膊·开心",
+   "purpose": "角色图层：兔兔，胳膊·开心",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 61711,
+   "sha256": "c77daa087bcfc7a93ec91401b9f4c4f6ac116dcc35c9af27c19d79fb078c623f",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.ears.expectant",
+   "file": "assets/s1/char/bunny-ears-expectant.png",
+   "group": "char",
+   "label": "兔兔·耳朵·期待",
+   "purpose": "角色图层：兔兔，耳朵·期待",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 115355,
+   "sha256": "ff9dba88593a530043e511317cb9d0a1456e066ba242ac8fd6f94cbac14cb8d8",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.face.expectant",
+   "file": "assets/s1/char/bunny-face-expectant.png",
+   "group": "char",
+   "label": "兔兔·表情·期待",
+   "purpose": "角色图层：兔兔，表情·期待",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 70640,
+   "sha256": "f0e85c5d6f120ba4731fbd7d2bdd94a412dcfd26c9e3413119708548fa449aa7",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.arms.expectant",
+   "file": "assets/s1/char/bunny-arms-expectant.png",
+   "group": "char",
+   "label": "兔兔·胳膊·期待",
+   "purpose": "角色图层：兔兔，胳膊·期待",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 41669,
+   "sha256": "a9e9538fb3108a2b0f4638c91e44a457fff5587f803a35009ce253d7550c480a",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.ears.confused",
+   "file": "assets/s1/char/bunny-ears-confused.png",
+   "group": "char",
+   "label": "兔兔·耳朵·困惑",
+   "purpose": "角色图层：兔兔，耳朵·困惑",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 147968,
+   "sha256": "9d83c09ae61971cd39a926da6e19b60c12e131b73f09c7de043328e0359dd2e9",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.face.confused",
+   "file": "assets/s1/char/bunny-face-confused.png",
+   "group": "char",
+   "label": "兔兔·表情·困惑",
+   "purpose": "角色图层：兔兔，表情·困惑",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 58554,
+   "sha256": "2fba87a92158b2655e1c065e752f6f2344706bac9c3bd1f0ede0e3fc6c3bacc3",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bunny.arms.confused",
+   "file": "assets/s1/char/bunny-arms-confused.png",
+   "group": "char",
+   "label": "兔兔·胳膊·困惑",
+   "purpose": "角色图层：兔兔，胳膊·困惑",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 63370,
+   "sha256": "d71b75fb4c2d3c0dfd1c6700540a15df0a0aabcbb7e04ed21b106a07407ca8ea",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.body",
+   "file": "assets/s1/char/bear-body.png",
+   "group": "char",
+   "label": "小熊·身体（三种表情共用）",
+   "purpose": "角色图层：小熊，身体（三种表情共用）",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 557720,
+   "sha256": "e3240e29d05c392dc1f77dece9b450cf80d1dbdef654c3d866dec7e65c63656d",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.ears.happy",
+   "file": "assets/s1/char/bear-ears-happy.png",
+   "group": "char",
+   "label": "小熊·耳朵·开心",
+   "purpose": "角色图层：小熊，耳朵·开心",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 88730,
+   "sha256": "00f3b494053c05adb65e4ea31b488ea314d83b23f57fa0959ee0888eef8ee58f",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.face.happy",
+   "file": "assets/s1/char/bear-face-happy.png",
+   "group": "char",
+   "label": "小熊·表情·开心",
+   "purpose": "角色图层：小熊，表情·开心",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 97580,
+   "sha256": "f0b5c2e17a3a2ac55b3238bd2af0e7a1fb3310a720b953b8425288afe8321416",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.arms.happy",
+   "file": "assets/s1/char/bear-arms-happy.png",
+   "group": "char",
+   "label": "小熊·胳膊·开心",
+   "purpose": "角色图层：小熊，胳膊·开心",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 64533,
+   "sha256": "259cd103c90384c8f3881cd8347352a59bc39a1dbc10a338d85cbc323597bccf",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.ears.expectant",
+   "file": "assets/s1/char/bear-ears-expectant.png",
+   "group": "char",
+   "label": "小熊·耳朵·期待",
+   "purpose": "角色图层：小熊，耳朵·期待",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 109933,
+   "sha256": "9bce32a8fbd78a936333fed71e9f4d89857822ef1ee52ad4efa4829d82c42f25",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.face.expectant",
+   "file": "assets/s1/char/bear-face-expectant.png",
+   "group": "char",
+   "label": "小熊·表情·期待",
+   "purpose": "角色图层：小熊，表情·期待",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 109909,
+   "sha256": "84fb4a9e46dd59f03e6596e7eaad8334c88c3976e0a1ec1602fad46c40078e4a",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.arms.expectant",
+   "file": "assets/s1/char/bear-arms-expectant.png",
+   "group": "char",
+   "label": "小熊·胳膊·期待",
+   "purpose": "角色图层：小熊，胳膊·期待",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 48181,
+   "sha256": "12053c3ff67a1c7e69b16b6b78b0938156f6d42886405d4d49a113dad2a543cd",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.ears.confused",
+   "file": "assets/s1/char/bear-ears-confused.png",
+   "group": "char",
+   "label": "小熊·耳朵·困惑",
+   "purpose": "角色图层：小熊，耳朵·困惑",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 120795,
+   "sha256": "3d6dede10c24ff094a957581bcbc3af153f7505d49b399d75f029b556f2bd50d",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.face.confused",
+   "file": "assets/s1/char/bear-face-confused.png",
+   "group": "char",
+   "label": "小熊·表情·困惑",
+   "purpose": "角色图层：小熊，表情·困惑",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 104969,
+   "sha256": "2bc2835a36f411b076751508ef241e5b158fe4576545e93e1203622235a2e5dd",
+   "source": "original-vector-program",
+   "license": "original"
+  },
+  {
+   "id": "s1.char.bear.arms.confused",
+   "file": "assets/s1/char/bear-arms-confused.png",
+   "group": "char",
+   "label": "小熊·胳膊·困惑",
+   "purpose": "角色图层：小熊，胳膊·困惑",
+   "logical": [
+    440,
+    600
+   ],
+   "width": 880,
+   "height": 1200,
+   "anchor": [
+    0.5,
+    0.975
+   ],
+   "type": "image/png",
+   "bytes": 70003,
+   "sha256": "de999e7862cc0dcabb2cb456101454d603dc8ff5f834904577a0f935f4f81d8e",
+   "source": "original-vector-program",
+   "license": "original"
+  }
+ ]
+}

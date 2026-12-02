@@ -1,0 +1,411 @@
+{
+  "version": "1.0.0",
+  "note": "任务统一数据定义。运行时只执行白名单内的步骤类型，不执行任意脚本。参数在生成时由随机数解析为具体 ID。tier 是难度星级（1 轻松单 / 2 进阶单 / 3 派对大单）：心愿的 reward 与 economy.json 的 tierRewards 对应档位一致。",
+  "templates": [
+    {
+      "id": "story_new_home", "kind": "story", "scene": "home", "npc": "mimi", "tier": 1,
+      "title": "新家的钥匙", "summary": "认识米米兔，布置第一件家具，摸摸小伙伴。",
+      "repeat": "once", "skippable": true,
+      "steps": [ { "type": "talk", "npc": "mimi" }, { "type": "place", "room": "home" }, { "type": "pet" } ],
+      "stepTexts": [
+        "你好呀！我是米米兔🐰，欢迎来到你的新家！Hello! Welcome home!",
+        "先把小床摆到你喜欢的地方吧！点下面的「摆家具」，拖一拖小床就可以啦。",
+        "摸摸你的小伙伴{petName}吧，它也想认识你！"
+      ],
+      "choiceOf": [
+        { "label": "🍰 去做第一份甜品", "template": "story_new_home_cook" },
+        { "label": "👗 去帮客人换装", "template": "story_new_home_dress" }
+      ],
+      "reward": { "coins": [5, 5], "stars": 0 }
+    },
+    {
+      "id": "story_new_home_cook", "kind": "story", "scene": "bakery", "npc": "mimi", "tier": 1,
+      "title": "第一份甜品", "summary": "去甜甜圈魔法屋，给小客人做一份甜品。",
+      "prereq": { "allStories": ["story_new_home"] }, "repeat": "once", "skippable": true,
+      "steps": [
+        { "type": "talk", "npc": "mimi" }, { "type": "place", "room": "home" }, { "type": "pet" },
+        { "type": "visit", "scene": "bakery" }, { "type": "cook", "any": true }, { "type": "pay", "optional": true }
+      ],
+      "stepTexts": [
+        "你好呀！我是米米兔🐰，欢迎来到你的新家！", "先把小床摆好吧！", "摸摸你的小伙伴吧！",
+        "去甜甜圈魔法屋看看吧！",
+        "给小客人做一份甜品吧，跟着步骤做就可以啦。",
+        "可以直接端给客人，也可以帮她算算账～"
+      ],
+      "reward": { "coins": [20, 20], "stars": 1, "sticker": "st_first_order", "unlock": ["shop"] }
+    },
+    {
+      "id": "story_new_home_dress", "kind": "story", "scene": "salon", "npc": "mimi", "tier": 1,
+      "title": "第一位客人", "summary": "去闪耀美妆衣帽间，帮客人完成心愿造型。",
+      "prereq": { "allStories": ["story_new_home"] }, "repeat": "once", "skippable": true,
+      "steps": [
+        { "type": "talk", "npc": "mimi" }, { "type": "place", "room": "home" }, { "type": "pet" },
+        { "type": "visit", "scene": "salon" }, { "type": "serve", "scene": "salon" }
+      ],
+      "stepTexts": [
+        "你好呀！我是米米兔🐰，欢迎来到你的新家！", "先把小床摆好吧！", "摸摸你的小伙伴吧！",
+        "去闪耀美妆衣帽间看看吧！",
+        "听听客人想要什么造型，帮她打扮吧！"
+      ],
+      "reward": { "coins": [20, 20], "stars": 1, "sticker": "st_first_order", "unlock": ["shop"] }
+    },
+    {
+      "id": "story_first_decor", "kind": "story", "scene": "shop", "npc": "mimi", "tier": 1,
+      "title": "挑一件心爱的小物", "summary": "用赚到的星星币，给小屋添一件新家具，再拍张照。",
+      "prereq": { "anyStories": ["story_new_home_cook", "story_new_home_dress"] },
+      "repeat": "once", "autoStart": true, "skippable": true,
+      "steps": [
+        { "type": "visit", "scene": "shop" }, { "type": "buy", "kind": "furniture", "maxPrice": 20 },
+        { "type": "visit", "scene": "home" }, { "type": "place", "room": "home" }, { "type": "photo" }
+      ],
+      "stepTexts": [
+        "精品店开门啦！去挑一件喜欢的小家具吧～",
+        "挑一件 20 星星币以内的小家具吧。",
+        "带着新家具回家，把它摆进房间吧！",
+        "在「摆家具」里把新家具摆到喜欢的位置吧！",
+        "布置好啦！去美妆间的「拍照」拍一张照片留念吧～"
+      ],
+      "reward": { "coins": [15, 15], "stars": 1, "sticker": "st_first_decor" }
+    },
+    {
+      "id": "story_bunny_birthday", "kind": "story", "scene": "bakery", "npc": "mimi", "tier": 2,
+      "title": "兔兔的生日派对", "summary": "帮米米兔给奶奶准备生日派对：做蛋糕、布置房间、拍合照。",
+      "prereq": { "allStories": ["story_first_decor"] }, "repeat": "once", "autoStart": true,
+      "steps": [
+        { "type": "talk", "npc": "mimi" }, { "type": "visit", "scene": "bakery" },
+        { "type": "cook", "recipe": "cake", "toppings": ["strawberry", "candle"] },
+        { "type": "visit", "scene": "home" }, { "type": "place", "room": "home" }, { "type": "photo" }
+      ],
+      "stepTexts": [
+        "过几天是兔兔奶奶的生日！我想给她办一个派对，你能帮我吗？",
+        "我们先去魔法屋做一个草莓蜡烛蛋糕吧！",
+        "做一个蛋糕，记得加上草莓和蜡烛哦！",
+        "把房间布置一下，准备开派对吧！",
+        "再挪一挪家具，让房间宽敞一点～",
+        "布置好啦！拍一张派对的合照吧！"
+      ],
+      "reward": { "coins": [25, 25], "stars": 2, "sticker": "st_party" }
+    },
+    {
+      "id": "story_starlight_party", "kind": "story", "scene": "salon", "npc": "princess", "tier": 3,
+      "title": "星光派对", "summary": "和白雪小公主一起准备星光派对：星空时装秀、三份甜品、派对照片。",
+      "prereq": { "allStories": ["story_bunny_birthday"] }, "repeat": "once", "autoStart": true,
+      "steps": [
+        { "type": "talk", "npc": "princess" }, { "type": "catwalk", "theme": "starry" },
+        { "type": "visit", "scene": "bakery" },
+        { "type": "cook", "any": true, "distinct": true }, { "type": "cook", "any": true, "distinct": true }, { "type": "cook", "any": true, "distinct": true },
+        { "type": "photo", "background": "starry" }, { "type": "talk", "npc": "mimi" }
+      ],
+      "stepTexts": [
+        "下周就是星光派对啦！我想穿星空主题的衣服去走秀，你能帮我吗？",
+        "在美妆间的「时装秀」里，搭配一套星空主题的造型吧！蓝色、紫色、星星……",
+        "派对需要三份不同的甜品，去魔法屋准备吧！",
+        "做出第一份甜品吧！",
+        "再来一份不一样的甜品！",
+        "最后一份，要和前面都不一样哦！",
+        "在「星空舞会」背景前拍一张派对照片吧！",
+        "一切都准备好啦！谢谢你们，星光派对见！"
+      ],
+      "reward": { "coins": [30, 30], "stars": 3, "sticker": "st_dreamer" }
+    },
+    {
+      "id": "story_garden_tea", "kind": "story", "scene": "garden", "npc": "fox", "tier": 3,
+      "title": "魔法花园下午茶", "summary": "在花园种出玫瑰、做成鲜花果冻，再换上森林礼裙拍合照。",
+      "prereq": { "allStories": ["story_first_decor"] }, "repeat": "once", "autoStart": false, "skippable": true,
+      "steps": [
+        { "type": "talk", "npc": "fox" },
+        { "type": "harvest", "flower": "rose" },
+        { "type": "cook", "recipe": "jelly", "toppings": ["rose_petal"] },
+        { "type": "catwalk", "theme": "forest" },
+        { "type": "photo", "background": "garden" }
+      ],
+      "stepTexts": [
+        "桔桔狐：魔法花园开张啦！我想办一场鲜花下午茶，能帮我吗？",
+        "在魔法花园种一朵玫瑰花，等它开花后采摘下来吧！",
+        "带着玫瑰花瓣去甜品魔法屋，做一份玫瑰鲜花果冻！",
+        "去美妆间的「时装秀」，搭一套森林花园造型吧～",
+        "在「秘密花园」背景前拍一张下午茶纪念照！"
+      ],
+      "reward": { "coins": [35, 35], "stars": 3, "sticker": "st_garden_tea" }
+    },
+
+    {
+      "id": "wish_dress_one", "kind": "wish", "scene": "salon", "npcPool": ["princess", "kitty", "fox", "sheep"], "tier": 1,
+      "title": "{npc}想要一条新裙子", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "dress", "pick": { "pool": "item", "category": "dress", "owned": true, "excludeWorn": true } }
+      ],
+      "steps": [ { "type": "dress", "subject": "npc", "items": ["$dress"] } ],
+      "stepTexts": ["听一听 {npc} 想要什么裙子，帮她换上吧！"],
+      "reward": { "coins": [5, 8], "stars": 1 }, "learning": { "subject": "english", "from": "targets" }
+    },
+    {
+      "id": "wish_makeup_one", "kind": "wish", "scene": "salon", "npcPool": ["princess", "kitty", "fox", "sheep"], "tier": 1,
+      "title": "{npc}想化个美美的妆", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "makeup", "pick": { "pool": "item", "category": "makeup", "owned": true, "excludeWorn": true } }
+      ],
+      "steps": [ { "type": "dress", "subject": "npc", "items": ["$makeup"] } ],
+      "stepTexts": ["听一听 {npc} 想要什么妆容，帮她画上吧！"],
+      "reward": { "coins": [5, 8], "stars": 1 }, "learning": { "subject": "english", "from": "targets" }
+    },
+    {
+      "id": "wish_accessory_one", "kind": "wish", "scene": "salon", "npcPool": ["princess", "kitty", "fox", "sheep"], "tier": 1,
+      "title": "{npc}想要一件配饰", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "acc", "pick": { "pool": "item", "category": "accessory", "owned": true, "excludeWorn": true } }
+      ],
+      "steps": [ { "type": "dress", "subject": "npc", "items": ["$acc"] } ],
+      "stepTexts": ["听一听 {npc} 想要什么配饰，帮她戴上吧！"],
+      "reward": { "coins": [5, 8], "stars": 1 }, "learning": { "subject": "english", "from": "targets" }
+    },
+    {
+      "id": "wish_dress_two", "kind": "wish", "scene": "salon", "npcPool": ["princess", "kitty", "fox", "sheep"], "tier": 2,
+      "title": "{npc}要去参加舞会", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "dress", "pick": { "pool": "item", "category": "dress", "owned": true, "excludeWorn": true } },
+        { "name": "acc", "pick": { "pool": "item", "category": "accessory", "owned": true, "excludeWorn": true } }
+      ],
+      "steps": [ { "type": "dress", "subject": "npc", "items": ["$dress", "$acc"] } ],
+      "stepTexts": ["{npc}要去舞会啦！听清楚她想要的两样东西，帮她搭配吧！"],
+      "reward": { "coins": [10, 14], "stars": 2 }, "learning": { "subject": "english", "from": "targets" }
+    },
+    {
+      "id": "wish_hair_look", "kind": "wish", "scene": "salon", "npcPool": ["princess", "kitty", "fox", "sheep"], "tier": 2,
+      "title": "{npc}想换个新造型", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "hair", "pick": { "pool": "item", "slot": "hairColor", "owned": true, "excludeWorn": true } },
+        { "name": "acc", "pick": { "pool": "item", "category": "accessory", "owned": true, "excludeWorn": true } }
+      ],
+      "steps": [ { "type": "dress", "subject": "npc", "items": ["$hair", "$acc"] } ],
+      "stepTexts": ["{npc}想换个发色，再戴点配饰，帮她打扮吧！"],
+      "reward": { "coins": [10, 14], "stars": 2 }, "learning": { "subject": "english", "from": "targets" }
+    },
+    {
+      "id": "wish_full_look", "kind": "wish", "scene": "salon", "npcPool": ["princess", "kitty", "fox", "sheep"], "tier": 3,
+      "title": "{npc}的全新造型", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "hair", "pick": { "pool": "item", "slot": "hairStyle", "owned": true, "excludeWorn": true } },
+        { "name": "dress", "pick": { "pool": "item", "category": "dress", "owned": true, "excludeWorn": true } },
+        { "name": "acc", "pick": { "pool": "item", "category": "accessory", "owned": true, "excludeWorn": true } }
+      ],
+      "steps": [ { "type": "dress", "subject": "npc", "items": ["$hair", "$dress", "$acc"] } ],
+      "stepTexts": ["{npc}想要一个全新造型：发型、裙子和配饰都要换！"],
+      "reward": { "coins": [16, 22], "stars": 3 }, "learning": { "subject": "english", "from": "targets" }
+    },
+
+    {
+      "id": "wish_cook_simple", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 1,
+      "title": "{npc}想吃一份{recipeName}", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "recipe", "pick": { "pool": "recipe", "known": true } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "cook", "recipe": "$recipe" }, { "type": "pay", "optional": true } ],
+      "stepTexts": ["Hello! 我想要一份{recipeName}，可以帮我做吗？", "按配方做一份{recipeName}吧！", "可以直接端给客人，也可以算算账～"],
+      "reward": { "coins": [5, 8], "stars": 1 }, "learning": { "subject": "math" }
+    },
+    {
+      "id": "wish_cook_topping", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 1,
+      "title": "{npc}想要加料的甜品", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "recipe", "pick": { "pool": "recipe", "known": true } },
+        { "name": "topping", "pick": { "pool": "topping" } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "cook", "recipe": "$recipe", "toppings": ["$topping"] }, { "type": "pay", "optional": true } ],
+      "stepTexts": ["我想要一份{recipeName}，再加一点{toppingName}！", "做一份{recipeName}，记得加上{toppingName}哦！", "可以直接端给客人，也可以算算账～"],
+      "reward": { "coins": [5, 8], "stars": 1 }, "learning": { "subject": "math" }
+    },
+    {
+      "id": "wish_cook_two", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 2,
+      "title": "{npc}点了两种甜品", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "recipe", "pick": { "pool": "recipe", "known": true } },
+        { "name": "recipe2", "pick": { "pool": "recipe", "known": true, "distinct": ["$recipe"] } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "cook", "recipe": "$recipe" }, { "type": "cook", "recipe": "$recipe2" }, { "type": "pay", "optional": true } ],
+      "stepTexts": ["我想要一份{recipeName}和一份{recipe2Name}！", "先做一份{recipeName}吧！", "再做一份{recipe2Name}！", "可以直接端给客人，也可以算算账～"],
+      "reward": { "coins": [10, 14], "stars": 2 }, "learning": { "subject": "math" }
+    },
+    {
+      "id": "wish_cook_mul", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 2,
+      "title": "{npc}要带甜品去野餐", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "recipe", "pick": { "pool": "recipe", "known": true, "priceMax": 6 } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "cook", "recipe": "$recipe" }, { "type": "pay", "templates": ["mul"] } ],
+      "stepTexts": ["我们要去野餐啦！帮我做几份{recipeName}好吗？", "做几份{recipeName}，装进野餐篮吧！", "一共有几份、要多少钱呢？帮我算一算吧！"],
+      "reward": { "coins": [10, 14], "stars": 2 }, "learning": { "subject": "math" }
+    },
+    {
+      "id": "wish_share", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 2,
+      "title": "{npc}想和大家分享布丁", "repeat": "refill",
+      "params": [ { "name": "npc", "pick": { "pool": "npc" } } ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "cook", "recipe": "pudding" }, { "type": "pay", "templates": ["share"] } ],
+      "stepTexts": ["做好的糖果想分给大家！先做一个布丁吧～", "做一个焦糖布丁！", "把糖果平均分给小猫们，每只分到几颗呢？"],
+      "reward": { "coins": [10, 14], "stars": 2 }, "learning": { "subject": "math" }
+    },
+    {
+      "id": "wish_cook_new", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 1,
+      "title": "{npc}想学一道新甜品", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "recipe", "pick": { "pool": "recipe", "known": false } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "cook", "recipe": "$recipe" }, { "type": "pay", "optional": true } ],
+      "stepTexts": ["我还没吃过{recipeName}呢，做一份给我尝尝好吗？", "试试做一份{recipeName}吧！", "可以直接端给客人，也可以算算账～"],
+      "reward": { "coins": [5, 8], "stars": 1 }, "learning": { "subject": "math" }
+    },
+    {
+      "id": "wish_bakery_party_big", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "bear", "kitty"], "tier": 3,
+      "title": "★★★ {npc}的派对大单", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "recipe", "pick": { "pool": "recipe", "known": true } },
+        { "name": "recipe2", "pick": { "pool": "recipe", "known": true, "distinct": ["$recipe"] } }
+      ],
+      "steps": [
+        { "type": "talk", "npc": "$npc" },
+        { "type": "cook", "recipe": "$recipe" },
+        { "type": "cook", "recipe": "$recipe2" },
+        { "type": "pay", "templates": ["add100", "change", "mul"] }
+      ],
+      "stepTexts": [
+        "今天有好多小伙伴来做客，需要一份{recipeName}和一份{recipe2Name}！",
+        "先做一份{recipeName}吧！",
+        "再做一份{recipe2Name}！",
+        "这是派对大单，算对账单就能拿超多星星币哦～"
+      ],
+      "reward": { "coins": [16, 22], "stars": 3 }, "learning": { "subject": "math" }
+    },
+    {
+      "id": "wish_ribbon_measure", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 3,
+      "title": "★★★ {npc}的礼物丝带", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "recipe", "pick": { "pool": "recipe", "known": true } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "cook", "recipe": "$recipe" }, { "type": "pay", "templates": ["measure"] } ],
+      "stepTexts": ["派对的礼盒要系上漂亮的丝带！先做一份{recipeName}，装进礼盒吧！", "做一份{recipeName}，装进礼盒～", "这根丝带有多长？用直尺量一量吧！"],
+      "reward": { "coins": [16, 22], "stars": 3 }, "learning": { "subject": "math" }
+    },
+    {
+      "id": "wish_shape_cookies", "kind": "wish", "scene": "bakery", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 3,
+      "title": "★★★ {npc}的图形饼干", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "recipe", "pick": { "pool": "recipe", "known": true } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "cook", "recipe": "$recipe" }, { "type": "pay", "templates": ["shape"] } ],
+      "stepTexts": ["我要带一盒图形小饼干去派对！先做一份{recipeName}吧！", "做一份{recipeName}，装盘～", "烤盘上的图形饼干，帮我数一数吧！"],
+      "reward": { "coins": [16, 22], "stars": 3 }, "learning": { "subject": "math" }
+    },
+
+    {
+      "id": "wish_pet_care", "kind": "wish", "scene": "home", "npcPool": ["princess", "kitty", "fox", "sheep", "bear"], "tier": 1,
+      "title": "照顾{petName}", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "action", "pick": { "pool": "petAction", "values": ["feed", "pet", "play", "brush", "wash"] } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "pet", "actions": ["$action"] } ],
+      "stepTexts": ["{petName}好像有点无聊啦，陪陪它好吗？", "回家点一点{petName}，选择「{actionLabel}」吧！"],
+      "reward": { "coins": [5, 8], "stars": 1 }
+    },
+    {
+      "id": "wish_pet_preposition", "kind": "wish", "scene": "home", "npcPool": ["kitty", "fox", "sheep"], "tier": 2,
+      "title": "{npc}的英文小游戏", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "furniture", "pick": { "pool": "furniture", "placed": true, "flag": "canHoldPet", "rooms": ["home"] } },
+        { "name": "relation", "pick": { "pool": "list", "values": ["on", "under"] } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "petPlace", "furniture": "$furniture", "relation": "$relation" } ],
+      "stepTexts": ["我们来玩「听英文找位置」吧！", "听一听：把{petName}放到哪里？回家点一点{petName}，再选位置吧！"],
+      "reward": { "coins": [10, 14], "stars": 2 }, "learning": { "subject": "english", "from": "preposition" }
+    },
+    {
+      "id": "wish_decorate", "kind": "wish", "scene": "home", "npcPool": ["princess", "kitty", "fox", "sheep"], "tier": 1,
+      "title": "{npc}想看看{furnitureName}", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "furniture", "pick": { "pool": "furniture", "rooms": ["home"], "paid": true } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "place", "furniture": "$furniture", "room": "home" } ],
+      "stepTexts": ["听说你有一个{furnitureName}，摆出来给我看看好吗？", "回家把{furnitureName}摆到房间里吧！"],
+      "reward": { "coins": [5, 8], "stars": 1 }
+    },
+    {
+      "id": "wish_sleep", "kind": "wish", "scene": "home", "npcPool": ["sheep", "bear"], "tier": 1,
+      "title": "{npc}想陪你午睡", "repeat": "refill",
+      "params": [ { "name": "npc", "pick": { "pool": "npc" } } ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "interact", "key": "sleep" }, { "type": "interact", "key": "wake" } ],
+      "stepTexts": ["有点困了呢……我们一起睡个午觉吧？", "回家点一点小床，选择「睡觉」吧！", "睡饱啦！再点一点小床起床吧～"],
+      "reward": { "coins": [5, 8], "stars": 1 }
+    },
+    {
+      "id": "wish_lamp", "kind": "wish", "scene": "home", "npcPool": ["sheep", "fox"], "tier": 1,
+      "title": "{npc}说天黑了", "repeat": "refill",
+      "params": [ { "name": "npc", "pick": { "pool": "npc" } } ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "interact", "key": "light:on" } ],
+      "stepTexts": ["天慢慢黑了，房间里有点暗呢。", "回家点一点台灯，把灯打开吧！"],
+      "reward": { "coins": [5, 8], "stars": 1 }
+    },
+    {
+      "id": "wish_photo", "kind": "wish", "scene": "album", "npcPool": ["princess", "kitty", "fox", "sheep"], "tier": 1,
+      "title": "{npc}想要一张{backgroundName}照片", "repeat": "refill",
+      "params": [
+        { "name": "npc", "pick": { "pool": "npc" } },
+        { "name": "background", "pick": { "pool": "background" } }
+      ],
+      "steps": [ { "type": "talk", "npc": "$npc" }, { "type": "photo", "background": "$background" } ],
+      "stepTexts": ["我想要一张{backgroundName}的照片，拍好了存进相册好吗？", "去美妆间的「拍照」，选「{backgroundName}」背景拍一张吧！"],
+      "reward": { "coins": [5, 8], "stars": 1 }
+    },
+
+    {
+      "id": "challenge_forest", "kind": "challenge", "scene": "salon", "npc": "mimi",
+      "title": "森林主题时装秀", "repeat": "once",
+      "steps": [ { "type": "catwalk", "theme": "forest" } ],
+      "stepTexts": ["森林主题：绿色、棕色、花朵、橙色，搭配出森林的感觉吧！"],
+      "reward": { "coins": [8, 12], "stars": 1 }
+    },
+    {
+      "id": "challenge_starry", "kind": "challenge", "scene": "salon", "npc": "princess",
+      "title": "星空主题时装秀", "repeat": "once",
+      "steps": [ { "type": "catwalk", "theme": "starry" } ],
+      "stepTexts": ["星空主题：蓝色、紫色、星星、金色，像夜空一样闪耀吧！"],
+      "reward": { "coins": [10, 15], "stars": 1 }
+    },
+    {
+      "id": "challenge_birthday", "kind": "challenge", "scene": "salon", "npc": "bear",
+      "title": "生日主题时装秀", "repeat": "once",
+      "steps": [ { "type": "catwalk", "theme": "birthday" } ],
+      "stepTexts": ["生日主题：粉色、红色、黄色、白色、金色，像生日蛋糕一样甜！"],
+      "reward": { "coins": [8, 12], "stars": 1 }
+    },
+    {
+      "id": "challenge_rainy", "kind": "challenge", "scene": "salon", "npc": "sheep",
+      "title": "雨天主题时装秀", "repeat": "once",
+      "steps": [ { "type": "catwalk", "theme": "rainy" } ],
+      "stepTexts": ["雨天主题：蓝色、黄色、白色、绿色，像雨后的天空一样清爽！"],
+      "reward": { "coins": [8, 12], "stars": 1 }
+    },
+    {
+      "id": "challenge_ocean", "kind": "challenge", "scene": "salon", "npc": "kitty",
+      "title": "海洋主题时装秀", "repeat": "once",
+      "steps": [ { "type": "catwalk", "theme": "ocean" } ],
+      "stepTexts": ["海洋主题：蓝色、白色、彩虹色、紫色，像大海一样梦幻！"],
+      "reward": { "coins": [8, 12], "stars": 1 }
+    }
+  ]
+}

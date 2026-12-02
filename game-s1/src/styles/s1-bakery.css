@@ -1,0 +1,1414 @@
+/* =========================================================
+   S1 精致柔和绘本：甜甜圈魔法屋的画面
+   颜色不写在这里：场景挂载时由 art-src/s1/palette.mjs 把同一套颜色写成 --s1-* 变量（见 stageS1.ts），
+   所以图片和界面用的是同一套色。这里只管长相、状态和几个结构尺寸。
+   只作用于 .s1-bakery 里面，不影响其它场景。
+
+   兼容：不用 color-mix()、容器查询、translate / scale / rotate 独立属性这些旧浏览器（Edge 92）没有的东西。
+   ========================================================= */
+
+.s1-bakery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--s1-ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  /* 场景铺到离一屏的底 12px 的地方：外层给悬浮的向导按钮留的下内边距由这里吃掉（stageS1.ts 量出来再设 margin-bottom）。
+     向导按钮在右下角：柜身最下面一行的 .s1-foot 给它留出了位置 */
+}
+.s1-bakery [hidden] {
+  display: none !important;
+}
+.s1-bakery img {
+  -webkit-user-drag: none;
+}
+.s1-bakery button {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+/* ───────── 页签 ───────── */
+.s1-bakery .s1-tabs {
+  background: var(--s1-paper);
+  border: 2px solid var(--s1-main-pink);
+  box-shadow: 0 4px 0 var(--s1-main-pink);
+}
+.s1-bakery .s1-tab {
+  color: var(--s1-ink-soft);
+  font-size: 15px;
+  padding: 8px 18px;
+}
+.s1-bakery .s1-tab.active {
+  background: var(--s1-accent-butter);
+  color: var(--s1-ink);
+  box-shadow: none;
+}
+
+/* 自由厨房选配方的那一条（选好了以后收成一行：换一个配方 + 这个配方的名字） */
+.s1-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  overflow-x: auto;
+  background: var(--s1-paper);
+  border: 2px solid var(--s1-main-pink);
+  border-radius: 18px;
+}
+
+/* ───────── 舞台：墙 + 柜台 ───────── */
+.s1-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 10px 24px var(--s1-shadow);
+  --s1-stripe: 60px;
+  /* 食材格一格多宽由页面按这一排有几格现算（stageS1.ts），这里是没有算过时的缺省值 */
+  --s1-tile: 84px;
+  --s1-tile-art: calc(var(--s1-tile) - 24px);
+  --s1-tile-border: 8px;
+  --s1-vessel: 150px;
+  --s1-tool: 118px;
+  --s1-tray-slot: 80px;
+}
+/* 勺子和烤箱不在台面上、挪到柜身最下面一行的时候（平板竖屏）：小一号。窄屏那一条写在后面，会盖掉它 */
+.s1-stage[data-s1-tools='bench'] {
+  --s1-tool: 84px;
+}
+.s1-stage[data-narrow='true'] {
+  --s1-stripe: 44px;
+  --s1-tile: 72px;
+  --s1-vessel: 124px;
+  --s1-tool: 64px;
+  --s1-tray-slot: 58px;
+  border-radius: 18px;
+}
+/* 食材一排正好排满（不用滚动）：格子小一点，边框细一点，英文名也写得下 */
+.s1-stage[data-s1-tiles='fit'] {
+  --s1-tile-art: calc(var(--s1-tile) - 20px);
+  --s1-tile-border: 6px;
+}
+.s1-stage[data-s1-tiles='fit'] .s1-tiles {
+  gap: 4px;
+}
+/* 排得下的时候翻页按钮一定不占地方：排得下就是排得下，不会因为按钮摆出来了又变成排不下 */
+.s1-stage[data-s1-tiles='fit'] .s1-tiles-page {
+  display: none;
+}
+
+/* 墙 */
+.s1-wall {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: var(--s1-wall-min, 240px);
+  overflow: hidden;
+}
+.s1-bunting {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  pointer-events: none;
+}
+.s1-bunting svg {
+  display: block;
+  width: 100%;
+  height: 44px;
+}
+.s1-decor {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.s1-wainscot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 92px;
+}
+.s1-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9px;
+  height: 18px;
+}
+.s1-stage[data-narrow='true'] .s1-wainscot {
+  height: 70px;
+}
+
+/* 顾客：站在柜台后面，脚被柜台挡住一小截 */
+.s1-customer {
+  position: absolute;
+  left: var(--s1-cust-x);
+  bottom: calc(var(--s1-cust-h) * -0.26);
+  width: var(--s1-cust-w);
+  height: var(--s1-cust-h);
+  z-index: 3;
+  transform-origin: 50% 100%;
+  animation: s1-bob 3.6s ease-in-out infinite;
+  /* 顾客只是画面：图四周的透明边不许挡住后面的东西 */
+  pointer-events: none;
+}
+.s1-customer.is-happy {
+  animation: s1-hop 0.8s ease-out;
+}
+.s1-char {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.s1-char-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.s1-avatar-fallback {
+  position: absolute;
+  left: 50%;
+  bottom: 27%;
+  display: block;
+  width: 60%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 26px;
+  background: radial-gradient(circle, #ffffff 30%, #ffe4f0 100%);
+  border: 3px solid var(--s1-main-pink);
+  overflow: hidden;
+}
+.s1-avatar-fallback .avatar {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+  background: none;
+}
+.s1-avatar-fallback svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes s1-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes s1-hop {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-16px);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  78% {
+    transform: translateY(-5px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* 订单气泡 */
+.s1-bubble {
+  position: absolute;
+  left: var(--s1-bubble-left);
+  top: var(--s1-bubble-top);
+  max-width: var(--s1-bubble-max);
+  z-index: 6;
+  padding: 10px 14px 10px 16px;
+  background: var(--s1-paper);
+  border: 2px solid var(--s1-ink);
+  border-radius: 22px;
+  box-shadow: 0 6px 18px var(--s1-shadow);
+  font-size: 17px;
+  line-height: 1.35;
+}
+.s1-stage[data-narrow='true'] .s1-bubble {
+  padding: 8px 10px 8px 13px;
+  font-size: 16px;
+  border-radius: 18px;
+}
+.s1-stage[data-narrow='true'] .s1-order-chips {
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+.s1-stage[data-narrow='true'] .s1-tiles {
+  padding: 6px 6px 4px;
+}
+.s1-bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 30px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--s1-ink);
+  border-top: 0;
+  border-right: 0;
+  background: var(--s1-paper);
+  transform: rotate(45deg);
+}
+/* 自由厨房里没有客人：气泡不当对话气泡用，是一张摆在墙中间的说明卡（没有尾巴） */
+.s1-bubble.is-plain {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.s1-bubble.is-plain::before {
+  display: none;
+}
+.s1-bubble-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.s1-bubble-name {
+  color: var(--s1-ink-accent);
+  font-size: 16px;
+}
+.s1-order-text {
+  margin-top: 2px;
+  font-weight: 800;
+}
+/* 每份甜品的小标签，后面跟着「听客人点单」的按钮：排得下就在同一行，排不下按钮换到下一行 */
+.s1-order-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.s1-order-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 2px 10px 2px 3px;
+  border-radius: 17px;
+  background: var(--s1-row);
+  font-size: 14px;
+  font-weight: 800;
+}
+.s1-order-chip.is-done {
+  background: var(--s1-row-done);
+}
+.s1-order-chip > .ing-art,
+.s1-order-chip > .s1-dish {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.s1-order-chip .ing-art {
+  display: inline-grid;
+  place-items: center;
+}
+.s1-order-chip.topping {
+  padding-left: 10px;
+  background: var(--s1-row-done);
+  color: #166534;
+}
+/* 气泡里的星星和奖励：沿用原版的 tier-badge / tier-reward 文字 */
+.s1-bakery .tier-badge,
+.s1-bakery .tier-reward {
+  font-size: 13px;
+}
+
+/* ───────── 柜台 ───────── */
+.s1-counter {
+  position: relative;
+  z-index: 4;
+}
+/* 台面上的一排：底边落在台面板上，整排是「绝对定位」的，所以能高出台面、伸到墙的下沿 */
+.s1-top {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(100% - 26px);
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+.s1-top > * {
+  pointer-events: auto;
+}
+.s1-stage[data-narrow='true'] .s1-top {
+  left: 6px;
+  right: 6px;
+  gap: 6px;
+}
+.s1-board {
+  position: relative;
+  height: 34px;
+}
+/* 台面板下面的一排垂幔 */
+.s1-board::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 30px;
+  height: 22px;
+  background: var(--s1-valance) repeat-x;
+  background-size: 34px 22px;
+  pointer-events: none;
+  z-index: 1;
+}
+.s1-bench {
+  position: relative;
+  padding: 30px 14px 14px;
+}
+.s1-stage[data-narrow='true'] .s1-bench {
+  padding: 25px 8px 6px;
+}
+.s1-stage[data-narrow='true'] .s1-bench-inner {
+  gap: 6px;
+}
+.s1-stage[data-narrow='true'] .s1-tool-art {
+  height: 44px;
+}
+.s1-bench-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+/* 上菜的选择、完成页：文字块按自己的高度排（它是会换行的一排，放进竖排的柜身里不能让它拉伸），行与行之间松一点 */
+.s1-bench-inner > .s1-note {
+  flex: 0 0 auto;
+}
+.s1-bench-inner > .s1-note + .s1-row,
+.s1-bench-inner > .s1-row + .s1-row,
+.s1-bench-inner > .s1-note-text {
+  margin-top: 4px;
+}
+.s1-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.s1-wrap {
+  flex-wrap: wrap;
+}
+
+/* 托盘：这一单的甜品。格子用食材格的那张图 */
+.s1-tray {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+  padding: 7px 7px 3px;
+  border: 10px solid transparent;
+  border-image: var(--s1-pit) 20 fill / 10px / 0 stretch;
+}
+.s1-tray-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--s1-tray-slot);
+}
+.s1-tray-slot > :first-child {
+  width: calc(var(--s1-tray-slot) - 4px);
+  height: calc(var(--s1-tray-slot) - 4px);
+}
+.s1-tray-slot > .s1-dish {
+  display: block;
+  width: calc(var(--s1-tray-slot) - 4px) !important;
+  height: calc(var(--s1-tray-slot) - 4px) !important;
+}
+/* 一份要做好几样的时候（×3、×9）：左上角挂一个数量的小牌子 */
+.s1-tray-qty {
+  position: absolute;
+  left: -8px;
+  top: -7px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 2px solid var(--s1-ink);
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  font-size: 11.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+/* 「正在做」「✓ 做好了」：挂在图的一角的小牌子（和食材格右上角的「已有 / 需要」是同一种） */
+.s1-tray-status {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 2px solid var(--s1-ink);
+  background: var(--s1-accent-butter);
+  color: var(--s1-ink);
+  font-size: 11.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.s1-tray-slot.is-done .s1-tray-status {
+  background: var(--s1-main-mint);
+  border-color: #2f9e6e;
+}
+/* 窄屏的台面窄：这一单只有一份甜品的时候不摆托盘（它和台面上正在做的是同一份，气泡里也有它） */
+.s1-tray.is-single-hidden {
+  display: none;
+}
+.s1-tray-slot.is-waiting > :first-child {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+.s1-tray-slot.is-current > :first-child {
+  opacity: 0.82;
+}
+.s1-tray-slot.is-done > :first-child {
+  animation: s1-pop-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.s1-stage[data-narrow='true'] .s1-tray-status {
+  top: -8px;
+  right: -13px;
+  font-size: 11px;
+  padding: 0 6px;
+}
+
+/* 正在做的容器（盘子和上面的东西共用一张 200×200 的画布）。
+   盘子的下沿压在台面板上，所以往下挪一点 */
+.s1-vessel,
+.s1-vessel-take {
+  position: relative;
+  flex: none;
+  width: var(--s1-vessel);
+  height: var(--s1-vessel);
+  /* 往下挪画布高度的 22%（百分比的外边距是按容器宽度算的，所以要这样写） */
+  margin-bottom: calc(var(--s1-vessel) * -0.22);
+  /* 正在做的容器排在托盘和工具之间的空当里：不压在顾客身上（右外边距由工具的 auto 外边距分掉一半） */
+  margin-left: auto;
+}
+.s1-stage[data-narrow='true'] .s1-vessel,
+.s1-stage[data-narrow='true'] .s1-vessel-take {
+  /* 窄屏：托盘和容器把台面排满，容器靠右，离左边的顾客远一点 */
+  margin-right: 0;
+}
+/* 台面上没有托盘（自由厨房，或者窄屏只有一份甜品）：容器摆在中间 */
+.s1-top.is-no-tray > .s1-vessel,
+.s1-top.is-no-tray > .s1-vessel-take {
+  margin-right: auto;
+}
+.s1-top.is-no-tray > .s1-tools {
+  margin-left: 0;
+}
+.s1-vessel {
+  pointer-events: none;
+}
+.s1-vessel-take {
+  /* 位置在容器位里面，但它是按钮：容器位不接收点击，它要接收 */
+  pointer-events: auto;
+}
+.s1-vessel-dish,
+.s1-dish {
+  position: relative;
+  display: block;
+}
+.s1-dish-content,
+.s1-dish > img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.s1-dish > .s1-dish-fallback,
+.s1-dish > .ing-art {
+  position: absolute;
+  inset: 0;
+}
+.s1-vessel-take {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.s1-vessel-take:focus-visible {
+  outline: none;
+}
+/* 按钮里画着半透明的空容器（盘子的那几张图），外面一圈虚线：这里有一个位置，点一下就拿起来 */
+.s1-vessel-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+}
+.s1-vessel-dashed {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 29%;
+  height: 40%;
+  border-radius: 50%;
+  border: 3px dashed var(--s1-ink-soft);
+  background: rgba(255, 255, 255, 0.28);
+  animation: s1-breathe 1.2s ease-in-out infinite;
+}
+.s1-vessel-take:focus-visible .s1-vessel-dashed {
+  border-color: var(--s1-focus);
+  border-style: solid;
+}
+.s1-vessel-label {
+  position: absolute;
+  left: 50%;
+  /* 牌子挂在盘子的下沿：盘子的上半截露在外面，看得出这里是一个盘子 */
+  top: 58%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--s1-accent-butter);
+  border: 2px solid var(--s1-ink);
+  color: var(--s1-ink);
+  font-size: 17px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.s1-stage[data-narrow='true'] .s1-vessel-label {
+  font-size: 15px;
+  padding: 3px 10px;
+}
+@keyframes s1-pop-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 勺子和烤箱：台面上真实的工具。宽屏站在台面右端，窄屏挪到柜身最下面一行 */
+.s1-tools {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+/* 站在台面上的时候整个站在台面板上面（托盘和容器是「坐」进板里的，工具不坐进去：名字牌不被板子压住） */
+.s1-top > .s1-tools {
+  margin-bottom: 26px;
+}
+.s1-tool {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--s1-tool);
+  padding: 0 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--s1-ink);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.s1-tool-art {
+  display: block;
+  width: var(--s1-tool);
+  height: calc(var(--s1-tool) * 0.82);
+  transform-origin: 50% 88%;
+}
+.s1-tool-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition:
+    filter 0.2s ease,
+    opacity 0.2s ease;
+}
+.s1-tool-label {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--s1-paper);
+  border: 2px solid var(--s1-wood-base);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.s1-tool[aria-disabled='true'] .s1-tool-art {
+  filter: saturate(0.55);
+  opacity: 0.82;
+}
+.s1-tool[aria-disabled='true'] .s1-tool-label {
+  color: var(--s1-ink-soft);
+}
+.s1-tool.is-ready .s1-tool-art {
+  animation: s1-breathe 1.1s ease-in-out infinite;
+  filter: none;
+  opacity: 1;
+}
+.s1-tool.is-ready .s1-tool-label {
+  background: var(--s1-accent-butter);
+  border-color: var(--s1-ink);
+  color: var(--s1-ink);
+}
+.s1-tool.is-busy .s1-tool-art {
+  animation: s1-work 0.4s linear infinite;
+  filter: none;
+  opacity: 1;
+}
+.s1-tool[data-s1-tool='bake'].is-busy .s1-tool-art {
+  animation: s1-glow 0.5s ease-in-out infinite alternate;
+}
+.s1-tool.is-done .s1-tool-label {
+  background: var(--s1-main-mint);
+  border-color: #2f9e6e;
+}
+.s1-tool.is-done .s1-tool-label::after {
+  content: ' ✓';
+}
+.s1-tool:not([aria-disabled='true']):active .s1-tool-art {
+  transform: scale(0.94);
+}
+.s1-tool:focus-visible {
+  outline: 3px solid var(--s1-focus);
+  outline-offset: 2px;
+}
+@keyframes s1-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes s1-work {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes s1-glow {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.1) drop-shadow(0 0 8px rgba(255, 160, 70, 0.75));
+  }
+}
+
+/* ───────── 柜身：步骤、食材格、提示和按钮 ───────── */
+/* 步骤那一行：步骤和进度条在前面，「这一份是什么」的小票排在末尾；放不下小票就换到下一行 */
+.s1-steps-row {
+  flex-wrap: wrap;
+}
+.s1-steps-slot {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.s1-tag-slot {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  margin-left: auto;
+}
+.s1-tag-slot[hidden] {
+  display: none;
+}
+/* 「这一份是什么」的小票：第几份、名字（中文 + 英文）、售价（原版厨房的食谱卡上都有） */
+.s1-recipe-tag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--s1-wood-base);
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.s1-recipe-tag-pos,
+.s1-recipe-tag-en {
+  color: var(--s1-ink-soft);
+  font-weight: 700;
+}
+.s1-recipe-tag-price {
+  color: var(--s1-ink-accent);
+}
+/* 窄屏：小票立在台面右端，排成短短的三行（柜身里一行放不下它） */
+.s1-stage[data-narrow='true'] .s1-top > .s1-tag-slot {
+  position: absolute;
+  right: 0;
+  top: 12px;
+  max-width: 32%;
+  margin: 0;
+}
+.s1-stage[data-narrow='true'] .s1-recipe-tag {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 3px 6px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+.s1-stage[data-narrow='true'] .s1-recipe-tag-en {
+  font-size: 11px;
+}
+.s1-recipe-tag > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s1-steps {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0;
+  overflow-x: auto;
+  list-style: none;
+  counter-reset: s1-step;
+}
+.s1-step {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 2px 10px 2px 4px;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid var(--s1-wood-light);
+  color: var(--s1-ink-soft);
+  font-size: 14px;
+  font-weight: 800;
+  counter-increment: s1-step;
+}
+.s1-step-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--s1-paper);
+  border: 2px solid var(--s1-wood-base);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 900;
+}
+.s1-step-dot::before {
+  content: counter(s1-step);
+}
+.s1-step.is-active {
+  border-color: var(--s1-accent-berry);
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+}
+.s1-step.is-active .s1-step-dot {
+  background: var(--s1-accent-butter);
+  border-color: var(--s1-ink);
+}
+.s1-step.is-done .s1-step-dot {
+  background: var(--s1-main-mint);
+  border-color: #2f9e6e;
+}
+.s1-step.is-done .s1-step-dot::before {
+  content: '✓';
+  color: #1e7f57;
+}
+.s1-progress {
+  flex: 0 0 110px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 2px solid var(--s1-wood-light);
+}
+.s1-progress i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--s1-main-mint);
+  transition: width 0.3s ease;
+}
+/* 窄屏的步骤条：做到的那一步写出名字，其余只留号码（做完的是勾）——一行放得下，不用左右滑 */
+.s1-stage[data-narrow='true'] .s1-step {
+  font-size: 13px;
+  padding-right: 8px;
+}
+.s1-stage[data-narrow='true'] .s1-step:not(.is-active) > span {
+  display: none;
+}
+.s1-stage[data-narrow='true'] .s1-step:not(.is-active) {
+  padding-right: 4px;
+}
+.s1-stage[data-narrow='true'] .s1-progress {
+  flex-basis: 64px;
+}
+
+/* 食材格：一只木托盘，里面一格一格。格子多了横向滚动（手指左右滑，鼠标滚轮也行；两头还有翻页的小按钮） */
+.s1-tiles-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.s1-tiles-page {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--s1-ink);
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--s1-shadow);
+}
+.s1-tiles-page[hidden] {
+  display: none;
+}
+/* 手机竖屏：手指左右滑就好，不摆翻页按钮（摆了要占掉这一排的三分之一） */
+.s1-stage[data-narrow='true'] .s1-tiles-page {
+  display: none;
+}
+.s1-tiles-page.is-off {
+  opacity: 0.45;
+  cursor: default;
+}
+.s1-tiles-page:focus-visible {
+  outline: 3px solid var(--s1-focus);
+  outline-offset: 2px;
+}
+.s1-tiles {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 6px 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 20px;
+  background: var(--s1-wood-light);
+  border: 2px solid var(--s1-ink);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 var(--s1-shadow);
+  scroll-snap-type: x proximity;
+  /* 吸附的时候格子对齐到内边距里面（不然第一格一吸附就自己滚过那 6 像素的内边距） */
+  scroll-padding: 0 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--s1-wood-dark) transparent;
+}
+.s1-tile {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--s1-tile);
+  min-height: var(--s1-tile);
+  padding: 6px 2px 4px;
+  border: var(--s1-tile-border) solid transparent;
+  border-image: var(--s1-pit) 20 fill / var(--s1-tile-border) / 0 stretch;
+  background: none;
+  color: var(--s1-main-cream);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
+}
+.s1-tile-art {
+  display: block;
+  width: var(--s1-tile-art);
+  height: var(--s1-tile-art);
+}
+.s1-tile-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.s1-tile-name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.s1-stage[data-narrow='true'] .s1-tile-name {
+  font-size: 13px;
+}
+/* 英文名（原版食材格上也有）：点一下会读出来，写在这里看得见 */
+.s1-tile-en {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--s1-paper);
+  opacity: 0.92;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.s1-stage[data-narrow='true'] .s1-tile-en,
+.s1-stage[data-s1-tiles='fit'] .s1-tile-en {
+  font-size: 10px;
+}
+.s1-stage[data-s1-tiles='fit'] .s1-tile-en {
+  letter-spacing: -0.2px;
+}
+.s1-tile-need {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 30px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--s1-accent-butter);
+  border: 2px solid var(--s1-ink);
+  color: var(--s1-ink);
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: none;
+}
+.s1-tile.is-needed {
+  box-shadow: 0 0 0 3px var(--s1-accent-butter);
+}
+.s1-tile.is-required {
+  box-shadow: 0 0 0 3px var(--s1-accent-berry);
+}
+.s1-tile.is-required .s1-tile-need {
+  background: var(--s1-accent-berry);
+  color: #ffffff;
+}
+.s1-tile.is-done {
+  box-shadow: 0 0 0 3px #2f9e6e;
+}
+.s1-tile.is-done .s1-tile-need {
+  background: var(--s1-main-mint);
+}
+.s1-tile.is-selected::after {
+  content: '✓';
+  position: absolute;
+  left: -3px;
+  top: -5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--s1-main-mint);
+  border: 2px solid #1e7f57;
+  color: #1e7f57;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: none;
+}
+.s1-tile:disabled {
+  cursor: default;
+  filter: saturate(0.5) brightness(0.94);
+  opacity: 0.85;
+}
+.s1-tile:not(:disabled):active {
+  transform: scale(0.94);
+}
+.s1-tile:focus-visible {
+  outline: 3px solid var(--s1-focus);
+  outline-offset: 2px;
+}
+
+/* 最下面一行：一句提示（或者「拿回」的小标签）、窄屏时的工具、主要的按钮 */
+.s1-foot {
+  flex-wrap: wrap;
+  /* 右下角留给悬浮的向导按钮 */
+  padding-right: 80px;
+}
+.s1-note {
+  display: flex;
+  flex: 1 1 300px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* 窄屏的最下面一行：一句提示（或「拿回」的小标签）、勺子和烤箱排在同一行，放不下再换行 */
+.s1-stage[data-narrow='true'] .s1-note {
+  flex: 1 1 80px;
+}
+.s1-stage[data-narrow='true'] .s1-tools-slot {
+  flex: none;
+}
+/* 主要的按钮（做好啦，端出去）在最下面单独一行，整行宽 */
+.s1-stage[data-narrow='true'] .s1-primary-slot {
+  flex-basis: 100%;
+}
+.s1-note-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.s1-stage[data-narrow='true'] .s1-note-text {
+  font-size: 14px;
+}
+.s1-note-text b {
+  font-size: 17px;
+  font-weight: 900;
+}
+.s1-note-need {
+  color: var(--s1-ink-accent);
+}
+.s1-want {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--s1-paper);
+  border: 2px solid var(--s1-accent-butter);
+}
+.s1-note-sub {
+  margin: 0;
+  flex-basis: 100%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--s1-ink-soft);
+}
+.s1-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 3px 12px 3px 5px;
+  border-radius: 999px;
+  border: 2px solid var(--s1-wood-base);
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.s1-chip img {
+  width: 24px;
+  height: 24px;
+}
+.s1-chip i {
+  font-style: normal;
+  color: var(--s1-ink-soft);
+}
+.s1-chip-topping {
+  border-color: #8fd5b4;
+}
+.s1-chip:active {
+  background: var(--s1-row);
+}
+.s1-chip:focus-visible {
+  outline: 3px solid var(--s1-focus);
+  outline-offset: 2px;
+}
+.s1-tools-slot {
+  display: flex;
+  gap: 6px;
+}
+.s1-tools-slot:empty {
+  display: none;
+}
+.s1-primary-slot {
+  display: flex;
+  flex: 1 1 200px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* 按钮：细线、没有底边；按下去变深、缩小一点 */
+.s1-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 22px;
+  border: 2px solid var(--s1-ink);
+  border-radius: 18px;
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.08s ease,
+    filter 0.08s ease;
+}
+.s1-btn img {
+  width: 26px;
+  height: 26px;
+}
+.s1-btn:active:not(.is-blocked) {
+  transform: scale(0.96);
+  filter: brightness(0.9);
+}
+.s1-btn:focus-visible {
+  outline: 3px solid var(--s1-focus);
+  outline-offset: 3px;
+}
+.s1-btn-butter {
+  background: var(--s1-accent-butter);
+}
+.s1-btn-pink {
+  background: var(--s1-main-pink);
+}
+.s1-btn-mint {
+  background: var(--s1-main-mint);
+}
+.s1-btn.is-blocked {
+  background: var(--s1-disabled);
+  border-color: var(--s1-ink-soft);
+  color: var(--s1-ink-soft);
+  cursor: pointer;
+}
+.s1-btn .s1-stars {
+  color: var(--s1-ink-accent);
+  letter-spacing: 1px;
+}
+.s1-primary .s1-btn {
+  width: 100%;
+  min-height: 56px;
+  font-size: 19px;
+}
+.s1-stage[data-narrow='true'] .s1-primary .s1-btn {
+  min-height: 52px;
+  font-size: 17px;
+  padding: 6px 12px;
+}
+/* 气泡里的小按钮也要够手指点（不小于 48） */
+.s1-btn-sm {
+  min-height: 48px;
+  padding: 4px 14px;
+  font-size: 15px;
+}
+.s1-choices .s1-btn,
+.s1-wrap .s1-btn {
+  flex: 1 1 180px;
+}
+.s1-stage[data-narrow='true'] .s1-choices .s1-btn,
+.s1-stage[data-narrow='true'] .s1-wrap .s1-btn {
+  flex-basis: 140px;
+  font-size: 16px;
+}
+
+/* 收银台：R1-C 之前先挂原版的 Cashier，给它一张纸面的底 */
+.s1-cashier {
+  padding: 12px;
+  background: var(--s1-paper);
+  border: 2px solid var(--s1-main-pink);
+  border-radius: 18px;
+}
+.s1-fallback-note {
+  margin: 0 0 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--s1-row);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 不用舞台的页签（店铺布置）：原版的房间编辑器挂在这块纸上 */
+.s1-plain {
+  padding: 14px;
+  background: var(--glass-bg);
+  border: 2.5px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+}
+
+/* 飘出来的东西 */
+.s1-fx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.s1-float-icon {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+}
+.s1-float-text {
+  position: absolute;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--s1-ink);
+  white-space: nowrap;
+  text-shadow:
+    -2px 0 0 var(--s1-paper),
+    2px 0 0 var(--s1-paper),
+    0 -2px 0 var(--s1-paper),
+    0 2px 0 var(--s1-paper);
+}
+.s1-ghost {
+  position: fixed;
+  z-index: 90;
+  object-fit: contain;
+  will-change: transform;
+}
+.s1-ghost > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s1-customer,
+  .s1-customer.is-happy,
+  .s1-vessel-dashed,
+  .s1-tool.is-ready .s1-tool-art,
+  .s1-tool.is-busy .s1-tool-art,
+  .s1-tool[data-s1-tool='bake'].is-busy .s1-tool-art {
+    animation: none;
+  }
+}
+
+/* ───────── 只在 R1-A 画面预览里出现的东西 ───────── */
+.s1-bubble-en {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--s1-ink-soft);
+}
+.s1-preview-only {
+  color: var(--s1-ink-accent);
+}
+/* 自由厨房选配方的小卡 */
+.s1-recipe {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 16px;
+  border: 2px solid var(--s1-main-pink);
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  cursor: pointer;
+}
+.s1-recipe.is-selected {
+  background: var(--s1-accent-butter);
+  border-color: var(--s1-ink);
+}
+.s1-recipe.is-legacy .s1-recipe-sub::after {
+  content: '（待补 S1 图）';
+}
+/* 自由厨房还没选配方时柜身里的一句话 */
+.s1-free-hint {
+  justify-content: center;
+  min-height: 72px;
+  font-size: 17px;
+}
+/* 窄屏：这句话自己占一行（不在 .s1-foot 里），同样要给右下角的向导按钮让出位置 */
+.s1-stage[data-narrow='true'] .s1-free-hint {
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 6px 76px 10px 4px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.s1-strip > .s1-recipe-name {
+  margin-left: 8px;
+}
+.s1-recipe-name {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.s1-recipe-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--s1-ink-soft);
+  white-space: nowrap;
+}
+/* 没有 S1 图层的食谱：原版厨房原样挂在柜身里（居中，不跟着舞台拉到那么宽） */
+.s1-legacy-kitchen .kitchen {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.82);
+}
+/* 左下角的预览条 */
+.s1-preview-bar {
+  position: fixed;
+  left: 10px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 61;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 110px);
+  padding: 6px 8px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid var(--s1-ink);
+  box-shadow: 0 6px 18px var(--s1-shadow);
+  font-size: 13px;
+}
+.s1-preview-tag {
+  padding: 0 4px;
+  font-weight: 800;
+  color: var(--s1-ink-accent);
+}
+.s1-preview-pick {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--s1-main-pink);
+  background: var(--s1-paper);
+  color: var(--s1-ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.s1-preview-pick.is-active {
+  background: var(--s1-accent-butter);
+  border-color: var(--s1-ink);
+}

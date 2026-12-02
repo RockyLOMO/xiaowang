@@ -1,0 +1,228 @@
+/**
+ * 星光英语屋：听一听，选一选，选对后再跟读一句。
+ * 8 个主题（P1 从 4 个扩到 8 个：新增颜色、衣物、家具、花园植物），题目在 core/englishTopics.ts 里。
+ * 奖励（P1）：一组题全部独立完成（没听错、没看英文、没看中文提示）才有星星币——
+ * 单词模式 6 币、短句模式 10 币（economy.json 的 englishRound）。用过提示的这一组没有奖励，练习记录照记。
+ */
+import { Rng } from '../core/rng';
+import type { Game } from '../game';
+import { ENGLISH_TOPICS, type EnglishCard, type EnglishTopic } from '../core/englishTopics';
+import { artNode } from '../ui/art';
+import { h, mount, svgNode } from '../ui/dom';
+import { candyBtn, flyCoinsToHud } from '../ui/feedback';
+import type { Scene } from '../ui/shell';
+import { renderFlowerSVG, renderPaintSVG } from '../renderers/flowers';
+
+/** 卡片的画面 */
+function cardArt(game: Game, card: EnglishCard): Element {
+  if (card.asset) {
+    const art = artNode(game.content, card.asset, { size: 66 });
+    // 家具的图是按房间里的真实大小画的（比如小床 80×118）：包一层限高，选项卡片才一样高
+    if (!card.asset.startsWith('furn.')) return art;
+    const span = h('span', { class: 'english-art' });
+    span.appendChild(art);
+    return span;
+  }
+  if (card.color) return svgNode(renderPaintSVG(card.color, 66), { class: 'english-picture' });
+  if (card.flower) {
+    const span = h('span', { class: 'english-picture english-flower' });
+    span.innerHTML = renderFlowerSVG(card.flower, 60);
+    return span;
+  }
+  return h('span', { class: 'english-picture', 'aria-hidden': 'true' }, card.icon ?? '✨');
+}
+
+export function englishScene(game: Game): Scene {
+  const rng = new Rng(Date.now());
+  let root: HTMLElement | null = null;
+  let topic: EnglishTopic = ENGLISH_TOPICS[0];
+  let deck: EnglishCard[] = [];
+  let index = 0;
+  let choices: EnglishCard[] = [];
+  let inSentences = game.s.settings.curriculum === 'g2';
+  let showEnglish = false;
+  let showChinese = false;
+  let listened = false;
+  let wrong = new Set<EnglishCard>();
+  let done = false;
+  let saving = false;
+  let feedback = '';
+  /** 这一组里有没有哪一题用过提示（听错、看英文、看中文提示）：用过就没有这一组的奖励 */
+  let setHinted = false;
+
+  const word = (card: EnglishCard) => game.content.word(card.word)!;
+  /** 这一题算不算独立完成：没有点错，也没有看英文、看中文提示 */
+  const independent = (): boolean => wrong.size === 0 && !showChinese && !showEnglish;
+  /** 这一组的奖励按单词模式还是短句模式算 */
+  const roundMode = (): 'word' | 'sentence' => (inSentences || topic.dialogue ? 'sentence' : 'word');
+  const roundCoins = (): number => game.content.raw.economy.englishRound[roundMode()].coins[0];
+
+  function startQuestion(): void {
+    const card = deck[index];
+    choices = rng.shuffle([card, ...rng.shuffle(topic.cards.filter((choice) => choice !== card)).slice(0, 2)]);
+    showEnglish = showChinese = listened = done = false;
+    wrong = new Set();
+    feedback = topic.instruction;
+    draw();
+  }
+
+  function startTopic(selected: EnglishTopic): void {
+    game.voice.stop();
+    topic = selected;
+    deck = rng.shuffle(topic.cards);
+    index = 0;
+    setHinted = false;
+    startQuestion();
+  }
+
+  async function answer(choice: EnglishCard, canListen: boolean, option: HTMLElement | null): Promise<void> {
+    // 金币从这个选项的位置飞出来：先趁它还在页面上记下位置（保存后整块会重画）
+    const rect = option?.getBoundingClientRect();
+    const origin = rect && rect.width ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
+    if (done || saving || wrong.has(choice)) return;
+    if (canListen && !listened && !showEnglish && !showChinese) {
+      feedback = '先听题目，或点「看英文」。';
+      draw();
+      root?.querySelector<HTMLButtonElement>('.english-listen')?.focus();
+      return;
+    }
+    if (choice !== deck[index]) {
+      wrong.add(choice);
+      setHinted = true;
+      feedback = '再试一次吧。可以重听，也可以看提示。';
+      game.audio.gentle();
+      draw();
+      root?.querySelector<HTMLButtonElement>('.english-option:not(:disabled)')?.focus();
+      return;
+    }
+    if (showChinese || showEnglish) setHinted = true;
+    const own = independent();
+    const last = index === deck.length - 1;
+    saving = true;
+    draw();
+    const saved = await game.do({
+      type: 'learning', skillIds: [`en.word.${choice.word}`],
+      outcome: own ? 'independent' : 'hinted',
+      label: `英语屋 · ${topic.title}`,
+    });
+    // 这一组的最后一题：整组都独立完成才发奖励（规则里按「第几组」去重，同一组不会发两次）。
+    // 用过提示的组不提交：game.do 只说明「保存成功」，不代表发了奖励，所以要不要发在这里判断
+    const rewarded = saved && last && !setHinted ? await game.do({ type: 'englishSet', topic: topic.id, mode: roundMode(), independent: true }) : false;
+    saving = false;
+    if (!root) return;
+    if (saved) {
+      done = true;
+      if (!last) feedback = '选对啦！跟着示范读一句。';
+      else {
+        feedback = rewarded
+          ? `这一组全部自己完成啦！奖励 ${roundCoins()} 个星星币！`
+          : '这一组完成啦！下一组全部自己听出来，就能得到星星币哦～';
+        if (rewarded && origin) flyCoinsToHud(origin.x, origin.y, 5);
+      }
+      game.audio.sparkle();
+      game.speakEn(topic.dialogue ? word(choice).en : choice.line);
+    } else {
+      feedback = '这次进度没能保存，点选项再试一次。';
+    }
+    draw();
+    root.querySelector<HTMLButtonElement>(saved ? '.english-next' : '.english-option:not(:disabled)')?.focus();
+  }
+
+  function draw(): void {
+    if (!root) return;
+    const card = deck[index];
+    const fullLine = inSentences || topic.dialogue;
+    const prompt = fullLine ? card.line : word(card).en;
+    const example = topic.dialogue ? word(card).en : card.line;
+    const settings = game.s.settings;
+    const systemVoice = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+    const canListen = settings.voice && (systemVoice || (!fullLine && settings.voiceEn !== 'system'));
+    const reveal = showEnglish || !canListen || done;
+    mount(root, h('div', { class: 'english-room' },
+      h('aside', { class: 'english-sidebar' },
+        h('h1', null, '星光英语屋'),
+        h('p', null, '听一听，选一选。选对后再跟读一句。'),
+        h('div', { class: 'english-topics', role: 'group', 'aria-label': '英语主题' },
+          ENGLISH_TOPICS.map((entry) => h('button', {
+            type: 'button', 'aria-pressed': String(topic === entry), disabled: saving || null,
+            onclick: () => {
+              startTopic(entry);
+              root?.querySelector<HTMLButtonElement>('.english-topics [aria-pressed="true"]')?.focus();
+            },
+          }, `${entry.icon} ${entry.title}`)),
+        ),
+      ),
+      h('section', { class: 'glass-card english-board', 'aria-label': '英语练习' },
+        h('div', { class: 'row wrap english-board-top' },
+          h('h2', { class: 'section-title' }, topic.title),
+          h('span', { class: 'english-progress' }, `${index + 1} / ${deck.length}`),
+        ),
+        !topic.dialogue && settings.curriculum === 'both' ? h('div', { class: 'row wrap', role: 'group', 'aria-label': '练习难度' },
+          [false, true].map((sentences) => h('button', {
+            type: 'button', class: `mini-chip${inSentences === sentences ? ' active' : ''}`,
+            'aria-pressed': String(inSentences === sentences), disabled: saving || null,
+            onclick: () => {
+              if (inSentences === sentences) return;
+              inSentences = sentences;
+              startTopic(topic);
+              root?.querySelector<HTMLButtonElement>('.mini-chip.active')?.focus();
+            },
+          }, sentences ? '短句' : '单词')),
+        ) : null,
+        // 这一组能拿多少星星币、现在还是不是全部自己听出来的
+        h('p', { class: 'english-round' }, setHinted
+          ? `这一组用过了提示，没有星星币；下一组全部自己听出来可以得 ${roundCoins()} 个。`
+          : `这一组全部自己听出来的话，可以得 ${roundCoins()} 个星星币。`),
+        h('div', { class: 'english-question' },
+          h('p', { lang: reveal ? 'en' : 'zh-CN' }, done ? example : reveal ? prompt : '听完再选一选'),
+          done ? h('span', null, topic.dialogue ? word(card).zh : card.zh) :
+            showChinese ? h('span', null, fullLine ? card.zh : word(card).zh) : null,
+        ),
+        h('div', { class: 'row wrap english-tools' },
+          settings.voice && (canListen || done) ? candyBtn(done ? '🔊 听示范' : '🔊 听题目', 'purple', () => {
+            listened = true;
+            game.speakEn(done ? example : prompt);
+          }, { class: 'english-listen', disabled: saving || null }) : null,
+          !reveal ? candyBtn('看英文', 'cream', () => {
+            // 看过英文或中文提示，这一组就不算「全部自己听出来」：马上告诉孩子，免得做完才发现没有奖励
+            showEnglish = true;
+            setHinted = true;
+            draw();
+            root?.querySelector<HTMLButtonElement>('.english-option:not(:disabled)')?.focus();
+          }, { disabled: saving || null }) : null,
+          !done && !showChinese ? candyBtn('中文提示', 'cream', () => {
+            showChinese = true;
+            setHinted = true;
+            draw();
+            root?.querySelector<HTMLButtonElement>('.english-option:not(:disabled)')?.focus();
+          }, { disabled: saving || null }) : null,
+        ),
+        h('div', { class: 'english-options' }, choices.map((choice) => h('button', {
+          type: 'button', class: `english-option${done && choice === card ? ' correct' : wrong.has(choice) ? ' retry' : ''}`,
+          'aria-label': topic.dialogue ? word(choice).en : word(choice).zh,
+          disabled: (done || saving || wrong.has(choice)) || null,
+          onclick: (e: MouseEvent) => void answer(choice, canListen, e.currentTarget as HTMLElement),
+        }, cardArt(game, choice),
+        topic.dialogue ? h('span', { lang: 'en' }, word(choice).en) : null))),
+        h('p', { class: 'english-feedback', role: 'status' }, feedback),
+        done ? candyBtn(index === deck.length - 1 ? '再练一组' : '下一题', 'mint', () => {
+          game.voice.stop();
+          if (++index === deck.length) startTopic(topic);
+          else startQuestion();
+          root?.querySelector<HTMLButtonElement>('.english-listen, .english-option')?.focus();
+        }, { class: 'english-next' }) : null,
+      ),
+    ));
+  }
+
+  return {
+    mount(view) {
+      root = view;
+      startTopic(topic);
+    },
+    unmount() {
+      root = null;
+      game.voice.stop();
+    },
+  };
+}

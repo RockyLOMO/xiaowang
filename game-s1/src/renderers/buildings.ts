@@ -1,0 +1,174 @@
+/**
+ * 小镇地图（400×300）：绘本风的可点击建筑，不做自由行走和寻路。
+ */
+import type { Content } from '../core/content';
+import { scopeIds, svgUid } from './uid';
+
+export interface BuildingSpec {
+  scene: string;
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  roof: string;
+  body: string;
+  sign: string;
+}
+
+export const BUILDINGS: BuildingSpec[] = [
+  { scene: 'home', name: '我的秘密小屋', x: 14, y: 70, w: 84, h: 54, roof: '#FF8AC2', body: '#FFF1F7', sign: 'home' },
+  { scene: 'salon', name: '闪耀美妆衣帽间', x: 110, y: 64, w: 86, h: 60, roof: '#C084FC', body: '#F5F3FF', sign: 'crown' },
+  { scene: 'bakery', name: '甜甜圈魔法屋', x: 208, y: 62, w: 90, h: 62, roof: '#FBBF24', body: '#FFF7ED', sign: 'donut' },
+  { scene: 'shop', name: '小镇精品店', x: 308, y: 70, w: 80, h: 54, roof: '#34D399', body: '#ECFDF5', sign: 'bag' },
+  { scene: 'album', name: '魔法贴纸图鉴', x: 14, y: 190, w: 82, h: 50, roof: '#60A5FA', body: '#EFF6FF', sign: 'book' },
+  { scene: 'petpark', name: '萌宠乐园', x: 110, y: 192, w: 76, h: 46, roof: '#FB923C', body: '#FFF7ED', sign: 'paw' },
+  { scene: 'garden', name: '魔法花园', x: 196, y: 192, w: 76, h: 46, roof: '#4ADE80', body: '#F0FDF4', sign: 'flower' },
+  { scene: 'jewel', name: '皇冠珠宝与裁缝铺', x: 282, y: 192, w: 76, h: 46, roof: '#818CF8', body: '#EEF2FF', sign: 'gem' },
+  { scene: 'party', name: '派对厅', x: 20, y: 290, w: 80, h: 38, roof: '#FB7185', body: '#FFF1F2', sign: 'balloon' },
+  { scene: 'adventure', name: '童话探险区', x: 142, y: 290, w: 80, h: 38, roof: '#FCD34D', body: '#FFFBEB', sign: 'map' },
+  { scene: 'library', name: '图书馆与邮局', x: 264, y: 290, w: 80, h: 38, roof: '#A78BFA', body: '#FAF5FF', sign: 'letter' },
+];
+
+/** 地图的逻辑尺寸 */
+export const TOWN_W = 400;
+export const TOWN_H = 350;
+
+function signIcon(kind: string, x: number, y: number, roof: string): string {
+  const dark = '#7C3AED';
+  switch (kind) {
+    case 'home':
+      return `<path d="M${x} ${y + 7} C${x - 10} ${y - 1}, ${x - 8} ${y - 8}, ${x - 3.5} ${y - 7} C${x - 1} ${y - 7}, ${x} ${y - 5}, ${x} ${y - 4} C${x} ${y - 5}, ${x + 1} ${y - 7}, ${x + 3.5} ${y - 7} C${x + 8} ${y - 8}, ${x + 10} ${y - 1}, ${x} ${y + 7} Z" fill="#fff" stroke="${roof}" stroke-width="1.4"/>`;
+    case 'crown':
+      return `<path d="M${x - 9} ${y + 5} L${x - 7} ${y - 5} L${x - 2.5} ${y} L${x} ${y - 7} L${x + 2.5} ${y} L${x + 7} ${y - 5} L${x + 9} ${y + 5} Z" fill="#FDE047" stroke="#D97706" stroke-width="1.3" stroke-linejoin="round"/>`;
+    case 'donut':
+      return `<ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="#FF8AC2" stroke="#DB2777" stroke-width="1.3"/><ellipse cx="${x}" cy="${y}" rx="3.4" ry="2.6" fill="#FFF7ED" stroke="#DB2777"/><path d="M${x - 6} ${y - 2} L${x - 4} ${y} M${x} ${y - 4} L${x + 2} ${y - 2}" stroke="#A78BFA" stroke-width="1.2" stroke-linecap="round"/>`;
+    case 'bag':
+      return `<path d="M${x - 7} ${y - 2} C${x - 7} ${y - 10}, ${x + 7} ${y - 10}, ${x + 7} ${y - 2}" fill="none" stroke="#D97706" stroke-width="1.6"/><path d="M${x - 9} ${y - 2} L${x + 9} ${y - 2} L${x + 7} ${y + 8} L${x - 7} ${y + 8} Z" fill="#fff" stroke="${roof}" stroke-width="1.3"/>`;
+    case 'book':
+      return `<path d="M${x - 9} ${y - 6} C${x - 4} ${y - 8}, ${x - 1} ${y - 6}, ${x} ${y - 5} C${x + 1} ${y - 6}, ${x + 4} ${y - 8}, ${x + 9} ${y - 6} L${x + 9} ${y + 6} C${x + 4} ${y + 4}, ${x + 1} ${y + 6}, ${x} ${y + 7} C${x - 1} ${y + 6}, ${x - 4} ${y + 4}, ${x - 9} ${y + 6} Z" fill="#fff" stroke="${roof}" stroke-width="1.3"/><path d="M${x} ${y - 5} L${x} ${y + 7}" stroke="${roof}" stroke-width="1"/>`;
+    case 'paw':
+      return `<ellipse cx="${x}" cy="${y + 2}" rx="5" ry="4" fill="#fff" stroke="${roof}" stroke-width="1.2"/>${[[-6, -4], [-2, -7], [2, -7], [6, -4]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="2.2" fill="#fff" stroke="${roof}" stroke-width="1.1"/>`).join('')}`;
+    case 'flower':
+      return `${[0, 72, 144, 216, 288].map((deg) => `<circle cx="${x + 5.5 * Math.cos((deg * Math.PI) / 180)}" cy="${y + 5.5 * Math.sin((deg * Math.PI) / 180)}" r="4" fill="#F9A8D4"/>`).join('')}<circle cx="${x}" cy="${y}" r="2.8" fill="#FDE047"/>`;
+    case 'gem':
+      return `<path d="M${x - 8} ${y - 3} L${x - 4} ${y - 8} L${x + 4} ${y - 8} L${x + 8} ${y - 3} L${x} ${y + 8} Z" fill="#C7D2FE" stroke="#6366F1" stroke-width="1.2" stroke-linejoin="round"/><path d="M${x - 8} ${y - 3} L${x + 8} ${y - 3} M${x - 4} ${y - 8} L${x} ${y + 8} L${x + 4} ${y - 8}" fill="none" stroke="#fff" stroke-width="0.9"/>`;
+    case 'balloon':
+      return `<ellipse cx="${x}" cy="${y - 2}" rx="6" ry="7.5" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.2"/><path d="M${x} ${y + 6} Q${x - 3} ${y + 10} ${x} ${y + 12}" fill="none" stroke="#DB2777" stroke-width="1"/>`;
+    case 'map':
+      return `<path d="M${x - 9} ${y - 7} L${x - 3} ${y - 9} L${x + 3} ${y - 7} L${x + 9} ${y - 9} L${x + 9} ${y + 7} L${x + 3} ${y + 9} L${x - 3} ${y + 7} L${x - 9} ${y + 9} Z" fill="#FFF7ED" stroke="#D97706" stroke-width="1.2"/><path d="M${x - 6} ${y + 3} Q${x} ${y - 6} ${x + 6} ${y - 2}" fill="none" stroke="#FB7185" stroke-width="1.3" stroke-dasharray="2 1.5"/><circle cx="${x + 6}" cy="${y - 2}" r="1.8" fill="#FB7185"/>`;
+    default:
+      return `<rect x="${x - 9}" y="${y - 6}" width="18" height="12" rx="2" fill="#fff" stroke="${roof}" stroke-width="1.2"/><path d="M${x - 9} ${y - 6} L${x} ${y + 1} L${x + 9} ${y - 6}" fill="none" stroke="${roof}" stroke-width="1.2"/><circle cx="${x + 6}" cy="${y + 3}" r="2" fill="${dark}"/>`;
+  }
+}
+
+export interface TownRenderOptions {
+  /** 已开放、可进入的场景 id */
+  open: readonly string[];
+  /** 锁定场景的提示 */
+  locks: Record<string, string>;
+  /** 尚未解锁的后续建筑 */
+  soon: { scene: string; hint: string; unlocked: boolean }[];
+  /** 这些场景里有正在进行的任务步骤，显示感叹号 */
+  busy: readonly string[];
+  /** 已发现的隐藏星星 id */
+  found: readonly string[];
+}
+
+function house(b: BuildingSpec, state: 'open' | 'locked' | 'soon', busy: boolean, hint: string): string {
+  const cx = b.x + b.w / 2;
+  const label = b.name.length > 7 ? `${b.name.slice(0, 7)}…` : b.name;
+  // 已开放的建筑屋顶高一些更醒目；未开放的矮一些，后排才不会被前排挡住
+  const roofH = state === 'open' ? 44 : 30;
+  return `<g class="bld bld-${state}" data-scene="${b.scene}" data-hint="${hint}" role="button" tabindex="0" aria-label="${b.name}${state === 'open' ? '' : '（未开放）'}">
+      <ellipse cx="${cx}" cy="${b.y + b.h + 3}" rx="${b.w / 2 + 6}" ry="7" fill="rgba(120, 80, 140, 0.14)"/>
+      <rect x="${b.x - 6}" y="${b.y - 4}" width="${b.w + 12}" height="${b.h + 6}" rx="10" fill="${b.body}" stroke="${b.roof}" stroke-width="2.4"/>
+      <path d="M${b.x - 12} ${b.y + 2} Q${cx} ${b.y - roofH} ${b.x + b.w + 12} ${b.y + 2} Z" fill="${b.roof}" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="${cx}" cy="${b.y - roofH + 22}" r="4.5" fill="#FFFFFF" opacity="0.9"/>
+      <rect x="${cx - 10}" y="${b.y + b.h - 24}" width="20" height="26" rx="10" fill="${b.roof}" stroke="#FFFFFF" stroke-width="1.6"/>
+      <circle cx="${cx + 5}" cy="${b.y + b.h - 10}" r="1.8" fill="#FDE047"/>
+      <circle cx="${b.x + 16}" cy="${b.y + 20}" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M${b.x + 8} ${b.y + 20} L${b.x + 24} ${b.y + 20} M${b.x + 16} ${b.y + 12} L${b.x + 16} ${b.y + 28}" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="${b.x + b.w - 16}" cy="${b.y + 20}" r="8" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.8"/>
+      <path d="M${b.x + b.w - 24} ${b.y + 20} L${b.x + b.w - 8} ${b.y + 20} M${b.x + b.w - 16} ${b.y + 12} L${b.x + b.w - 16} ${b.y + 28}" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="${cx}" cy="${b.y + 14}" r="13" fill="#FFFFFF" opacity="0.95"/>
+      ${signIcon(b.sign, cx, b.y + 14, b.roof)}
+      ${busy && state === 'open' ? `<g class="bld-busy"><circle cx="${b.x + b.w + 2}" cy="${b.y - 6}" r="9" fill="#FDE047" stroke="#D97706" stroke-width="1.6"/><text x="${b.x + b.w + 2}" y="${b.y - 1}" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">!</text></g>` : ''}
+      ${state !== 'open' ? `<g class="bld-lock"><circle cx="${b.x + b.w + 2}" cy="${b.y - 4}" r="8.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/><rect x="${b.x + b.w - 2.5}" y="${b.y - 4}" width="9" height="7" rx="1.6" fill="#94A3B8"/><path d="M${b.x + b.w - 1} ${b.y - 4} L${b.x + b.w - 1} ${b.y - 7} A${2.5} ${2.5} 0 0 1 ${b.x + b.w + 4} ${b.y - 7} L${b.x + b.w + 4} ${b.y - 4}" fill="none" stroke="#94A3B8" stroke-width="1.6"/></g>` : ''}
+      <text x="${cx}" y="${b.y + b.h + 15}" text-anchor="middle" class="bld-label">${label}</text>
+    </g>`;
+}
+
+const tree = (x: number, y: number, s = 1) =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="6" width="6" height="16" rx="2" fill="#C98A5B"/><circle cx="-10" cy="2" r="11" fill="#86EFAC"/><circle cx="10" cy="2" r="11" fill="#6EE7B7"/><circle cx="0" cy="-8" r="13" fill="#4ADE80"/><circle cx="-4" cy="-10" r="3" fill="#FFFFFF" opacity="0.5"/></g>`;
+const bush = (x: number, y: number, s = 1) =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-10" cy="2" r="9" fill="#86EFAC"/><circle cx="10" cy="2" r="9" fill="#86EFAC"/><circle cx="0" cy="-3" r="10" fill="#6EE7B7"/></g>`;
+const FLOWER_SPOTS: Array<[number, number, string]> = [
+  [-14, 0, '#F9A8D4'],
+  [0, -4, '#FDE047'],
+  [14, 0, '#C4B5FD'],
+];
+const flowers = (x: number, y: number) =>
+  `<g transform="translate(${x} ${y})">${FLOWER_SPOTS
+    .map(([dx, dy, c]) => `<path d="M${dx} ${dy + 3} L${dx} ${dy + 10}" stroke="#4ADE80" stroke-width="1.6"/>${[0, 72, 144, 216, 288].map((deg) => `<circle cx="${dx + 3 * Math.cos((deg * Math.PI) / 180)}" cy="${dy + 3 * Math.sin((deg * Math.PI) / 180)}" r="2.4" fill="${c}"/>`).join('')}<circle cx="${dx}" cy="${dy}" r="1.6" fill="#fff"/>`)
+    .join('')}</g>`;
+
+function star(cx: number, cy: number, r: number): string {
+  const s = r * 0.42;
+  return `<path d="M${cx} ${cy - r} L${cx + s} ${cy - s} L${cx + r} ${cy} L${cx + s} ${cy + s} L${cx} ${cy + r} L${cx - s} ${cy + s} L${cx - r} ${cy} L${cx - s} ${cy - s} Z"/>`;
+}
+
+export function renderTownSVG(content: Content, opts: TownRenderOptions): string {
+  const stateOf = (scene: string): 'open' | 'locked' | 'soon' =>
+    opts.open.includes(scene) ? 'open' : scene in opts.locks ? 'locked' : 'soon';
+  const hintOf = (scene: string): string => {
+    if (opts.open.includes(scene)) return '';
+    if (scene in opts.locks) return opts.locks[scene];
+    const s = opts.soon.find((x) => x.scene === scene);
+    return s ? (s.unlocked ? '这里正在装修中，敬请期待！' : s.hint) : '还没有开放哦';
+  };
+  const undiscovered = content.raw.scenes.discoveries.filter((d) => d.scene === 'town' && !opts.found.includes(d.id));
+  return scopeIds(`<svg viewBox="0 0 ${TOWN_W} ${TOWN_H}" class="town-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="梦幻小镇地图">
+    <defs>
+      <linearGradient id="townSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D8EEFF"/><stop offset="70%" stop-color="#FDF2F8"/><stop offset="100%" stop-color="#FFF7ED"/></linearGradient>
+      <radialGradient id="townSun" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="100%" stop-color="#FDE047" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="${TOWN_W}" height="${TOWN_H}" fill="url(#townSky)"/>
+    <circle cx="352" cy="38" r="44" fill="url(#townSun)"/>
+    <circle cx="352" cy="38" r="15" fill="#FDE047" stroke="#FCD34D" stroke-width="2"/>
+    <g class="cloud cloud-a"><ellipse cx="62" cy="34" rx="20" ry="9" fill="#FFFFFF"/><ellipse cx="76" cy="28" rx="13" ry="9" fill="#FFFFFF"/><ellipse cx="48" cy="29" rx="11" ry="7" fill="#FFFFFF"/></g>
+    <g class="cloud cloud-b"><ellipse cx="232" cy="22" rx="17" ry="8" fill="#FFFFFF" opacity="0.9"/><ellipse cx="244" cy="17" rx="11" ry="7" fill="#FFFFFF" opacity="0.9"/></g>
+    <ellipse cx="80" cy="190" rx="150" ry="60" fill="#BBF0D0"/>
+    <ellipse cx="330" cy="230" rx="150" ry="76" fill="#A7E8C0"/>
+    <rect x="0" y="160" width="${TOWN_W}" height="${TOWN_H - 160}" fill="#A7E8C0"/>
+    <path d="M0 168 Q200 146 400 172 L400 160 L0 160 Z" fill="#BBF0D0"/>
+    <g fill="none" stroke="#FDE7C8" stroke-width="12" stroke-linecap="round">
+      <path d="M56 134 L56 274 Q56 282 64 282 L336 282 Q344 282 344 274 L344 134"/>
+      <path d="M153 134 L153 282 M253 134 L253 282"/>
+      <path d="M40 166 L360 166"/>
+    </g>
+    ${BUILDINGS.map((b) => house(b, stateOf(b.scene), opts.busy.includes(b.scene), hintOf(b.scene))).join('\n')}
+    <g class="fountain" transform="translate(34 68)">
+      <ellipse cx="344" cy="248" rx="24" ry="9" fill="#BAE6FD" stroke="#38BDF8" stroke-width="2"/>
+      <path d="M322 240 L366 240 L360 248 L328 248 Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+      <rect x="341" y="222" width="6" height="20" rx="3" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
+      <path d="M344 222 C334 214, 330 226, 334 236 M344 222 C354 214, 358 226, 354 236 M344 222 C344 214, 340 212, 344 208" fill="none" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    ${tree(104, 44, 0.9)}${tree(8, 140, 0.8)}${tree(392, 128, 0.85)}${tree(386, 206, 0.7)}
+    ${bush(10, 154, 0.8)}${bush(390, 158, 0.7)}${bush(104, 270, 0.6)}
+    ${flowers(390, 150)}${flowers(14, 174)}${flowers(121, 302)}${flowers(380, 196)}
+    ${undiscovered
+      .map(
+        (d) =>
+          `<g class="discovery" data-find="${d.id}" transform="translate(${d.x} ${d.y})"><circle r="15" fill="transparent"/><g fill="#FDE047" stroke="#FFFFFF" stroke-width="1.4" opacity="0.8">${star(0, 0, 7)}</g></g>`,
+      )
+      .join('')}
+  </svg>`, svgUid());
+}
+
+export function buildingThumbSVG(scene: string, size = 72): string {
+  const b = BUILDINGS.find((x) => x.scene === scene) ?? BUILDINGS[0];
+  const pad = 10;
+  const g = house({ ...b, x: b.x + 1000, y: b.y + 1000 }, 'open', false, '');
+  return `<svg width="${size}" height="${size}" viewBox="${b.x + 1000 - pad} ${b.y + 1000 - 52} ${b.w + pad * 2} ${b.h + pad + 52 + 14}" xmlns="http://www.w3.org/2000/svg" class="bld-thumb">${g.replace(/<text[\s\S]*?<\/text>/, '')}</svg>`;
+}

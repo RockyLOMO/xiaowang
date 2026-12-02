@@ -1,0 +1,1426 @@
+{
+ "version": 1,
+ "generator": "art-src/working/build-art.mjs",
+ "source": "original-vector-program",
+ "note": "程序绘制的原创矢量小样：没有用图像生成模型，也没有第三方素材。详见 CREDITS.md。",
+ "styles": {
+  "s1": {
+   "name": "S1 精致柔和绘本",
+   "assets": {
+    "food.strawberry": {
+     "file": "s1/food/strawberry.png",
+     "kind": "sprite",
+     "label": "草莓",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.84
+     ],
+     "purpose": "食材或工具：草莓",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "0c570748d93ffedba4ca536aae23b780f0c0a938d7263377d9ab3c22fd62e481",
+     "bytes": 82200
+    },
+    "food.blueberry": {
+     "file": "s1/food/blueberry.png",
+     "kind": "sprite",
+     "label": "蓝莓",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.84
+     ],
+     "purpose": "食材或工具：蓝莓",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "b46464a36d4142e1f6f8cbc5353bca0f0989b402eecb89524969ad1f2bb2118c",
+     "bytes": 89039
+    },
+    "food.cream": {
+     "file": "s1/food/cream.png",
+     "kind": "sprite",
+     "label": "奶油",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.8
+     ],
+     "purpose": "食材或工具：奶油",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "35050d7a65c8dd5adb87fdddbcd8dff1b77f1c273669eb5d65630229dc5cc5bb",
+     "bytes": 78396
+    },
+    "food.dough": {
+     "file": "s1/food/dough.png",
+     "kind": "sprite",
+     "label": "面团",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.82
+     ],
+     "purpose": "食材或工具：面团",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "e119b06410a7d27c9cdeeed4f00e83111d70b28f70be9832630d348211368ec3",
+     "bytes": 59115
+    },
+    "food.egg": {
+     "file": "s1/food/egg.png",
+     "kind": "sprite",
+     "label": "鸡蛋",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.86
+     ],
+     "purpose": "食材或工具：鸡蛋",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "e9a6c9add4f78858bab61b0a1acac4adc6b1edfc017713837468f41cd3d1bf4e",
+     "bytes": 68361
+    },
+    "food.bowl-back": {
+     "file": "s1/food/bowl-back.png",
+     "kind": "sprite",
+     "label": "碗（里层）",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "食材或工具：碗（里层）",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "50147e5c4bd44cc117747f7d3c509a477c5d19aa037b3d9a998d33ca6da674f9",
+     "bytes": 13427
+    },
+    "food.bowl-front": {
+     "file": "s1/food/bowl-front.png",
+     "kind": "sprite",
+     "label": "碗（外层）",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "食材或工具：碗（外层）",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "2a6377cd513b7afa21ecc83c1d3a5633d2977fcb5155ca9efadf542e850a86c6",
+     "bytes": 68750
+    },
+    "food.spoon": {
+     "file": "s1/food/spoon.png",
+     "kind": "sprite",
+     "label": "勺",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "食材或工具：勺",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "73d0359af9715292ba1e7274546f0568f745f2a71985c492cff6ce66c653a447",
+     "bytes": 40143
+    },
+    "food.cake": {
+     "file": "s1/food/cake.png",
+     "kind": "sprite",
+     "label": "蛋糕",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.8
+     ],
+     "purpose": "食材或工具：蛋糕",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "2f313086bc4127c9addc6eb0f71f7f3204e3af9d1f9de161438fd5a92c884442",
+     "bytes": 80286
+    },
+    "food.plate": {
+     "file": "s1/food/plate.png",
+     "kind": "sprite",
+     "label": "盘子",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "食材或工具：盘子",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "70f509bc1bce88e487b3f8f1af4ca6929416d4f018825a6bb61b3862a83ee0c0",
+     "bytes": 64275
+    },
+    "ui.back": {
+     "file": "s1/ui/back.png",
+     "kind": "sprite",
+     "label": "返回",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：返回",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "1401e430e5189eb348dc5cbdcbb1ea0d3a6db37eb8f0d3e3c984bd7f36bc9bfe",
+     "bytes": 991
+    },
+    "ui.sound": {
+     "file": "s1/ui/sound.png",
+     "kind": "sprite",
+     "label": "声音开",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：声音开",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "a626a85552d56d5228c59572b271b158608de431262f16a2ba8526806ea7cfb5",
+     "bytes": 3824
+    },
+    "ui.muted": {
+     "file": "s1/ui/muted.png",
+     "kind": "sprite",
+     "label": "声音关",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：声音关",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "2ae4d16f6910d24d30afe83bf7a26486602fac1d5aba0e5439bf3e49955fab40",
+     "bytes": 3506
+    },
+    "ui.coin": {
+     "file": "s1/ui/coin.png",
+     "kind": "sprite",
+     "label": "金币",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：金币",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "21d02778a6116e852100dbac320efdaf3439c93af04b60801abf634bab7a973a",
+     "bytes": 11608
+    },
+    "ui.undo": {
+     "file": "s1/ui/undo.png",
+     "kind": "sprite",
+     "label": "撤销",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：撤销",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "f4589c99419f57011938cf00b9f49446a2714197214a8063ad9ce2e99b8f2f7f",
+     "bytes": 1556
+    },
+    "ui.check": {
+     "file": "s1/ui/check.png",
+     "kind": "sprite",
+     "label": "对勾",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：对勾",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "f42e29ea91ce28dc990e0ff5575d787fbcebca67f98f282b55337313dc8b83d7",
+     "bytes": 1295
+    },
+    "ui.star": {
+     "file": "s1/ui/star.png",
+     "kind": "sprite",
+     "label": "星星",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：星星",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "9a806ff46530a1421affe5e3bc0e6e5a529ede40b8e84d234634b027e2eaf7ee",
+     "bytes": 6628
+    },
+    "ui.heart": {
+     "file": "s1/ui/heart.png",
+     "kind": "sprite",
+     "label": "爱心",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：爱心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "e052579809a78f2ebc382b8974cdcc438cc92b5644deafddb10f0ca70b41a339",
+     "bytes": 8537
+    },
+    "character.bunny.body": {
+     "file": "s1/character/bunny-body.png",
+     "kind": "sprite",
+     "label": "兔兔·身体（三种表情共用）",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，身体（三种表情共用）",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "b7ed46ecdc8c6fec93078286ab1ca5ca2ed218b9272f0a26a2dbb3005221e3f8",
+     "bytes": 425485
+    },
+    "character.bunny.ears.happy": {
+     "file": "s1/character/bunny-ears-happy.png",
+     "kind": "sprite",
+     "label": "兔兔·耳朵·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，耳朵·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "3da154a413224aba2c2991696f8fd77052dab7bed5e47ffde0ab74df7119394a",
+     "bytes": 129205
+    },
+    "character.bunny.face.happy": {
+     "file": "s1/character/bunny-face-happy.png",
+     "kind": "sprite",
+     "label": "兔兔·表情·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，表情·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "231e1bbc327ee919d7507e88424f28c761b2275221f257858254c834f275b231",
+     "bytes": 53744
+    },
+    "character.bunny.arms.happy": {
+     "file": "s1/character/bunny-arms-happy.png",
+     "kind": "sprite",
+     "label": "兔兔·胳膊·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，胳膊·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "c77daa087bcfc7a93ec91401b9f4c4f6ac116dcc35c9af27c19d79fb078c623f",
+     "bytes": 61711
+    },
+    "character.bunny.ears.expectant": {
+     "file": "s1/character/bunny-ears-expectant.png",
+     "kind": "sprite",
+     "label": "兔兔·耳朵·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，耳朵·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "ff9dba88593a530043e511317cb9d0a1456e066ba242ac8fd6f94cbac14cb8d8",
+     "bytes": 115355
+    },
+    "character.bunny.face.expectant": {
+     "file": "s1/character/bunny-face-expectant.png",
+     "kind": "sprite",
+     "label": "兔兔·表情·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，表情·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "f0e85c5d6f120ba4731fbd7d2bdd94a412dcfd26c9e3413119708548fa449aa7",
+     "bytes": 70640
+    },
+    "character.bunny.arms.expectant": {
+     "file": "s1/character/bunny-arms-expectant.png",
+     "kind": "sprite",
+     "label": "兔兔·胳膊·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，胳膊·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "a9e9538fb3108a2b0f4638c91e44a457fff5587f803a35009ce253d7550c480a",
+     "bytes": 41669
+    },
+    "character.bunny.ears.confused": {
+     "file": "s1/character/bunny-ears-confused.png",
+     "kind": "sprite",
+     "label": "兔兔·耳朵·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，耳朵·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "9d83c09ae61971cd39a926da6e19b60c12e131b73f09c7de043328e0359dd2e9",
+     "bytes": 147968
+    },
+    "character.bunny.face.confused": {
+     "file": "s1/character/bunny-face-confused.png",
+     "kind": "sprite",
+     "label": "兔兔·表情·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，表情·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "2fba87a92158b2655e1c065e752f6f2344706bac9c3bd1f0ede0e3fc6c3bacc3",
+     "bytes": 58554
+    },
+    "character.bunny.arms.confused": {
+     "file": "s1/character/bunny-arms-confused.png",
+     "kind": "sprite",
+     "label": "兔兔·胳膊·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，胳膊·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "d71b75fb4c2d3c0dfd1c6700540a15df0a0aabcbb7e04ed21b106a07407ca8ea",
+     "bytes": 63370
+    },
+    "character.bear.body": {
+     "file": "s1/character/bear-body.png",
+     "kind": "sprite",
+     "label": "小熊·身体（三种表情共用）",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，身体（三种表情共用）",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "e3240e29d05c392dc1f77dece9b450cf80d1dbdef654c3d866dec7e65c63656d",
+     "bytes": 557720
+    },
+    "character.bear.ears.happy": {
+     "file": "s1/character/bear-ears-happy.png",
+     "kind": "sprite",
+     "label": "小熊·耳朵·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，耳朵·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "00f3b494053c05adb65e4ea31b488ea314d83b23f57fa0959ee0888eef8ee58f",
+     "bytes": 88730
+    },
+    "character.bear.face.happy": {
+     "file": "s1/character/bear-face-happy.png",
+     "kind": "sprite",
+     "label": "小熊·表情·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，表情·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "f0b5c2e17a3a2ac55b3238bd2af0e7a1fb3310a720b953b8425288afe8321416",
+     "bytes": 97580
+    },
+    "character.bear.arms.happy": {
+     "file": "s1/character/bear-arms-happy.png",
+     "kind": "sprite",
+     "label": "小熊·胳膊·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，胳膊·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "259cd103c90384c8f3881cd8347352a59bc39a1dbc10a338d85cbc323597bccf",
+     "bytes": 64533
+    },
+    "character.bear.ears.expectant": {
+     "file": "s1/character/bear-ears-expectant.png",
+     "kind": "sprite",
+     "label": "小熊·耳朵·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，耳朵·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "9bce32a8fbd78a936333fed71e9f4d89857822ef1ee52ad4efa4829d82c42f25",
+     "bytes": 109933
+    },
+    "character.bear.face.expectant": {
+     "file": "s1/character/bear-face-expectant.png",
+     "kind": "sprite",
+     "label": "小熊·表情·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，表情·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "84fb4a9e46dd59f03e6596e7eaad8334c88c3976e0a1ec1602fad46c40078e4a",
+     "bytes": 109909
+    },
+    "character.bear.arms.expectant": {
+     "file": "s1/character/bear-arms-expectant.png",
+     "kind": "sprite",
+     "label": "小熊·胳膊·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，胳膊·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "12053c3ff67a1c7e69b16b6b78b0938156f6d42886405d4d49a113dad2a543cd",
+     "bytes": 48181
+    },
+    "character.bear.ears.confused": {
+     "file": "s1/character/bear-ears-confused.png",
+     "kind": "sprite",
+     "label": "小熊·耳朵·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，耳朵·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "3d6dede10c24ff094a957581bcbc3af153f7505d49b399d75f029b556f2bd50d",
+     "bytes": 120795
+    },
+    "character.bear.face.confused": {
+     "file": "s1/character/bear-face-confused.png",
+     "kind": "sprite",
+     "label": "小熊·表情·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，表情·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "2bc2835a36f411b076751508ef241e5b158fe4576545e93e1203622235a2e5dd",
+     "bytes": 104969
+    },
+    "character.bear.arms.confused": {
+     "file": "s1/character/bear-arms-confused.png",
+     "kind": "sprite",
+     "label": "小熊·胳膊·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，胳膊·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "de999e7862cc0dcabb2cb456101454d603dc8ff5f834904577a0f935f4f81d8e",
+     "bytes": 70003
+    },
+    "scene.back.desktop": {
+     "file": "s1/scene/back-desktop.webp",
+     "kind": "background",
+     "label": "店铺背景（desktop）",
+     "width": 2560,
+     "height": 1600,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店后景：墙、橱窗、吊旗、置物架。desktop 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "6849dc33329cb9839b544de31dffbd1c26f47d80c6fc643465c296a9bcf4ecd3",
+     "bytes": 49966
+    },
+    "scene.counter.desktop": {
+     "file": "s1/scene/counter-desktop.webp",
+     "kind": "background",
+     "label": "柜台（desktop）",
+     "width": 2560,
+     "height": 1600,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店前层：柜台台面和食材托盘（上面那个圆口是空的，食材是单独的图）。desktop 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "08f75a34a9c6844b46912464874f683b89242ffffd20a83aa145e99f2c741472",
+     "bytes": 33210
+    },
+    "scene.back.phone": {
+     "file": "s1/scene/back-phone.webp",
+     "kind": "background",
+     "label": "店铺背景（phone）",
+     "width": 780,
+     "height": 1688,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店后景：墙、橱窗、吊旗、置物架。phone 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "524b7ea7c087ae07a2f558612b273823bfe427960ea633244729bbb3ec5a6070",
+     "bytes": 17304
+    },
+    "scene.counter.phone": {
+     "file": "s1/scene/counter-phone.webp",
+     "kind": "background",
+     "label": "柜台（phone）",
+     "width": 780,
+     "height": 1688,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店前层：柜台台面和食材托盘（上面那个圆口是空的，食材是单独的图）。phone 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "1b43b66d7dd94a9bf8c122256df409340e53298b9980629f0b9a6ea012b418c6",
+     "bytes": 14424
+    },
+    "scene.back.small": {
+     "file": "s1/scene/back-small.webp",
+     "kind": "background",
+     "label": "店铺背景（small）",
+     "width": 720,
+     "height": 1480,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店后景：墙、橱窗、吊旗、置物架。small 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "3be53daf04f5df7fd75b46092d8e6938b733649bbfb9d84edbfd39893aed7501",
+     "bytes": 15330
+    },
+    "scene.counter.small": {
+     "file": "s1/scene/counter-small.webp",
+     "kind": "background",
+     "label": "柜台（small）",
+     "width": 720,
+     "height": 1480,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店前层：柜台台面和食材托盘（上面那个圆口是空的，食材是单独的图）。small 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "8a9f6d8fd021f6d143271ced9eedf5298e4747efa4962344fa6e52f5d37af01c",
+     "bytes": 12820
+    }
+   }
+  },
+  "s2": {
+   "name": "S2 卡通玩具盒",
+   "assets": {
+    "food.strawberry": {
+     "file": "s2/food/strawberry.png",
+     "kind": "sprite",
+     "label": "草莓",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.84
+     ],
+     "purpose": "食材或工具：草莓",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "edfbd18eb51945d71011fb9c18cd79f92bdbc0ebcdd8ebac682817317de97696",
+     "bytes": 23322
+    },
+    "food.blueberry": {
+     "file": "s2/food/blueberry.png",
+     "kind": "sprite",
+     "label": "蓝莓",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.84
+     ],
+     "purpose": "食材或工具：蓝莓",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "1a1ff170bd107477c5140f9ce0aae446b4e854e17ede3b2500843276678cdf8f",
+     "bytes": 22629
+    },
+    "food.cream": {
+     "file": "s2/food/cream.png",
+     "kind": "sprite",
+     "label": "奶油",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.8
+     ],
+     "purpose": "食材或工具：奶油",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "64eea1bf6973b324f4658b8725cd67364c6c2d74d479ad2b21cd6dab63afbff9",
+     "bytes": 25951
+    },
+    "food.dough": {
+     "file": "s2/food/dough.png",
+     "kind": "sprite",
+     "label": "面团",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.82
+     ],
+     "purpose": "食材或工具：面团",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "8c555bcdb843a9a8ef21a7286d7c65015d701c3ae8ac6f989610f5b30e56c00c",
+     "bytes": 22440
+    },
+    "food.egg": {
+     "file": "s2/food/egg.png",
+     "kind": "sprite",
+     "label": "鸡蛋",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.86
+     ],
+     "purpose": "食材或工具：鸡蛋",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "c13006eb6607930997e4875a1b803dc3b71964595164e13c4af82a98691f604d",
+     "bytes": 21228
+    },
+    "food.bowl-back": {
+     "file": "s2/food/bowl-back.png",
+     "kind": "sprite",
+     "label": "碗（里层）",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "食材或工具：碗（里层）",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "0b46092c973301e39ab89a760e5cb072fa6b6f935eb17f285f7dd7d6e44b2ad6",
+     "bytes": 9531
+    },
+    "food.bowl-front": {
+     "file": "s2/food/bowl-front.png",
+     "kind": "sprite",
+     "label": "碗（外层）",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "食材或工具：碗（外层）",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "72974cb7f8ff5939975bb8f41d40446a5345e00e7ca3aa95cd4a6e772dc8654b",
+     "bytes": 24157
+    },
+    "food.spoon": {
+     "file": "s2/food/spoon.png",
+     "kind": "sprite",
+     "label": "勺",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "食材或工具：勺",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "ae8696dccf1d18ce560b8bff7ad02c86bed96ecb0f0f3d2fafa43cdafdcc12ed",
+     "bytes": 20019
+    },
+    "food.cake": {
+     "file": "s2/food/cake.png",
+     "kind": "sprite",
+     "label": "蛋糕",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.8
+     ],
+     "purpose": "食材或工具：蛋糕",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "185708c0baa0bfee47c43ef67f40f3f354c98bb96c6f178c1d268e003031d523",
+     "bytes": 25801
+    },
+    "food.plate": {
+     "file": "s2/food/plate.png",
+     "kind": "sprite",
+     "label": "盘子",
+     "width": 400,
+     "height": 400,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "食材或工具：盘子",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "f19cead155dfcd4d73ab443c8f06ffcc4810a6e2f3119a1938209fdf76dff991",
+     "bytes": 19713
+    },
+    "ui.back": {
+     "file": "s2/ui/back.png",
+     "kind": "sprite",
+     "label": "返回",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：返回",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "76ff1fed90a22ccfd10bd1627f8e37a4f1d7d4d70a2999517cc911dca32bb283",
+     "bytes": 1046
+    },
+    "ui.sound": {
+     "file": "s2/ui/sound.png",
+     "kind": "sprite",
+     "label": "声音开",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：声音开",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "d233f0faa773e3e161ca54b40a101fa3519e364be32766bb4db1c07d3c30d626",
+     "bytes": 2190
+    },
+    "ui.muted": {
+     "file": "s2/ui/muted.png",
+     "kind": "sprite",
+     "label": "声音关",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：声音关",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "3f22635476477269ded82c1f0fab7dc5fcf20eade0863d13d2f43f328d32361a",
+     "bytes": 1863
+    },
+    "ui.coin": {
+     "file": "s2/ui/coin.png",
+     "kind": "sprite",
+     "label": "金币",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：金币",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "cb4ad12efd2c82073ed72e1d49a57e68c26c56b7e5aaab47522ff15f2fbbb4c5",
+     "bytes": 5497
+    },
+    "ui.undo": {
+     "file": "s2/ui/undo.png",
+     "kind": "sprite",
+     "label": "撤销",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：撤销",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "ea6ea25a8b6a533e832fa28c8004adf156fa1227a07a86022553f6669a5b2480",
+     "bytes": 1573
+    },
+    "ui.check": {
+     "file": "s2/ui/check.png",
+     "kind": "sprite",
+     "label": "对勾",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：对勾",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "c4288160a2b11d3f6eb314644e1b59d9a65cf59a964a24028adfe50ef9344818",
+     "bytes": 1354
+    },
+    "ui.star": {
+     "file": "s2/ui/star.png",
+     "kind": "sprite",
+     "label": "星星",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：星星",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "88e06ee42565d197869991d69c2e8b6071dccb5c2cd283bdf8bc0da977ec2225",
+     "bytes": 2845
+    },
+    "ui.heart": {
+     "file": "s2/ui/heart.png",
+     "kind": "sprite",
+     "label": "爱心",
+     "width": 96,
+     "height": 96,
+     "anchor": [
+      0.5,
+      0.5
+     ],
+     "purpose": "界面图标：爱心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "bb46fce371f9b8c7c21f9627a3c9432e7d61ba30b3cfbdbbcf173db06a539652",
+     "bytes": 2881
+    },
+    "character.bunny.body": {
+     "file": "s2/character/bunny-body.png",
+     "kind": "sprite",
+     "label": "兔兔·身体（三种表情共用）",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，身体（三种表情共用）",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "34a8b07026910418e876ef95b6c041b480a5648a65f4251e7e2893377bf86393",
+     "bytes": 92619
+    },
+    "character.bunny.ears.happy": {
+     "file": "s2/character/bunny-ears-happy.png",
+     "kind": "sprite",
+     "label": "兔兔·耳朵·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，耳朵·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "a5e0babdc24f65f4e3d49f11dfb8c8237c7c13cc82c7e77a94e5ca0394bdff6a",
+     "bytes": 59160
+    },
+    "character.bunny.face.happy": {
+     "file": "s2/character/bunny-face-happy.png",
+     "kind": "sprite",
+     "label": "兔兔·表情·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，表情·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "1f56dca641b26c91247736d422e3e9fabaccdc06af24d13df46ad79c0bbf5926",
+     "bytes": 42825
+    },
+    "character.bunny.arms.happy": {
+     "file": "s2/character/bunny-arms-happy.png",
+     "kind": "sprite",
+     "label": "兔兔·胳膊·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，胳膊·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "0db1112d19ccf24729825d2db76bef846c7d66d84596e758cb12012615b4db4b",
+     "bytes": 63133
+    },
+    "character.bunny.ears.expectant": {
+     "file": "s2/character/bunny-ears-expectant.png",
+     "kind": "sprite",
+     "label": "兔兔·耳朵·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，耳朵·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "0d94353c142dab287eca57f7d112c11b3317fd2d76bb8511c7a4e4d8fa9c4020",
+     "bytes": 46340
+    },
+    "character.bunny.face.expectant": {
+     "file": "s2/character/bunny-face-expectant.png",
+     "kind": "sprite",
+     "label": "兔兔·表情·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，表情·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "446972f574f8696c7edf65f06d7a48e8e65545639161bef92c130f34dab52304",
+     "bytes": 49520
+    },
+    "character.bunny.arms.expectant": {
+     "file": "s2/character/bunny-arms-expectant.png",
+     "kind": "sprite",
+     "label": "兔兔·胳膊·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，胳膊·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "edab85135204154463590082c89cec394e8b2110ad0e33a177064469c358cd20",
+     "bytes": 46846
+    },
+    "character.bunny.ears.confused": {
+     "file": "s2/character/bunny-ears-confused.png",
+     "kind": "sprite",
+     "label": "兔兔·耳朵·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，耳朵·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "210e83796b9d71b14dcb69b21365a33d16706b8ae04358f0c95fb3ce7685734d",
+     "bytes": 62589
+    },
+    "character.bunny.face.confused": {
+     "file": "s2/character/bunny-face-confused.png",
+     "kind": "sprite",
+     "label": "兔兔·表情·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，表情·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "5363ec5616f61caf69fb7703dd2069f60f1c691ac4b35b61c93db15df3cfc27d",
+     "bytes": 46062
+    },
+    "character.bunny.arms.confused": {
+     "file": "s2/character/bunny-arms-confused.png",
+     "kind": "sprite",
+     "label": "兔兔·胳膊·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：兔兔，胳膊·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "eff333c63755d695968a377ab6471daf1b1b9ad5d15c1914186023616efd648a",
+     "bytes": 65199
+    },
+    "character.bear.body": {
+     "file": "s2/character/bear-body.png",
+     "kind": "sprite",
+     "label": "小熊·身体（三种表情共用）",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，身体（三种表情共用）",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "a4e14a74ba40c8fde30c6f8e9b96efab58b4d31cee8d357210b6076e2df27e2c",
+     "bytes": 98919
+    },
+    "character.bear.ears.happy": {
+     "file": "s2/character/bear-ears-happy.png",
+     "kind": "sprite",
+     "label": "小熊·耳朵·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，耳朵·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "c1c7572d2dbb4b4fe38f4d0bfae6c78734627e08a82e67956b0031999b08fa5e",
+     "bytes": 42380
+    },
+    "character.bear.face.happy": {
+     "file": "s2/character/bear-face-happy.png",
+     "kind": "sprite",
+     "label": "小熊·表情·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，表情·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "64c58d87e0f9e12bd55ccf232b5167960f53469be412d308c9d9c79884cc4854",
+     "bytes": 46289
+    },
+    "character.bear.arms.happy": {
+     "file": "s2/character/bear-arms-happy.png",
+     "kind": "sprite",
+     "label": "小熊·胳膊·开心",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，胳膊·开心",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "e0a0dd20948544aaad9a7ee83a269772f758da2be1430871794c354c9407a634",
+     "bytes": 64689
+    },
+    "character.bear.ears.expectant": {
+     "file": "s2/character/bear-ears-expectant.png",
+     "kind": "sprite",
+     "label": "小熊·耳朵·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，耳朵·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "5e6a93f3a5059c7745cfc92ca6045a2d4decd70f1db7489c84779eb1077d6ca7",
+     "bytes": 43612
+    },
+    "character.bear.face.expectant": {
+     "file": "s2/character/bear-face-expectant.png",
+     "kind": "sprite",
+     "label": "小熊·表情·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，表情·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "4074e20e9de9b10cc743c548d1612a19d2b89dbd5963b4a21222d85d78034260",
+     "bytes": 50046
+    },
+    "character.bear.arms.expectant": {
+     "file": "s2/character/bear-arms-expectant.png",
+     "kind": "sprite",
+     "label": "小熊·胳膊·期待",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，胳膊·期待",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "8e91c3cc6a08dcb15efac04e7b7126d2330b2a17351b097e5e2c027ac7594edf",
+     "bytes": 48176
+    },
+    "character.bear.ears.confused": {
+     "file": "s2/character/bear-ears-confused.png",
+     "kind": "sprite",
+     "label": "小熊·耳朵·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，耳朵·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "8a29d1df15b2530e9d5654f8d01edf76cb365aa074d66a860d9872257274ae19",
+     "bytes": 47477
+    },
+    "character.bear.face.confused": {
+     "file": "s2/character/bear-face-confused.png",
+     "kind": "sprite",
+     "label": "小熊·表情·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，表情·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "317220f0b2efb7fc54340f3f2137c31ee2edf2b5d249d19cdea08a56a9fd274f",
+     "bytes": 49937
+    },
+    "character.bear.arms.confused": {
+     "file": "s2/character/bear-arms-confused.png",
+     "kind": "sprite",
+     "label": "小熊·胳膊·困惑",
+     "width": 880,
+     "height": 1200,
+     "anchor": [
+      0.5,
+      0.975
+     ],
+     "purpose": "角色图层：小熊，胳膊·困惑",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "9b1fa8773e57b53d422f78bffe7da871d2c6ca5632e435f34cddb4f3b59e2344",
+     "bytes": 70809
+    },
+    "scene.back.desktop": {
+     "file": "s2/scene/back-desktop.webp",
+     "kind": "background",
+     "label": "店铺背景（desktop）",
+     "width": 2560,
+     "height": 1600,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店后景：墙、橱窗、吊旗、置物架。desktop 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "02dc1fb8cdfae2073c3588a2e4a6e5addb05bef30e5ea0107eceeafcd98ddcea",
+     "bytes": 57090
+    },
+    "scene.counter.desktop": {
+     "file": "s2/scene/counter-desktop.webp",
+     "kind": "background",
+     "label": "柜台（desktop）",
+     "width": 2560,
+     "height": 1600,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店前层：柜台台面和食材托盘（上面那个圆口是空的，食材是单独的图）。desktop 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "5d717627e7249f9cb1dacf264aecfdd32538016d706cc7388d3be4c993654c78",
+     "bytes": 37436
+    },
+    "scene.back.phone": {
+     "file": "s2/scene/back-phone.webp",
+     "kind": "background",
+     "label": "店铺背景（phone）",
+     "width": 780,
+     "height": 1688,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店后景：墙、橱窗、吊旗、置物架。phone 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "5f01564e3183cdcf67fd9bf779755462cc6921017191dbff17a4cdb2aa8c9076",
+     "bytes": 18898
+    },
+    "scene.counter.phone": {
+     "file": "s2/scene/counter-phone.webp",
+     "kind": "background",
+     "label": "柜台（phone）",
+     "width": 780,
+     "height": 1688,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店前层：柜台台面和食材托盘（上面那个圆口是空的，食材是单独的图）。phone 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "98172265ee907173d91d7e6996aa75f2af8be033dca0bc14d294028040cb4808",
+     "bytes": 15776
+    },
+    "scene.back.small": {
+     "file": "s2/scene/back-small.webp",
+     "kind": "background",
+     "label": "店铺背景（small）",
+     "width": 720,
+     "height": 1480,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店后景：墙、橱窗、吊旗、置物架。small 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "55f6b353b881859a7c21feef9babf03f2a4caaece19e627b5ddf5d78de3dc2ac",
+     "bytes": 16624
+    },
+    "scene.counter.small": {
+     "file": "s2/scene/counter-small.webp",
+     "kind": "background",
+     "label": "柜台（small）",
+     "width": 720,
+     "height": 1480,
+     "anchor": [
+      0,
+      0
+     ],
+     "purpose": "甜品店前层：柜台台面和食材托盘（上面那个圆口是空的，食材是单独的图）。small 视口",
+     "source": "original-vector-program",
+     "license": "original-vector-sample",
+     "sha256": "bed334c1cb74acedfc57ec36c08c8df2565b6a5ade3c8ed16616be974eedc128",
+     "bytes": 14004
+    }
+   }
+  }
+ }
+}

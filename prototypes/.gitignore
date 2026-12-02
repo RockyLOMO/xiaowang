@@ -1,0 +1,19 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 测试与评审的临时产物（精选截图会挑进 review/，其余不入库）
+test-results/
+playwright-report/
+.playwright-cli/
+review/_tmp/
+
+# 工具缓存
+.cache/
+
+*.log
+.DS_Store
+Thumbs.db
+
+# 素材生成时的检查用拼图和 SVG 源（可随时重新生成）
+art-src/working/.build/

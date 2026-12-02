@@ -1,0 +1,29 @@
+{
+  "name": "xiaowang-prototypes",
+  "private": true,
+  "version": "0.0.1",
+  "description": "苏小莓的梦幻小镇 —— 体验优先与玩法原型探索（docs/13）。独立实验目录，不接正式存档。",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "npm run assets:check && npm run build && playwright test",
+    "assets:build": "node art-src/working/build-art.mjs",
+    "assets:check": "node scripts/validate-assets.mjs",
+    "capture": "node scripts/capture-review.mjs",
+    "baseline": "node scripts/capture-baseline.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
+  }
+}

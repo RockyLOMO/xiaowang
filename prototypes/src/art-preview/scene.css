@@ -1,0 +1,537 @@
+/*
+ * 关键画面（甜品店）的样式。所有位置都由 src/shared/layout.ts 算好后写成行内 style，
+ * 这里只管长相和状态：正常、悬停、按下、拖起、键盘焦点、放置区高亮。
+ */
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-stack);
+  color: var(--c-ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.stage * {
+  box-sizing: border-box;
+}
+.stage img {
+  display: block;
+  -webkit-user-drag: none;
+}
+.stage button {
+  font-family: inherit;
+  margin: 0;
+}
+
+/* ───────── 背景和顾客 ───────── */
+
+.layer,
+.customer > img,
+.plate > img,
+.bowl > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.customer {
+  position: absolute;
+  animation: bob 3.4s ease-in-out infinite;
+}
+.customer > img {
+  inset: auto;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.customer.is-happy {
+  animation: hop 0.5s ease-out;
+}
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes hop {
+  0% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 -16px;
+  }
+  70% {
+    translate: 0 0;
+  }
+  85% {
+    translate: 0 -4px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* ───────── 食材：点一下或拖进碗里 ───────── */
+
+.ingredient {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 30%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none; /* 拖动时不要让页面跟着滚 */
+}
+.ingredient .art {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  transition:
+    scale 0.12s ease,
+    translate 0.12s ease,
+    opacity 0.12s ease;
+}
+.ingredient:hover .art {
+  scale: 1.08;
+}
+/* 按下：缩小并往下沉一点 */
+.ingredient.is-pressed .art {
+  scale: 0.86;
+  translate: 0 3px;
+}
+/* 拖起后，托盘里原来的那个变淡 */
+.ingredient.is-lifted .art {
+  opacity: 0.25;
+}
+.ingredient:focus-visible {
+  outline: 3px solid var(--c-ink);
+  outline-offset: 2px;
+}
+
+/* 连续点错后的手势提示：一圈会呼吸的黄圈 + 一个朝下的箭头 */
+.ingredient.is-hinted::before {
+  content: '';
+  position: absolute;
+  inset: 1%;
+  border-radius: 30%;
+  border: 4px solid var(--c-accent-butter);
+  box-shadow: 0 0 0 3px var(--c-ink);
+  pointer-events: none;
+  animation: hint-pulse 1s ease-in-out infinite;
+}
+.ingredient.is-hinted::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -26px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-right: 4px solid var(--c-ink);
+  border-bottom: 4px solid var(--c-ink);
+  background: var(--c-accent-butter);
+  box-shadow: 3px 3px 0 var(--c-ink);
+  transform: rotate(45deg);
+  pointer-events: none;
+  animation: hint-bounce 0.8s ease-in-out infinite;
+}
+@keyframes hint-pulse {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    scale: 1.08;
+    opacity: 0.7;
+  }
+}
+@keyframes hint-bounce {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 6px;
+  }
+}
+
+.gesture-hint {
+  position: absolute;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--c-ink);
+  color: var(--c-paper);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* 拖动时跟着指针走的那个副本：比原来大一点、带影子，并且抬到手指上方，手指不会挡住它。
+   影子按风格给（tokens.css 的 --drag-shadow）：浅色的东西从浅色背景上经过也要看得出是个东西 */
+.drag-ghost {
+  z-index: 95;
+  pointer-events: none;
+  scale: 1.22;
+  filter: var(--drag-shadow);
+  will-change: translate;
+}
+/* 飞行中的副本和拖动副本都挂在这个浮层里：不接收指针事件，画面卸载时整个删掉 */
+.fly-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+}
+.ghost {
+  transform-origin: 50% 50%;
+  object-fit: contain;
+  will-change: transform;
+}
+/* 文字里的一个小图标（道谢那句话后面的爱心）。选择器带上 .stage：否则会被上面「.stage img 都是块级」盖掉、另起一行 */
+.stage .inline-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  vertical-align: -5px;
+}
+
+/* ───────── 碗和盘子 ───────── */
+
+.bowl,
+.plate {
+  position: absolute;
+}
+/* 靠在碗右边的勺子：素材本身是居中的（图标页直接用），这里往右上挪一点，把碗口让给食材 */
+.bowl > img.spoon {
+  inset: auto;
+  left: 18%;
+  top: -5%;
+}
+.bowl-contents {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* 碗里的东西：大小和位置由 scene.ts 按碗的画布算好写进行内 style */
+.bowl-item {
+  position: absolute;
+  width: 34%;
+  height: 34%;
+  animation: drop-in 0.22s ease-out;
+}
+@keyframes drop-in {
+  from {
+    scale: 1.5;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+/* 正在拖东西时，碗作为一个放置区亮起来 */
+.bowl.is-target::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 17%;
+  height: 30%;
+  border-radius: 50%;
+  border: 4px dashed var(--c-paper);
+  box-shadow:
+    0 0 0 3px var(--c-ink),
+    inset 0 0 0 3px var(--c-ink);
+  pointer-events: none;
+}
+.plate .cake {
+  transform-origin: 50% 86%;
+}
+.plate .cake[hidden] {
+  display: none;
+}
+
+/* ───────── 订单气泡 ───────── */
+
+.bubble {
+  position: absolute;
+  padding: 10px 14px;
+  border: var(--line) solid var(--c-ink);
+  border-radius: var(--radius-bubble);
+  background: var(--c-paper);
+  box-shadow: var(--shadow-soft);
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  z-index: 30;
+}
+.bubble-title {
+  display: block;
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+.bubble-title b {
+  color: var(--c-ink-accent);
+}
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stage[data-view='desktop'] .order {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.order-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 10px 2px 4px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c-main-pink) 45%, white);
+  transition:
+    opacity 0.2s ease,
+    background 0.2s ease;
+}
+.stage[data-view='desktop'] .order-line {
+  min-height: 48px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 24px;
+}
+.order-line img {
+  width: 26px;
+  height: 26px;
+}
+.stage[data-view='desktop'] .order-line img {
+  width: 40px;
+  height: 40px;
+}
+.order-name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.order-count {
+  font-weight: 700;
+  color: var(--c-ink-accent);
+  min-width: 1.6em;
+  text-align: center;
+}
+.order-check {
+  visibility: hidden;
+}
+/* 这一样已经放够了：打勾、换底色，食材小图变淡。
+   文字不变淡：字一淡（比如 55%），在完成的底色上对比度就掉到 4.5 以下了；对勾也保持原样，它就是「放够了」的记号 */
+.order-line > img:not(.order-check) {
+  transition: opacity 0.2s ease;
+}
+.order-line.is-done > img:not(.order-check) {
+  opacity: 0.6;
+}
+.order-line.is-done {
+  background: color-mix(in srgb, var(--c-main-mint) 55%, white);
+}
+.order-line.is-done .order-check {
+  visibility: visible;
+}
+.bubble-hint {
+  margin: 6px 0 0;
+  color: var(--c-ink);
+  font-size: var(--fs-body);
+}
+.bubble-hint b {
+  color: var(--c-ink-accent);
+}
+/* 气泡尾巴：从左边缘靠上的位置伸出去，指向左边的顾客（三种画面里顾客都在气泡左边；
+   放在靠上是为了不压住兔兔脸旁边的星星和爱心） */
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 24%;
+  width: 18px;
+  height: 18px;
+  border: var(--line) solid var(--c-ink);
+  border-top: 0;
+  border-right: 0;
+  background: var(--c-paper);
+  transform: rotate(45deg);
+}
+
+/* ───────── 顶部：返回、静音、金币 ───────── */
+
+.top {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: var(--line) solid var(--c-ink);
+  border-radius: 16px;
+  background: var(--c-paper);
+  box-shadow: var(--shadow-soft);
+  color: var(--c-ink);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  z-index: 50;
+}
+button.top {
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* 按下去（类名由 scene.ts 在 pointerdown 时加上，手指和鼠标一样生效）。
+   S2 压扁底边；S1 没有底边，所以变深一点 */
+button.top.is-pressed {
+  translate: 0 var(--edge);
+  box-shadow: 0 0 0 var(--c-ink-soft);
+  filter: var(--press-filter);
+}
+.top img {
+  width: 26px;
+  height: 26px;
+}
+.coins img {
+  width: 30px;
+  height: 30px;
+}
+.coins-value {
+  min-width: 1.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────── 动作按钮 ───────── */
+
+.action {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: var(--line) solid var(--c-ink);
+  border-radius: var(--radius);
+  font-size: var(--fs-button);
+  font-weight: 700;
+  color: var(--c-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 50;
+  transition:
+    translate 0.08s ease,
+    scale 0.08s ease,
+    box-shadow 0.08s ease,
+    filter 0.08s ease,
+    background 0.2s ease;
+}
+.action img {
+  width: 28px;
+  height: 28px;
+}
+.action.secondary {
+  padding: 0;
+  background: var(--c-paper);
+}
+.action.primary {
+  background: var(--c-accent-butter);
+}
+/* 玩具风格的按钮有一条深色底边，按下去就压扁 */
+.action.secondary,
+.action.primary {
+  box-shadow: 0 var(--edge) 0 var(--c-ink);
+}
+/* 按下去：S2 的深色底边被压扁；S1 变深、缩小一点（见 tokens.css 的 --press-*） */
+.action:active,
+.action.is-pressed {
+  translate: 0 var(--edge);
+  box-shadow: 0 0 0 var(--c-ink);
+  filter: var(--press-filter);
+  scale: var(--press-scale);
+}
+.action:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+/* 还不能做：底色变淡（不是亮黄的「可以送」），点上去会有提示，所以不用 disabled。
+   文字仍然是深色：浅色字在这个底色上对比度不到 4.5 */
+.action.primary[aria-disabled='true'] {
+  background: color-mix(in srgb, var(--c-main-cream) 80%, white);
+  color: var(--c-ink);
+  box-shadow: 0 var(--edge) 0 var(--c-ink-soft);
+}
+.action.secondary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ───────── 飘字和飘出来的小图标 ───────── */
+
+.float-text {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--c-ink);
+  text-shadow:
+    -2px 0 0 var(--c-paper),
+    2px 0 0 var(--c-paper),
+    0 -2px 0 var(--c-paper),
+    0 2px 0 var(--c-paper);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 80;
+}
+.float-icon {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  z-index: 80;
+}
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+}
+
+/* ───────── 减少动效 ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .customer,
+  .customer.is-happy {
+    animation: none;
+  }
+  .ingredient .art,
+  .action,
+  .order-line,
+  .order-line > img:not(.order-check) {
+    transition: none;
+  }
+  .ingredient.is-hinted::before,
+  .ingredient.is-hinted::after {
+    animation: none;
+  }
+  .ingredient.is-hinted::after {
+    translate: 0 6px;
+  }
+  .bowl-item {
+    animation: none;
+  }
+}

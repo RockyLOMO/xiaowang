@@ -6,6 +6,7 @@
 
 | 要做的事 | 读哪里 |
 |---|---|
+| **当前最高优先级**：体验优先与玩法原型探索（E0–E8，人工关卡 G1–G4） | `docs/13-体验优先与玩法原型探索实施计划.md`；原型目录的启动和当前关卡见 `prototypes/README.md`，基线和评审记录在 `prototypes/review/` |
 | 新工程 `game-next/` 的任何实现 | `docs/9-Phaser技术架构与完整玩法实施方案.md`（技术章节 2、11–16 优先）；基线决定（版本、目录、设备、分层）见 `docs/adr/ADR-001-新工程基线.md` |
 | 新工程做到了哪一步、验证过什么、还欠什么 | `docs/12-game-next实现与验证.md` |
 | 环境、工具、Skills 的背景 | `docs/10-Agent开发环境与Skills准备指南.md`；本机实测见 `docs/11-开发环境版本清单与实测记录.md` |
@@ -14,6 +15,7 @@
 | 旧工程 `game/` 的改动（P1 及之后） | 玩法扩容方案 `docs/old-game/03-P1玩法扩容与界面美化升级方案.md`；做到了哪一步、验证过什么 `docs/old-game/04-P1实现与验证.md`；命令在 `game/` 里执行（`npm run manifest`、`npm run voice -- --only-missing`、`npm run test:all`），见 `game/README.md` |
 
 - `game-next/` 是新工程（Phaser 3.90 + TypeScript + Vite）。`game/` 是旧工程（Vite + 原生 DOM / SVG）：不换框架，在原框架上继续做玩法扩容（2026-12-01 起），也仍是新工程的对照和素材来源。
+- **2026-12-01 起按 docs/13 暂停 `game/`、`game-next/` 的功能扩容**：只读参照，原型一律在独立的 `prototypes/` 里做（不接正式存档，默认 `http://127.0.0.1:4180`，只绑回环地址）。每一关（G1–G4）都要用户确认才算过，Agent 不自己打勾；没过 G1 不开始 E2，G4 之前不开发完整游戏、不改三个已有工程。
 - `docs/old-game/` 是旧工程的四份文档：`01` 总体计划、`02` P0 实现与验证、`03` P1 玩法扩容方案、`04` P1 实现与验证。`starlight_princess_dreamhouse.html` 是更早的原型。旧测试通过不代表新版本通过。
 
 ## 2. 硬性约束

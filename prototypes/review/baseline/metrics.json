@@ -1,0 +1,1540 @@
+{
+ "generatedAt": "2026-12-01T15:43:56.556Z",
+ "repo": {
+  "head": "f8bbf933982ac0a3d3c5ba4a463a05a4ab868374",
+  "branch": "main",
+  "histCommit": "17ddd169b8c96f1704fa932c01879a31872aa2c3",
+  "histBlob": "65a736e27c26ade5dbed849182c382e05790d14b",
+  "headRootHtmlBlob": "54d25c608dbdf5ff30090bc962c2f9468982c155",
+  "tempDir": "T:\\TEMP\\ai\\20261201\\xw-baseline"
+ },
+ "worktree": [
+  "?? prototypes/"
+ ],
+ "tempDir": "T:\\TEMP\\ai\\20261201\\xw-baseline",
+ "viewports": {
+  "desktop": {
+   "width": 1280,
+   "height": 800
+  },
+  "phone": {
+   "width": 390,
+   "height": 844
+  },
+  "small": {
+   "width": 360,
+   "height": 740
+  }
+ },
+ "versions": {
+  "orig": {
+   "label": "原始单文件 HTML",
+   "viewports": {
+    "desktop": {
+     "screens": {},
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "firstInteractiveMs": 188,
+     "home": {
+      "docHeight": 800,
+      "viewport": "1280x800",
+      "worldPct": 22.4,
+      "uiPct": 30,
+      "freePct": 47.6,
+      "stage": ".castle-showcase",
+      "ui": ".top-hud, .portal-card, .wardrobe-bar-card",
+      "princess": {
+       "w": 250,
+       "h": 318,
+       "x": 198,
+       "y": 161
+      },
+      "entries": [
+       {
+        "text": "星光公主梦幻屋",
+        "inView": true,
+        "w": 185,
+        "h": 48
+       },
+       {
+        "text": "一年级",
+        "inView": true,
+        "w": 63,
+        "h": 36
+       },
+       {
+        "text": "二年级",
+        "inView": true,
+        "w": 63,
+        "h": 36
+       },
+       {
+        "text": "🔊 声音开",
+        "inView": true,
+        "w": 91,
+        "h": 40
+       },
+       {
+        "text": "📊 家长报告",
+        "inView": true,
+        "w": 103,
+        "h": 40
+       },
+       {
+        "text": "",
+        "inView": true,
+        "w": 250,
+        "h": 318
+       },
+       {
+        "text": "✨ 译林版英语 · 听读 + 美妆换装 魔法美妆",
+        "inView": true,
+        "w": 616,
+        "h": 146
+       },
+       {
+        "text": "进入 ➔",
+        "inView": true,
+        "w": 84,
+        "h": 48
+       },
+       {
+        "text": "🍰 苏教版数学 · 凑十法 / 找零 / 乘法",
+        "inView": true,
+        "w": 616,
+        "h": 146
+       },
+       {
+        "text": "开店 ➔",
+        "inView": true,
+        "w": 84,
+        "h": 48
+       },
+       {
+        "text": "🎀 自由装扮 & 商店",
+        "inView": true,
+        "w": 162,
+        "h": 44
+       }
+      ]
+     },
+     "dressup": {
+      "docHeight": 800,
+      "viewport": "1280x800",
+      "worldPct": 18,
+      "uiPct": 37,
+      "freePct": 45,
+      "stage": ".princess-stage-card",
+      "ui": ".top-hud, .sub-tabs, .magic-order-card, .salon-panel-card",
+      "princess": {
+       "w": 290,
+       "h": 372,
+       "x": 109,
+       "y": 213
+      },
+      "itemTile": {
+       "w": 112,
+       "h": 118,
+       "x": 476,
+       "y": 418
+      }
+     },
+     "bakery": {
+      "docHeight": 800,
+      "viewport": "1280x800",
+      "worldPct": 20.4,
+      "uiPct": 29.9,
+      "freePct": 49.8,
+      "stage": ".bakery-stage-card",
+      "ui": ".top-hud, .bakery-work-card",
+      "customer": {
+       "w": 118,
+       "h": 118,
+       "x": 83,
+       "y": 211
+      },
+      "dessertCard": {
+       "w": 179,
+       "h": 130,
+       "x": 640,
+       "y": 229
+      },
+      "cashierUiPct": 37.3,
+      "question": "珍珠奶茶 7 元 + 焦糖布丁 5 元，一共需要多少元？",
+      "answer": "12"
+     },
+     "order": {
+      "clicksTotal": 7,
+      "clicks": [
+       "开店（甜品）",
+       "拿「珍珠奶茶」",
+       "拿「焦糖布丁」",
+       "10 元",
+       "1 元",
+       "1 元",
+       "确认结账"
+      ],
+      "question": "珍珠奶茶 7 元 + 焦糖布丁 5 元，一共需要多少元？",
+      "answer": "12",
+      "coinsBefore": "25",
+      "coinsAfter": "37"
+     },
+     "feedbackMs": {
+      "count": 9,
+      "min": 32,
+      "median": 50,
+      "max": 145
+     },
+     "stepsBeforeFirstPlay": {
+      "dressup": 1,
+      "bakery": 1
+     },
+     "elapsedSec": 7.1
+    },
+    "phone": {
+     "screens": {},
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "firstInteractiveMs": 153,
+     "home": {
+      "docHeight": 1219,
+      "viewport": "390x844",
+      "worldPct": 49.4,
+      "uiPct": 39.6,
+      "freePct": 11.1,
+      "stage": ".castle-showcase",
+      "ui": ".top-hud, .portal-card, .wardrobe-bar-card",
+      "princess": {
+       "w": 250,
+       "h": 318,
+       "x": 70,
+       "y": 266
+      },
+      "entries": [
+       {
+        "text": "星光公主梦幻屋",
+        "inView": true,
+        "w": 171,
+        "h": 48
+       },
+       {
+        "text": "一年级",
+        "inView": true,
+        "w": 63,
+        "h": 36
+       },
+       {
+        "text": "二年级",
+        "inView": true,
+        "w": 63,
+        "h": 36
+       },
+       {
+        "text": "🔊 声音开",
+        "inView": true,
+        "w": 91,
+        "h": 40
+       },
+       {
+        "text": "📊 家长报告",
+        "inView": true,
+        "w": 103,
+        "h": 40
+       },
+       {
+        "text": "",
+        "inView": true,
+        "w": 250,
+        "h": 318
+       },
+       {
+        "text": "✨ 译林版英语 · 听读 + 美妆换装 魔法美妆",
+        "inView": true,
+        "w": 362,
+        "h": 186
+       },
+       {
+        "text": "进入 ➔",
+        "inView": true,
+        "w": 84,
+        "h": 48
+       }
+      ]
+     },
+     "dressup": {
+      "docHeight": 1382,
+      "viewport": "390x844",
+      "worldPct": 47.6,
+      "uiPct": 34.4,
+      "freePct": 18,
+      "stage": ".princess-stage-card",
+      "ui": ".top-hud, .sub-tabs, .magic-order-card, .salon-panel-card",
+      "princess": {
+       "w": 245,
+       "h": 314,
+       "x": 73,
+       "y": 413
+      },
+      "itemTile": {
+       "w": 103,
+       "h": 118,
+       "x": 30,
+       "y": 1092
+      }
+     },
+     "bakery": {
+      "docHeight": 1420,
+      "viewport": "390x844",
+      "worldPct": 62.7,
+      "uiPct": 23.6,
+      "freePct": 13.7,
+      "stage": ".bakery-stage-card",
+      "ui": ".top-hud, .bakery-work-card",
+      "customer": {
+       "w": 118,
+       "h": 118,
+       "x": 136,
+       "y": 181
+      },
+      "dessertCard": {
+       "w": 158,
+       "h": 130,
+       "x": 32,
+       "y": 780
+      },
+      "cashierUiPct": 61.4,
+      "question": "莓果圣代 9 元 + 焦糖布丁 5 元，一共需要多少元？",
+      "answer": "14"
+     },
+     "order": {
+      "clicksTotal": 9,
+      "clicks": [
+       "开店（甜品）",
+       "拿「莓果圣代」",
+       "拿「焦糖布丁」",
+       "10 元",
+       "1 元",
+       "1 元",
+       "1 元",
+       "1 元",
+       "确认结账"
+      ],
+      "question": "莓果圣代 9 元 + 焦糖布丁 5 元，一共需要多少元？",
+      "answer": "14",
+      "coinsBefore": "25",
+      "coinsAfter": "37"
+     },
+     "feedbackMs": {
+      "count": 11,
+      "min": 33,
+      "median": 38,
+      "max": 116
+     },
+     "stepsBeforeFirstPlay": {
+      "dressup": 1,
+      "bakery": 1
+     },
+     "elapsedSec": 6.4
+    },
+    "small": {
+     "screens": {},
+     "errors": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "firstInteractiveMs": 179,
+     "home": {
+      "docHeight": 1416,
+      "viewport": "360x740",
+      "worldPct": 55.8,
+      "uiPct": 30.9,
+      "freePct": 13.3,
+      "stage": ".castle-showcase",
+      "ui": ".top-hud, .portal-card, .wardrobe-bar-card",
+      "princess": {
+       "w": 238,
+       "h": 302,
+       "x": 61,
+       "y": 341
+      },
+      "entries": [
+       {
+        "text": "星光公主梦幻屋",
+        "inView": true,
+        "w": 171,
+        "h": 48
+       },
+       {
+        "text": "一年级",
+        "inView": true,
+        "w": 63,
+        "h": 36
+       },
+       {
+        "text": "二年级",
+        "inView": true,
+        "w": 63,
+        "h": 36
+       },
+       {
+        "text": "🔊 声音开",
+        "inView": true,
+        "w": 91,
+        "h": 40
+       },
+       {
+        "text": "📊 家长报告",
+        "inView": true,
+        "w": 103,
+        "h": 40
+       },
+       {
+        "text": "",
+        "inView": true,
+        "w": 238,
+        "h": 302
+       },
+       {
+        "text": "✨ 译林版英语 · 听读 + 美妆换装 魔法美妆",
+        "inView": true,
+        "w": 332,
+        "h": 247
+       }
+      ]
+     },
+     "dressup": {
+      "docHeight": 1421,
+      "viewport": "360x740",
+      "worldPct": 15.5,
+      "uiPct": 69.3,
+      "freePct": 15.3,
+      "stage": ".princess-stage-card",
+      "ui": ".top-hud, .sub-tabs, .magic-order-card, .salon-panel-card",
+      "princess": {
+       "w": 245,
+       "h": 314,
+       "x": 58,
+       "y": -256
+      },
+      "itemTile": {
+       "w": 93,
+       "h": 118,
+       "x": 30,
+       "y": 423
+      }
+     },
+     "bakery": {
+      "docHeight": 1436,
+      "viewport": "360x740",
+      "worldPct": 47.9,
+      "uiPct": 42.4,
+      "freePct": 9.8,
+      "stage": ".bakery-stage-card",
+      "ui": ".top-hud, .bakery-work-card",
+      "customer": {
+       "w": 118,
+       "h": 118,
+       "x": 121,
+       "y": -119
+      },
+      "dessertCard": {
+       "w": 143,
+       "h": 130,
+       "x": 32,
+       "y": 496
+      },
+      "cashierUiPct": 45.9,
+      "question": "草莓蛋糕 8 元 + 焦糖布丁 5 元，一共需要多少元？",
+      "answer": "13"
+     },
+     "order": {
+      "clicksTotal": 8,
+      "clicks": [
+       "开店（甜品）",
+       "拿「草莓蛋糕」",
+       "拿「焦糖布丁」",
+       "10 元",
+       "1 元",
+       "1 元",
+       "1 元",
+       "确认结账"
+      ],
+      "question": "草莓蛋糕 8 元 + 焦糖布丁 5 元，一共需要多少元？",
+      "answer": "13",
+      "coinsBefore": "25",
+      "coinsAfter": "37"
+     },
+     "feedbackMs": {
+      "count": 10,
+      "min": 33,
+      "median": 48,
+      "max": 122
+     },
+     "stepsBeforeFirstPlay": {
+      "dressup": 1,
+      "bakery": 1
+     },
+     "elapsedSec": 6.4
+    }
+   }
+  },
+  "game": {
+   "label": "game/（P1）",
+   "viewports": {
+    "desktop": {
+     "screens": {},
+     "errors": [],
+     "firstInteractiveMs": 199,
+     "home": {
+      "docHeight": 800,
+      "viewport": "1280x800",
+      "worldPct": 0,
+      "uiPct": 39.1,
+      "freePct": 60.9,
+      "stage": null,
+      "ui": ".profiles-hero, .profile-card",
+      "entries": [
+       {
+        "text": "✨ 开始创建我的角色",
+        "inView": true,
+        "w": 187,
+        "h": 48
+       },
+       {
+        "text": "✨ 新建角色",
+        "inView": true,
+        "w": 187,
+        "h": 48
+       },
+       {
+        "text": "选择存档文件",
+        "inView": true,
+        "w": 187,
+        "h": 48
+       }
+      ]
+     },
+     "creationClicks": 7,
+     "room": {
+      "docHeight": 874,
+      "viewport": "1280x800"
+     },
+     "dressup": {
+      "docHeight": 932,
+      "viewport": "1280x800",
+      "worldPct": 16.9,
+      "uiPct": 55,
+      "freePct": 28.1,
+      "stage": ".salon-stage",
+      "ui": ".top-hud, .tab-bar, .subject-chips, .wardrobe, .salon-actions .candy-btn",
+      "princess": {
+       "w": 290,
+       "h": 363,
+       "x": 109,
+       "y": 171
+      },
+      "itemTile": {
+       "w": 112,
+       "h": 122,
+       "x": 478,
+       "y": 306
+      }
+     },
+     "bakery": {
+      "docHeight": 1001,
+      "viewport": "1280x800",
+      "worldPct": 23,
+      "uiPct": 45,
+      "freePct": 32.1,
+      "stage": ".bakery-stage",
+      "ui": ".top-hud, .tab-bar, .bakery-work",
+      "customer": {
+       "w": 108,
+       "h": 108,
+       "x": 83,
+       "y": 261
+      },
+      "ingredientTile": {
+       "w": 87,
+       "h": 98,
+       "x": 638,
+       "y": 512
+      },
+      "kitchenBottomY": 881,
+      "question": "粉红马卡龙 4 元 + 珍珠奶茶 7 元，一共需要多少元？",
+      "answer": "11"
+     },
+     "order": {
+      "clicksTotal": 20,
+      "clicksMake": 14,
+      "clicks": [
+       "拿一个盘子",
+       "加入糖",
+       "加入糖",
+       "加入鸡蛋",
+       "搅拌均匀",
+       "放进烤箱",
+       "做好啦，端出去",
+       "拿一个盘子",
+       "加入牛奶",
+       "加入牛奶",
+       "加入糖",
+       "加入珍珠",
+       "搅拌均匀",
+       "做好啦，端出去",
+       "算一算账",
+       "切到数字键盘",
+       "清空",
+       "数字 1",
+       "数字 1",
+       "确认"
+      ],
+      "question": "粉红马卡龙 4 元 + 珍珠奶茶 7 元，一共需要多少元？",
+      "answer": "11",
+      "coinsBefore": "25",
+      "coinsAfter": "32",
+      "elapsedSec": 18.8,
+      "rewardText": "✨ 获得新贴纸！ ✕ 关闭 +7 星星币，+1 颗星星 获得贴纸「小厨师」 太棒啦！"
+     },
+     "feedbackMs": {
+      "count": 26,
+      "min": 39,
+      "median": 61,
+      "max": 1785
+     },
+     "blocking": [
+      {
+       "step": "搅拌",
+       "blockedMs": 1566
+      },
+      {
+       "step": "烘烤",
+       "blockedMs": 1797
+      },
+      {
+       "step": "搅拌",
+       "blockedMs": 1187
+      }
+     ],
+     "stepsBeforeFirstPlay": {
+      "dressup": 10,
+      "bakeryBeforeFirstIngredient": 11
+     },
+     "elapsedSec": 26.3
+    },
+    "phone": {
+     "screens": {},
+     "errors": [],
+     "firstInteractiveMs": 177,
+     "home": {
+      "docHeight": 1036,
+      "viewport": "390x844",
+      "worldPct": 0,
+      "uiPct": 90.9,
+      "freePct": 9.1,
+      "stage": null,
+      "ui": ".profiles-hero, .profile-card",
+      "entries": [
+       {
+        "text": "✨ 开始创建我的角色",
+        "inView": true,
+        "w": 179,
+        "h": 48
+       },
+       {
+        "text": "✨ 新建角色",
+        "inView": true,
+        "w": 338,
+        "h": 48
+       },
+       {
+        "text": "选择存档文件",
+        "inView": true,
+        "w": 338,
+        "h": 48
+       }
+      ]
+     },
+     "creationClicks": 7,
+     "room": {
+      "docHeight": 943,
+      "viewport": "390x844"
+     },
+     "dressup": {
+      "docHeight": 2025,
+      "viewport": "390x844",
+      "worldPct": 52.4,
+      "uiPct": 39.2,
+      "freePct": 8.4,
+      "stage": ".salon-stage",
+      "ui": ".top-hud, .tab-bar, .subject-chips, .wardrobe, .salon-actions .candy-btn",
+      "princess": {
+       "w": 290,
+       "h": 363,
+       "x": 51,
+       "y": 277
+      },
+      "itemTile": {
+       "w": 106,
+       "h": 122,
+       "x": 28,
+       "y": 947
+      }
+     },
+     "bakery": {
+      "docHeight": 2188,
+      "viewport": "390x844",
+      "worldPct": 62.7,
+      "uiPct": 22.5,
+      "freePct": 14.8,
+      "stage": ".bakery-stage",
+      "ui": ".top-hud, .tab-bar, .bakery-work",
+      "customer": {
+       "w": 108,
+       "h": 108,
+       "x": 141,
+       "y": 263
+      },
+      "ingredientTile": {
+       "w": 107,
+       "h": 98,
+       "x": 26,
+       "y": 1383
+      },
+      "kitchenBottomY": 2068,
+      "question": "粉红马卡龙 4 元 + 珍珠奶茶 7 元，一共需要多少元？",
+      "answer": "11"
+     },
+     "order": {
+      "clicksTotal": 20,
+      "clicksMake": 14,
+      "clicks": [
+       "拿一个盘子",
+       "加入糖",
+       "加入糖",
+       "加入鸡蛋",
+       "搅拌均匀",
+       "放进烤箱",
+       "做好啦，端出去",
+       "拿一个盘子",
+       "加入牛奶",
+       "加入牛奶",
+       "加入糖",
+       "加入珍珠",
+       "搅拌均匀",
+       "做好啦，端出去",
+       "算一算账",
+       "切到数字键盘",
+       "清空",
+       "数字 1",
+       "数字 1",
+       "确认"
+      ],
+      "question": "粉红马卡龙 4 元 + 珍珠奶茶 7 元，一共需要多少元？",
+      "answer": "11",
+      "coinsBefore": "25",
+      "coinsAfter": "33",
+      "elapsedSec": 18.4,
+      "rewardText": "✨ 获得新贴纸！ ✕ 关闭 +8 星星币，+1 颗星星 获得贴纸「小厨师」 太棒啦！"
+     },
+     "feedbackMs": {
+      "count": 26,
+      "min": 39,
+      "median": 61,
+      "max": 1758
+     },
+     "blocking": [
+      {
+       "step": "搅拌",
+       "blockedMs": 1653
+      },
+      {
+       "step": "烘烤",
+       "blockedMs": 1765
+      },
+      {
+       "step": "搅拌",
+       "blockedMs": 1162
+      }
+     ],
+     "stepsBeforeFirstPlay": {
+      "dressup": 10,
+      "bakeryBeforeFirstIngredient": 11
+     },
+     "elapsedSec": 25.6
+    },
+    "small": {
+     "screens": {},
+     "errors": [],
+     "firstInteractiveMs": 194,
+     "home": {
+      "docHeight": 1036,
+      "viewport": "360x740",
+      "worldPct": 0,
+      "uiPct": 88.8,
+      "freePct": 11.2,
+      "stage": null,
+      "ui": ".profiles-hero, .profile-card",
+      "entries": [
+       {
+        "text": "✨ 开始创建我的角色",
+        "inView": true,
+        "w": 179,
+        "h": 48
+       },
+       {
+        "text": "✨ 新建角色",
+        "inView": true,
+        "w": 308,
+        "h": 48
+       }
+      ]
+     },
+     "creationClicks": 7,
+     "room": {
+      "docHeight": 937,
+      "viewport": "360x740"
+     },
+     "dressup": {
+      "docHeight": 2025,
+      "viewport": "383x788",
+      "worldPct": 56.7,
+      "uiPct": 33,
+      "freePct": 10.3,
+      "stage": ".salon-stage",
+      "ui": ".top-hud, .tab-bar, .subject-chips, .wardrobe, .salon-actions .candy-btn",
+      "princess": {
+       "w": 290,
+       "h": 363,
+       "x": 51,
+       "y": 277
+      },
+      "itemTile": {
+       "w": 106,
+       "h": 122,
+       "x": 28,
+       "y": 947
+      }
+     },
+     "bakery": {
+      "docHeight": 2245,
+      "viewport": "360x740",
+      "worldPct": 63.3,
+      "uiPct": 21.7,
+      "freePct": 15,
+      "stage": ".bakery-stage",
+      "ui": ".top-hud, .tab-bar, .bakery-work",
+      "customer": {
+       "w": 108,
+       "h": 108,
+       "x": 126,
+       "y": 263
+      },
+      "ingredientTile": {
+       "w": 97,
+       "h": 98,
+       "x": 26,
+       "y": 1440
+      },
+      "kitchenBottomY": 2125,
+      "question": "盘子里已经有 8 颗草莓，做蛋糕需要 11 颗，还要再放几颗？",
+      "answer": "3"
+     },
+     "order": {
+      "clicksTotal": 14,
+      "clicksMake": 9,
+      "clicks": [
+       "拿一个盘子",
+       "加入面粉",
+       "加入面粉",
+       "加入鸡蛋",
+       "加入牛奶",
+       "加入糖",
+       "搅拌均匀",
+       "放进烤箱",
+       "做好啦，端出去",
+       "算一算账",
+       "切到数字键盘",
+       "清空",
+       "数字 3",
+       "确认"
+      ],
+      "question": "盘子里已经有 8 颗草莓，做蛋糕需要 11 颗，还要再放几颗？",
+      "answer": "3",
+      "coinsBefore": "25",
+      "coinsAfter": "31",
+      "elapsedSec": 15.6,
+      "rewardText": "✨ 获得新贴纸！ ✕ 关闭 +6 星星币，+1 颗星星 获得贴纸「小厨师」 太棒啦！"
+     },
+     "feedbackMs": {
+      "count": 20,
+      "min": 41,
+      "median": 56,
+      "max": 2014
+     },
+     "blocking": [
+      {
+       "step": "搅拌",
+       "blockedMs": 1142
+      },
+      {
+       "step": "烘烤",
+       "blockedMs": 2028
+      }
+     ],
+     "stepsBeforeFirstPlay": {
+      "dressup": 10,
+      "bakeryBeforeFirstIngredient": 11
+     },
+     "elapsedSec": 22.6
+    }
+   }
+  },
+  "next": {
+   "label": "game-next/",
+   "viewports": {
+    "desktop": {
+     "screens": {},
+     "errors": [],
+     "firstInteractiveMs": 717,
+     "firstScreen": {
+      "title": "创建角色向导 第 1 步",
+      "entries": [
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "昵称",
+        "inView": true,
+        "w": 320,
+        "h": 48
+       },
+       {
+        "text": "换一个名字",
+        "inView": true,
+        "w": 320,
+        "h": 48
+       },
+       {
+        "text": "下一步",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       }
+      ]
+     },
+     "creationClicks": 7,
+     "home": {
+      "docHeight": 800,
+      "viewport": "1280x800",
+      "worldPct": 81.8,
+      "uiPct": 15.1,
+      "freePct": 3.1,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill",
+      "canvas": {
+       "w": 1200,
+       "h": 800,
+       "x": 40,
+       "y": 0
+      },
+      "entries": [
+       {
+        "text": "聊聊",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "自由玩",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       },
+       {
+        "text": "接委托",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       },
+       {
+        "text": "我的目标",
+        "inView": true,
+        "w": 104,
+        "h": 48
+       }
+      ]
+     },
+     "bakery": {
+      "canvas": {
+       "w": 1200,
+       "h": 800,
+       "x": 40,
+       "y": 0
+      },
+      "offersModalPct": 44.4,
+      "worldPct": 58.1,
+      "uiPct": 38.8,
+      "freePct": 3.1,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill, .xw-panel-task",
+      "taskBoard": {
+       "w": 340,
+       "h": 712,
+       "x": 852,
+       "y": 8
+      },
+      "prompt": "一号盘子放 3个桃子，二号盘子放 5颗草莓。"
+     },
+     "rewardModalPct": 36.6,
+     "order": {
+      "clicksTotal": 13,
+      "clicks": [
+       "点小镇上的甜品屋",
+       "接委托",
+       "接单",
+       "「桃子」多放一个",
+       "「桃子」多放一个",
+       "「桃子」多放一个",
+       "「草莓」多放一个",
+       "「草莓」多放一个",
+       "「草莓」多放一个",
+       "「草莓」多放一个",
+       "「草莓」多放一个",
+       "做好了",
+       "交给客人"
+      ],
+      "playClicks": 19,
+      "prompt": "一号盘子放 3个桃子，二号盘子放 5颗草莓。",
+      "coinsBefore": "25",
+      "coinsAfter": "33",
+      "rewardText": "全部自己做出来的，太棒了！ +8 个星星币 小镇经验 +6 职业经验 +5 再接一份 回小镇 留在这里"
+     },
+     "dressup": {
+      "docHeight": 800,
+      "viewport": "1280x800",
+      "worldPct": 81.8,
+      "uiPct": 15.1,
+      "freePct": 3.1,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill",
+      "canvas": {
+       "w": 1200,
+       "h": 800,
+       "x": 40,
+       "y": 0
+      },
+      "uiPctTask": 38.8,
+      "candidate": {
+       "w": 101,
+       "h": 85,
+       "x": 862,
+       "y": 316
+      }
+     },
+     "reopen": {
+      "title": "选角色",
+      "entries": [
+       {
+        "text": "聊聊",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "开始",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "新建角色",
+        "inView": true,
+        "w": 528,
+        "h": 48
+       },
+       {
+        "text": "管理角色（家长）",
+        "inView": true,
+        "w": 528,
+        "h": 48
+       }
+      ]
+     },
+     "feedbackMs": {
+      "count": 25,
+      "min": 9,
+      "median": 67,
+      "max": 112
+     },
+     "stepsBeforeFirstPlay": {
+      "newCharacter": 10,
+      "returningCharacter": 4
+     },
+     "elapsedSec": 21.2
+    },
+    "phone": {
+     "screens": {},
+     "errors": [],
+     "firstInteractiveMs": 760,
+     "firstScreen": {
+      "title": "创建角色向导 第 1 步",
+      "entries": [
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "昵称",
+        "inView": true,
+        "w": 354,
+        "h": 48
+       },
+       {
+        "text": "换一个名字",
+        "inView": true,
+        "w": 354,
+        "h": 48
+       },
+       {
+        "text": "下一步",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       }
+      ]
+     },
+     "creationClicks": 7,
+     "home": {
+      "docHeight": 844,
+      "viewport": "390x844",
+      "worldPct": 56.6,
+      "uiPct": 22.1,
+      "freePct": 21.3,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill",
+      "canvas": {
+       "w": 390,
+       "h": 585,
+       "x": 0,
+       "y": 129
+      },
+      "entries": [
+       {
+        "text": "聊聊",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "自由玩",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       },
+       {
+        "text": "接委托",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       },
+       {
+        "text": "我的目标",
+        "inView": true,
+        "w": 104,
+        "h": 48
+       }
+      ]
+     },
+     "bakery": {
+      "canvas": {
+       "w": 390,
+       "h": 585,
+       "x": 0,
+       "y": 129
+      },
+      "offersModalPct": 72.7,
+      "worldPct": 26.1,
+      "uiPct": 52.6,
+      "freePct": 21.3,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill, .xw-panel-task",
+      "taskBoard": {
+       "w": 374,
+       "h": 269,
+       "x": 8,
+       "y": 373
+      },
+      "prompt": "一号盘子放 4颗草莓，二号盘子放 3个桃子。"
+     },
+     "rewardModalPct": 64.3,
+     "order": {
+      "clicksTotal": 12,
+      "clicks": [
+       "点小镇上的甜品屋",
+       "接委托",
+       "接单",
+       "「草莓」多放一个",
+       "「草莓」多放一个",
+       "「草莓」多放一个",
+       "「草莓」多放一个",
+       "「桃子」多放一个",
+       "「桃子」多放一个",
+       "「桃子」多放一个",
+       "做好了",
+       "交给客人"
+      ],
+      "playClicks": 18,
+      "prompt": "一号盘子放 4颗草莓，二号盘子放 3个桃子。",
+      "coinsBefore": "25",
+      "coinsAfter": "33",
+      "rewardText": "全部自己做出来的，太棒了！ +8 个星星币 小镇经验 +6 职业经验 +5 再接一份 回小镇 留在这里"
+     },
+     "dressup": {
+      "docHeight": 844,
+      "viewport": "390x844",
+      "worldPct": 56.6,
+      "uiPct": 22.1,
+      "freePct": 21.3,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill",
+      "canvas": {
+       "w": 390,
+       "h": 585,
+       "x": 0,
+       "y": 129
+      },
+      "uiPctTask": 52.6,
+      "candidate": {
+       "w": 113,
+       "h": 85,
+       "x": 18,
+       "y": 681
+      }
+     },
+     "reopen": {
+      "title": "选角色",
+      "entries": [
+       {
+        "text": "聊聊",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "开始",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "新建角色",
+        "inView": true,
+        "w": 326,
+        "h": 48
+       },
+       {
+        "text": "管理角色（家长）",
+        "inView": true,
+        "w": 326,
+        "h": 48
+       }
+      ]
+     },
+     "feedbackMs": {
+      "count": 24,
+      "min": 8,
+      "median": 67,
+      "max": 163
+     },
+     "stepsBeforeFirstPlay": {
+      "newCharacter": 10,
+      "returningCharacter": 4
+     },
+     "elapsedSec": 20.9
+    },
+    "small": {
+     "screens": {},
+     "errors": [],
+     "firstInteractiveMs": 756,
+     "firstScreen": {
+      "title": "创建角色向导 第 1 步",
+      "entries": [
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "昵称",
+        "inView": true,
+        "w": 324,
+        "h": 48
+       },
+       {
+        "text": "换一个名字",
+        "inView": true,
+        "w": 324,
+        "h": 48
+       },
+       {
+        "text": "下一步",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       }
+      ]
+     },
+     "creationClicks": 7,
+     "home": {
+      "docHeight": 740,
+      "viewport": "360x740",
+      "worldPct": 58.1,
+      "uiPct": 25.7,
+      "freePct": 16.2,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill",
+      "canvas": {
+       "w": 360,
+       "h": 540,
+       "x": 0,
+       "y": 100
+      },
+      "entries": [
+       {
+        "text": "聊聊",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "自由玩",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       },
+       {
+        "text": "接委托",
+        "inView": true,
+        "w": 87,
+        "h": 48
+       },
+       {
+        "text": "我的目标",
+        "inView": true,
+        "w": 104,
+        "h": 48
+       }
+      ]
+     },
+     "bakery": {
+      "canvas": {
+       "w": 360,
+       "h": 540,
+       "x": 0,
+       "y": 100
+      },
+      "offersModalPct": 81.9,
+      "worldPct": 26.1,
+      "uiPct": 60.4,
+      "freePct": 13.5,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill, .xw-panel-task",
+      "taskBoard": {
+       "w": 344,
+       "h": 248,
+       "x": 8,
+       "y": 312
+      },
+      "prompt": "请在盘子里放 3颗樱桃。"
+     },
+     "rewardModalPct": 76.2,
+     "order": {
+      "clicksTotal": 8,
+      "clicks": [
+       "点小镇上的甜品屋",
+       "接委托",
+       "接单",
+       "「樱桃」多放一个",
+       "「樱桃」多放一个",
+       "「樱桃」多放一个",
+       "做好了",
+       "交给客人"
+      ],
+      "playClicks": 14,
+      "prompt": "请在盘子里放 3颗樱桃。",
+      "coinsBefore": "25",
+      "coinsAfter": "33",
+      "rewardText": "全部自己做出来的，太棒了！ +8 个星星币 小镇经验 +6 职业经验 +5 再接一份 回小镇 留在这里"
+     },
+     "dressup": {
+      "docHeight": 740,
+      "viewport": "360x740",
+      "worldPct": 58.1,
+      "uiPct": 28.4,
+      "freePct": 13.5,
+      "stage": "#game-root canvas",
+      "ui": ".xw-hud, .xw-dock, .xw-story-pill",
+      "canvas": {
+       "w": 360,
+       "h": 540,
+       "x": 0,
+       "y": 100
+      },
+      "uiPctTask": 60.4,
+      "candidate": {
+       "w": 103,
+       "h": 85,
+       "x": 18,
+       "y": 620
+      }
+     },
+     "reopen": {
+      "title": "选角色",
+      "entries": [
+       {
+        "text": "聊聊",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "关声音",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "家长中心",
+        "inView": true,
+        "w": 48,
+        "h": 48
+       },
+       {
+        "text": "开始",
+        "inView": true,
+        "w": 70,
+        "h": 48
+       },
+       {
+        "text": "新建角色",
+        "inView": true,
+        "w": 296,
+        "h": 48
+       },
+       {
+        "text": "管理角色（家长）",
+        "inView": true,
+        "w": 296,
+        "h": 48
+       }
+      ]
+     },
+     "feedbackMs": {
+      "count": 20,
+      "min": 8,
+      "median": 68,
+      "max": 76
+     },
+     "stepsBeforeFirstPlay": {
+      "newCharacter": 10,
+      "returningCharacter": 4
+     },
+     "elapsedSec": 20.3
+    }
+   }
+  }
+ },
+ "method": {
+  "browser": "本机 Chrome 无头，Playwright 驱动；每个「版本 × 视口」一个全新的隔离上下文（手机视口带触摸模拟，deviceScaleFactor=1）",
+  "coverage": "首屏面积按 4px 网格采样：world=画场景的容器，ui=面板/顶栏/按钮容器（重叠处算 ui），free=其余背景；各版本用的选择器见 baseline.md",
+  "feedback": "从点下去到 document.body.innerText 第一次变化的毫秒数；纯画面变化量不到",
+  "order": "完成订单的点击数：原始 HTML 从「开店」算起，game/ 从「拿一个盘子」算起，game-next/ 从「点甜品屋」算起，都到奖励出现为止"
+ }
+}

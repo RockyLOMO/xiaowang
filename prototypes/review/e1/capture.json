@@ -1,0 +1,392 @@
+{
+  "capturedAt": "2026-12-01T19:02:56.097Z",
+  "source": "构建产物 dist/，临时静态服务 http://127.0.0.1:4189/",
+  "browser": "本机 Chrome 158.0.8127.89",
+  "headless": true,
+  "profile": "isolated（每个画面一个全新的临时配置，不碰真实浏览器）",
+  "note": "竖屏走触摸事件，桌面走鼠标；视口按 CSS 像素给（不开移动端文字自动放大）；拖动截图里的圆圈是脚本画的手指位置示意。",
+  "scenes": [
+    {
+      "style": "S1 精致柔和绘本",
+      "styleId": "s1",
+      "view": "desktop",
+      "deviceScaleFactor": 1,
+      "pointer": "mouse",
+      "shots": [
+        {
+          "file": "scene-s1-desktop.png",
+          "label": "刚进店：订单、操作台、食材都在首屏"
+        },
+        {
+          "file": "scene-s1-desktop-hint.png",
+          "label": "连点两次不需要的食材：兔兔露出困惑，要的那一格亮起来并出现手势提示"
+        },
+        {
+          "file": "scene-s1-desktop-pressed.png",
+          "label": "按在草莓上（按下状态）"
+        },
+        {
+          "file": "scene-s1-desktop-progress.png",
+          "label": "放进 3 样：订单行打勾，碗里看得见，提示变成「再放 1 个奶油」"
+        },
+        {
+          "file": "scene-s1-desktop-drag.png",
+          "label": "拖着奶油：碗亮起来表示放这里；副本抬在指针上方（竖屏那张的圆圈是脚本画的手指位置示意，手指不挡住奶油）"
+        },
+        {
+          "file": "scene-s1-desktop-ready.png",
+          "label": "齐了：蛋糕端上盘子，提示「做好啦！送给我吧」"
+        },
+        {
+          "file": "scene-s1-desktop-give-pressed.png",
+          "label": "按住「送给兔兔」"
+        },
+        {
+          "file": "scene-s1-desktop-reward.png",
+          "label": "点下去之后：蛋糕从盘子飞向兔兔"
+        },
+        {
+          "file": "scene-s1-desktop-thanks.png",
+          "label": "兔兔接过蛋糕：气泡换成道谢，爱心飘起，一枚金币从兔兔手里飞向金币栏"
+        },
+        {
+          "file": "scene-s1-desktop-coins.png",
+          "label": "金币落进金币栏：数字变成 3，下面冒出「+3」"
+        },
+        {
+          "file": "scene-s1-desktop-served.png",
+          "label": "一切落定：金币 3，按钮变成「再做一份」"
+        }
+      ]
+    },
+    {
+      "style": "S1 精致柔和绘本",
+      "styleId": "s1",
+      "view": "phone",
+      "deviceScaleFactor": 1,
+      "pointer": "touch",
+      "shots": [
+        {
+          "file": "scene-s1-phone.png",
+          "label": "刚进店：订单、操作台、食材都在首屏"
+        },
+        {
+          "file": "scene-s1-phone-hint.png",
+          "label": "连点两次不需要的食材：兔兔露出困惑，要的那一格亮起来并出现手势提示"
+        },
+        {
+          "file": "scene-s1-phone-pressed.png",
+          "label": "按在草莓上（按下状态）"
+        },
+        {
+          "file": "scene-s1-phone-progress.png",
+          "label": "放进 3 样：订单行打勾，碗里看得见，提示变成「再放 1 个奶油」"
+        },
+        {
+          "file": "scene-s1-phone-drag.png",
+          "label": "拖着奶油：碗亮起来表示放这里；副本抬在指针上方（竖屏那张的圆圈是脚本画的手指位置示意，手指不挡住奶油）"
+        },
+        {
+          "file": "scene-s1-phone-ready.png",
+          "label": "齐了：蛋糕端上盘子，提示「做好啦！送给我吧」"
+        },
+        {
+          "file": "scene-s1-phone-give-pressed.png",
+          "label": "按住「送给兔兔」"
+        },
+        {
+          "file": "scene-s1-phone-reward.png",
+          "label": "点下去之后：蛋糕从盘子飞向兔兔"
+        },
+        {
+          "file": "scene-s1-phone-thanks.png",
+          "label": "兔兔接过蛋糕：气泡换成道谢，爱心飘起，一枚金币从兔兔手里飞向金币栏"
+        },
+        {
+          "file": "scene-s1-phone-coins.png",
+          "label": "金币落进金币栏：数字变成 3，下面冒出「+3」"
+        },
+        {
+          "file": "scene-s1-phone-served.png",
+          "label": "一切落定：金币 3，按钮变成「再做一份」"
+        }
+      ]
+    },
+    {
+      "style": "S1 精致柔和绘本",
+      "styleId": "s1",
+      "view": "phone",
+      "deviceScaleFactor": 2,
+      "pointer": "touch",
+      "shots": [
+        {
+          "file": "scene-s1-phone@2x.png",
+          "label": "刚进店：订单、操作台、食材都在首屏"
+        },
+        {
+          "file": "scene-s1-phone@2x-drag.png",
+          "label": "拖着奶油：碗亮起来表示放这里；副本抬在指针上方（竖屏那张的圆圈是脚本画的手指位置示意，手指不挡住奶油）"
+        },
+        {
+          "file": "scene-s1-phone@2x-ready.png",
+          "label": "齐了：蛋糕端上盘子，提示「做好啦！送给我吧」"
+        },
+        {
+          "file": "scene-s1-phone@2x-thanks.png",
+          "label": "兔兔接过蛋糕：气泡换成道谢，爱心飘起，一枚金币从兔兔手里飞向金币栏"
+        }
+      ]
+    },
+    {
+      "style": "S1 精致柔和绘本",
+      "styleId": "s1",
+      "view": "small",
+      "deviceScaleFactor": 1,
+      "pointer": "touch",
+      "shots": [
+        {
+          "file": "scene-s1-small.png",
+          "label": "刚进店：订单、操作台、食材都在首屏"
+        },
+        {
+          "file": "scene-s1-small-hint.png",
+          "label": "连点两次不需要的食材：兔兔露出困惑，要的那一格亮起来并出现手势提示"
+        },
+        {
+          "file": "scene-s1-small-pressed.png",
+          "label": "按在草莓上（按下状态）"
+        },
+        {
+          "file": "scene-s1-small-progress.png",
+          "label": "放进 3 样：订单行打勾，碗里看得见，提示变成「再放 1 个奶油」"
+        },
+        {
+          "file": "scene-s1-small-drag.png",
+          "label": "拖着奶油：碗亮起来表示放这里；副本抬在指针上方（竖屏那张的圆圈是脚本画的手指位置示意，手指不挡住奶油）"
+        },
+        {
+          "file": "scene-s1-small-ready.png",
+          "label": "齐了：蛋糕端上盘子，提示「做好啦！送给我吧」"
+        },
+        {
+          "file": "scene-s1-small-give-pressed.png",
+          "label": "按住「送给兔兔」"
+        },
+        {
+          "file": "scene-s1-small-reward.png",
+          "label": "点下去之后：蛋糕从盘子飞向兔兔"
+        },
+        {
+          "file": "scene-s1-small-thanks.png",
+          "label": "兔兔接过蛋糕：气泡换成道谢，爱心飘起，一枚金币从兔兔手里飞向金币栏"
+        },
+        {
+          "file": "scene-s1-small-coins.png",
+          "label": "金币落进金币栏：数字变成 3，下面冒出「+3」"
+        },
+        {
+          "file": "scene-s1-small-served.png",
+          "label": "一切落定：金币 3，按钮变成「再做一份」"
+        }
+      ]
+    },
+    {
+      "style": "S2 卡通玩具盒",
+      "styleId": "s2",
+      "view": "desktop",
+      "deviceScaleFactor": 1,
+      "pointer": "mouse",
+      "shots": [
+        {
+          "file": "scene-s2-desktop.png",
+          "label": "刚进店：订单、操作台、食材都在首屏"
+        },
+        {
+          "file": "scene-s2-desktop-hint.png",
+          "label": "连点两次不需要的食材：兔兔露出困惑，要的那一格亮起来并出现手势提示"
+        },
+        {
+          "file": "scene-s2-desktop-pressed.png",
+          "label": "按在草莓上（按下状态）"
+        },
+        {
+          "file": "scene-s2-desktop-progress.png",
+          "label": "放进 3 样：订单行打勾，碗里看得见，提示变成「再放 1 个奶油」"
+        },
+        {
+          "file": "scene-s2-desktop-drag.png",
+          "label": "拖着奶油：碗亮起来表示放这里；副本抬在指针上方（竖屏那张的圆圈是脚本画的手指位置示意，手指不挡住奶油）"
+        },
+        {
+          "file": "scene-s2-desktop-ready.png",
+          "label": "齐了：蛋糕端上盘子，提示「做好啦！送给我吧」"
+        },
+        {
+          "file": "scene-s2-desktop-give-pressed.png",
+          "label": "按住「送给兔兔」"
+        },
+        {
+          "file": "scene-s2-desktop-reward.png",
+          "label": "点下去之后：蛋糕从盘子飞向兔兔"
+        },
+        {
+          "file": "scene-s2-desktop-thanks.png",
+          "label": "兔兔接过蛋糕：气泡换成道谢，爱心飘起，一枚金币从兔兔手里飞向金币栏"
+        },
+        {
+          "file": "scene-s2-desktop-coins.png",
+          "label": "金币落进金币栏：数字变成 3，下面冒出「+3」"
+        },
+        {
+          "file": "scene-s2-desktop-served.png",
+          "label": "一切落定：金币 3，按钮变成「再做一份」"
+        }
+      ]
+    },
+    {
+      "style": "S2 卡通玩具盒",
+      "styleId": "s2",
+      "view": "phone",
+      "deviceScaleFactor": 1,
+      "pointer": "touch",
+      "shots": [
+        {
+          "file": "scene-s2-phone.png",
+          "label": "刚进店：订单、操作台、食材都在首屏"
+        },
+        {
+          "file": "scene-s2-phone-hint.png",
+          "label": "连点两次不需要的食材：兔兔露出困惑，要的那一格亮起来并出现手势提示"
+        },
+        {
+          "file": "scene-s2-phone-pressed.png",
+          "label": "按在草莓上（按下状态）"
+        },
+        {
+          "file": "scene-s2-phone-progress.png",
+          "label": "放进 3 样：订单行打勾，碗里看得见，提示变成「再放 1 个奶油」"
+        },
+        {
+          "file": "scene-s2-phone-drag.png",
+          "label": "拖着奶油：碗亮起来表示放这里；副本抬在指针上方（竖屏那张的圆圈是脚本画的手指位置示意，手指不挡住奶油）"
+        },
+        {
+          "file": "scene-s2-phone-ready.png",
+          "label": "齐了：蛋糕端上盘子，提示「做好啦！送给我吧」"
+        },
+        {
+          "file": "scene-s2-phone-give-pressed.png",
+          "label": "按住「送给兔兔」"
+        },
+        {
+          "file": "scene-s2-phone-reward.png",
+          "label": "点下去之后：蛋糕从盘子飞向兔兔"
+        },
+        {
+          "file": "scene-s2-phone-thanks.png",
+          "label": "兔兔接过蛋糕：气泡换成道谢，爱心飘起，一枚金币从兔兔手里飞向金币栏"
+        },
+        {
+          "file": "scene-s2-phone-coins.png",
+          "label": "金币落进金币栏：数字变成 3，下面冒出「+3」"
+        },
+        {
+          "file": "scene-s2-phone-served.png",
+          "label": "一切落定：金币 3，按钮变成「再做一份」"
+        }
+      ]
+    },
+    {
+      "style": "S2 卡通玩具盒",
+      "styleId": "s2",
+      "view": "phone",
+      "deviceScaleFactor": 2,
+      "pointer": "touch",
+      "shots": [
+        {
+          "file": "scene-s2-phone@2x.png",
+          "label": "刚进店：订单、操作台、食材都在首屏"
+        },
+        {
+          "file": "scene-s2-phone@2x-drag.png",
+          "label": "拖着奶油：碗亮起来表示放这里；副本抬在指针上方（竖屏那张的圆圈是脚本画的手指位置示意，手指不挡住奶油）"
+        },
+        {
+          "file": "scene-s2-phone@2x-ready.png",
+          "label": "齐了：蛋糕端上盘子，提示「做好啦！送给我吧」"
+        },
+        {
+          "file": "scene-s2-phone@2x-thanks.png",
+          "label": "兔兔接过蛋糕：气泡换成道谢，爱心飘起，一枚金币从兔兔手里飞向金币栏"
+        }
+      ]
+    },
+    {
+      "style": "S2 卡通玩具盒",
+      "styleId": "s2",
+      "view": "small",
+      "deviceScaleFactor": 1,
+      "pointer": "touch",
+      "shots": [
+        {
+          "file": "scene-s2-small.png",
+          "label": "刚进店：订单、操作台、食材都在首屏"
+        },
+        {
+          "file": "scene-s2-small-hint.png",
+          "label": "连点两次不需要的食材：兔兔露出困惑，要的那一格亮起来并出现手势提示"
+        },
+        {
+          "file": "scene-s2-small-pressed.png",
+          "label": "按在草莓上（按下状态）"
+        },
+        {
+          "file": "scene-s2-small-progress.png",
+          "label": "放进 3 样：订单行打勾，碗里看得见，提示变成「再放 1 个奶油」"
+        },
+        {
+          "file": "scene-s2-small-drag.png",
+          "label": "拖着奶油：碗亮起来表示放这里；副本抬在指针上方（竖屏那张的圆圈是脚本画的手指位置示意，手指不挡住奶油）"
+        },
+        {
+          "file": "scene-s2-small-ready.png",
+          "label": "齐了：蛋糕端上盘子，提示「做好啦！送给我吧」"
+        },
+        {
+          "file": "scene-s2-small-give-pressed.png",
+          "label": "按住「送给兔兔」"
+        },
+        {
+          "file": "scene-s2-small-reward.png",
+          "label": "点下去之后：蛋糕从盘子飞向兔兔"
+        },
+        {
+          "file": "scene-s2-small-thanks.png",
+          "label": "兔兔接过蛋糕：气泡换成道谢，爱心飘起，一枚金币从兔兔手里飞向金币栏"
+        },
+        {
+          "file": "scene-s2-small-coins.png",
+          "label": "金币落进金币栏：数字变成 3，下面冒出「+3」"
+        },
+        {
+          "file": "scene-s2-small-served.png",
+          "label": "一切落定：金币 3，按钮变成「再做一份」"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "entry.png",
+    "frame-s1-desktop.png",
+    "frame-s2-phone.png",
+    "characters.png",
+    "icons.png",
+    "compare-desktop.png",
+    "compare-phone.png",
+    "compare-small.png"
+  ],
+  "checksFailed": [],
+  "errors": [],
+  "files": 82,
+  "totalBytes": 21862769
+}

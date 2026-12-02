@@ -1,0 +1,55 @@
+/*
+ * 设计令牌：字体、字号、圆角、线宽这些「结构」上的规定。
+ * 颜色不写在这里——由 src/shared/palette.ts 在运行时交给 --c-* 变量，图片和界面用同一套颜色。
+ */
+
+:root {
+  /* 系统中文友好字体：不下载任何字体文件 */
+  --font-stack: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC",
+    "Source Han Sans SC", system-ui, sans-serif;
+
+  /* 主要文字 16–22 CSS px（docs/13 §6.3） */
+  --fs-title: 20px;
+  --fs-body: 18px;
+  --fs-button: 20px;
+
+  /* 主要可操作热区的最小边长 */
+  --hit-min: 48px;
+}
+
+/* 竖屏把字号收到 16–18 */
+.stage[data-view='phone'],
+.stage[data-view='small'] {
+  --fs-title: 18px;
+  --fs-body: 16px;
+  --fs-button: 18px;
+}
+
+/* 两套风格在界面上的「手感」不同：S1 软而薄，S2 厚、有底边 */
+[data-style='s1'] {
+  --radius: 18px;
+  --radius-bubble: 26px;
+  --line: 2px;
+  --edge: 0px;
+  --shadow-soft: 0 6px 18px rgba(93, 64, 55, 0.14);
+  --focus: #2f7d5f;
+  /* S1 的按钮没有底边可压：按下去改成「变深一点、缩小一点」 */
+  --press-filter: brightness(0.88);
+  --press-scale: 0.96;
+  /* 拖着走的东西下面有一圈贴身的暗影：S1 的奶油、鸡蛋和兔兔的白毛是一个色调，不加这圈影就分不出来 */
+  --drag-shadow: drop-shadow(0 2px 1px rgba(93, 64, 55, 0.5)) drop-shadow(0 10px 8px rgba(93, 64, 55, 0.3));
+}
+
+[data-style='s2'] {
+  --radius: 20px;
+  --radius-bubble: 22px;
+  --line: 3px;
+  --edge: 4px;
+  --shadow-soft: 0 5px 0 rgba(58, 35, 64, 0.16);
+  --focus: #14803f;
+  /* S2 靠压扁底边来表现按下，不用再变色 */
+  --press-filter: none;
+  --press-scale: 1;
+  /* S2 的东西自己带粗黑边，只要一层投影 */
+  --drag-shadow: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.28));
+}

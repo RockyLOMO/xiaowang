@@ -98,6 +98,9 @@ export function defaultSettings(characterId: string, restMinutes: number, voiceE
     subjectRatio: 'even',
     parentPin: '',
     voiceEn,
+    languageMode: 'en-zh',
+    actionVoice: true,
+    chineseNarration: false,
   };
 }
 
@@ -130,6 +133,13 @@ export function homeStarterFurniture(): { instanceId: string; furnitureId: strin
     { instanceId: 'f_rug', furnitureId: 'rug' },
     { instanceId: 'f_lamp', furnitureId: 'lamp' },
   ];
+}
+
+export const WELCOME_FURNITURE_FLAG = 'grant:welcome-furniture-v1';
+const WELCOME_FURNITURE = ['wardrobe', 'sofa', 'bookshelf', 'clock', 'teddy', 'plant', 'toybox', 'petbed', 'cushion', 'cloud_chair'];
+
+export function welcomeFurniture() {
+  return WELCOME_FURNITURE.map((id) => ({ instanceId: 'welcome_' + id, furnitureId: id }));
 }
 
 export function homeStarterPlacement(now: number): PlacedFurniture[] {
@@ -372,5 +382,8 @@ export function fillSaveDefaults(save: SaveData, content: Content): SaveData {
   s.settings.parentPin = typeof s.settings.parentPin === 'string' ? s.settings.parentPin.replace(/\D/g, '').slice(0, 8) : '';
   // 英语朗读的声音包：旧存档里没有这一项，或者存的是这个版本不认识的声音包，就用默认的那一套
   if (s.settings.voiceEn !== SYSTEM_VOICE && !content.voice(String(s.settings.voiceEn))) s.settings.voiceEn = content.defaultVoice();
+  if (!['en-zh', 'en', 'zh-en'].includes(s.settings.languageMode)) s.settings.languageMode = 'en-zh';
+  s.settings.actionVoice = s.settings.actionVoice !== false;
+  s.settings.chineseNarration = s.settings.chineseNarration === true;
   return s;
 }

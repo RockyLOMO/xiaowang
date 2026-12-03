@@ -70,9 +70,7 @@ describe('任务生成可解性（每个模板 1000 个固定种子）', () => {
       for (const text of gen.draft.texts) expect(text).not.toMatch(/[{}]/);
     }
     // 新存档上确实「不适用」的模板只有这两个：需要已购买的家具、需要已解锁的宠物动作以外的不适用项
-    const notApplicableOnFresh = new Set(['wish_decorate']);
-    if (!notApplicableOnFresh.has(template.id)) expect(generated, `${template.id} 应该在新存档上也能生成`).toBe(SEEDS);
-    else expect(generated).toBe(0);
+    expect(generated, `${template.id} 应该在新存档上也能生成`).toBe(SEEDS);
   });
 
   it.each(wishes.map((t) => [t.id, t] as const))('心愿 %s：什么都有的存档上 1000 个种子全部生成且可解', (_id, template) => {
@@ -148,6 +146,7 @@ describe('受约束情况下的可解性', () => {
   it('没有星星币、没有任何已购家具时，相关心愿不生成，其余仍可解', () => {
     const save = freshSave(content);
     save.inventory.coins = 0;
+    save.inventory.furniture = [];
     for (let seed = 1; seed <= 200; seed++) expect(generate('wish_decorate', `d${seed}`, save)).toBeNull();
     const offers = offerWishes(save, content);
     expect(offers.length).toBeGreaterThan(0);
@@ -436,12 +435,12 @@ describe('完整故事链', () => {
     // ③ 精品店买家具 → 回家摆好 → 拍照
     const before = save.inventory.coins;
     apply(save, { type: 'visit', scene: 'shop' }, content);
-    apply(save, { type: 'buy', kind: 'furniture', id: 'teddy' }, content);
-    expect(save.inventory.coins).toBe(before - 8);
+    apply(save, { type: 'buy', kind: 'furniture', id: 'painting' }, content);
+    expect(save.inventory.coins).toBe(before - 10);
     apply(save, { type: 'visit', scene: 'home' }, content);
     const home = save.rooms.find((r) => r.roomId.endsWith(':home'))!;
-    const teddy = save.inventory.furniture.find((f) => f.furnitureId === 'teddy')!;
-    const spot = findFreeSpot(content.furniture, home.furniture, content.furniture.get('teddy')!)!;
+    const teddy = save.inventory.furniture.find((f) => f.furnitureId === 'painting')!;
+    const spot = findFreeSpot(content.furniture, home.furniture, content.furniture.get('painting')!)!;
     apply(save, { type: 'place', room: 'home', instanceId: teddy.instanceId, x: spot.x, y: spot.y, rotation: 0, z: 0 }, content);
     apply(save, { type: 'savePhoto', photo: photoFixture(save) }, content);
     expect(save.progress.storyFlags['done:story_first_decor']).toBe(true);

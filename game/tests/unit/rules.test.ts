@@ -96,15 +96,15 @@ describe('购买：原子提交，不允许负数', () => {
 
   it('买到的家具先在收纳箱里，不自动出现', () => {
     const save = freshSave(content);
-    apply(save, { type: 'buy', kind: 'furniture', id: 'sofa' }, content);
-    const inst = save.inventory.furniture.find((f) => f.furnitureId === 'sofa')!;
+    apply(save, { type: 'buy', kind: 'furniture', id: 'painting' }, content);
+    const inst = save.inventory.furniture.find((f) => f.furnitureId === 'painting')!;
     expect(inst).toBeTruthy();
     expect(save.rooms.every((r) => !r.furniture.some((p) => p.instanceId === inst.instanceId))).toBe(true);
     // 同一件家具只拥有一个实例：买过之后不能重复收费，之后随意摆放 / 收纳
     save.inventory.coins = 100;
-    expect(tryApply(save, { type: 'buy', kind: 'furniture', id: 'sofa' }).error!.code).toBe('ALREADY_OWNED');
+    expect(tryApply(save, { type: 'buy', kind: 'furniture', id: 'painting' }).error!.code).toBe('ALREADY_OWNED');
     expect(save.inventory.coins).toBe(100);
-    expect(save.inventory.furniture.filter((f) => f.furnitureId === 'sofa')).toHaveLength(1);
+    expect(save.inventory.furniture.filter((f) => f.furnitureId === 'painting')).toHaveLength(1);
   });
 });
 

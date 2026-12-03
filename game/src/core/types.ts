@@ -583,6 +583,9 @@ export interface SettingsRecord {
   parentPin: string;
   /** 单个英语单词和物品名用哪套声音朗读：素材清单里的声音包 id，或 'system'（设备自带语音） */
   voiceEn: string;
+  languageMode: 'en-zh' | 'en' | 'zh-en';
+  actionVoice: boolean;
+  chineseNarration: boolean;
   migrateLegacyAsked?: boolean;
 }
 
@@ -640,6 +643,7 @@ export type GameEvent =
   | { type: 'harvest'; flower: FlowerId };
 
 export type Action =
+  | { type: 'claimWelcomeFurniture' }
   | { type: 'event'; event: GameEvent }
   | { type: 'visit'; scene: string }
   | { type: 'setOutfit'; subject: string; outfit: Outfit }

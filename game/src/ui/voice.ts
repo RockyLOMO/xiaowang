@@ -12,6 +12,8 @@ export class VoiceEngine {
   private voiceEn: string = SYSTEM_VOICE;
   private audio: HTMLAudioElement | null = null;
   private base = '';
+  private priorityUntil = 0;
+  private revision = 0;
 
   configure(options: { voice: boolean; voiceEn: string }): void {
     this.enabled = options.voice;
@@ -31,9 +33,18 @@ export class VoiceEngine {
   }
 
   stop(): void {
+    this.priorityUntil = 0;
+    this.revision++;
     this.audio?.pause();
     this.audio = null;
     if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  }
+
+  canSpeakEnglish(content: Content, key?: string): boolean {
+    if (!this.enabled) return false;
+    const clip = key && this.voiceEn !== SYSTEM_VOICE ? content.assets.get('voice.' + this.voiceEn + '.' + key) : undefined;
+    return (clip?.type === 'audio' && clip.status === 'ready' && Boolean(clip.path)) ||
+      (typeof SpeechSynthesisUtterance !== 'undefined' && this.pickVoice('en-US') !== null);
   }
 
   private pickVoice(lang: string): SpeechSynthesisVoice | null {
@@ -52,31 +63,35 @@ export class VoiceEngine {
    * clipKey：这段文字是「会朗读的片段」时，传它在声音包里的文件名（Content.clipKey），才会去播放音频文件；
    * voiceId：用哪套声音（不传 = 家长在设置里选的那一套）；'system' 表示用设备自带语音。
    */
-  speak(text: string, lang: 'en-US' | 'zh-CN', content?: Content, clipKey?: string, voiceId?: string): void {
-    if (!this.enabled || !text) return;
+  speak(text: string, lang: 'en-US' | 'zh-CN', content?: Content, clipKey?: string, voiceId?: string, action = false): void {
+    if (!this.enabled || !text || (action && Date.now() < this.priorityUntil)) return;
+    this.stop();
+    const token = this.revision;
+    if (!action) this.priorityUntil = Date.now() + Math.max(2500, Math.min(15000, text.length * 120));
+    const finish = () => { if (this.revision === token) this.priorityUntil = 0; };
     const chosen = voiceId ?? this.voiceEn;
     const entry = lang === 'en-US' && clipKey && chosen !== SYSTEM_VOICE ? content?.assets.get(`voice.${chosen}.${clipKey}`) : undefined;
     if (entry && entry.type === 'audio' && entry.status === 'ready' && entry.path) {
       try {
-        this.stop();
         const clip = new Audio(`${this.base}${entry.path}`);
         this.audio = clip;
+        clip.addEventListener('ended', finish, { once: true });
         clip.play().catch(() => {
-          if (this.audio === clip) this.systemSpeak(text, lang);
+          if (this.audio === clip) this.systemSpeak(text, lang, finish);
         });
         return;
       } catch {
-        this.systemSpeak(text, lang);
+        this.systemSpeak(text, lang, finish);
         return;
       }
     }
-    this.systemSpeak(text, lang);
+    this.systemSpeak(text, lang, finish);
   }
 
-  private systemSpeak(text: string, lang: 'en-US' | 'zh-CN'): void {
+  private systemSpeak(text: string, lang: 'en-US' | 'zh-CN', finish: () => void): void {
     this.audio?.pause();
     this.audio = null;
-    if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return;
+    if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') { finish(); return; }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(lang === 'en-US' ? text : text.replace(/[A-Za-z!'’,.?]+/g, (m) => ` ${m} `));
@@ -85,8 +100,11 @@ export class VoiceEngine {
       u.pitch = 1.12;
       const voice = this.pickVoice(lang);
       if (voice) u.voice = voice;
+      u.onend = finish;
+      u.onerror = finish;
       speechSynthesis.speak(u);
     } catch {
+      finish();
       // 朗读失败只是没有声音，不影响任何操作
     }
   }

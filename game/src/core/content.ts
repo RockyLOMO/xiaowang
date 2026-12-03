@@ -18,6 +18,7 @@ import type {
   Slot,
   StickerDef,
 } from './types';
+import spokenPhrases from './spoken-phrases.mjs';
 import { FLOWER_IDS, FURNITURE_INTERACTIONS, HAIR_STYLES, MATH_TEMPLATE_IDS, SLOTS, SCENE_IDS, TIERS } from './types';
 
 export interface ManifestEntry {
@@ -403,7 +404,9 @@ export class Content {
     const word = this.raw.skills.words.find((w) => w.en.trim().toLowerCase() === wanted);
     if (word) return voiceKeyOf(word.id);
     const named = [...this.raw.items.items, ...this.raw.items.furniture].find((entry) => entry.en.trim().toLowerCase() === wanted);
-    return named?.en ? voiceKeyOf(named.en) : undefined;
+    if (named?.en) return voiceKeyOf(named.en);
+    const phrase = spokenPhrases.find((entry) => entry.toLowerCase() === wanted);
+    return phrase ? voiceKeyOf(wanted).replace(/-$/, '') : undefined;
   }
   pattern(id: string) {
     return this.raw.skills.patterns.find((p) => p.id === id);

@@ -1,3 +1,5 @@
+import phrases from '../src/core/spoken-phrases.mjs';
+
 // 游戏里会用语音读出来的英文片段：词表里的单词 + 所有衣服饰品和家具的英文名。
 // 每个片段在三套声音里各有一个音频文件，文件名是 key（空格等换成 -，例如 "ice cream" → ice-cream）。
 // 生成音频（gen-voice.mjs）、素材清单（gen-manifest.mjs）和游戏运行时的 Content.clipKey() 用的是同一套规则（单测会核对）。
@@ -17,5 +19,6 @@ export function spokenEntries(content) {
   for (const word of content.skills.words) add(word.en, fileKey(word.id), 'word');
   for (const item of content.items.items) add(item.en ?? '', fileKey(item.en ?? item.id), 'item');
   for (const furniture of content.items.furniture) add(furniture.en ?? '', fileKey(furniture.en ?? furniture.id), 'furniture');
+  for (const phrase of phrases) add(phrase, fileKey(phrase.toLowerCase()).replace(/-$/, ''), 'phrase');
   return entries;
 }

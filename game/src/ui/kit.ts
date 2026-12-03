@@ -64,7 +64,7 @@ export function bustNode(game: Game, look: Look, size = 84, species?: Species): 
 }
 
 export function tabBar<T extends string>(
-  items: Array<{ id: T; label: string }>,
+  items: Array<{ id: T; label: Child }>,
   active: T,
   onSelect: (id: T) => void,
   game: Game,
@@ -163,7 +163,7 @@ export function openGuide(game: Game): ModalHandle {
         },
       })),
     });
-    game.speakZh('新家布置好啦！你想先做点什么呢？');
+    game.narrateZh('新家布置好啦！你想先做点什么呢？');
     return handle;
   }
 
@@ -194,7 +194,7 @@ export function openGuide(game: Game): ModalHandle {
       actions.push({ label: `去${sceneName(game, where)} →`, variant: 'pink', onClick: () => game.go(where as SceneId) });
     }
     const handle = openModal({ title: story.title, className: 'modal-guide', content: h('div', { class: 'guide-body' }, makeHead(story.npc || guide.id), h('p', { class: 'guide-text' }, text)), actions });
-    game.speakZh(text);
+    game.narrateZh(text);
     return handle;
   }
 
@@ -378,7 +378,7 @@ export function openDialogue(game: Game, npcId: string): ModalHandle {
       { label: 'Goodbye! 再见👋', variant: 'pink' },
     ],
   });
-  game.speakZh(line);
+  game.narrateZh(line);
   return handle;
 }
 

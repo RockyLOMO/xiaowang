@@ -288,7 +288,7 @@ export function bakeryScene(game: Game): Scene {
     }
     completing = false;
     phase = 'done';
-    if (o.source === 'walkin') game.speakZh('太好吃啦！谢谢小掌柜！');
+    if (o.source === 'walkin') game.narrateZh('太好吃啦！谢谢小掌柜！');
     draw();
   };
 
@@ -303,7 +303,7 @@ export function bakeryScene(game: Game): Scene {
     startItem();
     if (order.source === 'quest') void game.emit({ type: 'talk', npc: order.npc });
     const arrived = order;
-    window.setTimeout(() => game.speakZh(`${c().npcs.get(arrived.npc)?.name ?? ''}：我想要${arrived.line}`), 350);
+    window.setTimeout(() => { if (root && order === arrived) game.narrateZh(`${c().npcs.get(arrived.npc)?.name ?? ''}：我想要${arrived.line}`); }, 350);
     draw();
   };
 

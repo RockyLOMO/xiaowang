@@ -35,7 +35,9 @@ describe('P2-A 实物目录', () => {
       expect(P2_FURNITURE_ART[def.id]).toBeTypeOf('function');
       const svg = renderFurnitureSVG(def).replace(/aria-label="[^"]*"/, '');
       furnitureArt.add(svg);
-      apply(save, { type: 'buy', kind: 'furniture', id: def.id }, content);
+      if (!save.inventory.furniture.some((f) => f.furnitureId === def.id)) {
+        apply(save, { type: 'buy', kind: 'furniture', id: def.id }, content);
+      }
       expect(save.inventory.furniture.some((f) => f.furnitureId === def.id)).toBe(true);
       const spot = findFreeSpot(content.furniture, [], def);
       expect(spot).toBeTruthy();

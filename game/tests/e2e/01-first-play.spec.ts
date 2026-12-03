@@ -87,7 +87,7 @@ test.describe('第一次进入（手机竖屏）', () => {
     expect(await page.evaluate(() => localStorage.getItem('dreamtown.createDraft'))).toBeNull();
     // 新家自带的基础家具都在房间里
     expect(roomOfSave(save, 'home').furniture.map((p) => p.furnitureId).sort()).toEqual(['bed', 'lamp', 'rug', 'table']);
-    expect(ownedFurnitureOf(save)).toHaveLength(4);
+    expect(ownedFurnitureOf(save)).toHaveLength(14);
 
     // ── 向导自动出来打招呼 ──
     const guide = page.getByRole('dialog', { name: '新家的钥匙' });

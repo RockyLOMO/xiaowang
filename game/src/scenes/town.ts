@@ -7,9 +7,11 @@ import { featureUnlocked } from '../core/progress';
 import type { Scene } from '../ui/shell';
 import { h, mount, svgNode } from '../ui/dom';
 import { openModal, toast } from '../ui/feedback';
+import { bilingual } from '../ui/bilingual';
 import { busyScenes } from '../ui/kit';
 import { buildingThumbSVG, renderTownSVG } from '../renderers/buildings';
 
+const QUICK_EN: Partial<Record<SceneId, string>> = { home: 'Home', salon: 'Salon', bakery: 'Bakery', garden: 'Garden', shop: 'Shop', album: 'Album' };
 const QUICK: Array<{ scene: SceneId; icon: string; label: string }> = [
   { scene: 'home', icon: '🏠', label: '回家' },
   { scene: 'salon', icon: '👑', label: '美妆间' },
@@ -64,6 +66,7 @@ export function townScene(game: Game): Scene {
 
   const draw = (): void => {
     if (!root) return;
+    const focused = root.contains(document.activeElement) ? document.activeElement?.getAttribute('data-scene') : null;
     const content = game.content;
     const s = game.s;
     const open = content.raw.scenes.scenes.filter((sc) => content.sceneUnlocked(sc.id, s.progress.unlocks).ok).map((sc) => sc.id);
@@ -77,6 +80,11 @@ export function townScene(game: Game): Scene {
       'aria-label': '小镇地图：点建筑进入',
     });
     svg.addEventListener('click', (e) => {
+      const find = (e.target as Element).closest<SVGGElement>('[data-find]');
+      if (find?.dataset.find) {
+        void game.emit({ type: 'find', discovery: find.dataset.find });
+        return;
+      }
       const g = (e.target as Element).closest<SVGGElement>('[data-scene]');
       if (g) activate(g);
     });
@@ -98,7 +106,7 @@ export function townScene(game: Game): Scene {
           'button',
           { class: 'town-english-link', type: 'button', onclick: () => game.go('english') },
           h('span', { class: 'town-english-icon', 'aria-hidden': 'true' }, '📖'),
-          h('span', null, h('strong', null, '星光英语屋'), h('span', null, '听英语点甜品、找动物、和朋友打招呼')),
+          h('span', null, h('strong', null, bilingual('English Room', '星光英语屋', s.settings.languageMode)), h('span', null, '听英语点甜品、找动物、和朋友打招呼')),
           h('span', { class: 'town-english-action' }, '开始练习'),
         ),
         svg,
@@ -115,12 +123,13 @@ export function townScene(game: Game): Scene {
                 onclick: () => game.goScene(q.scene),
               },
               h('span', { class: 'quick-icon', 'aria-hidden': 'true' }, q.icon),
-              q.label,
+              bilingual(QUICK_EN[q.scene] ?? q.label, q.label, s.settings.languageMode),
             ),
           ),
         ),
       ),
     );
+    if (focused) Array.from(svg.querySelectorAll<SVGGElement>('[data-scene]')).find((node) => node.dataset.scene === focused)?.focus({ preventScroll: true });
   };
 
   return {

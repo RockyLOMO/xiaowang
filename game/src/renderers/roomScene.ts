@@ -76,7 +76,7 @@ function windowSVG(room: RoomRecord, tag: string): string {
   const sunny = !night && !rain;
   const sky = rain ? (night ? '#3B4470' : '#94A3B8') : night ? '#312E81' : '#BAE6FD';
   let inside = '';
-  if (night) {
+  if (night && !rain) {
     inside = `<circle cx="${x + w - 18}" cy="${y + 18}" r="9" fill="#FEF9C3"/>${[
       [14, 16],
       [30, 34],
@@ -87,7 +87,7 @@ function windowSVG(room: RoomRecord, tag: string): string {
       .map(([dx, dy]) => star(x + dx, y + dy, 2.6, '#FEF08A'))
       .join('')}`;
   } else if (rain) {
-    inside = Array.from({ length: 14 }, (_, i) => `<line x1="${x + 8 + i * 5.4}" y1="${y + 8 + ((i * 17) % 40)}" x2="${x + 5 + i * 5.4}" y2="${y + 24 + ((i * 17) % 40)}" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+    inside = '<g class="window-rain">' + Array.from({ length: 14 }, (_, i) => `<line x1="${x + 8 + i * 5.4}" y1="${y + 8 + ((i * 17) % 40)}" x2="${x + 5 + i * 5.4}" y2="${y + 24 + ((i * 17) % 40)}" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round"/>`).join('') + '</g>';
   } else {
     inside = `<circle cx="${x + 18}" cy="${y + 18}" r="9" fill="#FDE047"/><ellipse cx="${x + 54}" cy="${y + 30}" rx="13" ry="6" fill="#FFFFFF"/><ellipse cx="${x + 62}" cy="${y + 26}" rx="8" ry="5" fill="#FFFFFF"/>`;
   }

@@ -1,3 +1,4 @@
+import spokenPhrases from '../../src/core/spoken-phrases.mjs';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -149,6 +150,7 @@ describe('静态内容与素材清单', () => {
       ...content.raw.skills.words.map((w) => w.en),
       ...content.raw.items.items.map((i) => i.en),
       ...content.raw.items.furniture.map((f) => f.en),
+      ...spokenPhrases,
     ];
     expect(spoken.every((text) => content.clipKey(text)), '每个英文片段都应该有文件名').toBe(true);
     const keys = new Set(spoken.map((text) => content.clipKey(text)!));

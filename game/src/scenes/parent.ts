@@ -268,6 +268,13 @@ export function parentScene(game: Game): Scene {
         toggle('音效', s.settings.sound, (v) => set({ sound: v })),
         toggle('背景音乐（八音盒）', s.settings.bgm, (v) => set({ bgm: v })),
         toggle('朗读', s.settings.voice, (v) => set({ voice: v })),
+        choiceRow('儿童界面语言', [
+          { value: 'en-zh', text: 'English + 中文' },
+          { value: 'en', text: 'English only' },
+          { value: 'zh-en', text: '中文 + English' },
+        ] as const, s.settings.languageMode, (languageMode) => set({ languageMode })),
+        toggle('英语互动朗读', s.settings.actionVoice, (actionVoice) => set({ actionVoice })),
+        toggle('中文自动朗读', s.settings.chineseNarration, (chineseNarration) => set({ chineseNarration })),
         ...voiceRows,
         toggle('动画与粒子特效（设备较慢时可以关闭）', s.settings.motion, (v) => set({ motion: v })),
       ),

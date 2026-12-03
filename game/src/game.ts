@@ -193,6 +193,7 @@ export class Game {
   }
 
   go(path: string): void {
+    this.voice.stop();
     navigate(path);
   }
 
@@ -206,6 +207,7 @@ export class Game {
       toast(this.content.sceneUnlocked(scene, this.s.progress.unlocks).hint, 'gentle');
       return;
     }
+    this.voice.stop();
     navigate(scene);
   }
 
@@ -222,6 +224,20 @@ export class Game {
     this.voice.stop();
     const sample = this.content.voice(voiceId)?.sample ?? this.content.raw.skills.words[0]?.en ?? 'hello';
     this.speakEn(sample, voiceId);
+  }
+
+  private lastActionVoice = { text: '', at: 0 };
+
+  speakAction(text: string): void {
+    if (!this.save?.settings.actionVoice) return;
+    const now = Date.now();
+    if (text === this.lastActionVoice.text && now - this.lastActionVoice.at < 500) return;
+    this.lastActionVoice = { text, at: now };
+    this.voice.speak(text, 'en-US', this.content, this.content.clipKey(text), undefined, true);
+  }
+
+  narrateZh(text: string): void {
+    if (this.save?.settings.chineseNarration) this.speakZh(text);
   }
 
   speakZh(text: string): void {

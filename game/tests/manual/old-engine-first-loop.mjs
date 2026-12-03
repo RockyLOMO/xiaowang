@@ -38,7 +38,7 @@ const sleep = (ms) => new Promise((resolve_) => setTimeout(resolve_, ms));
 
 /** 起端到端测试用的那个静态服务器（子路径部署），等它能响应为止 */
 async function startServer() {
-  const child = spawn(process.execPath, ['tests/e2e/static-server.mjs', String(PORT)], { cwd: GAME, stdio: 'ignore' });
+  const child = spawn(process.execPath, ['tests/e2e/static-server.mjs', String(PORT), process.argv[4] ?? 'dist'], { cwd: GAME, stdio: 'ignore' });
   const deadline = Date.now() + 15000;
   for (;;) {
     const up = await new Promise((done) => {
@@ -259,7 +259,7 @@ try {
 
   await step('向导 → 拖动小床', async () => {
     await must('你好呀', { scope: '.modal-box' });
-    await sleep(300);
+    await page.waitForFunction(() => document.querySelector('.modal-box')?.textContent.includes('去我的秘密小屋'), null, { timeout: 10000 });
     await must('去我的秘密小屋', { scope: '.modal-box' });
     await sleep(400);
     await must('摆家具');
@@ -316,7 +316,7 @@ try {
     assert.ok((await needs()).every((item) => item.have === item.count), '配方里的材料都加够了');
     // 搅拌 / 烘烤各有几秒钟的动画：等它开始，再等它结束
     for (const [label, busy] of [['搅拌均匀', '.busy-stir'], ['放进烤箱', '.busy-bake']]) {
-      if ((await click(label)) !== 'ok') break;
+      if ((await click(label)) !== 'ok') continue;
       await page.waitForFunction((selector) => !!document.querySelector(selector), busy, { timeout: 1500 }).catch(() => {});
       await page.waitForFunction((selector) => !document.querySelector(selector), busy, { timeout: 10000 });
     }

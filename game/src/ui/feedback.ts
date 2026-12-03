@@ -30,6 +30,8 @@ export interface ModalAction {
 }
 export interface ModalOptions {
   title?: string;
+  titleContent?: Child;
+  closeContent?: Child;
   content: Child | Child[];
   actions?: ModalAction[];
   closable?: boolean;
@@ -54,7 +56,7 @@ export function onModalChange(fn: () => void): () => void {
   return () => changeListeners.delete(fn);
 }
 
-export function candyBtn(label: string, variant: ButtonVariant = 'cream', onClick?: (event: MouseEvent) => void, extra: PropsLike = {}): HTMLButtonElement {
+export function candyBtn(label: Child, variant: ButtonVariant = 'cream', onClick?: (event: MouseEvent) => void, extra: PropsLike = {}): HTMLButtonElement {
   const { class: extraClass, ...rest } = extra;
   const classes = ['candy-btn', `btn-${variant}`, ...(typeof extraClass === 'string' ? extraClass.split(/\s+/) : [])].filter(Boolean).join(' ');
   const el = h('button', { type: 'button', ...rest, class: classes, onclick: onClick }, label) as HTMLButtonElement;
@@ -78,8 +80,8 @@ export function openModal(opts: ModalOptions): ModalHandle {
   };
   const box = h(`div`, { class: `modal-box ${opts.className ?? ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': opts.title ?? '对话框' });
   const header = h('div', { class: 'modal-header' },
-    h('div', { class: 'modal-title' }, opts.title ?? ''),
-    opts.closable === false ? null : h('button', { type: 'button', class: 'icon-pill-btn', 'aria-label': '关闭', onclick: () => handle.close() }, '✕ 关闭'),
+    h('div', { class: 'modal-title' }, opts.titleContent ?? opts.title ?? ''),
+    opts.closable === false ? null : h('button', { type: 'button', class: 'icon-pill-btn', 'aria-label': '关闭', onclick: () => handle.close() }, opts.closeContent ?? '✕ 关闭'),
   );
   const body = h('div', { class: 'modal-body' });
   mount(body, ...(Array.isArray(opts.content) ? opts.content : [opts.content]));

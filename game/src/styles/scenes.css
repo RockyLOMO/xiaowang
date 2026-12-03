@@ -171,7 +171,7 @@
 }
 .town-english-action { font-weight: 800; white-space: nowrap; }
 
-.english-room { display: grid; grid-template-columns: minmax(215px, .72fr) minmax(0, 1.55fr); gap: 16px; align-items: start; }
+.english-room { margin-top: 16px; display: grid; grid-template-columns: minmax(215px, .72fr) minmax(0, 1.55fr); gap: 16px; align-items: start; }
 .english-sidebar {
   display: grid;
   gap: 12px;
@@ -304,8 +304,9 @@
 .home-head { display: flex; flex-wrap: wrap; gap: 8px; }
 .room-editor { display: flex; flex-direction: column; gap: 12px; }
 .room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.room-bar .tab-btn { min-width: var(--touch); }
 
-.room-canvas-wrap { position: relative; }
+.room-canvas-wrap { position: relative; width: 100%; max-width: 860px; margin: 0 auto; }
 .room-canvas {
   width: 100%;
   height: auto;
@@ -317,7 +318,7 @@
 .room-canvas:focus-visible { outline: 3px solid var(--purple-500); outline-offset: 2px; }
 /* 宽屏上房间不要撑满整行（否则比屏幕还高，下面的按钮全被挤到屏幕外），居中并留出工具栏的位置 */
 @media (min-width: 900px) {
-  .room-canvas-wrap { width: min(100%, calc((100vh - 320px) * 1.1111)); min-width: min(100%, 460px); max-width: 780px; margin: 0 auto; }
+  .room-canvas-wrap { width: min(100%, calc((100vh - 205px) * 1.1111)); min-width: min(100%, 610px); max-width: 860px; margin: 0 auto; }
 }
 .room-canvas .furn { cursor: pointer; }
 /* 摆家具时，整块画布都不交给浏览器做滚动手势。只把 touch-action 写在家具的 <g> 上不管用：
@@ -1447,3 +1448,9 @@
 .measure-cell.in-range { background: #fce7f3; border-color: #f472b6; color: #9d174d; }
 .measure-cell.is-start,
 .measure-cell.is-end { background: #f472b6; color: #fff; }
+
+.bilingual-label { display: inline-grid; gap: 2px; line-height: 1.16; text-align: inherit; }
+.bilingual-label > :first-child { font-weight: 800; }
+.bilingual-label > :nth-child(2) { font-size: .82em; font-weight: 600; }
+
+.room-svg.is-night .window-rain line { stroke: #e0f2fe; stroke-width: 2.2; }

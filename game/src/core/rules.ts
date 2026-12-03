@@ -38,6 +38,8 @@ import {
   cleanText,
   defaultSettings,
   homeStarterFurniture,
+  WELCOME_FURNITURE_FLAG,
+  welcomeFurniture,
   homeStarterPlacement,
   makeRoom,
   normalizeAppearance,
@@ -338,7 +340,7 @@ export function createNewSave(input: NewProfileInput, content: Content, now = Da
     progress: {
       characterId: id,
       unlocks: [],
-      storyFlags: {},
+      storyFlags: { [WELCOME_FURNITURE_FLAG]: true },
       milestones: [],
       claimedEventIds: [],
       stickers: [],
@@ -354,7 +356,7 @@ export function createNewSave(input: NewProfileInput, content: Content, now = Da
       stars: 0,
       ownedItems: content.raw.items.items.filter((i) => i.price === 0).map((i) => i.id),
       ownedThemes: [themeId],
-      furniture: homeStarterFurniture(),
+      furniture: [...homeStarterFurniture(), ...welcomeFurniture()],
       recipes: content.raw.recipes.recipes.filter((r) => r.known).map((r) => r.id),
       presets: [],
       customRecipes: [],
@@ -477,6 +479,17 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
       save.progress.wishCursor += 1;
       break;
 
+    case 'claimWelcomeFurniture': {
+      if (save.progress.storyFlags[WELCOME_FURNITURE_FLAG]) break;
+      for (const item of welcomeFurniture()) {
+        if (content.furniture.has(item.furnitureId) && !save.inventory.furniture.some((f) => f.furnitureId === item.furnitureId)) {
+          save.inventory.furniture.push(item);
+        }
+      }
+      save.progress.storyFlags[WELCOME_FURNITURE_FLAG] = true;
+      break;
+    }
+
     case 'buy': {
       const id = action.id;
       let price = -1;
@@ -517,6 +530,9 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
       const def = inst ? content.furniture.get(inst.furnitureId) : undefined;
       if (!inst || !def) throw new RuleError('UNKNOWN_ITEM');
       if (!def.rooms.includes(action.room)) throw new RuleError('CANNOT_PLACE', '这件家具不属于这个房间');
+      if (save.rooms.some((other) => other.roomId !== room.roomId && other.furniture.some((p) => p.instanceId === inst.instanceId))) {
+        throw new RuleError('CANNOT_PLACE', '请先从另一个房间收纳这件家具');
+      }
       const rotation = normalizeRotation(def, action.rotation);
       if (!canPlace(content.furniture, room.furniture, def, action.x, action.y, rotation, inst.instanceId)) {
         throw new RuleError('CANNOT_PLACE', '这里放不下哦');
@@ -598,6 +614,8 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
       const room = roomOf(save, action.room);
       const layout = room.layouts.find((l) => l.id === action.layoutId);
       if (!layout) throw new RuleError('NOT_FOUND', '找不到这个方案');
+      const away = new Set(save.rooms.filter((other) => other.roomId !== room.roomId).flatMap((other) => other.furniture.map((p) => p.instanceId)));
+      if (layout.furniture.some((p) => away.has(p.instanceId))) throw new RuleError('CANNOT_PLACE', '请先收纳方案中摆在另一个房间的家具');
       room.furniture = clone(layout.furniture);
       if (save.inventory.ownedThemes.includes(layout.themeId)) room.themeId = layout.themeId;
       break;
@@ -919,6 +937,8 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
         if (id === SYSTEM_VOICE || content.voice(id)) patch.voiceEn = id;
         else delete patch.voiceEn;
       }
+      if ('languageMode' in patch && !['en-zh', 'en', 'zh-en'].some((mode) => mode === patch.languageMode)) delete patch.languageMode;
+      for (const key of ['actionVoice', 'chineseNarration']) if (key in patch && typeof patch[key] !== 'boolean') delete patch[key];
       Object.assign(save.settings, patch);
       break;
     }

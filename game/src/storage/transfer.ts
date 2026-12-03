@@ -194,9 +194,12 @@ const SETTINGS = obj(
     subjectRatio: en('even', 'math', 'english'),
     parentPin: str(8, /^\d{0,8}$/),
     // 英语单词的朗读声音。旧版本导出的文件里没有它；不认识的声音包在读取存档时会换成默认的那一套，所以这里只查格式
+    languageMode: en('en-zh', 'en', 'zh-en'),
+    actionVoice: bool,
+    chineseNarration: bool,
     voiceEn: str(32, /^[A-Za-z0-9_-]{0,32}$/),
   },
-  ['migrateLegacyAsked', 'voiceEn'],
+  ['migrateLegacyAsked', 'voiceEn', 'languageMode', 'actionVoice', 'chineseNarration'],
 );
 /** 魔法花园：4 块花圃、花篮里每种花的数量、包好的花束数 */
 const GARDEN = obj({

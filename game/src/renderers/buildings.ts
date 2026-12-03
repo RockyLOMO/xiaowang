@@ -1,5 +1,5 @@
 /**
- * 小镇地图（400×300）：绘本风的可点击建筑，不做自由行走和寻路。
+ * 小镇地图（520×390）：绘本风的可点击建筑，不做自由行走和寻路。
  */
 import type { Content } from '../core/content';
 import { scopeIds, svgUid } from './uid';
@@ -17,22 +17,22 @@ export interface BuildingSpec {
 }
 
 export const BUILDINGS: BuildingSpec[] = [
-  { scene: 'home', name: '我的秘密小屋', x: 14, y: 70, w: 84, h: 54, roof: '#FF8AC2', body: '#FFF1F7', sign: 'home' },
-  { scene: 'salon', name: '闪耀美妆衣帽间', x: 110, y: 64, w: 86, h: 60, roof: '#C084FC', body: '#F5F3FF', sign: 'crown' },
-  { scene: 'bakery', name: '甜甜圈魔法屋', x: 208, y: 62, w: 90, h: 62, roof: '#FBBF24', body: '#FFF7ED', sign: 'donut' },
-  { scene: 'shop', name: '小镇精品店', x: 308, y: 70, w: 80, h: 54, roof: '#34D399', body: '#ECFDF5', sign: 'bag' },
-  { scene: 'album', name: '魔法贴纸图鉴', x: 14, y: 190, w: 82, h: 50, roof: '#60A5FA', body: '#EFF6FF', sign: 'book' },
-  { scene: 'petpark', name: '萌宠乐园', x: 110, y: 192, w: 76, h: 46, roof: '#FB923C', body: '#FFF7ED', sign: 'paw' },
-  { scene: 'garden', name: '魔法花园', x: 196, y: 192, w: 76, h: 46, roof: '#4ADE80', body: '#F0FDF4', sign: 'flower' },
-  { scene: 'jewel', name: '皇冠珠宝与裁缝铺', x: 282, y: 192, w: 76, h: 46, roof: '#818CF8', body: '#EEF2FF', sign: 'gem' },
-  { scene: 'party', name: '派对厅', x: 20, y: 290, w: 80, h: 38, roof: '#FB7185', body: '#FFF1F2', sign: 'balloon' },
-  { scene: 'adventure', name: '童话探险区', x: 142, y: 290, w: 80, h: 38, roof: '#FCD34D', body: '#FFFBEB', sign: 'map' },
-  { scene: 'library', name: '图书馆与邮局', x: 264, y: 290, w: 80, h: 38, roof: '#A78BFA', body: '#FAF5FF', sign: 'letter' },
+  { scene: 'home', name: '我的秘密小屋', x: 31, y: 66, w: 68, h: 43, roof: '#FF8AC2', body: '#FFF1F7', sign: 'home' },
+  { scene: 'salon', name: '闪耀美妆衣帽间', x: 163, y: 57, w: 68, h: 43, roof: '#C084FC', body: '#F5F3FF', sign: 'crown' },
+  { scene: 'bakery', name: '甜甜圈魔法屋', x: 288, y: 72, w: 68, h: 43, roof: '#FBBF24', body: '#FFF7ED', sign: 'donut' },
+  { scene: 'shop', name: '小镇精品店', x: 418, y: 65, w: 68, h: 43, roof: '#34D399', body: '#ECFDF5', sign: 'bag' },
+  { scene: 'album', name: '魔法贴纸图鉴', x: 37, y: 191, w: 68, h: 43, roof: '#60A5FA', body: '#EFF6FF', sign: 'book' },
+  { scene: 'petpark', name: '萌宠乐园', x: 162, y: 207, w: 68, h: 43, roof: '#FB923C', body: '#FFF7ED', sign: 'paw' },
+  { scene: 'garden', name: '魔法花园', x: 286, y: 188, w: 68, h: 43, roof: '#4ADE80', body: '#F0FDF4', sign: 'flower' },
+  { scene: 'jewel', name: '皇冠珠宝与裁缝铺', x: 412, y: 204, w: 68, h: 43, roof: '#818CF8', body: '#EEF2FF', sign: 'gem' },
+  { scene: 'party', name: '派对厅', x: 82, y: 313, w: 68, h: 43, roof: '#FB7185', body: '#FFF1F2', sign: 'balloon' },
+  { scene: 'adventure', name: '童话探险区', x: 220, y: 316, w: 68, h: 43, roof: '#FCD34D', body: '#FFFBEB', sign: 'map' },
+  { scene: 'library', name: '图书馆与邮局', x: 371, y: 313, w: 68, h: 43, roof: '#A78BFA', body: '#FAF5FF', sign: 'letter' },
 ];
 
 /** 地图的逻辑尺寸 */
-export const TOWN_W = 400;
-export const TOWN_H = 350;
+export const TOWN_W = 520;
+export const TOWN_H = 390;
 
 function signIcon(kind: string, x: number, y: number, roof: string): string {
   const dark = '#7C3AED';
@@ -141,20 +141,21 @@ export function renderTownSVG(content: Content, opts: TownRenderOptions): string
     <ellipse cx="80" cy="190" rx="150" ry="60" fill="#BBF0D0"/>
     <ellipse cx="330" cy="230" rx="150" ry="76" fill="#A7E8C0"/>
     <rect x="0" y="160" width="${TOWN_W}" height="${TOWN_H - 160}" fill="#A7E8C0"/>
-    <path d="M0 168 Q200 146 400 172 L400 160 L0 160 Z" fill="#BBF0D0"/>
-    <g fill="none" stroke="#FDE7C8" stroke-width="12" stroke-linecap="round">
-      <path d="M56 134 L56 274 Q56 282 64 282 L336 282 Q344 282 344 274 L344 134"/>
-      <path d="M153 134 L153 282 M253 134 L253 282"/>
-      <path d="M40 166 L360 166"/>
+    <path d="M0 168 Q176 128 332 155 Q416 168 520 150 L520 220 L0 220 Z" fill="#BBF0D0"/>
+    <g fill="none" stroke="#FDE7C8" stroke-width="13" stroke-linecap="round">
+      <path d="M39 146 Q125 127 221 149 T484 142 M43 268 Q130 289 220 273 T480 269"/>
+      <path d="M65 106V141 M197 98V144 M322 113V147 M452 106V144 M71 147V191 M196 148V208 M320 148V190 M446 149V205 M116 275V311 M254 279V316 M405 271V311"/>
+      <path d="M247 148 Q225 196 250 268"/>
     </g>
+    <ellipse cx="249" cy="157" rx="29" ry="23" fill="#FFF4DC"/>
     ${BUILDINGS.map((b) => house(b, stateOf(b.scene), opts.busy.includes(b.scene), hintOf(b.scene))).join('\n')}
-    <g class="fountain" transform="translate(34 68)">
+    <g class="fountain" transform="translate(44 -21) scale(.6)">
       <ellipse cx="344" cy="248" rx="24" ry="9" fill="#BAE6FD" stroke="#38BDF8" stroke-width="2"/>
       <path d="M322 240 L366 240 L360 248 L328 248 Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
       <rect x="341" y="222" width="6" height="20" rx="3" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
       <path d="M344 222 C334 214, 330 226, 334 236 M344 222 C354 214, 358 226, 354 236 M344 222 C344 214, 340 212, 344 208" fill="none" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round"/>
     </g>
-    ${tree(104, 44, 0.9)}${tree(8, 140, 0.8)}${tree(392, 128, 0.85)}${tree(386, 206, 0.7)}
+    ${tree(122, 39, 0.85)}${tree(381, 41, 0.65)}${tree(506, 232, 0.72)}${tree(462, 325, 0.78)}${tree(8, 140, 0.8)}${tree(392, 128, 0.85)}${tree(386, 206, 0.7)}
     ${bush(10, 154, 0.8)}${bush(390, 158, 0.7)}${bush(104, 270, 0.6)}
     ${flowers(390, 150)}${flowers(14, 174)}${flowers(121, 302)}${flowers(380, 196)}
     ${undiscovered

@@ -42,6 +42,7 @@ const stepOf = (save: SaveSnapshot, templateId: string): number | undefined => {
 
 /** 在苗圃里把一块空地种到开花，再采下来（4 次点击：播种、浇水、晒太阳、采摘） */
 async function growFlower(page: Page, plotIndex: number, zh: string, en: string): Promise<void> {
+  await closeCelebrations(page);
   await page.getByRole('button', { name: new RegExp(`^${zh}的种子（${en}）`) }).click();
   const plot = page.locator(`.plot-tile[data-plot="${plotIndex}"]`);
   const name = (state: string): string => `第 ${plotIndex + 1} 块花圃：${state}`;
@@ -58,6 +59,7 @@ async function growFlower(page: Page, plotIndex: number, zh: string, en: string)
   await plot.click();
   await expect(page.locator('.toast-pill.show')).toContainText(`摘到了 2 朵${zh}`);
   await expect(plot).toHaveAccessibleName(name('空地，点我种花'));
+  await closeCelebrations(page);
 }
 
 /** 花篮里某种花不够「要几朵」时，回苗圃再种几块（每次采 2 朵） */

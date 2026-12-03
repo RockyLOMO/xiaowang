@@ -140,8 +140,13 @@ export function sceneHint(game: Game, scene: SceneId): string {
   return q ? stepText(q, s, content) : '';
 }
 
+function questLine(game: Game, text: string): Child {
+  const [en, zh] = text.split(' / ', 2);
+  return zh ? bilingual(en, zh, game.s.settings.languageMode) : text;
+}
+
 // ───────────────────── 向导 ─────────────────────
-export function openGuide(game: Game): ModalHandle {
+export function openGuide(game: Game, questId?: string): ModalHandle {
   const content = game.content;
   const guide = content.guide();
   const makeHead = (npcId: string) => {
@@ -150,7 +155,7 @@ export function openGuide(game: Game): ModalHandle {
   };
 
   const choice = pendingStoryChoice(content, game.s);
-  if (choice?.choiceOf?.length) {
+  if (!questId && choice?.choiceOf?.length) {
     const handle = openModal({
       title: '接下来想去哪里？',
       className: 'modal-guide',
@@ -169,13 +174,15 @@ export function openGuide(game: Game): ModalHandle {
     return handle;
   }
 
-  const story = activeStory(game.s);
+  const story = (questId ? game.s.quests.find((quest) => quest.questId === questId && quest.kind === 'story' && quest.status === 'active') : undefined) ?? activeStory(game.s);
   if (story) {
     const text = stepText(story, game.s, content);
+    const [en, zh] = text.split(' / ', 2);
     const template = content.templates.get(story.templateId);
     const step = draftOf(story, game.s, content)?.steps[story.stepIndex];
     const actions: ModalAction[] = [
-      { label: '🔊 再说一遍', variant: 'cream', keepOpen: true, onClick: () => game.speakZh(text) },
+      { label: zh ? 'Listen Again / 再说一遍' : '🔊 再说一遍', variant: 'cream', keepOpen: true,
+        onClick: () => zh ? game.speakEn(en) : game.speakZh(text) },
     ];
     if (step?.type === 'talk') {
       // 故事的第一步往往是「和某人打招呼」：点一下就算说过话了，然后接着讲下一步
@@ -184,7 +191,7 @@ export function openGuide(game: Game): ModalHandle {
         variant: 'pink',
         onClick: () =>
           void game.emit({ type: 'talk', npc: step.npc }).then(() => {
-            window.setTimeout(() => openGuide(game), 140);
+            window.setTimeout(() => openGuide(game, story.questId), 140);
           }),
       });
     } else {
@@ -195,8 +202,9 @@ export function openGuide(game: Game): ModalHandle {
       const where = questStepScene(story, game.s, content);
       actions.push({ label: `去${sceneName(game, where)} →`, variant: 'pink', onClick: () => game.go(where as SceneId) });
     }
-    const handle = openModal({ title: story.title, className: 'modal-guide', content: h('div', { class: 'guide-body' }, makeHead(story.npc || guide.id), h('p', { class: 'guide-text' }, text)), actions });
-    game.narrateZh(text);
+    const handle = openModal({ title: story.title, className: 'modal-guide', content: h('div', { class: 'guide-body' }, makeHead(story.npc || guide.id), h('p', { class: 'guide-text' }, questLine(game, text))), actions });
+    if (zh) game.speakAction(en);
+    else game.narrateZh(text);
     return handle;
   }
 
@@ -239,7 +247,7 @@ export function openGuide(game: Game): ModalHandle {
 // ───────────────────── 心愿板 ─────────────────────
 /** 一张心愿卡片。tier 是难度星级：标题后面画一个星级徽章 */
 function wishCard(game: Game, avatarId: string, title: string, text: string, actions: Child[], tier?: Tier): HTMLElement {
-  return h('div', { class: 'wish-card' }, npcAvatar(game, avatarId, 56), h('div', { class: 'wish-info' }, h('b', { class: 'wish-title' }, title, tier ? h('span', { class: `tier-badge tier-${tier}` }, tierLabel(tier)) : null), h('span', null, text)), h('div', { class: 'wish-actions' }, ...actions));
+  return h('div', { class: 'wish-card' }, npcAvatar(game, avatarId, 56), h('div', { class: 'wish-info' }, h('b', { class: 'wish-title' }, title, tier ? h('span', { class: `tier-badge tier-${tier}` }, tierLabel(tier)) : null), h('span', null, questLine(game, text))), h('div', { class: 'wish-actions' }, ...actions));
 }
 
 export function openWishes(game: Game): ModalHandle {
@@ -297,14 +305,15 @@ export function openWishes(game: Game): ModalHandle {
                 q.title,
                 stepText(q, s, content),
                 [
-                  // 排在最前面的那段故事照旧由向导来讲（可以先跳过一步）；同时还有别的故事在讲时，直接去它这一步所在的场景
-                  activeStory(s) === q
+                  content.templates.get(q.templateId)?.autoStart === false ?
+                    candyBtn('✕', 'cream', () => void game.do({ type: 'skipQuest', questId: q.questId }), { 'aria-label': '暂放故事' }) : null,
+                  activeStory(s) === q || draftOf(q, s, content)?.steps[q.stepIndex]?.type === 'talk'
                     ? pill('去看看', 'pink', () => {
                         closeModal(handle);
-                        window.setTimeout(() => openGuide(game), 140);
+                        window.setTimeout(() => openGuide(game, q.questId), 140);
                       })
                     : pill('去看看 →', 'pink', () => goStory(q)),
-                ],
+                ].filter((action) => action !== null),
                 content.templates.get(q.templateId)?.tier,
               ),
             ),

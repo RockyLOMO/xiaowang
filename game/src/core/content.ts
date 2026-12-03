@@ -244,7 +244,7 @@ export function validateContent(raw: RawContent): string[] {
           ref(s.flower, '花', (id) => (FLOWER_IDS as readonly string[]).includes(id));
           break;
         case 'activity':
-          if (!Object.hasOwn(PLAY_QUEST_SCENES, s.mode) || !TIERS.includes(s.tier)) fail(`任务 ${t.id} 的小游戏或难度无效`);
+          if (!Object.prototype.hasOwnProperty.call(PLAY_QUEST_SCENES, s.mode) || !TIERS.includes(s.tier)) fail(`任务 ${t.id} 的小游戏或难度无效`);
           if (s.flower !== undefined && (s.mode !== 'bouquet' || s.tier !== 1 || !FLOWER_IDS.includes(s.flower))) fail(`任务 ${t.id} 的同色花束要求无效`);
           break;
         case 'interact':

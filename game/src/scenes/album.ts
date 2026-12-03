@@ -41,6 +41,7 @@ export function albumScene(game: Game): Scene {
   const c = () => game.content;
   let root: HTMLElement | null = null;
   let tab: Tab = 'stickers';
+  let collectedOnly = false;
   const urls: string[] = [];
   const off = game.subscribe(() => draw());
 
@@ -55,14 +56,19 @@ export function albumScene(game: Game): Scene {
     const s = game.s;
     const all = c().raw.scenes.stickers;
     const got = all.filter((x) => s.progress.stickers.includes(x.id)).length;
+    const shown = collectedOnly ? all.filter((sticker) => s.progress.stickers.includes(sticker.id)) : all;
     return h(
       'div',
       { class: 'album-tab' },
       h('div', { class: 'album-progress glass-card' }, h('b', null, `⭐️ 已收集 ${got} / ${all.length} 枚贴纸`), h('div', { class: 'progress-track' }, h('div', { class: 'progress-fill', style: { width: `${Math.round((got / all.length) * 100)}%` } }))),
+      h('div', { class: 'row wrap' },
+        ...([false, true] as const).map((collected) => candyBtn(bilingual(collected ? 'Collected' : 'All Stickers', collected ? '已收集' : '全部贴纸', s.settings.languageMode),
+          collected === collectedOnly ? 'pink' : 'cream', () => { collectedOnly = collected; draw(); }, { 'aria-pressed': collected === collectedOnly }))),
+      shown.length ? null : h('p', null, bilingual('You can earn stickers by playing.', '完成玩法后，就能收集贴纸。', s.settings.languageMode)),
       h(
         'div',
         { class: 'sticker-grid' },
-        ...all.map((st: StickerDef) => {
+        ...shown.map((st: StickerDef) => {
           const has = s.progress.stickers.includes(st.id);
           return h(
             'button',

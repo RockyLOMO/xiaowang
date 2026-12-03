@@ -21,6 +21,11 @@ export const METRIC_LABELS: Record<string, string> = {
   harvests: '采摘的鲜花',
   bouquets: '包好的花束',
   englishSets: '英语屋独立完成的组数',
+  'activity.sharing': '完成朋友分餐心愿',
+  'activity.bouquet': '完成规律花束心愿',
+  'activity.sorting': '完成玩具整理挑战',
+  'activity.pairs': '完成宠物配对挑战',
+  'activity.treasure': '完成寻宝心愿',
 };
 
 /** 魔法花园的开放条件：去过美妆间，也去过甜品魔法屋（两种活动都体验过） */

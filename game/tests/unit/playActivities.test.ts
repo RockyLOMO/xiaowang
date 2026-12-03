@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { activityRng, bouquetSequence, matchesSequence, petRoute, plateMathAnswer, plateMathRound, routeNeighbors, shuffledPieces, SORT_THINGS, sortTargets } from '../../src/core/playActivities';
+import { activityRng, bouquetSequence, matchesSequence, pairDeck, petRoute, plateMathAnswer, plateMathRound, routeNeighbors, sharingTargets, shuffledPieces, SORT_THINGS, sortTargets, treasureTargets } from '../../src/core/playActivities';
+import { PLAY_QUEST_SCENES, TIERS } from '../../src/core/types';
 import { Rng } from '../../src/core/rng';
 import { apply, freshSave, loadContent, reload } from '../helpers';
 
@@ -46,4 +47,77 @@ test('同一活动只推进绑定的任务，重载后也不能重领', () => {
   const loaded = reload(save, content);
   expect(() => apply(loaded, proof, content)).toThrowError(/已换/);
   expect(loaded.inventory.coins).toBe(save.inventory.coins);
+});
+
+test('五条跨场景故事的步骤能推进，完成后写一次性标记与贴纸', () => {
+  const content = loadContent();
+  const stories = content.raw.quests.templates.filter((template) => template.id.startsWith('story_p2_'));
+  expect(stories).toHaveLength(5);
+  for (const story of stories) {
+    const save = freshSave(content, story.id);
+    save.quests = [];
+    save.progress.unlocks.push('shop', 'garden');
+    for (const old of content.raw.quests.templates.filter((template) => template.kind === 'story' && !template.id.startsWith('story_p2_'))) {
+      save.progress.storyFlags[`done:${old.id}`] = true;
+    }
+    apply(save, { type: 'startQuest', templateId: story.id, seed: story.id }, content);
+    const quest = save.quests.find((entry) => entry.templateId === story.id)!;
+    expect(() => apply(save, { type: 'skipQuestStep', questId: quest.questId }, content), story.id).toThrow();
+    for (const [i, step] of story.steps.entries()) {
+      switch (step.type) {
+        case 'talk': case 'harvest': case 'petPlace': case 'catwalk':
+          apply(save, { type: 'event', event: step }, content);
+          break;
+        case 'photo': apply(save, { type: 'event', event: { type: 'photo', background: step.background! } }, content); break;
+        case 'cook': apply(save, { type: 'event', event: { type: 'cook', recipe: step.recipe!, toppings: step.toppings ?? [] } }, content); break;
+        case 'pay': apply(save, { type: 'event', event: { type: 'pay', templateId: 'change', outcome: 'independent' } }, content); break;
+        case 'place': apply(save, { type: 'event', event: { type: 'place', room: 'bakery', furniture: 'menu' } }, content); break;
+        case 'activity': {
+          apply(save, { type: 'visit', scene: PLAY_QUEST_SCENES[step.mode] }, content);
+          const round = activityRng(quest.questId, i);
+          let values: readonly (string | number)[];
+          switch (step.mode) {
+            case 'sharing': values = sharingTargets(step.tier, round.chance(0.5)); break;
+            case 'sorting': values = sortTargets(round.shuffle(SORT_THINGS), step.tier); break;
+            case 'bouquet': values = bouquetSequence(step.tier, round).target; break;
+            case 'treasure': values = treasureTargets(step.tier, round); break;
+            case 'pairs': {
+              const deck = pairDeck(step.tier, round);
+              values = Array.from(new Set(deck)).flatMap((card) => deck.flatMap((entry, index) => entry === card ? [index] : []));
+              break;
+            }
+          }
+          apply(save, { type: 'completeActivity', mode: step.mode, questId: quest.questId, stepIndex: i, values: [...values] }, content);
+          break;
+        }
+        default: throw new Error(`${story.id} has an untested step: ${step.type}`);
+      }
+      expect(quest.stepIndex, `${story.id} step ${i}`).toBe(i + 1);
+    }
+    expect(save.progress.storyFlags[`done:${story.id}`]).toBe(true);
+    expect(save.progress.stickers).toContain(story.reward.sticker);
+    const restored = reload(save, content);
+    expect(() => apply(restored, { type: 'startQuest', templateId: story.id }, content)).toThrowError(/已经完成/);
+  }
+});
+
+test('经济抽样：每档十单，重复订单与无奖励练习不抬高收入', () => {
+  const content = loadContent();
+  const amounts: number[] = [];
+  for (const tier of TIERS) {
+    const save = freshSave(content, `tier-${tier}`);
+    const beginning = save.inventory.coins;
+    for (let i = 1; i <= 10; i++) {
+      const order = { type: 'orderServed', orderId: `tier-${tier}-${i}`, source: 'walkin', recipe: 'cake', toppings: [], tier } as const;
+      apply(save, { type: 'event', event: { type: 'cook', recipe: 'cookie', toppings: [] } }, content);
+      apply(save, { type: 'learning', skillIds: ['math.count'], outcome: 'hinted' }, content);
+      apply(save, { ...order, toppings: [] }, content);
+      const coins = save.inventory.coins;
+      apply(save, { ...order, toppings: [] }, content);
+      expect(save.inventory.coins).toBe(coins);
+    }
+    amounts.push(save.inventory.coins - beginning);
+    expect(save.inventory.coins).toBeGreaterThanOrEqual(75);
+  }
+  expect(amounts).toEqual([66, 116, 190]);
 });

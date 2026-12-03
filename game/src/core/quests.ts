@@ -597,7 +597,6 @@ export function offeredStories(content: Content, save: SaveData): QuestTemplate[
       t.kind === 'story' &&
       !t.autoStart &&
       !branches.has(t.id) &&
-      !save.progress.storyFlags[`started:${t.id}`] &&
       !storyDone(save.progress, t.id) &&
       canStart(t, save, content).ok,
   );

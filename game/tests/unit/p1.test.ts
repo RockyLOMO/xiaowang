@@ -545,9 +545,9 @@ describe('魔法花园', () => {
     save.progress.storyFlags['done:story_first_decor'] = true;
     save.progress.unlocks.push('garden');
     // 新手故事的两个分支不是「等着接的故事」
-    expect(offeredStories(content, save).map((t) => t.id)).toEqual(['story_garden_tea']);
+    expect(offeredStories(content, save).map((t) => t.id)).toContain('story_garden_tea');
     apply(save, { type: 'startQuest', templateId: 'story_garden_tea', seed: 'tea' }, content);
-    expect(offeredStories(content, save)).toEqual([]);
+    expect(offeredStories(content, save).map((t) => t.id)).not.toContain('story_garden_tea');
     const q = save.quests.find((x) => x.templateId === 'story_garden_tea')!;
     expect(questStepScene(q, save, content)).toBe('garden');
     const coins = save.inventory.coins;

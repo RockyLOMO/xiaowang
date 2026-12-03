@@ -86,7 +86,7 @@ export function gardenScene(game: Game): Scene {
         candyBtn(`👋 你好呀，${npc?.name ?? ''}！`, 'pink', greet),
       );
     }
-    if (!offered.length) return null;
+    if (here || !offered.length) return null;
     return h(
       'section',
       { class: 'glass-card garden-host', 'data-story': 'offered' },

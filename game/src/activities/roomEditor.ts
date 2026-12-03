@@ -18,6 +18,7 @@ import { artNode } from '../ui/art';
 import { sceneHint, tabBar } from '../ui/kit';
 import { furnitureTransform, renderRoomSVG } from '../renderers/roomScene';
 import { renderPetSVG } from '../renderers/pets';
+import { openPetPlay } from './petPlay';
 import { renderFurnitureSVG } from '../renderers/furniture';
 
 const FURNITURE_GROUPS = [
@@ -866,6 +867,7 @@ export class RoomEditor {
             candyBtn('自由照顾', 'cream', () => { wish = -1; message = ''; paint(); })),
           h('p', { role: 'status' }, message)),
         h('p', { class: 'pet-line' }, action ? `${def.sound} 它看起来很开心！` : '点一个动作照顾它吧。每个人物的第一次互动有星星币奖励。'),
+        cur.pet.unlockedActions.includes('play') ? candyBtn(this.label('Play with Your Pet', '陪小伙伴玩'), 'mint', () => openPetPlay(game)) : null,
         h(
           'div',
           { class: 'pet-actions' },

@@ -1,4 +1,4 @@
-import type { Outfit, Slot, Tier } from './types';
+import type { FlowerId, Outfit, Slot, Tier } from './types';
 import type { Rng } from './rng';
 
 export type PlayLevel = 'free' | Tier;
@@ -38,4 +38,42 @@ export function outfitMatches(actual: Outfit, expected: Outfit, slots: readonly 
 
 export function sortingComplete(positions: readonly number[], targets: readonly number[]): boolean {
   return positions.length === targets.length && targets.every((target, index) => positions[index] === target);
+}
+
+export function bouquetSequence(level: Tier, rng: Rng): { target: FlowerId[]; cue: number } {
+  const flowers = rng.shuffle<FlowerId>(['rose', 'tulip', 'sunflower', 'lily', 'lavender', 'bluebell']);
+  const [a, b, c] = flowers;
+  if (level === 1) return { target: [a, a, a], cue: 2 };
+  if (level === 2) return rng.chance(0.5) ? { target: [a, b, a, b, a], cue: 4 } : { target: [a, a, b, a, a, b], cue: 4 };
+  return { target: [a, b, c, a, b, c], cue: 5 };
+}
+
+export function matchesSequence<T>(actual: readonly (T | null)[], expected: readonly T[]): boolean {
+  return actual.length === expected.length && expected.every((item, index) => actual[index] === item);
+}
+
+export function routeNeighbors(cell: number): number[] {
+  const row = Math.floor(cell / 4);
+  const col = cell % 4;
+  return [row > 0 ? cell - 4 : -1, row < 3 ? cell + 4 : -1, col > 0 ? cell - 1 : -1, col < 3 ? cell + 1 : -1].filter((value) => value >= 0);
+}
+
+export function petRoute(level: Tier, rng: Rng): Set<number> {
+  const candidates = rng.shuffle(Array.from({ length: 14 }, (_, index) => index + 1));
+  const blocked = new Set<number>();
+  for (const cell of candidates) {
+    if (blocked.size >= level + 1) break;
+    blocked.add(cell);
+    const reached = new Set([0]);
+    for (const next of reached) for (const neighbor of routeNeighbors(next)) if (!blocked.has(neighbor)) reached.add(neighbor);
+    if (!reached.has(15)) blocked.delete(cell);
+  }
+  return blocked;
+}
+
+export function shuffledPieces(size: number, rng: Rng): number[] {
+  const solved = Array.from({ length: size }, (_, index) => index);
+  const pieces = rng.shuffle(solved);
+  if (matchesSequence(pieces, solved)) [pieces[0], pieces[1]] = [pieces[1], pieces[0]];
+  return pieces;
 }

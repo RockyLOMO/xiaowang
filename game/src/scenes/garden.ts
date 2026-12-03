@@ -8,6 +8,7 @@
  * 场景只提交动作，花圃和花篮的真实数据都在存档的 garden 记录里。
  */
 import type { Game } from '../game';
+import { openBouquetPattern } from '../activities/bouquetPattern';
 import type { FlowerId, GardenPlot, StepDef } from '../core/types';
 import { draftOf, offeredStories, questStepScene, stepText } from '../core/quests';
 import { bouquetSentence, bouquetSkillIds, bouquetZh, defaultGarden, FLOWERS, flowerCounts, flowerOf, makeBouquetOrder, type BouquetLine, type BouquetOrder } from '../core/garden';
@@ -15,6 +16,7 @@ import { Rng } from '../core/rng';
 import { rewardText } from '../core/tiers';
 import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
+import { bilingual } from '../ui/bilingual';
 import { burst, candyBtn, celebrate, flyCoinsFrom, toast } from '../ui/feedback';
 import { npcAvatar, sceneHint, tabBar } from '../ui/kit';
 import { renderBouquetSVG, renderFlowerSVG, renderPlotSVG } from '../renderers/flowers';
@@ -401,6 +403,7 @@ export function gardenScene(game: Game): Scene {
         ),
       ),
       h('p', { class: 'muted small' }, `花篮里有：${stockLine}。花不够就去「种花苗圃」再种一些。`),
+      candyBtn(bilingual('Rainbow Bouquet', '彩虹规律花束', game.s.settings.languageMode), 'mint', () => openBouquetPattern(game)),
     );
   };
 

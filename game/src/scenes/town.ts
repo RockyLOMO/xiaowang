@@ -2,11 +2,12 @@
  * 小镇地图：绘本风的可点击建筑。未开放的建筑只显示预览和提示，不弹付费或刷题要求。
  */
 import type { Game } from '../game';
+import { openPuzzle } from '../activities/puzzle';
 import type { SceneId } from '../core/types';
 import { featureUnlocked } from '../core/progress';
 import type { Scene } from '../ui/shell';
 import { h, mount, svgNode } from '../ui/dom';
-import { openModal, toast } from '../ui/feedback';
+import { candyBtn, openModal, toast } from '../ui/feedback';
 import { bilingual } from '../ui/bilingual';
 import { busyScenes } from '../ui/kit';
 import { buildingThumbSVG, renderTownSVG } from '../renderers/buildings';
@@ -127,6 +128,7 @@ export function townScene(game: Game): Scene {
             ),
           ),
         ),
+        candyBtn(bilingual('Magic Puzzle', '魔法拼图', s.settings.languageMode), 'mint', () => openPuzzle(game)),
       ),
     );
     if (focused) Array.from(svg.querySelectorAll<SVGGElement>('[data-scene]')).find((node) => node.dataset.scene === focused)?.focus({ preventScroll: true });

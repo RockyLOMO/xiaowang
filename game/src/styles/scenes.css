@@ -1466,3 +1466,8 @@
 .memory-item { display: inline-grid; gap: 4px; place-items: center; min-width: 70px; padding: 5px; }
 .memory-item[aria-pressed="true"] { outline: 2px solid #db2777; }
 .play-activity .mini-tile svg { max-height: 48px; max-width: 48px; }
+.pet-play-path { display: grid; grid-template-columns: repeat(4, minmax(0, 58px)); gap: 6px; }
+.pet-play-path .mini-tile { min-height: 52px; }
+.magic-puzzle-board { display: grid; width: min(100%, 280px); gap: 4px; }
+.magic-puzzle-board .mini-tile { height: 68px; padding: 0; overflow: hidden; }
+.magic-puzzle-board .mini-tile svg { display: block; width: 100%; height: 68px; max-width: none; max-height: none; }

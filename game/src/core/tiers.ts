@@ -8,6 +8,7 @@
  */
 import type { Content } from './content';
 import type { MathTemplateId, RewardRange, SettingsRecord, Tier } from './types';
+import { CASHIER_MATH_TEMPLATE_IDS } from './types';
 import { templatesForCurriculum } from './learning';
 
 export interface TierMath {
@@ -54,7 +55,7 @@ export function tierPool(tier: Tier, curriculum: SettingsRecord['curriculum']): 
   const allowed = templatesForCurriculum(curriculum);
   const pool = (Object.entries(TIER_MATH[tier].weights) as Array<[MathTemplateId, number]>).filter(([id, weight]) => weight > 0 && allowed.includes(id));
   // 家长选的范围和这一档完全没有交集时（现在的内容不会出现），退回到课程范围内能出的题
-  return pool.length ? pool : allowed.filter((id) => id !== 'count').map((id) => [id, 1] as [MathTemplateId, number]);
+  return pool.length ? pool : allowed.filter((id) => id !== 'count' && CASHIER_MATH_TEMPLATE_IDS.includes(id)).map((id) => [id, 1] as [MathTemplateId, number]);
 }
 
 /** 孩子当前的难度档，限制在这一档模板允许的范围里 */

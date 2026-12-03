@@ -19,7 +19,7 @@ import type {
   StickerDef,
 } from './types';
 import spokenPhrases from './spoken-phrases.mjs';
-import { FLOWER_IDS, FURNITURE_INTERACTIONS, HAIR_STYLES, MATH_TEMPLATE_IDS, SLOTS, SCENE_IDS, TIERS } from './types';
+import { FLOWER_IDS, FURNITURE_INTERACTIONS, HAIR_STYLES, CASHIER_MATH_TEMPLATE_IDS, SLOTS, SCENE_IDS, TIERS } from './types';
 
 export interface ManifestEntry {
   assetId: string;
@@ -226,7 +226,7 @@ export function validateContent(raw: RawContent): string[] {
           for (const tp of strs(s.toppings)) ref(tp, '顶料', (id) => toppings.has(id));
           break;
         case 'pay':
-          for (const m of strs(s.templates)) if (!(MATH_TEMPLATE_IDS as readonly string[]).includes(m)) fail(`任务 ${t.id} 的数学模板无效 ${m}`);
+          for (const m of strs(s.templates)) if (!(CASHIER_MATH_TEMPLATE_IDS as readonly string[]).includes(m)) fail(`任务 ${t.id} 的数学模板无效 ${m}`);
           break;
         case 'photo':
           ref(s.background, '拍照背景', (id) => bgIds.has(id));

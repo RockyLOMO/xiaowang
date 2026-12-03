@@ -566,9 +566,9 @@ export function bakeryScene(game: Game): Scene {
           { class: 'sub-header-row' },
           tabBar<Tab>(
             [
-              { id: 'serve', label: '🧁 营业' },
-              { id: 'free', label: '🍦 自由厨房' },
-              { id: 'shop', label: '🏬 店铺布置' },
+              { id: 'serve', label: bilingual('Orders', '营业', game.s.settings.languageMode) },
+              { id: 'free', label: bilingual('Free Kitchen', '自由厨房', game.s.settings.languageMode) },
+              { id: 'shop', label: bilingual('Decorate the Bakery', '店铺布置', game.s.settings.languageMode) },
             ],
             tab,
             switchTab,

@@ -8,6 +8,7 @@ import { generateMathTask } from '../core/mathgen';
 import { Rng, makeId } from '../core/rng';
 import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
+import { bilingual, ITEM_CATEGORY_EN } from '../ui/bilingual';
 import { candyBtn, celebrate, closeModal, openModal, toast } from '../ui/feedback';
 import { artNode } from '../ui/art';
 import { coinIcon, openWishes, priceTag, sceneHint, tabBar } from '../ui/kit';
@@ -171,10 +172,11 @@ export function shopScene(game: Game): Scene {
   const draw = (): void => {
     if (!root) return;
     const cc = c();
-    const cats: Array<{ id: Cat; label: string }> = [
-      ...cc.raw.items.categories.map((x) => ({ id: x.id as Cat, label: x.label })),
-      { id: 'furniture', label: '🛋️ 家具' },
-      { id: 'theme', label: '🖼️ 房间主题' },
+    const label = (en: string, zh: string) => bilingual(en, zh.replace(/^\S+\s+/, ''), game.s.settings.languageMode);
+    const cats: Array<{ id: Cat; label: HTMLElement }> = [
+      ...cc.raw.items.categories.map((x) => ({ id: x.id as Cat, label: label(ITEM_CATEGORY_EN[x.id], x.label) })),
+      { id: 'furniture', label: label('Furniture', '家具') },
+      { id: 'theme', label: label('Room Themes', '房间主题') },
     ];
     mount(
       root,

@@ -9,6 +9,8 @@
 import type { MathTemplateId, MathTask, MathTopic, ShapeKind } from './types';
 import { SHAPE_KINDS } from './types';
 import type { Rng } from './rng';
+import { bouquetSequence, plateMathAnswer, plateMathRound, type PlateMathKind } from './playActivities';
+import type { Tier } from './types';
 
 export const DENOMINATIONS = [1, 5, 10, 20, 50] as const;
 const MAX_ANSWER = 99;
@@ -51,6 +53,10 @@ const TOPIC_OF: Record<MathTemplateId, MathTopic> = {
   add100: 'add',
   shape: 'shape',
   measure: 'measure',
+  compare: 'compare',
+  sub: 'sub',
+  pattern: 'pattern',
+  time: 'time',
 };
 const LABEL_OF: Record<MathTemplateId, string> = {
   add20: '20 以内进位加法（凑十法）',
@@ -61,6 +67,10 @@ const LABEL_OF: Record<MathTemplateId, string> = {
   add100: '百以内加法',
   shape: '认识图形（分类数一数）',
   measure: '厘米测量（用直尺量）',
+  compare: '比较数量',
+  sub: '分餐减法',
+  pattern: '花束规律',
+  time: '认识钟面',
 };
 
 /** 模板的中文知识点名称（报告里用） */
@@ -312,6 +322,30 @@ function genMeasure(rng: Rng, level: number): MathTask {
 }
 
 /** 生成一道题；level 会被限制在 0–2 */
+function genActivity(templateId: 'compare' | 'sub' | 'pattern' | 'time', rng: Rng, level: number): MathTask {
+  const tier = (level + 1) as Tier;
+  const common = { templateId, level, topic: TOPIC_OF[templateId], label: LABEL_OF[templateId], input: [] };
+  if (templateId === 'time') {
+    const hour = rng.int(1, 12);
+    const minute = level === 0 ? 0 : level === 1 ? rng.pick([0, 30]) : rng.pick([5, 10, 15, 20, 25, 35, 40, 45, 50, 55]);
+    const question = '哪张钟面表示这个时间？';
+    return { ...common, question, speech: question, answer: (hour % 12) * 60 + minute, answerLabel: '时刻', hint: { kind: 'time', hour, minute } };
+  }
+  if (templateId === 'pattern') {
+    const { target, cue } = bouquetSequence(tier, rng);
+    const question = '照着前面的花，继续摆出规律。';
+    return { ...common, question, speech: question, answer: target.length - cue, answerLabel: '还缺几朵', hint: { kind: 'pattern', flowers: target, cue } };
+  }
+  const counts = plateMathRound(templateId, tier, rng);
+  const question = templateId === 'compare' ? '哪盘更多，还是一样多？' : `分走 ${counts[1]} 份后还剩多少份？`;
+  return { ...common, question, speech: question, answer: activityPlateAnswer(templateId, counts), answerLabel: templateId === 'compare' ? '比较结果' : '剩余', hint: { kind: templateId, counts } };
+}
+
+function activityPlateAnswer(kind: PlateMathKind, counts: [number, number]): number {
+  const answer = plateMathAnswer(kind, counts);
+  return kind === 'compare' ? answer + 1 : answer;
+}
+
 export function generateMathTask(templateId: MathTemplateId, rng: Rng, level: number, ctx: MathContext = {}): MathTask {
   const lv = clampLevel(level);
   switch (templateId) {
@@ -331,6 +365,11 @@ export function generateMathTask(templateId: MathTemplateId, rng: Rng, level: nu
       return genShape(rng, lv);
     case 'measure':
       return genMeasure(rng, lv);
+    case 'compare':
+    case 'sub':
+    case 'pattern':
+    case 'time':
+      return genActivity(templateId, rng, lv);
   }
 }
 
@@ -340,7 +379,7 @@ export function validateMathTask(task: MathTask): string[] {
   const bad = (m: string) => errors.push(m);
   const { answer, hint } = task;
   if (!Number.isInteger(answer) || answer < 0) bad('答案必须是非负整数');
-  if (answer > MAX_ANSWER) bad('答案超出范围');
+  if (answer > (task.templateId === 'time' ? 719 : MAX_ANSWER)) bad('答案超出范围');
   if (!Number.isInteger(task.level) || task.level < 0 || task.level > 2) bad('难度档无效');
   if (TOPIC_OF[task.templateId] !== task.topic) bad('知识点与模板不符');
   if (task.input.includes('money') && !canMakeAmount(answer)) bad('面额无法凑出答案');
@@ -421,6 +460,25 @@ export function validateMathTask(task: MathTask): string[] {
       if (task.level === 0 && length > 12) bad('难度 0 的丝带过长');
       if (task.level === 1 && length < 10) bad('难度 1 的丝带过短');
       if (task.input.includes('money')) bad('测量题不该用纸币作答');
+      break;
+    }
+    case 'compare':
+    case 'sub': {
+      const max = task.level === 0 ? 10 : task.level === 1 ? 20 : hint.kind === 'compare' ? 39 : 99;
+      if (hint.counts.some((count) => !Number.isInteger(count) || count < 1 || count > max)) bad('餐盘数量超出难度范围');
+      if (answer !== activityPlateAnswer(hint.kind, hint.counts)) bad('餐盘数量与答案不一致');
+      break;
+    }
+    case 'pattern': {
+      const period = hint.flowers.findIndex((flower, index) => index > 0 && flower === hint.flowers[0]);
+      const repeating = [1, 2, 3].some((size) => hint.flowers.every((flower, i) => flower === hint.flowers[i % size]));
+      if (period < 1 || !repeating || hint.cue < 2 || hint.flowers.length - hint.cue !== answer || answer < 1 || hint.flowers.length > 6) bad('花束规律无效');
+      break;
+    }
+    case 'time': {
+      const { hour, minute } = hint;
+      if (!Number.isInteger(hour) || hour < 1 || hour > 12 || answer !== (hour % 12) * 60 + minute || minute < 0 || minute > 55 || minute % 5 !== 0) bad('钟面时间无效');
+      if ((task.level === 0 && minute !== 0) || (task.level === 1 && minute !== 0 && minute !== 30)) bad('钟面时间超出难度');
       break;
     }
   }

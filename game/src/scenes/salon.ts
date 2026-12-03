@@ -1,5 +1,5 @@
 import { openOutfitMemory } from '../activities/outfitMemory';
-import { bilingual } from '../ui/bilingual';
+import { bilingual, ITEM_CATEGORY_EN } from '../ui/bilingual';
 /**
  * 闪耀美妆衣帽间：自由装扮 / 接待客人（英语听选）/ 时装秀 / 拍照。
  * - 自由模式没有任务限制，也没有错误提示；可以试穿还没买的衣服，离开试衣间自动恢复原样。
@@ -127,7 +127,7 @@ export function salonScene(game: Game): Scene {
 
   const speak = (text: string): void => {
     lastWord = text;
-    game.speakEn(text);
+    game.speakAction(text);
     // 舞台下面那行「刚才读到的单词」同步更新：换装是先保存、后朗读，那时界面已经画完了
     const shown = stageEl?.querySelector<HTMLElement>('.last-word span');
     if (shown && !isPet()) shown.textContent = text;
@@ -177,7 +177,7 @@ export function salonScene(game: Game): Scene {
                 draw();
               },
             },
-            ct.label,
+            bilingual(ITEM_CATEGORY_EN[ct.id], ct.label.replace(/^\S+\s+/, ''), game.s.settings.languageMode),
           ),
         ),
       ),
@@ -897,10 +897,10 @@ export function salonScene(game: Game): Scene {
           { class: 'sub-header-row' },
           tabBar<Tab>(
             [
-              { id: 'free', label: '🎀 自由装扮' },
-              { id: 'serve', label: '👸 接待客人' },
-              { id: 'show', label: '🌟 时装秀' },
-              { id: 'photo', label: '📸 拍照' },
+              { id: 'free', label: bilingual('Dress Up', '自由装扮', game.s.settings.languageMode) },
+              { id: 'serve', label: bilingual('Help a Guest', '接待客人', game.s.settings.languageMode) },
+              { id: 'show', label: bilingual('Fashion Show', '时装秀', game.s.settings.languageMode) },
+              { id: 'photo', label: bilingual('Take a Photo', '拍照', game.s.settings.languageMode) },
             ],
             tab,
             switchTab,

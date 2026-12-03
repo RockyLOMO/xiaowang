@@ -1,4 +1,4 @@
-import { closeAllDialogs, createCharacter, dismissGuide, expect, expectHealthyPage, gotoScene, openApp, readSave, saveUntil, test, unlocksOf } from './helpers';
+import { closeAllDialogs, createCharacter, dismissGuide, expect, expectHealthyPage, gotoScene, openApp, readSave, saveUntil, skillsOf, test, unlocksOf } from './helpers';
 import { routeNeighbors } from '../../src/core/playActivities';
 
 test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true });
@@ -100,5 +100,16 @@ test('N2 触控路线、送玩具、拼图、寻宝和花束规律', async ({ pa
   await bouquet.getByRole('button', { name: /包好花束/ }).tap();
   await expect(bouquet.getByRole('status')).toContainText('花束做好啦');
   await screenshot('ipad-bouquet');
-  expect((await readSave(page))!.garden).toEqual(before);
+  expect((await saveUntil(page, (s) => skillsOf(s)['math.pattern']?.independent === 1)).garden).toEqual(before);
+  await closeAllDialogs(page);
+  await page.getByRole('button', { name: /茶会时间/ }).tap();
+  const clock = page.getByRole('dialog', { name: /Tea Time/ });
+  await clock.getByRole('button', { name: /三星/ }).tap();
+  const time = (await clock.getByText(/^哪张钟面/).innerText()).match(/\d{1,2}:\d{2}/)![0];
+  await clock.locator(`button[data-time]:not([data-time="${time}"])`).first().tap();
+  await expect(clock.getByRole('status')).toContainText('再看一看');
+  await clock.locator(`button[data-time="${time}"]`).tap();
+  await expect(clock.getByRole('status')).toContainText('到茶会时间');
+  await saveUntil(page, (s) => skillsOf(s)['math.time']?.hinted === 1);
+  await screenshot('ipad-tea-clock');
 });

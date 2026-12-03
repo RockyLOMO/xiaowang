@@ -298,7 +298,8 @@ try {
         [...document.querySelectorAll('.kitchen .recipe-ingredients li')].map((li) => {
           const counter = li.querySelector('b');
           const [have, count] = (counter?.textContent ?? '0/0').split('/').map(Number);
-          return { zh: (li.querySelector('.ingredient-name')?.textContent ?? '').trim(), have, count };
+          const name = li.querySelector('.ingredient-name');
+          return { zh: name?.getAttribute('data-zh') ?? (name?.textContent ?? '').trim(), have, count };
         }),
       );
     for (let guard = 0; guard < 60; guard++) {

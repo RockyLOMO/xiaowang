@@ -7,6 +7,7 @@ import type { AlbumRecord, StickerDef, StickerUnlock } from '../core/types';
 import { storyDone, METRIC_LABELS } from '../core/progress';
 import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
+import { bilingual } from '../ui/bilingual';
 import { candyBtn, closeModal, openModal, toast } from '../ui/feedback';
 import { npcAvatar, openDialogue, stickerNode, tabBar } from '../ui/kit';
 import { renderFoodSVG } from '../renderers/food';
@@ -297,11 +298,11 @@ export function albumScene(game: Game): Scene {
         { class: 'album' },
         tabBar<Tab>(
           [
-            { id: 'stickers', label: '⭐️ 贴纸' },
-            { id: 'photos', label: '📷 照片' },
-            { id: 'recipes', label: '📖 食谱' },
-            { id: 'friends', label: '👥 朋友' },
-            { id: 'book', label: '🗺️ 居民手册' },
+            { id: 'stickers', label: bilingual('Stickers', '贴纸', game.s.settings.languageMode) },
+            { id: 'photos', label: bilingual('Photos', '照片', game.s.settings.languageMode) },
+            { id: 'recipes', label: bilingual('Recipes', '食谱', game.s.settings.languageMode) },
+            { id: 'friends', label: bilingual('Friends', '朋友', game.s.settings.languageMode) },
+            { id: 'book', label: bilingual('Town Guide', '居民手册', game.s.settings.languageMode) },
           ],
           tab,
           (id) => {

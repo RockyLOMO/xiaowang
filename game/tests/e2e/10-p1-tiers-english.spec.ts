@@ -2,7 +2,7 @@
  * P1 难度星级与星光英语屋的奖励（docs/old-game/03 第一节、第二节）：
  * - 魔法屋的散客订单有三档星级，星级越高星星币越多、要做的甜品越多、算的题越难；
  * - 美妆间接待客人可以选星级，三星心愿要换 3 件，一次听对另有额外奖励；
- * - 星光英语屋有 8 个主题；一组题全部自己听出来才有星星币，用过提示就没有。
+ * - 星光英语屋有 14 个主题；一组题全部自己听出来才有星星币，用过提示就没有。
  */
 import type { Page } from '@playwright/test';
 import { ENGLISH_TOPICS } from '../../src/core/englishTopics';
@@ -434,7 +434,7 @@ test.describe('星光英语屋（手机竖屏）', () => {
     }
   }
 
-  test('8 个主题；一组题全部自己听出来才得 6 个星星币，用过提示的这一组没有', async ({ page }) => {
+  test('14 个主题；一组题全部自己听出来才得 6 个星星币，用过提示的这一组没有', async ({ page }) => {
     await openApp(page);
     await createCharacter(page, { nickname: '小莓' });
     await dismissGuide(page);
@@ -442,8 +442,8 @@ test.describe('星光英语屋（手机竖屏）', () => {
     await page.getByRole('button', { name: /星光英语屋/ }).click();
     const board = page.getByRole('region', { name: '英语练习' });
     const topics = page.locator('.english-sidebar .english-topics button');
-    await expect(topics).toHaveCount(8);
-    await expect(topics).toHaveText(['🍰 甜品点餐', '👀 五官认读', '🐾 动物朋友', '🎨 五颜六色', '👗 我的衣物', '🛋️ 家里家具', '🌻 花园植物', '💬 礼貌对话']);
+    await expect(topics).toHaveCount(14);
+    await expect(topics.locator('[lang="zh-CN"]')).toHaveText(ENGLISH_TOPICS.map((topic) => topic.title));
     await expect(board.locator('.english-round')).toContainText('可以得 6 个星星币');
     await expectNoHorizontalScroll(page);
     await expectHealthyPage(page);
@@ -487,7 +487,8 @@ test.describe('星光英语屋（手机竖屏）', () => {
     // 短句模式念的是整句（设备自带的语音，没有音频文件），这里看英文再选：算用了提示
     const food = ENGLISH_TOPICS.find((t) => t.id === 'food')!;
     for (let i = 0; i < 4; i++) {
-      await board.getByRole('button', { name: '看英文' }).click();
+      const showEnglish = board.getByRole('button', { name: '看英文' });
+      if (await showEnglish.count()) await showEnglish.click();
       const shown = (await board.locator('.english-question [lang="en"]').innerText()).trim();
       const card = food.cards.find((c) => c.line === shown);
       expect(card, `短句 ${shown}`).toBeTruthy();

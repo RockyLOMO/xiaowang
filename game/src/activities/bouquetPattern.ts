@@ -2,7 +2,8 @@ import type { Game } from '../game';
 import { FLOWERS, flowerEn, flowerOf } from '../core/garden';
 import { Rng, makeId } from '../core/rng';
 import type { FlowerId } from '../core/types';
-import { bouquetSequence, matchesSequence, type PlayLevel } from '../core/playActivities';
+import { matchesSequence, type PlayLevel } from '../core/playActivities';
+import { generateMathTask } from '../core/mathgen';
 import { renderFlowerSVG } from '../renderers/flowers';
 import { svgSpan } from '../ui/art';
 import { h } from '../ui/dom';
@@ -16,14 +17,16 @@ export function openBouquetPattern(game: Game): void {
   let slots: (FlowerId | null)[] = Array(5).fill(null);
   let selected: FlowerId | null = null;
   let status = '';
+  let retried = false;
   const reset = (next: PlayLevel) => {
     level = next;
-    const round = level === 'free' ? null : bouquetSequence(level, rng);
-    target = round?.target ?? [];
-    cue = round?.cue ?? 0;
+    const hint = level === 'free' ? null : generateMathTask('pattern', rng, level - 1).hint;
+    target = hint?.kind === 'pattern' ? hint.flowers : [];
+    cue = hint?.kind === 'pattern' ? hint.cue : 0;
     slots = Array(target.length || 5).fill(null);
     selected = null;
     status = '';
+    retried = false;
   };
 
   playPanel(game, ['Rainbow Bouquet', '彩虹规律花束'], (panel) => {
@@ -40,7 +43,7 @@ export function openBouquetPattern(game: Game): void {
       panel.draw();
     };
     return [
-      panel.levels((next) => { reset(next); panel.draw(); }, level),
+      game.s.settings.curriculum === 'both' ? panel.levels((next) => { reset(next); panel.draw(); }, level) : null,
       h('p', null, level === 'free' ? panel.label('Make any bouquet you like.', '插一束你喜欢的花。') : panel.label('Look at the first flowers. Continue the pattern.', '观察开头几朵花，接着摆出同样的规律。')),
       level === 'free' ? null : h('div', { class: 'play-tray row wrap', role: 'group', 'aria-label': 'Pattern / 规律示范' }, ...target.slice(0, cue).map((id) => svgSpan(renderFlowerSVG(id, 44)))),
       h('div', { class: 'row wrap', role: 'group', 'aria-label': 'Flowers / 选花' }, ...FLOWERS.map((f) => h('button', {
@@ -57,7 +60,10 @@ export function openBouquetPattern(game: Game): void {
       h('div', { class: 'row wrap' },
         panel.button('Wrap Bouquet', '包好花束', () => {
           status = level === 'free' || matchesSequence(slots, target) ? 'done' : 'retry';
-          if (status === 'done') game.speakAction('Your bouquet is ready!');
+          if (status === 'done') {
+            if (level !== 'free') void game.do({ type: 'learning', skillIds: ['math.pattern'], outcome: retried ? 'hinted' : 'independent', label: '花束规律' });
+            game.speakAction('Your bouquet is ready!');
+          } else retried = true;
           panel.draw();
         }, done || (level === 'free' ? slots.every((id) => id === null) : slots.some((id) => id === null))),
         panel.button('Play Again', '再玩一次', () => { reset(level); panel.draw(); })),

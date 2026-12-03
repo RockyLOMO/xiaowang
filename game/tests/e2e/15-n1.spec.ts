@@ -1,4 +1,4 @@
-import { closeAllDialogs, cookDish, createCharacter, dismissGuide, expect, expectHealthyPage, gotoScene, openApp, readSave, saveUntil, test } from './helpers';
+import { closeAllDialogs, cookDish, createCharacter, dismissGuide, expect, expectHealthyPage, gotoScene, openApp, readSave, saveUntil, skillsOf, test } from './helpers';
 
 test('N1 分餐、搭配记忆、整理与找物用真实物件完成，原存档保留', async ({ page }, info) => {
   await page.addInitScript(() => {
@@ -99,5 +99,6 @@ test('N1 分餐、搭配记忆、整理与找物用真实物件完成，原存�
   await maths.getByRole('button', { name: new RegExp(`^${initial - countToShare} `) }).click();
   await expect(maths.getByRole('status')).toContainText('答对啦');
   await screenshot('ipad-take-away');
-  expect((await readSave(page))!.inventory).toEqual(beforeShare);
+  const practiced = await saveUntil(page, (s) => skillsOf(s)['math.sub']?.independent === 1 && skillsOf(s)['math.compare']?.independent === 1);
+  expect(practiced.inventory).toEqual(beforeShare);
 });

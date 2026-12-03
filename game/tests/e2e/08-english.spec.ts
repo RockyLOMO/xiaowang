@@ -9,7 +9,7 @@ test('小镇英语屋：从听音到选图、跟读，保存提示后完成的�
   await page.getByRole('button', { name: /星光英语屋/ }).click();
 
   const board = page.getByRole('region', { name: '英语练习' });
-  await expect(board.locator('.english-question')).toHaveText('听完再选一选');
+  await expect(board.locator('.english-question [lang="zh-CN"]')).toHaveText('听完再选一选');
   await board.locator('.english-option').first().click();
   await expect(board.getByRole('status')).toContainText('先听题目');
   const audio = page.waitForRequest((request) => /\/audio\/voice\/.*\.mp3$/.test(request.url()));

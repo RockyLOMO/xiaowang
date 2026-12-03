@@ -43,9 +43,9 @@ export function sortingComplete(positions: readonly number[], targets: readonly 
 export function bouquetSequence(level: Tier, rng: Rng): { target: FlowerId[]; cue: number } {
   const flowers = rng.shuffle<FlowerId>(['rose', 'tulip', 'sunflower', 'lily', 'lavender', 'bluebell']);
   const [a, b, c] = flowers;
-  if (level === 1) return { target: [a, a, a], cue: 2 };
+  if (level === 1) return { target: Array<FlowerId>(rng.int(3, 5)).fill(a), cue: 2 };
   if (level === 2) return rng.chance(0.5) ? { target: [a, b, a, b, a], cue: 4 } : { target: [a, a, b, a, a, b], cue: 4 };
-  return { target: [a, b, c, a, b, c], cue: 5 };
+  return { target: [a, b, c, a, b, c], cue: rng.int(3, 5) };
 }
 
 export function matchesSequence<T>(actual: readonly (T | null)[], expected: readonly T[]): boolean {

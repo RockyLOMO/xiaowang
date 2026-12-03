@@ -104,9 +104,9 @@ describe('P1 内容', () => {
     for (const id of ['ocean', 'patisserie']) expect(content.roomThemes.get(id)?.price, id).toBe(55);
   });
 
-  it('英语屋有 8 个主题，每个 3–4 张卡片；单词都在词表里，用到的素材都在清单里', () => {
-    expect(ENGLISH_TOPICS).toHaveLength(8);
-    expect(new Set(ENGLISH_TOPICS.map((t) => t.id)).size).toBe(8);
+  it('英语屋有 14 个主题，每个 3–4 张卡片；单词都在词表里，用到的素材都在清单里', () => {
+    expect(ENGLISH_TOPICS).toHaveLength(14);
+    expect(new Set(ENGLISH_TOPICS.map((t) => t.id)).size).toBe(14);
     expect(ENGLISH_TOPICS.slice(0, 4).map((t) => t.title)).toEqual(['甜品点餐', '五官认读', '动物朋友', '五颜六色']);
     for (const topic of ENGLISH_TOPICS) {
       expect(topic.cards.length, topic.id).toBeGreaterThanOrEqual(3);

@@ -57,7 +57,7 @@ const RULER_PAD = 14;
 const rulerPos = (cm: number): string => `calc(${RULER_PAD}px + (100% - ${RULER_PAD * 2}px) * ${cm / RULER_MAX})`;
 
 /** 可视化提示：凑十法十格阵 / 找零 / 乘法点阵 / 平均分 / 数一数 / 百以内加法 / 图形分类 / 厘米测量 */
-function hintText(hint: MathHint): HTMLElement {
+function hintText(hint: MathHint): HTMLElement | null {
   switch (hint.kind) {
     case 'make10':
       return h(
@@ -154,6 +154,7 @@ function hintText(hint: MathHint): HTMLElement {
       );
     }
   }
+  return null;
 }
 
 export interface CashierCallbacks {

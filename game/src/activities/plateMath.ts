@@ -1,5 +1,6 @@
 import type { Game } from '../game';
-import { plateMathAnswer, plateMathRound, type PlateMathKind } from '../core/playActivities';
+import { type PlateMathKind } from '../core/playActivities';
+import { generateMathTask } from '../core/mathgen';
 import { Rng, makeId } from '../core/rng';
 import type { RecipeDef, Tier } from '../core/types';
 import { renderFoodSVG } from '../renderers/food';
@@ -11,21 +12,32 @@ export function openPlateMath(game: Game, recipe: RecipeDef, toppings: string[])
   const rng = new Rng(makeId('plates'));
   let kind: PlateMathKind = 'compare';
   let tier: Tier = 1;
-  let counts = plateMathRound(kind, tier, rng);
-  let remaining = counts[0];
+  const generate = () => {
+    const task = generateMathTask(kind, rng, tier - 1);
+    if (task.hint.kind !== 'compare' && task.hint.kind !== 'sub') throw new Error('PLATE_MATH_HINT');
+    return { ...task, counts: task.hint.counts };
+  };
+  let task = generate();
+  let remaining = task.counts[0];
   let result = '';
   const reset = () => {
-    counts = plateMathRound(kind, tier, rng);
-    remaining = counts[0];
+    task = generate();
+    remaining = task.counts[0];
     result = '';
   };
   playPanel(game, ['Count the Plates', '数一数盘子'], (panel) => {
     const compare = kind === 'compare';
+    const { counts } = task;
     const question = compare ? 'Which plate has more, or are they the same?' : counts[1] === 1 ?
       'Give away one portion. How many are left?' : `Give away ${counts[1]} portions. How many are left?`;
     const check = (answer: number) => {
-      result = answer === plateMathAnswer(kind, counts) ? 'done' : 'retry';
-      if (result === 'done') game.speakAction(compare ? 'That is right!' : `${remaining} left.`);
+      const correct = (compare ? answer + 1 : answer) === task.answer;
+      const outcome = result === 'retry' ? 'hinted' : 'independent';
+      result = correct ? 'done' : 'retry';
+      if (correct) {
+        void game.do({ type: 'learning', skillIds: ['math.' + kind], outcome, label: task.label });
+        game.speakAction(compare ? 'That is right!' : `${remaining} left.`);
+      }
       panel.draw();
     };
     const plate = (count: number, en: string, zh: string, move?: (size: number) => void, limit = 0) => {

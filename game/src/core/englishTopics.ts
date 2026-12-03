@@ -1,5 +1,5 @@
 /**
- * 星光英语屋的题目：8 个主题，每个 3–4 张卡片。
+ * 星光英语屋的题目：每组 3–4 张不同卡片。
  * 放在规则核心里（不碰 DOM），奖励规则和单元测试都按这里的主题 id 来核对。
  * 卡片的画面有四种画法：icon 是一个表情符号；asset 是素材清单里的 assetId；
  * color 是一团颜料（颜色主题）；flower 是魔法花园里的一种花。
@@ -13,6 +13,7 @@ export interface EnglishCard {
   asset?: string;
   color?: string;
   flower?: FlowerId;
+  picture?: 'fruit' | 'kitchen' | 'pet' | 'position' | 'weather' | 'quantity';
   /** 客人说的句子（短句模式念整句） */
   line: string;
   zh: string;
@@ -75,6 +76,42 @@ export const ENGLISH_TOPICS: readonly EnglishTopic[] = [
     { word: 'thank you', icon: '🎁', line: 'Here is a gift for you.', zh: '这是送给你的礼物。' },
     { word: "you're welcome", icon: '💛', line: 'Thank you for the cake!', zh: '谢谢你的蛋糕！' },
     { word: 'goodbye', icon: '🌙', line: 'See you tomorrow!', zh: '明天见！' },
+  ] },
+  { id: 'fruit', title: '水果篮', icon: '🍓', instruction: '听一听，从果篮里选出这种水果。', cards: [
+    { word: 'strawberry', picture: 'fruit', line: 'Here is a strawberry.', zh: '这是一颗草莓。' },
+    { word: 'blueberry', picture: 'fruit', line: 'I found some blueberries.', zh: '我找到几颗蓝莓。' },
+    { word: 'peach', picture: 'fruit', line: 'Pick a peach for the picnic.', zh: '选一个桃子带去野餐。' },
+    { word: 'cherry', picture: 'fruit', line: 'Put some cherries on the cake.', zh: '在蛋糕上放几颗樱桃。' },
+  ] },
+  { id: 'kitchen', title: '厨房工具', icon: '🥣', instruction: '听一听，要用哪件厨房工具？', cards: [
+    { word: 'bowl', picture: 'kitchen', line: 'Mix the eggs in the bowl.', zh: '在碗里搅拌鸡蛋。' },
+    { word: 'spoon', picture: 'kitchen', line: 'Stir with a spoon.', zh: '用勺子搅一搅。' },
+    { word: 'cup', picture: 'kitchen', line: 'Pour some milk into the cup.', zh: '把一点牛奶倒进杯子。' },
+    { word: 'plate', picture: 'kitchen', line: 'Put the cake on a plate.', zh: '把蛋糕放在盘子上。' },
+  ] },
+  { id: 'petActions', title: '照顾小伙伴', icon: '🐾', instruction: '听听小伙伴在做什么。', cards: [
+    { word: 'eat', picture: 'pet', line: 'The rabbit is eating.', zh: '兔子在吃东西。' },
+    { word: 'sleep', picture: 'pet', line: 'The rabbit is sleeping.', zh: '兔子在睡觉。' },
+    { word: 'wash', picture: 'pet', line: 'Let’s wash the rabbit.', zh: '我们给兔子洗个澡吧。' },
+    { word: 'play', picture: 'pet', line: 'The rabbit is playing with a ball.', zh: '兔子在玩球。' },
+  ] },
+  { id: 'position', title: '球在哪里', icon: '🧺', instruction: '听一听，小球在哪里？', cards: [
+    { word: 'left', picture: 'position', line: 'The ball is to the left of the basket.', zh: '小球在篮子左边。' },
+    { word: 'right', picture: 'position', line: 'The ball is to the right of the basket.', zh: '小球在篮子右边。' },
+    { word: 'in', picture: 'position', line: 'The ball is in the basket.', zh: '小球在篮子里面。' },
+    { word: 'under', picture: 'position', line: 'The ball is under the basket.', zh: '小球在篮子下面。' },
+  ] },
+  { id: 'weather', title: '小镇天气', icon: '☀️', instruction: '听听小镇今天的天气。', cards: [
+    { word: 'sunny', picture: 'weather', line: 'It is sunny today.', zh: '今天是晴天。' },
+    { word: 'cloudy', picture: 'weather', line: 'It is cloudy this morning.', zh: '今天早上多云。' },
+    { word: 'rainy', picture: 'weather', line: 'It is rainy. Take your umbrella.', zh: '下雨了，带上伞。' },
+    { word: 'snowy', picture: 'weather', line: 'It is snowy. Look at the snowflakes!', zh: '下雪啦，看看雪花！' },
+  ] },
+  { id: 'quantity', title: '数星星', icon: '⭐', instruction: '听到几颗星星就选哪张图。', cards: [
+    { word: 'one', picture: 'quantity', line: 'I see one star.', zh: '我看见一颗星星。' },
+    { word: 'two', picture: 'quantity', line: 'I see two stars.', zh: '我看见两颗星星。' },
+    { word: 'three', picture: 'quantity', line: 'I see three stars.', zh: '我看见三颗星星。' },
+    { word: 'four', picture: 'quantity', line: 'I see four stars.', zh: '我看见四颗星星。' },
   ] },
 ];
 

@@ -61,12 +61,12 @@ test.describe('美妆间与图鉴（平板竖屏）', () => {
     expect(coinsOf(dressed)).toBe(25);
     expect(metricsOf(dressed).dressChanges).toBe(1);
 
-    await press(/^💄 美妆$/);
+    await page.locator('.cat-tabs').getByRole('button', { name: /Makeup 美妆/ }).click();
     await pick('red lips', '草莓红口红');
     expect(outfitOf(await saveUntil(page, (save) => outfitOf(save).lips === 'lips_red')).lips).toBe('lips_red');
 
     // 还没买的衣服：提示价格，可以试穿，但不写进存档；离开试衣间恢复原样
-    await press(/^👗 裙子$/);
+    await page.locator('.cat-tabs').getByRole('button', { name: /Dresses 裙子/ }).click();
     await pick('purple dress', '紫色薰衣草裙');
     const unlock = page.getByRole('dialog', { name: '还没拥有这一件' });
     await expect(unlock).toContainText('精品店售价 15 星星币');
@@ -106,7 +106,7 @@ test.describe('美妆间与图鉴（平板竖屏）', () => {
     // 换装次数攒够了会弹出「获得新贴纸」，叠在搭配方案上面：先关掉它
     await closeCelebrations(page);
     await presets.getByRole('button', { name: '知道啦' }).click();
-    await press(/^👗 裙子$/);
+    await page.locator('.cat-tabs').getByRole('button', { name: /Dresses 裙子/ }).click();
     await pick('yellow dress', '鹅黄向日葵裙');
     expect(outfitOf(await saveUntil(page, (save) => outfitOf(save).dress === 'dress_yellow')).dress).toBe('dress_yellow');
     await press(/搭配方案/);

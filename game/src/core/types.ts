@@ -370,9 +370,10 @@ export interface RawContent {
 }
 
 // ───────────────────── 数学与英语题目 ─────────────────────
-export type MathTemplateId = 'add20' | 'change' | 'mul' | 'share' | 'count' | 'add100' | 'shape' | 'measure';
-export const MATH_TEMPLATE_IDS: readonly MathTemplateId[] = ['add20', 'change', 'mul', 'share', 'count', 'add100', 'shape', 'measure'];
-export type MathTopic = 'add' | 'sub' | 'mul' | 'div' | 'count' | 'shape' | 'measure';
+export type MathTemplateId = 'add20' | 'change' | 'mul' | 'share' | 'count' | 'add100' | 'shape' | 'measure' | 'compare' | 'sub' | 'pattern' | 'time';
+export const CASHIER_MATH_TEMPLATE_IDS: readonly MathTemplateId[] = ['add20', 'change', 'mul', 'share', 'count', 'add100', 'shape', 'measure'];
+export const MATH_TEMPLATE_IDS: readonly MathTemplateId[] = [...CASHIER_MATH_TEMPLATE_IDS, 'compare', 'sub', 'pattern', 'time'];
+export type MathTopic = 'add' | 'sub' | 'mul' | 'div' | 'count' | 'shape' | 'measure' | 'compare' | 'pattern' | 'time';
 export type MathInput = 'money' | 'keypad' | 'objects' | 'shapes' | 'ruler';
 /** 图形题里的四种图形（苏教版一年级下「认识图形」） */
 export type ShapeKind = 'rectangle' | 'square' | 'triangle' | 'circle';
@@ -387,7 +388,10 @@ export type MathHint =
   /** 图形分类：shapes 是打乱后的排列，ask 是要数的图形（一种，或两种求和），counts 是每种图形的数量 */
   | { kind: 'shape'; shapes: ShapeKind[]; ask: ShapeKind[]; counts: Record<ShapeKind, number> }
   /** 厘米测量：物体从直尺的 start 刻度到 end 刻度 */
-  | { kind: 'measure'; start: number; end: number; length: number };
+  | { kind: 'measure'; start: number; end: number; length: number }
+  | { kind: 'compare' | 'sub'; counts: [number, number] }
+  | { kind: 'pattern'; flowers: FlowerId[]; cue: number }
+  | { kind: 'time'; hour: number; minute: number };
 export interface MathTask {
   templateId: MathTemplateId;
   level: number;

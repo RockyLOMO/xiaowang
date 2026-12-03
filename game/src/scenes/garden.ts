@@ -9,6 +9,7 @@
  */
 import type { Game } from '../game';
 import { openBouquetPattern } from '../activities/bouquetPattern';
+import { openTeaClock } from '../activities/teaClock';
 import type { FlowerId, GardenPlot, StepDef } from '../core/types';
 import { draftOf, offeredStories, questStepScene, stepText } from '../core/quests';
 import { bouquetSentence, bouquetSkillIds, bouquetZh, defaultGarden, FLOWERS, flowerCounts, flowerOf, makeBouquetOrder, type BouquetLine, type BouquetOrder } from '../core/garden';
@@ -120,23 +121,23 @@ export function gardenScene(game: Game): Scene {
       if (p.stage === 0) {
         const seed = flowerOf(pickedSeed) ?? FLOWERS[0];
         game.audio.pop();
-        game.speakEn(seed.en);
-        await game.do({ type: 'gardenPlant', plot: index, flower: seed.id });
+        if (await game.do({ type: 'gardenPlant', plot: index, flower: seed.id })) game.speakAction(seed.en);
         return;
       }
       const spec = flowerOf(p.flower) ?? FLOWERS[0];
       if (p.stage < 3) {
         game.audio.sparkle();
-        game.speakEn(p.stage === 1 ? 'water' : 'sun');
         burst(el, p.stage === 1 ? ['💧️', '✨'] : ['☀️', '✨'], 10);
-        await game.do({ type: 'gardenCare', plot: index });
+        if (await game.do({ type: 'gardenCare', plot: index })) game.speakAction(p.stage === 1 ? 'water' : 'sun');
         return;
       }
       game.audio.fanfare();
-      game.speakEn(spec.en);
       burst(el, ['🌸', '✨', '⭐️'], 14);
       const ok = await game.do({ type: 'gardenHarvest', plot: index });
-      if (ok) toast(`摘到了 2 朵${spec.zh}，放进花篮啦！`, 'success');
+      if (ok) {
+        game.speakAction(spec.en);
+        toast(`摘到了 2 朵${spec.zh}，放进花篮啦！`, 'success');
+      }
     } finally {
       busyPlots.delete(index);
     }
@@ -163,7 +164,7 @@ export function gardenScene(game: Game): Scene {
               onclick: () => {
                 pickedSeed = f.id;
                 game.audio.click();
-                game.speakEn(f.en);
+                game.speakAction(f.en);
                 draw();
               },
             },
@@ -241,7 +242,7 @@ export function gardenScene(game: Game): Scene {
     counts[id] = next;
     if (delta > 0) {
       game.audio.pop();
-      game.speakEn(flowerOf(id)!.en);
+      game.speakAction(flowerOf(id)!.en);
     } else game.audio.click();
     draw();
   };
@@ -404,6 +405,7 @@ export function gardenScene(game: Game): Scene {
       ),
       h('p', { class: 'muted small' }, `花篮里有：${stockLine}。花不够就去「种花苗圃」再种一些。`),
       candyBtn(bilingual('Rainbow Bouquet', '彩虹规律花束', game.s.settings.languageMode), 'mint', () => openBouquetPattern(game)),
+      game.s.settings.curriculum === 'both' ? candyBtn(bilingual('Tea Time', '茶会时间', game.s.settings.languageMode), 'cream', () => openTeaClock(game)) : null,
     );
   };
 
@@ -430,8 +432,8 @@ export function gardenScene(game: Game): Scene {
           { class: 'sub-header-row' },
           tabBar<Tab>(
             [
-              { id: 'beds', label: '🌱 种花苗圃' },
-              { id: 'bouquet', label: '💐 花束包装台' },
+              { id: 'beds', label: bilingual('Flower Beds', '种花苗圃', game.s.settings.languageMode) },
+              { id: 'bouquet', label: bilingual('Bouquet Stand', '花束包装台', game.s.settings.languageMode) },
             ],
             tab,
             (next) => {

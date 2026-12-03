@@ -3,7 +3,8 @@
  */
 import type { Game } from '../game';
 import type { SceneId } from '../core/types';
-import { h, longPress, mount, svgNode } from './dom';
+import { h, longPress, mount, svgNode, type Child } from './dom';
+import { bilingual } from './bilingual';
 import { bumpCoinHud, coinsLanding, openModal, toast, type ModalHandle } from './feedback';
 import { npcAvatar, openGuide, openWishes, sceneName } from './kit';
 import { renderCharacterSVG } from '../renderers/character';
@@ -19,9 +20,13 @@ const COIN = renderIconSVG('coin', 22);
 const GEM = renderIconSVG('sparkle', 22);
 
 export type ShellScene = SceneId | 'parent' | 'english';
+const TITLE_EN: Partial<Record<ShellScene, string>> = {
+  town: 'Dream Town', home: 'My Secret House', salon: 'Dress-Up Salon', bakery: 'Magic Bakery',
+  garden: 'Magic Garden', shop: 'Town Boutique', album: 'My Album', english: 'English Room',
+};
 
 /** 顶部栏的图标按钮：手机上只显示图标（48px 热区），宽屏上带文字 */
-function hudButton(icon: string, label: string, text: string, onClick: () => void): HTMLButtonElement {
+function hudButton(icon: string, label: string, text: Child, onClick: () => void): HTMLButtonElement {
   return h(
     'button',
     { type: 'button', class: 'icon-pill-btn hud-btn', title: label, 'aria-label': label, onclick: onClick },
@@ -78,8 +83,8 @@ export function renderHud(game: Game, sceneId: ShellScene): HTMLElement {
     h(
       'div',
       { class: 'hud-left' },
-      sceneId === 'town' ? null : hudButton('house', '回到小镇地图', '小镇', () => game.goScene('town')),
-      h('span', { class: 'hud-title' }, sceneName(game, sceneId)),
+      sceneId === 'town' ? null : hudButton('house', '回到小镇地图', bilingual('Town', '小镇', s.settings.languageMode), () => game.goScene('town')),
+      h('span', { class: 'hud-title' }, TITLE_EN[sceneId] ? bilingual(TITLE_EN[sceneId], sceneName(game, sceneId), s.settings.languageMode) : sceneName(game, sceneId)),
       game.storageProblem ? h('span', { class: 'chip chip-warn', title: game.storageProblem }, '⚠️ 临时试玩') : null,
     ),
     h(

@@ -4,6 +4,7 @@
  * 以及从花园出发，经过魔法屋、美妆间，再回来拍照的整段故事。
  */
 import type { Page } from '@playwright/test';
+import { FLOWERS } from '../../src/core/garden';
 import {
   answerCashier,
   closeAllDialogs,
@@ -67,12 +68,12 @@ async function makeSure(page: Page, en: string, zh: string, want: number): Promi
     const free = gardenOf(save).plots.find((p) => p.stage === 0);
     expect(free, '应该还有空着的花圃').toBeTruthy();
     await page.getByRole('tab', { name: /种花苗圃/ }).click();
-    await growFlower(page, free!.id, zh, en);
+    await growFlower(page, free!.id, zh, FLOWER[en][1]);
     await page.getByRole('tab', { name: /花束包装台/ }).click();
   }
 }
 
-const FLOWER: Record<string, [string, string]> = { rose: ['红玫瑰', 'rose'], tulip: ['粉郁金香', 'tulip'], sunflower: ['黄向日葵', 'sunflower'], lily: ['白百合', 'lily'] };
+const FLOWER: Record<string, [string, string]> = { rose: ['红玫瑰', 'rose'], tulip: ['粉郁金香', 'tulip'], sunflower: ['黄向日葵', 'sunflower'], lily: ['白百合', 'lily'], daisy: ['白雏菊', 'daisy'], lavender: ['紫薰衣草', 'lavender sprig'], carnation: ['粉康乃馨', 'carnation'], bluebell: ['蓝风铃花', 'bluebell'] };
 
 test.describe('魔法花园（桌面）', () => {
   test.use({ viewport: { width: 1280, height: 860 } });
@@ -96,7 +97,7 @@ test.describe('魔法花园（桌面）', () => {
     await page.locator('.quick-bar').getByRole('button', { name: /花园/ }).click();
     await expect(page.locator('.garden')).toBeVisible();
     await expect(page.locator('.plot-tile')).toHaveCount(4);
-    await expect(page.locator('.seed-chip')).toHaveCount(4);
+    await expect(page.locator('.seed-chip')).toHaveCount(8);
     await expectHealthyPage(page);
 
     // 种一块郁金香、两块玫瑰：花篮里粉郁金香 2 朵、红玫瑰 4 朵
@@ -104,7 +105,7 @@ test.describe('魔法花园（桌面）', () => {
     await growFlower(page, 1, '红玫瑰', 'rose');
     await growFlower(page, 2, '红玫瑰', 'rose');
     const grown = await saveUntil(page, (save) => gardenOf(save).flowers.rose === 4);
-    expect(gardenOf(grown).flowers).toEqual({ rose: 4, tulip: 2, sunflower: 0, lily: 0 });
+    expect(gardenOf(grown).flowers).toEqual({ rose: 4, tulip: 2, sunflower: 0, lily: 0, daisy: 0, lavender: 0, carnation: 0, bluebell: 0 });
     expect(gardenOf(grown).plots.every((p) => p.stage === 0)).toBe(true);
     expect((grown.progress?.metrics as Record<string, number>).harvests).toBe(3);
     // 选中的种子读英文
@@ -116,13 +117,13 @@ test.describe('魔法花园（桌面）', () => {
     await page.getByRole('button', { name: /接一单轻松花束/ }).click();
     const order = page.locator('.garden-order');
     await expect(order.locator('.tier-badge')).toHaveClass(/tier-1/);
-    await expect(order.locator('.serve-en')).toHaveText(/^I want [2-4] (red|pink|yellow|white) (roses|tulips|sunflowers|lilies), please!$/);
+    await expect(order.locator('.serve-en')).toHaveText(/^I want [2-4] (red|pink|yellow|white|purple|blue) (roses|tulips|sunflowers|lilies|daisies|lavender sprigs|carnations|bluebells), please!$/);
     await expect(order.locator('.bouquet-line')).toHaveCount(1);
     const line = order.locator('.bouquet-line').first();
     const want = Number((await line.locator('.bouquet-count').innerText()).match(/要 (\d+)/)![1]);
     const flowerEn = (await line.locator('.bouquet-name small').innerText()).trim();
-    const [zh] = FLOWER[flowerEn];
-    await makeSure(page, flowerEn, zh, want);
+    const { id: flowerId, zh, colorEn } = FLOWERS.find((f) => f.en === flowerEn)!;
+    await makeSure(page, flowerId, zh, want);
     const beforeWrong = (await readSave(page))!;
     // 少放几朵就交：只有温柔提示，花还在花篮里
     await line.getByRole('button', { name: `放进去一朵${zh}` }).click();
@@ -149,22 +150,23 @@ test.describe('魔法花园（桌面）', () => {
     expect(gained).toBeGreaterThanOrEqual(6);
     expect(gained).toBeLessThanOrEqual(9);
     expect(starsOf(done)).toBe(starsOf(before) + 1);
-    expect(gardenOf(done).flowers[flowerEn]).toBe(gardenOf(before).flowers[flowerEn] - want);
+    expect(gardenOf(done).flowers[flowerId]).toBe(gardenOf(before).flowers[flowerId] - want);
     // 包错过一次：花名、颜色词和数数都记成「提示后完成」
-    const COLOR: Record<string, string> = { rose: 'red', tulip: 'pink', sunflower: 'yellow', lily: 'white' };
     const learned = done.learning?.skills as Record<string, { independent: number; hinted: number; skipped: number }>;
-    expect(learned[`en.word.${flowerEn}`]).toEqual({ independent: 0, hinted: 1, skipped: 0 });
-    expect(learned[`en.word.${COLOR[flowerEn]}`]).toEqual({ independent: 0, hinted: 1, skipped: 0 });
+    expect(learned[`en.word.${flowerId}`]).toEqual({ independent: 0, hinted: 1, skipped: 0 });
+    expect(learned[`en.word.${colorEn}`]).toEqual({ independent: 0, hinted: 1, skipped: 0 });
     expect(learned['math.count']).toEqual({ independent: 0, hinted: 1, skipped: 0 });
 
     // 二色大花束：2 种花、4–11 朵，12–16 币
     await page.getByRole('button', { name: /接一单双色大花束/ }).click();
     await expect(order.locator('.tier-badge')).toHaveClass(/tier-2/);
-    await expect(order.locator('.serve-en')).toHaveText(/^Pick [2-6] (red|pink|yellow|white) (roses|tulips|sunflowers|lilies) and [2-5] (red|pink|yellow|white) (roses|tulips|sunflowers|lilies) for my basket!$/);
+    await expect(order.locator('.serve-en')).toHaveText(/^Pick [2-6] (red|pink|yellow|white|purple|blue) (roses|tulips|sunflowers|lilies|daisies|lavender sprigs|carnations|bluebells) and [2-5] (red|pink|yellow|white|purple|blue) (roses|tulips|sunflowers|lilies|daisies|lavender sprigs|carnations|bluebells) for my basket!$/);
     await expect(order.locator('.bouquet-line')).toHaveCount(2);
     const wants: Array<[string, number]> = [];
     for (const l of await order.locator('.bouquet-line').all()) {
-      wants.push([(await l.locator('.bouquet-name small').innerText()).trim(), Number((await l.locator('.bouquet-count').innerText()).match(/要 (\d+)/)![1])]);
+      const name = (await l.locator('.bouquet-name small').innerText()).trim();
+      const flower = FLOWERS.find((f) => f.en === name)!;
+      wants.push([flower.id, Number((await l.locator('.bouquet-count').innerText()).match(/要 (\d+)/)![1])]);
     }
     expect(wants[0][0]).not.toBe(wants[1][0]);
     for (const [en, count] of wants) await makeSure(page, en, FLOWER[en][0], count);

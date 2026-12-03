@@ -3,7 +3,7 @@
  * 不碰 DOM 和存储；界面（scenes/garden.ts）和画面（renderers/flowers.ts）都读这里。
  */
 import type { Content } from './content';
-import type { FlowerId, GardenPlot, GardenRecord, PlantStage } from './types';
+import { FLOWER_IDS, type FlowerId, type GardenPlot, type GardenRecord, type PlantStage } from './types';
 import { renderPattern } from './english';
 import { makeId, type Rng } from './rng';
 
@@ -27,6 +27,10 @@ export const FLOWERS: readonly FlowerSpec[] = [
   { id: 'tulip', zh: '粉郁金香', en: 'tulip', plural: 'tulips', colorEn: 'pink', colorZh: '粉', petal: '#F472B6', deep: '#DB2777', center: '#FDF2F8' },
   { id: 'sunflower', zh: '黄向日葵', en: 'sunflower', plural: 'sunflowers', colorEn: 'yellow', colorZh: '黄', petal: '#FBBF24', deep: '#D97706', center: '#92400E' },
   { id: 'lily', zh: '白百合', en: 'lily', plural: 'lilies', colorEn: 'white', colorZh: '白', petal: '#FFFFFF', deep: '#C4B5FD', center: '#FDE047' },
+  { id: 'daisy', zh: '白雏菊', en: 'daisy', plural: 'daisies', colorEn: 'white', colorZh: '白', petal: '#FFFFFF', deep: '#FCD34D', center: '#F59E0B' },
+  { id: 'lavender', zh: '紫薰衣草', en: 'lavender sprig', plural: 'lavender sprigs', colorEn: 'purple', colorZh: '紫', petal: '#A78BFA', deep: '#7C3AED', center: '#DDD6FE' },
+  { id: 'carnation', zh: '粉康乃馨', en: 'carnation', plural: 'carnations', colorEn: 'pink', colorZh: '粉', petal: '#FB7185', deep: '#DB2777', center: '#FBCFE8' },
+  { id: 'bluebell', zh: '蓝风铃花', en: 'bluebell', plural: 'bluebells', colorEn: 'blue', colorZh: '蓝', petal: '#60A5FA', deep: '#2563EB', center: '#DBEAFE' },
 ];
 
 /** 每个角色有几块花圃 */
@@ -54,9 +58,13 @@ export function defaultGarden(characterId: string): GardenRecord {
   return {
     characterId,
     plots: Array.from({ length: PLOT_COUNT }, (_, id) => ({ id, flower: null, stage: 0 as PlantStage })),
-    flowers: { rose: 0, tulip: 0, sunflower: 0, lily: 0 },
+    flowers: flowerCounts(),
     bouquets: 0,
   };
+}
+
+export function flowerCounts(input: Partial<Record<FlowerId, unknown>> = {}): Record<FlowerId, number> {
+  return Object.fromEntries(FLOWER_IDS.map((id) => [id, countOr0(input[id])])) as Record<FlowerId, number>;
 }
 
 const countOr0 = (value: unknown): number =>
@@ -78,12 +86,7 @@ export function normalizeGarden(input: Partial<GardenRecord> | null | undefined,
       const grown = !!flower && typeof stage === 'number' && Number.isInteger(stage) && stage >= 1 && stage <= 3;
       return { id, flower: grown ? flower : null, stage: grown ? (stage as PlantStage) : 0 };
     }),
-    flowers: {
-      rose: countOr0(flowers.rose),
-      tulip: countOr0(flowers.tulip),
-      sunflower: countOr0(flowers.sunflower),
-      lily: countOr0(flowers.lily),
-    },
+    flowers: flowerCounts(flowers),
     bouquets: typeof input?.bouquets === 'number' && Number.isFinite(input.bouquets) ? Math.max(0, Math.min(1_000_000_000, Math.trunc(input.bouquets))) : 0,
   };
 }

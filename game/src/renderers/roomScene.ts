@@ -47,14 +47,21 @@ function star(cx: number, cy: number, r: number, fill: string): string {
   return `<path d="${starD(cx, cy, r)}" fill="${fill}"/>`;
 }
 
+export const ROOM_THEME_MOTIFS: Record<string, (c: string) => string> = {
+  candyland: (c) => `<path d="M15 17L9 14V26L15 23M25 17L31 14V26L25 23" fill="#C084FC"/><ellipse cx="20" cy="20" rx="8" ry="5" fill="${c}"/><path d="M18 16L22 24" stroke="#FFF" stroke-width="1.6"/>`,
+  ice_castle: (c) => [0,60,120].map((a) => `<path d="M12 20H28M15 20L12 17M15 20L12 23M25 20L28 17M25 20L28 23" transform="rotate(${a} 20 20)" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`).join(''),
+  rainbow_cloud: () => '<path d="M10 22a10 10 0 0 1 20 0" fill="none" stroke="#F9A8D4" stroke-width="2"/><path d="M13 22a7 7 0 0 1 14 0" fill="none" stroke="#FBBF24" stroke-width="2"/><path d="M16 22a4 4 0 0 1 8 0" fill="none" stroke="#60A5FA" stroke-width="2"/><ellipse cx="10" cy="24" rx="5" ry="2.6" fill="#FFF"/><ellipse cx="30" cy="24" rx="5" ry="2.6" fill="#FFF"/>',
+  pet_forest: (c) => `<circle cx="13" cy="17" r="2.7" fill="${c}"/><circle cx="20" cy="13" r="2.7" fill="${c}"/><circle cx="27" cy="17" r="2.7" fill="${c}"/><path d="M14 24Q14 20 20 19Q26 20 26 24Q25 29 20 26Q15 29 14 24Z" fill="${c}"/>`,
+};
+
 function wallPattern(theme: RoomTheme, tag: string): string {
   const c = theme.wallPattern;
   const motif =
-    theme.id === 'starry'
+    ROOM_THEME_MOTIFS[theme.id]?.(c) ?? (theme.id === 'starry'
       ? star(20, 20, 5, c)
       : theme.id === 'garden'
         ? `${[0, 72, 144, 216, 288].map((deg) => `<circle cx="${20 + 4 * Math.cos((deg * Math.PI) / 180)}" cy="${20 + 4 * Math.sin((deg * Math.PI) / 180)}" r="3.2" fill="${c}"/>`).join('')}<circle cx="20" cy="20" r="2.2" fill="#FDE047"/>`
-        : `<path d="M20 14 C24 14, 27 17, 26 22 C25 26, 20 28, 20 28 C20 28, 15 26, 14 22 C13 17, 16 14, 20 14 Z" fill="${c}"/><path d="M17 14 L20 11 L23 14 Z" fill="#6EE7B7"/><circle cx="18" cy="19" r="0.9" fill="#FFF7FA"/><circle cx="22" cy="22" r="0.9" fill="#FFF7FA"/>`;
+        : `<path d="M20 14 C24 14, 27 17, 26 22 C25 26, 20 28, 20 28 C20 28, 15 26, 14 22 C13 17, 16 14, 20 14 Z" fill="${c}"/><path d="M17 14 L20 11 L23 14 Z" fill="#6EE7B7"/><circle cx="18" cy="19" r="0.9" fill="#FFF7FA"/><circle cx="22" cy="22" r="0.9" fill="#FFF7FA"/>`);
   return `<pattern id="wallpat_${tag}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${theme.wall}"/>${motif}</pattern>`;
 }
 

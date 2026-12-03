@@ -22,14 +22,25 @@
     { "id": "starry", "name": "星空舞会", "assetId": "bg.starry" },
     { "id": "rainbow", "name": "彩虹云端", "assetId": "bg.rainbow" },
     { "id": "seaside", "name": "海边假日", "assetId": "bg.seaside" },
-    { "id": "bakery", "name": "甜品屋", "assetId": "bg.bakery" }
+    { "id": "bakery", "name": "甜品屋", "assetId": "bg.bakery" },
+    {"id":"candy_shop","name":"糖果店","assetId":"bg.candy_shop"},
+    {"id":"snow_castle","name":"雪花城堡","assetId":"bg.snow_castle"},
+    {"id":"pet_meadow","name":"宠物草地","assetId":"bg.pet_meadow"},
+    {"id":"gift_room","name":"生日礼盒","assetId":"bg.gift_room"},
+    {"id":"rainbow_park","name":"彩虹游乐园","assetId":"bg.rainbow_park"},
+    {"id":"moon_garden","name":"月光花园","assetId":"bg.moon_garden"}
   ],
   "fashionThemes": [
     { "id": "forest", "name": "森林", "icon": "🍀", "tags": ["green", "brown", "flower", "orange"], "hint": "绿色、棕色、花朵、橙色", "need": 2 },
     { "id": "starry", "name": "星空", "icon": "🌟", "tags": ["blue", "purple", "star", "night", "gold"], "hint": "蓝色、紫色、星星、金色", "need": 2 },
     { "id": "birthday", "name": "生日", "icon": "🎂", "tags": ["pink", "red", "yellow", "white", "gold"], "hint": "粉色、红色、黄色、白色、金色", "need": 2 },
     { "id": "rainy", "name": "雨天", "icon": "☔️", "tags": ["blue", "yellow", "white", "green"], "hint": "蓝色、黄色、白色、绿色", "need": 2 },
-    { "id": "ocean", "name": "海洋", "icon": "🐬", "tags": ["blue", "white", "rainbow", "purple"], "hint": "蓝色、白色、彩虹色、紫色", "need": 2 }
+    { "id": "ocean", "name": "海洋", "icon": "🐬", "tags": ["blue", "white", "rainbow", "purple"], "hint": "蓝色、白色、彩虹色、紫色", "need": 2 },
+    {"id":"dessert","name":"甜品","icon":"🍰","tags":["pink","white","candy"],"hint":"粉色、白色、糖果","need":2},
+    {"id":"ice","name":"冰雪","icon":"❄️","tags":["blue","white","ice"],"hint":"蓝色、白色、冰雪","need":2},
+    {"id":"rainbow","name":"彩虹","icon":"🌈","tags":["rainbow","yellow","blue"],"hint":"彩虹色、黄色、蓝色","need":2},
+    {"id":"pets","name":"萌宠","icon":"🐾","tags":["pet","brown","pink"],"hint":"萌宠、棕色、粉色","need":2},
+    {"id":"tea_garden","name":"花园茶会","icon":"🫖","tags":["flower","pink","white"],"hint":"花朵、粉色、白色","need":2}
   ],
   "stickers": [
     { "id": "st_first_home", "name": "新家钥匙", "art": { "src": "icon", "id": "key" }, "unlock": { "type": "story", "id": "story_new_home" } },
@@ -68,7 +79,17 @@
     { "id": "d_home_br", "scene": "home", "x": 386, "y": 304, "hint": "右下角" },
     { "id": "d_home_top", "scene": "home", "x": 200, "y": 8, "hint": "天花板" },
     { "id": "d_home_l", "scene": "home", "x": 10, "y": 120, "hint": "左边" },
-    { "id": "d_home_r", "scene": "home", "x": 390, "y": 120, "hint": "右边" }
+    { "id": "d_home_r", "scene": "home", "x": 390, "y": 120, "hint": "右边" },
+    {"id":"d_p2_town_bridge","scene":"town","x":212,"y":184,"hint":"彩虹桥边"},
+    {"id":"d_p2_town_path","scene":"town","x":198,"y":331,"hint":"石板路末端"},
+    {"id":"d_p2_town_hill","scene":"town","x":36,"y":220,"hint":"小山坡"},
+    {"id":"d_p2_town_gate","scene":"town","x":320,"y":72,"hint":"小镇上方"},
+    {"id":"d_p2_town_south","scene":"town","x":347,"y":280,"hint":"南边草地"},
+    {"id":"d_p2_home_corner","scene":"home","x":24,"y":34,"hint":"左上墙角"},
+    {"id":"d_p2_home_curtain","scene":"home","x":366,"y":40,"hint":"右上墙角"},
+    {"id":"d_p2_home_left_floor","scene":"home","x":16,"y":210,"hint":"地板左侧"},
+    {"id":"d_p2_home_right_floor","scene":"home","x":384,"y":210,"hint":"地板右侧"},
+    {"id":"d_p2_home_rug","scene":"home","x":202,"y":348,"hint":"地板前沿"}
   ],
   "milestones": [
     { "id": "newcomer", "name": "初来乍到", "desc": "欢迎来到梦幻小镇！", "condition": { "type": "always" }, "goals": [] },

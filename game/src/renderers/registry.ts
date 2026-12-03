@@ -12,7 +12,8 @@ import { renderNpcAvatarSVG } from './npcs';
 import { renderPetSVG } from './pets';
 import { renderBackgroundSVG } from './backgrounds';
 import { renderIconSVG, renderStickerSVG } from './icons';
-import type { StickerDef } from '../core/types';
+import type { RoomTheme, StickerDef } from '../core/types';
+import { ROOM_THEME_MOTIFS } from './roomScene';
 
 export interface ArtOptions {
   size?: number;
@@ -36,7 +37,11 @@ function missing(assetId: string): string {
   return `<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" class="art-missing" data-missing="${assetId}"><rect x="4" y="4" width="40" height="40" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/><path d="M16 32 L32 16 M16 16 L32 32" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 }
 
-function roomThemeSVG(key: string): string {
+function roomThemeSVG(key: string, theme: RoomTheme | undefined): string {
+  const motif = theme && ROOM_THEME_MOTIFS[key]?.(theme.wallPattern);
+  if (motif) {
+    return `<svg width="120" height="108" viewBox="0 0 120 108" xmlns="http://www.w3.org/2000/svg" data-theme="${key}" class="theme-svg"><rect width="120" height="72" fill="${theme.wall}"/><rect y="72" width="120" height="36" fill="${theme.floor}"/><path d="M0 85H120M0 98H120" stroke="${theme.floorLine}"/><g transform="translate(1 2) scale(.82)">${motif}</g><g transform="translate(86 2) scale(.82)">${motif}</g><g transform="translate(1 34) scale(.82)">${motif}</g><g transform="translate(86 34) scale(.82)">${motif}</g><rect x="40" y="16" width="40" height="40" rx="6" fill="#E0F2FE" stroke="#FFF" stroke-width="3"/><path d="M60 17V55M41 36H79" stroke="#FFF" stroke-width="2"/><path d="M40 16H50L45 58H38ZM80 16H70L75 58H82Z" fill="${theme.curtain}"/></svg>`;
+  }
   // 房间主题缩略图：墙 + 地板 + 窗，颜色取自内容
   return `<svg width="120" height="108" viewBox="0 0 120 108" xmlns="http://www.w3.org/2000/svg" data-theme="${key}" class="theme-svg"><rect width="120" height="72" fill="currentColor"/><rect y="72" width="120" height="36" fill="#FAD9B8"/><rect x="40" y="16" width="40" height="40" rx="6" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="3"/><path d="M60 16 L60 56 M40 36 L80 36" stroke="#FFFFFF" stroke-width="2"/><rect x="14" y="52" width="24" height="22" rx="4" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="2"/></svg>`;
 }
@@ -93,7 +98,7 @@ export function artSvg(content: Content, assetId: string, opts: ArtOptions = {})
       return def ? renderFurnitureSVG(def, { accent: opts.accent, state: opts.state }) : missing(assetId);
     }
     case 'roomTheme':
-      return roomThemeSVG(key);
+      return roomThemeSVG(key, content.roomThemes.get(key));
     case 'food':
     case 'ingredient':
       return foodArt(content, assetId, opts) || missing(assetId);

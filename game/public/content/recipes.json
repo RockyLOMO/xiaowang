@@ -16,9 +16,22 @@
     { "id": "mint", "en": "mint", "zh": "薄荷叶", "color": "#34D399", "icon": "leaf" },
     { "id": "candle", "en": "candle", "zh": "蜡烛", "color": "#FDE047", "icon": "candle" },
     { "id": "rose_petal", "en": "rose", "zh": "玫瑰花瓣", "color": "#FB7185", "icon": "flower" },
-    { "id": "honey", "en": "honey", "zh": "蜂蜜", "color": "#FBBF24", "icon": "jar" }
+    { "id": "honey", "en": "honey", "zh": "蜂蜜", "color": "#FBBF24", "icon": "jar" },
+    {"id":"banana","en":"banana","zh":"香蕉","color":"#FDE047","icon":"banana"},
+    {"id":"bread","en":"bread","zh":"面包","color":"#FDBA74","icon":"bread"},
+    {"id":"butter","en":"butter","zh":"黄油","color":"#FDE68A","icon":"butter"},
+    {"id":"jam","en":"jam","zh":"果酱","color":"#FB7185","icon":"jam"},
+    {"id":"mango","en":"mango","zh":"芒果","color":"#FBBF24","icon":"mango"},
+    {"id":"apple","en":"apple","zh":"苹果","color":"#F87171","icon":"apple"},
+    {"id":"lemon","en":"lemon","zh":"柠檬","color":"#FDE047","icon":"lemon"},
+    {"id":"yogurt","en":"yogurt","zh":"酸奶","color":"#F5D0FE","icon":"yogurt"},
+    {"id":"cocoa","en":"cocoa","zh":"可可","color":"#92400E","icon":"cocoa"},
+    {"id":"oats","en":"oats","zh":"燕麦","color":"#FED7AA","icon":"oats"},
+    {"id":"rice_flour","en":"rice flour","zh":"糯米粉","color":"#E0E7FF","icon":"rice_flour"},
+    {"id":"powdered_sugar","en":"powdered sugar","zh":"糖粉","color":"#FBCFE8","icon":"powdered_sugar"},
+    {"id":"star_candy","en":"star candy","zh":"星星糖","color":"#FDE047","icon":"star_candy"}
   ],
-  "toppings": ["strawberry", "blueberry", "peach", "cherry", "cream", "choco", "sprinkle", "pearl", "mint", "candle", "rose_petal", "honey"],
+  "toppings": ["strawberry","blueberry","peach","cherry","cream","choco","sprinkle","pearl","mint","candle","rose_petal","honey","banana","jam","mango","apple","lemon","oats","powdered_sugar","star_candy"],
   "recipes": [
     { "id": "cake", "name": "草莓蛋糕", "en": "strawberry cake", "price": 8, "vessel": "plate", "process": ["stir", "bake"], "toppings": ["strawberry", "cream"], "known": true, "ingredients": [ { "id": "flour", "count": 2 }, { "id": "egg", "count": 1 }, { "id": "milk", "count": 1 }, { "id": "sugar", "count": 1 } ], "assetId": "food.cake" },
     { "id": "cupcake", "name": "彩虹纸杯蛋糕", "en": "cupcake", "price": 6, "vessel": "plate", "process": ["stir", "bake"], "toppings": ["cream", "sprinkle"], "known": true, "ingredients": [ { "id": "flour", "count": 1 }, { "id": "egg", "count": 1 }, { "id": "milk", "count": 1 } ], "assetId": "food.cupcake" },
@@ -31,6 +44,22 @@
     { "id": "donut", "name": "草莓甜甜圈", "en": "donut", "price": 5, "vessel": "plate", "process": ["stir", "bake"], "toppings": ["strawberry", "sprinkle"], "known": false, "ingredients": [ { "id": "flour", "count": 2 }, { "id": "sugar", "count": 1 }, { "id": "egg", "count": 1 } ], "assetId": "food.donut" },
     { "id": "waffle", "name": "蜂蜜华夫饼", "en": "waffle", "price": 7, "vessel": "plate", "process": ["stir", "bake"], "toppings": ["honey", "strawberry"], "known": false, "ingredients": [ { "id": "flour", "count": 2 }, { "id": "milk", "count": 1 }, { "id": "honey", "count": 1 } ], "assetId": "food.waffle" },
     { "id": "smoothie", "name": "蓝莓泡泡奶昔", "en": "smoothie", "price": 6, "vessel": "glass", "process": ["stir"], "toppings": ["blueberry", "cream"], "known": false, "ingredients": [ { "id": "milk", "count": 2 }, { "id": "blueberry", "count": 2 } ], "assetId": "food.smoothie" },
-    { "id": "jelly", "name": "玫瑰鲜花果冻", "en": "jelly", "price": 6, "vessel": "cup", "process": ["stir"], "toppings": ["rose_petal", "mint"], "known": false, "ingredients": [ { "id": "sugar", "count": 1 }, { "id": "rose_petal", "count": 2 }, { "id": "peach", "count": 1 } ], "assetId": "food.jelly" }
+    { "id": "jelly", "name": "玫瑰鲜花果冻", "en": "jelly", "price": 6, "vessel": "cup", "process": ["stir"], "toppings": ["rose_petal", "mint"], "known": false, "ingredients": [ { "id": "sugar", "count": 1 }, { "id": "rose_petal", "count": 2 }, { "id": "peach", "count": 1 } ], "assetId": "food.jelly" },
+    {"id":"pancake","name":"松饼","en":"pancakes","price":8,"vessel":"plate","process":["stir","bake"],"toppings":["honey","banana"],"known":false,"ingredients":[{"id":"flour","count":2},{"id":"egg","count":1},{"id":"milk","count":1}],"assetId":"food.pancake"},
+    {"id":"toast","name":"星星吐司","en":"star toast","price":6,"vessel":"plate","process":["bake"],"toppings":["strawberry","jam"],"known":false,"ingredients":[{"id":"bread","count":1},{"id":"butter","count":1}],"assetId":"food.toast"},
+    {"id":"roll","name":"瑞士卷","en":"Swiss roll","price":10,"vessel":"plate","process":["stir","bake"],"toppings":["strawberry","powdered_sugar"],"known":false,"ingredients":[{"id":"flour","count":1},{"id":"egg","count":1},{"id":"cream","count":2}],"assetId":"food.roll"},
+    {"id":"tart","name":"水果挞","en":"fruit tart","price":9,"vessel":"plate","process":["stir","bake"],"toppings":["mango","strawberry"],"known":false,"ingredients":[{"id":"flour","count":1},{"id":"egg","count":1},{"id":"butter","count":1}],"assetId":"food.tart"},
+    {"id":"brownie","name":"巧克力布朗尼","en":"chocolate brownie","price":9,"vessel":"plate","process":["stir","bake"],"toppings":["choco","star_candy"],"known":false,"ingredients":[{"id":"flour","count":1},{"id":"egg","count":1},{"id":"cocoa","count":2}],"assetId":"food.brownie"},
+    {"id":"pretzel","name":"蝴蝶结饼干","en":"pretzel cookie","price":7,"vessel":"plate","process":["stir","bake"],"toppings":["powdered_sugar","star_candy"],"known":false,"ingredients":[{"id":"flour","count":2},{"id":"butter","count":1},{"id":"sugar","count":1}],"assetId":"food.pretzel"},
+    {"id":"shortcake","name":"樱桃夹心蛋糕","en":"cherry shortcake","price":10,"vessel":"plate","process":["stir","bake"],"toppings":["cherry","cream"],"known":false,"ingredients":[{"id":"flour","count":2},{"id":"egg","count":1},{"id":"cream","count":1}],"assetId":"food.shortcake"},
+    {"id":"mochi","name":"彩虹糯米团","en":"rainbow mochi","price":7,"vessel":"plate","process":["stir"],"toppings":["powdered_sugar","star_candy"],"known":false,"ingredients":[{"id":"rice_flour","count":2},{"id":"sugar","count":1},{"id":"milk","count":1}],"assetId":"food.mochi"},
+    {"id":"fruit_salad","name":"水果拼盘","en":"fruit salad","price":8,"vessel":"plate","process":[],"toppings":["honey","mint"],"known":false,"ingredients":[{"id":"strawberry","count":1},{"id":"banana","count":1},{"id":"mango","count":1},{"id":"apple","count":1}],"assetId":"food.fruit_salad"},
+    {"id":"parfait","name":"酸奶芭菲","en":"yogurt parfait","price":10,"vessel":"glass","process":["stir"],"toppings":["banana","choco"],"known":false,"ingredients":[{"id":"yogurt","count":2},{"id":"oats","count":1},{"id":"blueberry","count":1}],"assetId":"food.parfait"},
+    {"id":"cocoa","name":"热可可","en":"hot cocoa","price":7,"vessel":"cup","process":["stir"],"toppings":["cream","choco"],"known":false,"ingredients":[{"id":"milk","count":2},{"id":"cocoa","count":1},{"id":"sugar","count":1}],"assetId":"food.cocoa"},
+    {"id":"banana_shake","name":"香蕉奶昔","en":"banana milkshake","price":8,"vessel":"glass","process":["stir"],"toppings":["cream","star_candy"],"known":false,"ingredients":[{"id":"banana","count":2},{"id":"milk","count":1},{"id":"sugar","count":1}],"assetId":"food.banana_shake"},
+    {"id":"apple_juice","name":"苹果汁","en":"apple juice","price":6,"vessel":"glass","process":["stir"],"toppings":["mint","lemon"],"known":false,"ingredients":[{"id":"apple","count":2},{"id":"sugar","count":1}],"assetId":"food.apple_juice"},
+    {"id":"mango_yogurt","name":"芒果酸奶","en":"mango yogurt","price":8,"vessel":"cup","process":["stir"],"toppings":["honey","oats"],"known":false,"ingredients":[{"id":"mango","count":2},{"id":"yogurt","count":1}],"assetId":"food.mango_yogurt"},
+    {"id":"lemonade","name":"柠檬汽水","en":"lemonade","price":6,"vessel":"glass","process":["stir"],"toppings":["mint","lemon"],"known":false,"ingredients":[{"id":"lemon","count":2},{"id":"sugar","count":1}],"assetId":"food.lemonade"},
+    {"id":"ice_pop","name":"彩虹冰棒","en":"rainbow ice pop","price":7,"vessel":"plate","process":["stir"],"toppings":["sprinkle","star_candy"],"known":false,"ingredients":[{"id":"mango","count":1},{"id":"blueberry","count":1},{"id":"milk","count":1}],"assetId":"food.ice_pop"}
   ]
 }

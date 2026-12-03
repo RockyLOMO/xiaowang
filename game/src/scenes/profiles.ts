@@ -2,7 +2,7 @@
  * 角色选择：角色卡片、继续、新建、导入、旧版存档迁移。
  */
 import type { Game } from '../game';
-import type { Look, SceneId } from '../core/types';
+import { SCENE_IDS, type Look, type SceneId } from '../core/types';
 import { newOutfit } from '../core/default';
 import { LEGACY_LABEL, convertLegacy, readLegacySave } from '../storage/legacy';
 import { applyImport, inspectImport, MAX_IMPORT_BYTES, type ImportPreview } from '../storage/transfer';
@@ -12,11 +12,9 @@ import { candyBtn, closeModal, openModal, toast } from '../ui/feedback';
 import { bustNode, sceneName } from '../ui/kit';
 import type { Scene } from '../ui/shell';
 
-const SCENES: SceneId[] = ['home', 'town', 'salon', 'bakery', 'shop', 'album'];
-
 /** 「继续」去哪里：上次离开的场景（还没解锁的场景会由路由带回小镇） */
 function continueScene(lastScene: string): SceneId {
-  return SCENES.includes(lastScene as SceneId) ? (lastScene as SceneId) : 'home';
+  return SCENE_IDS.includes(lastScene as SceneId) ? (lastScene as SceneId) : 'home';
 }
 
 async function enter(game: Game, characterId: string, lastScene: string): Promise<void> {

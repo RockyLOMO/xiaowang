@@ -6,26 +6,20 @@
 
 | 要做的事 | 读哪里 |
 |---|---|
-| **当前最高优先级**：原版 UI 融合 S1 素材（F0–F5，人工确认 Q1–Q4） | `docs/game-s1/16-game-S1素材动画融合与玩法扩充方案.md`。**本轮仅 F0 + F1，停在 Q1 等用户确认**。 |
-| 体验优先探索留下的成果：E0 基线、E1 的 S1 / S2 美术小样；原定的 A / B / C 三个独立玩法原型 | `docs/prototypes/13-体验优先与玩法原型探索实施计划.md`、`prototypes/README.md`、`prototypes/review/`。**A / B / C 原型和 S2 风格 2026-12-02 起暂停**（全部保留，不删除）；`prototypes/` 只读（历史冻结参考），S1 的生成工具和素材已经迁入 `game-s1/art-src/s1/`（docs/14 第 6.4 节） |
-| 新工程 `game-next/`（**2026-12-02 起冻结**：不恢复它的扩容路线，只作技术实验存档） | `docs/game-next/9-Phaser技术架构与完整玩法实施方案.md`（技术章节 2、11–16 优先）；基线决定（版本、目录、设备、分层）见 `docs/adr/ADR-001-新工程基线.md` |
-| 新工程做到了哪一步、验证过什么、还欠什么 | `docs/game-next/12-game-next实现与验证.md` |
-| 环境、工具、Skills 的背景 | `docs/env/10-Agent开发环境与Skills准备指南.md`；本机实测见 `docs/env/11-开发环境版本清单与实测记录.md` |
-| 某一类任务的具体流程 | `.agents/skills/` 下对应的 Skill（见第 5 节） |
-| 新工程现在有什么、怎么跑 | `game-next/README.md` |
-| 所有文档在哪 | `docs/README.md`（`docs/` 按工程分类：`game/`、`game-s1/`、`game-next/`、`prototypes/`、`env/`、`adr/`）。正文里的「docs/14」「docs/9 §2.2」是按编号称呼文档，编号全仓库唯一，照 `docs/README.md` 的表去找 |
-| S1 融合、全景预览和原版对照 | docs/16 是当前规格。docs/14 的 B01–B18 与安全、存档要求继续有效，原全景重制路线暂停。docs/15 保留 R0 + R1-A 的预览与验证历史，原 V1 未通过。原版玩法基线见 docs/03、04。启动方式见各工程 README。 |
+| 原版 P2 开发 | [17 原版玩法深化与内容扩容](docs/game/17-P2原版玩法深化与内容扩容实施方案.md)，当前先做 P2-0 和 P2-A |
+| 原版玩法和验证基线 | [原版 README](game/README.md) 和 docs/01–04 |
+| 环境、工具、Skills | docs/10、11 和第 5 节 |
+| 全仓库编号索引 | [docs/README.md](docs/README.md) |
 
-- **`game/` 是原版，暂时保持原样不动**（用户 2026-12-02 决定）：Vite + TypeScript + 原生 DOM / SVG / CSS，运行时零第三方依赖。它是基线和对照，在用户说可以动之前不做任何改动（不修小缺陷、不改配置、不升级依赖）。迄今只动过一处：`game/README.md` 里指向文档的四个链接（2026-12-02 用户要求把 `docs/old-game/` 并进 `docs/game/` 时改的），代码、内容、配置都没有动。**S1 重制在 `game-s1/` 里做**：它是 `game/`（main @ 406c019）的完整副本加上 S1 的东西，同样不重做游戏、不换引擎、不删减玩法，在原框架和正式原版布局内吸收 S1 素材（docs/16）。这调整了 docs/14 第 4.2 节「在同一个 `game/` 里改、不复制整个 game/」的工作方式，以用户的决定为准（docs/14 的文首和相应章节已经加了 2026-12-02 的更新说明）；其它要求不变。`game-next/` 是已冻结的技术实验（Phaser 3.90 + TypeScript + Vite）。`prototypes/` 是 E0 / E1 的实验记录，也是 S1 美术的来源。
-- **2026-12-02 起按 docs/16 执行**。正式入口使用原版布局与玩法，本轮只融合草莓蛋糕、食材与米米兔/小熊，保留全景 Preview 供对照。冻结规则、价格、奖励、食谱、任务、语音和存档，F0–F3 冻结 game-s1/src/core/、src/storage/ 和 public/content/。暂停 game-next、A / B / C 原型、S2 风格。S1 的 Git 提交直接落在 main，推送仍需用户授权。等待用户确认 Q1 后再进入 F2，四个确认关卡均由用户确认。
-- `docs/game/` 是原版 `game/` 的四份文档：`01` 项目计划方案、`02` P0 实现与验证、`03` P1 玩法扩容方案、`04` P1 实现与验证。`starlight_princess_dreamhouse.html` 是更早的原型。旧测试通过不代表新版本通过。（原来的 `docs/old-game/` 就是这四份，已经并进 `docs/game/` 并删除。）
+- 2026-12-03 恢复原版 game/ 的开发。保留白底卡片、鲜艳可爱的程序化 SVG、现有操作流程和全部 P0/P1 功能。按 17 号方案用实际可玩的内容扩充现有场景。
+- S1 重制路线终止。game-s1/、game-next/、prototypes/ 和根目录旧 HTML 冻结保留。docs/9、12–16 为历史记录，S1 的 Q1–Q4 不再是开发关卡。历史验收状态以原记录为准。
 
 ## 2. 硬性约束
 
-1. **`game/` 暂时不动；`game-s1/` 不换框架、不重做游戏**：原版 `game/` 在用户说可以动之前不做任何改动。S1 重制在 `game-s1/` 里做：保持 Vite + TypeScript + DOM / SVG / CSS 和运行时零第三方依赖，不引入 Phaser、React 等，不升级现有工具链。重制只换画面、布局和呈现，不重新实现规则（docs/14 第 5 节 B01–B18；第 14 节：零 schema 变更、零物品 / 食谱 ID 迁移、零经济数值改动）。不改根目录的旧原型 HTML。
-2. **分层**：`domain/` 不 import Phaser、DOM、IndexedDB 或网络；视图只读快照、提交命令，不得直接发金币或改学习记录。单测不 import Phaser。
+1. **只开发 game/**。沿用 Vite + TypeScript + DOM / SVG / CSS、纯规则核心、IndexedDB v2 与锁定依赖。保持现有 UI、画风与存档；不引入 S1 素材。
+2. **分层**。src/core/ 不依赖 DOM、浏览器存储或网络。视图读快照、提交命令，奖励和学习记录由规则核心处理。
 3. **运行时纯静态**：游戏运行不依赖 AI API、远程 CDN、后端、分析追踪。不提交外链、密钥、个人信息、模型输出缓存。
-4. **不重复造轮子**：整页只有一个 `Phaser.Game`；不在各场景里各写一套随机、存档、金币、技能、弹窗、坐标换算。
+4. **复用现有规则和控件**。沿用现有随机、存档、金币、技能、弹窗和坐标逻辑。
 5. **实际运行验证**：每个玩法都要真实运行，验证触摸、截图、存档、难度和奖励；只过类型检查不算完成。
 6. **奖励与存档**：同一实例不重复发币、发经验或记证据，金币不为负。视图和测试不得直接改 IndexedDB 伪造完成。
 7. **安全**：文本用 `textContent` 或安全节点，不 `eval`；JSON 走 schema 白名单。
@@ -40,43 +34,36 @@
 - 如果某一项依赖更低版本的共享组件（Node、同一个库），把相关的一组一起对齐。
 - 装之前先查本机已有的版本，把「要安装的 + 版本」列给用户确认，确认后再执行。
 
-| 项 | 版本 | 说明 |
-|---|---|---|
-| Node | 24.22.2 | `game-next/.node-version`。docs/10 建议 22 LTS，用户确认沿用本机 24（同为 LTS） |
-| Phaser | 3.90.0 | docs/9 §2.2 固定，不用 4.x |
-| TypeScript | 5.9.3 | Phaser 3.90 声明的是 `^5.3.3`；官方 Vite 模板同在 5.x |
-| Vite / Vitest | 6.4.6 / 4.1.12 | Phaser 官方 Vite 模板的版本线 |
-| @playwright/test | 1.65.1 | 自带 `playwright-core` 和 Playwright CLI；用系统 Chrome |
-| idb | 8.0.4 | Phaser 之外唯一的运行时依赖：IndexedDB 存档（`src/storage/idb.ts`） |
-| @types/node | 24.19.4 | 对应 Node 24 |
-| Pillow | 13.0.0 | `game-next/tools`（uv，Python 3.12.10） |
+| 项目 | 当前基线 |
+|---|---|
+| Node / npm | 本机 Node 24.22.2 / npm 11.19.1 |
+| TypeScript / Vite / Vitest | 7.0.2 / 8.4.0 / 5.1.2 |
+| Playwright / fake-indexeddb / @types/node | 1.65.1 / 6.2.8 / 24.19.4 |
 
-**不要安装 `@playwright/cli`**：它从 0.0.60 到 0.1.25 每个版本都依赖 alpha 版 Playwright。用项目依赖自带的 `npx playwright cli`。
+版本以 `game/package-lock.json` 为准，使用项目自带的 `npx playwright test`。冻结工程的依赖版本分别见其 lockfile 和历史文档。
 
 版本变更要有理由，并通过 `npm run test:all`。之后的依赖升级先在临时目录解析整棵依赖树，确认没有非正式版本。
 
-`game/` 和 `game-s1/`（S1 重制所在，两份 lockfile 相同）用的是它们自己锁定的版本，和上面这张 `game-next/` 的表不一样：TypeScript 7.0.2、Vite 8.4.0、Vitest 5.1.2、@playwright/test 1.65.1、@types/node 24.19.4、fake-indexeddb 6.2.8（`game/package-lock.json`、`game-s1/package-lock.json`），Node 同为 24.22.2。三个工程**各自保持实际锁定的版本**：不要把 `game-next/` 的版本覆盖过去，也不要趁重制升级（docs/14 第 4.1 节）。
-
 ## 4. 命令
 
-当前 S1 开发与验证命令在 game-s1/ 执行。npm run dev 打开正式入口，npm run s1:preview 打开历史预览，详见 game-s1/README.md。原版命令在 game/ 执行。下表含 game-next 的历史专用命令。两个 Vite 游戏的端到端测试默认用 4179，需并行时用 E2E_PORT 错开。
+在 `game/` 执行开发和验证命令。使用系统 Chrome 时设 `E2E_CHANNEL=chrome`。E2E 默认回环端口 4179，可通过 `E2E_PORT` 错开。
 
 | 命令 | 作用 |
 |---|---|
 | `npm ci` | 按 lockfile 可复现安装 |
 | `npm run dev` | Vite 开发服务器 http://127.0.0.1:5173/（只监听回环地址） |
-| `npx playwright cli <子命令>` | Playwright CLI，试玩用（见 game-playtest Skill） |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest 单测（`tests/unit/`） |
-| `npm run content:check` | 只跑内容校验的单测：`public/content` 的结构和交叉引用 |
-| `npm run assets:build` | 素材流水线（`scripts/assets-build.mjs`）。内容和素材变化后运行 |
-| `npm run assets:check` | 核对素材清单：文件、哈希、许可、帧的范围，内容和代码用到的素材都在 |
-| `npm run build` | 类型检查加正式构建，输出 `dist/`，不含调试入口 |
-| `npm run test:e2e` | 素材核对 → 正式构建 → 核对无调试入口 → 测试构建 `dist-e2e/` → 系统 Chrome 跑 `tests/e2e/` |
-| `npm run test:all` | 单测加上面全部 |
-| `cd tools; uv sync --locked` | 重建素材工具的 Python 环境 |
+| `npm run manifest` | 重新生成素材清单 |
+| `npm run voice -- --only-missing` | 补全缺少的语音 |
+| `npm run build` | 类型检查及构建 |
+| `npm run test:e2e` | 构建后运行真实浏览器端到端测试 |
+| `npm run test:all` | 单测和端到端测试 |
+| `npm run test:old-engine` | 本机旧内核冒烟 |
 
 仓库根目录：`pwsh -File scripts/check-env.ps1` 做环境体检（加 `-Json` 供解析；加 `-Strict` 把强烈推荐项也当失败）。它只读，不安装。
+
+冻结工程历史启动入口（仅用于对照）：
 
 仓库根目录：`start-game-next.bat`（双击或运行）是给人用的启动入口：按需装依赖 → 构建 → 启动并打开浏览器 http://127.0.0.1:4176/，服务器监听所有网卡，窗口里同时列出手机、平板可打开的地址。`-Dev` 开发模式，`-Port <端口>`，`-NoOpen`。逻辑在 `start-game-next.ps1`。它给人玩用；Agent 验证改动还是走下面的命令和 game-playtest Skill。
 
@@ -87,22 +74,19 @@
 | Skill | 什么时候用 |
 |---|---|
 | `game-playtest` | 每次可见功能变更之后：起服务、真实点击拖拽、截图、控制台、复测 |
-| `phaser-game-dev` | 新场景、交互、动画、坐标、横竖屏 |
 | `game-asset-pipeline` | 新素材、图集、manifest、图片或语音文件 |
 | `paper-doll-system` | 角色、衣饰、表情 |
 | `educational-content` | 英语、数学题目、难度、家长范围 |
 | `game-ui-design` | UI、布局、弹窗、可访问交互 |
 
 - 源只维护一份：`.agents/skills/<名称>/SKILL.md`。改完运行 `pwsh -File scripts/sync-skills.ps1` 生成 `.claude/skills/` 副本（Claude Code 读取）；加 `-Check` 只校验。不要直接改副本。
-- Skill 里标了「尚未实现」的东西，说明对应代码还没写；先看 `game-next/README.md` 的现状。
+- 仓库旧 Skill 中的 Phaser、图集和调试桥说明留作历史参考。原版复用同样的检查原则，使用 game/ 现有 Playwright、SVG 和 manifest。
 - 有 Skill 不等于验证过，不能跳过实际测试。
 
-## 6. 试玩与调试桥
+## 6. 原版试玩
 
-- 只读快照 `window.__xiaowangDebug`（Phaser 版本、渲染器、激活场景、逻辑尺寸、世界区域、资源计数、可点东西的位置、最近一次按下的游戏坐标、当前委托的答案）。只在 `npm run dev` 和测试构建里存在，正式构建里被剔除，`game-next/scripts/check-dist.mjs` 负责核对。禁止往里加任何写入接口。
-- 测试构建和开发服务器还认两个地址栏参数：`?seed=<字符串>` 固定随机种子；`?xwTimeScale=<倍数>` 让休息提醒的时钟走快。它们的读取代码同样不进正式构建。新增这类调试入口时，把名字登记进 `check-dist.mjs` 的标记列表。
-- Playwright CLI 在 `game-next/` 里运行。它的工作区是「向上找到的第一个含 `.playwright/` 的目录」，从别处运行会落进全机器共用的会话桶。不要经 `npm run` 转发它的参数，npm 会吃掉 `--raw`、`--filename`。
-- 浏览器固定为系统 Chrome、隔离的内存 profile、只允许访问 127.0.0.1 和 localhost。不 attach 用户的真实浏览器，不上传截图。结束时 `close`。
+- 使用 game/ 的 Playwright 测试和现有旧内核脚本驱动真实界面。验收覆盖购买、装备、合法制作、布置、触摸、刷新和旧档导入。
+- 使用系统 Chrome、隔离测试 profile 和回环地址。禁止连接用户的真实存档、上传截图或写 IndexedDB 伪造完成。保存代表视口截图并实际检查。
 
 ## 7. 本机注意（Windows 10 LTSC）
 

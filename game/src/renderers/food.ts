@@ -3,6 +3,7 @@
  */
 import type { Content } from '../core/content';
 import type { RecipeDef } from '../core/types';
+import { P2_DESSERTS, P2_INGREDIENTS } from './foodExpansion';
 
 const DESSERTS: Record<string, string> = {
   cake: `<ellipse cx="32" cy="54" rx="24" ry="6" fill="#FDE68A" stroke="#D97706" stroke-width="1.6"/>
@@ -78,6 +79,7 @@ const DESSERTS: Record<string, string> = {
 
 /** 顶料小图标（20×20 视区里的内容） */
 function toppingGlyph(id: string): string {
+  if (P2_INGREDIENTS[id]) return P2_INGREDIENTS[id];
   switch (id) {
     case 'strawberry':
       return `<path d="M0 -7 C-5 -7, -6 0, 0 6 C6 0, 5 -7, 0 -7 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="1.2"/><path d="M-3 -7 L0 -9.5 L3 -7" fill="none" stroke="#10B981" stroke-width="1.6"/>`;
@@ -119,7 +121,7 @@ const TOPPING_SPOTS: Array<[number, number]> = [
 
 /** 只有甜品本体（64×64 视区） */
 export function dessertBodySVG(id: string): string {
-  return DESSERTS[id] ?? DESSERTS.cookie;
+  return DESSERTS[id] ?? P2_DESSERTS[id] ?? DESSERTS.cookie;
 }
 
 /** 做好的甜品：盘子 / 杯垫 + 甜品 + 顶料小徽章 */
@@ -159,6 +161,8 @@ const INGREDIENT_COLORS: Record<string, [string, string]> = {
 
 /** 配料图标（48×48） */
 export function renderIngredientSVG(id: string, en: string, zh: string, size = 40): string {
+  const extra = P2_INGREDIENTS[id];
+  if (extra) return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" role="img" aria-label="${zh}（${en}）"><g transform="translate(24 24) scale(1.9)">${extra}</g></svg>`;
   const [c, s] = INGREDIENT_COLORS[id] ?? ['#FFF7ED', '#D97706'];
   let body: string;
   switch (id) {

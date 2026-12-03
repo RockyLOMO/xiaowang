@@ -18,7 +18,7 @@ import type {
   Slot,
   StickerDef,
 } from './types';
-import { FLOWER_IDS, FURNITURE_INTERACTIONS, MATH_TEMPLATE_IDS, SLOTS, SCENE_IDS, TIERS } from './types';
+import { FLOWER_IDS, FURNITURE_INTERACTIONS, HAIR_STYLES, MATH_TEMPLATE_IDS, SLOTS, SCENE_IDS, TIERS } from './types';
 
 export interface ManifestEntry {
   assetId: string;
@@ -137,6 +137,7 @@ export function validateContent(raw: RawContent): string[] {
   for (const it of items) {
     if (it.slot !== 'petAcc' && !SLOTS.includes(it.slot as Slot)) fail(`物品 ${it.id} 槽位无效：${it.slot}`);
     if (typeof it.price !== 'number' || it.price < 0) fail(`物品 ${it.id} 价格无效`);
+    if (it.slot === 'hairStyle' && !HAIR_STYLES.some((style) => style === it.hairStyle)) fail(`发型 ${it.id} 的图层无效`);
     if (!it.assetId) fail(`物品 ${it.id} 缺少 assetId`);
     for (const w of strs(it.words)) if (!words.has(w)) fail(`物品 ${it.id} 引用了不存在的单词 ${w}`);
   }
@@ -153,8 +154,18 @@ export function validateContent(raw: RawContent): string[] {
   for (const r of recipes) {
     if (!r.assetId) fail(`食谱 ${r.id} 缺少 assetId`);
     if (!(r.price > 0)) fail(`食谱 ${r.id} 价格无效`);
+    if (!['plate', 'cup', 'glass'].includes(r.vessel)) fail(`食谱 ${r.id} 的容器无效`);
+    if (!Array.isArray(r.process) || r.process.length > 2 || r.process.some((step) => step !== 'stir' && step !== 'bake') ||
+      (r.process.length === 2 && (r.process[0] !== 'stir' || r.process[1] !== 'bake'))) fail(`食谱 ${r.id} 的工序无效`);
+    const usedIngredients = new Set<string>();
     for (const ing of arr(r.ingredients)) {
-      if (!isObj(ing) || !ingredients.has(str(ing.id))) fail(`食谱 ${r.id} 引用了不存在的配料 ${isObj(ing) ? str(ing.id) : '?'}`);
+      if (!isObj(ing) || !ingredients.has(str(ing.id))) {
+        fail(`食谱 ${r.id} 引用了不存在的配料 ${isObj(ing) ? str(ing.id) : '?'}`);
+        continue;
+      }
+      const id = str(ing.id);
+      if (typeof ing.count !== 'number' || !Number.isSafeInteger(ing.count) || ing.count < 1 || usedIngredients.has(id)) fail(`食谱 ${r.id} 的配料 ${id} 份量无效或重复`);
+      usedIngredients.add(id);
     }
     for (const t of strs(r.toppings)) if (!toppings.has(t)) fail(`食谱 ${r.id} 引用了不存在的顶料 ${t}`);
   }

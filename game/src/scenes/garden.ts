@@ -10,7 +10,7 @@
 import type { Game } from '../game';
 import type { FlowerId, GardenPlot, StepDef } from '../core/types';
 import { draftOf, offeredStories, questStepScene, stepText } from '../core/quests';
-import { bouquetSentence, bouquetSkillIds, bouquetZh, defaultGarden, FLOWERS, flowerOf, makeBouquetOrder, type BouquetLine, type BouquetOrder } from '../core/garden';
+import { bouquetSentence, bouquetSkillIds, bouquetZh, defaultGarden, FLOWERS, flowerCounts, flowerOf, makeBouquetOrder, type BouquetLine, type BouquetOrder } from '../core/garden';
 import { Rng } from '../core/rng';
 import { rewardText } from '../core/tiers';
 import type { Scene } from '../ui/shell';
@@ -22,7 +22,7 @@ import { renderBouquetSVG, renderFlowerSVG, renderPlotSVG } from '../renderers/f
 type Tab = 'beds' | 'bouquet';
 type Basket = Record<FlowerId, number>;
 
-const emptyBasket = (): Basket => ({ rose: 0, tulip: 0, sunflower: 0, lily: 0 });
+const emptyBasket = flowerCounts;
 const totalOf = (counts: Partial<Record<FlowerId, number>>): number => FLOWERS.reduce((n, f) => n + Math.max(0, counts[f.id] ?? 0), 0);
 
 export function gardenScene(game: Game): Scene {

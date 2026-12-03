@@ -437,6 +437,18 @@ try {
     await shot('15-garden-harvested');
   });
 
+  await step('P2：种白雏菊，四步后存入花篮', async () => {
+    await must('白雏菊的种子', { scope: '.seed-row' });
+    const plot = '.plot-tile[data-plot="0"]';
+    for (const expected of ['白雏菊，该浇水了', '白雏菊，该晒太阳了', '白雏菊开花啦，快来采摘']) {
+      await page.evaluate((selector) => document.querySelector(selector).click(), plot);
+      await page.waitForFunction(({ selector, part }) => (document.querySelector(selector)?.getAttribute('aria-label') ?? '').includes(part), { selector: plot, part: expected }, { timeout: 10000 });
+    }
+    await shot('16-p2-daisy');
+    await page.evaluate((selector) => document.querySelector(selector).click(), plot);
+    await saveUntil((s) => s.garden?.flowers?.daisy === 2, '白雏菊应保存在花篮里');
+  });
+
   await step('刷新后进度都在', async () => {
     await page.reload();
     await waitFor('.app-shell', 20000);

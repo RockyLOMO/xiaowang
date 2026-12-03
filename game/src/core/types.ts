@@ -36,6 +36,7 @@ export type PetActionId = 'feed' | 'pet' | 'play' | 'brush' | 'wash' | 'sleep';
 
 // ───────────────────── 静态内容 ─────────────────────
 export type ItemCategory = 'hair' | 'dress' | 'makeup' | 'accessory' | 'shoes' | 'pet';
+export const HAIR_STYLES = ['long', 'twin', 'bob', 'buns', 'curly', 'pony', 'side_pony', 'braids', 'half_up', 'short_curls'] as const;
 export interface ItemDef {
   id: string;
   slot: Slot | 'petAcc';
@@ -45,7 +46,7 @@ export interface ItemDef {
   color?: string;
   accent?: string;
   shade?: string;
-  hairStyle?: 'long' | 'twin' | 'bob' | 'buns' | 'curly' | 'pony';
+  hairStyle?: (typeof HAIR_STYLES)[number];
   trim?: 'none' | 'starry' | 'ruffle' | 'lace' | 'polka' | 'bows' | 'hearts';
   gradient?: 'aurora';
   glass?: boolean;
@@ -586,8 +587,8 @@ export interface SettingsRecord {
 }
 
 // ───────────────────── 魔法花园 ─────────────────────
-export type FlowerId = 'rose' | 'tulip' | 'sunflower' | 'lily';
-export const FLOWER_IDS: readonly FlowerId[] = ['rose', 'tulip', 'sunflower', 'lily'];
+export const FLOWER_IDS = ['rose', 'tulip', 'sunflower', 'lily', 'daisy', 'lavender', 'carnation', 'bluebell'] as const;
+export type FlowerId = (typeof FLOWER_IDS)[number];
 /** 花圃里一块地的阶段：0 空地 / 1 刚播种 / 2 发芽 / 3 开花，可以采摘 */
 export type PlantStage = 0 | 1 | 2 | 3;
 export interface GardenPlot {

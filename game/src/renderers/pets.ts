@@ -1,3 +1,4 @@
+import { newPetAccessory } from './wardrobe';
 /**
  * 宠物渲染器（100×100，脚底对齐底边）。三类宠物共用一套动作框架：
  * 喂食、摸摸、玩球、梳毛、洗澡、睡觉，区别在耳朵、尾巴、花色和叫声。
@@ -35,6 +36,8 @@ const TAIL: Record<PetKind, (c: string, s: string) => string> = {
 };
 
 function accessorySVG(accessory: string | undefined): string {
+  const extra = newPetAccessory(accessory ?? '');
+  if (extra) return `<g transform="translate(50 66) scale(.83)">${extra}</g>`;
   switch (accessory) {
     case 'petacc_bow':
       return `<path d="M33 24 C24 18, 20 28, 27 32 Z M33 24 C42 18, 46 28, 39 32 Z" fill="#FF6FA8" stroke="#BE185D" stroke-width="1.4"/><circle cx="33" cy="26" r="2.4" fill="#FDE047"/>`;

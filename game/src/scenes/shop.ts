@@ -14,8 +14,9 @@ import { coinIcon, openWishes, priceTag, sceneHint, tabBar } from '../ui/kit';
 import { Cashier } from '../activities/cashier';
 import { renderCharacterSVG } from '../renderers/character';
 import { renderRoomSVG } from '../renderers/roomScene';
+import { renderPetSVG } from '../renderers/pets';
 
-type Cat = 'dress' | 'shoes' | 'accessory' | 'makeup' | 'pet' | 'furniture' | 'theme';
+type Cat = 'hair' | 'dress' | 'shoes' | 'accessory' | 'makeup' | 'pet' | 'furniture' | 'theme';
 
 type Good =
   | { kind: 'item'; id: string; name: string; en: string; price: number; assetId: string }
@@ -73,7 +74,10 @@ export function shopScene(game: Game): Scene {
     if (g.kind === 'item') {
       const item = c().item(g.id)!;
       const s = game.s;
-      big.innerHTML = renderCharacterSVG({ appearance: s.profile.appearance, outfit: { ...s.profile.outfit, [item.slot]: g.id } }, c(), { expression: 'happy' });
+      if (item.slot === 'petAcc') {
+        const pet = c().petDef(s.pet.kind);
+        if (pet) big.innerHTML = renderPetSVG(s.pet.kind, pet, { accessory: g.id, happy: true, size: 150 });
+      } else big.innerHTML = renderCharacterSVG({ appearance: s.profile.appearance, outfit: { ...s.profile.outfit, [item.slot]: g.id } }, c(), { expression: 'happy' });
     } else if (g.kind === 'furniture') {
       big.appendChild(scaledArt(c(), g.assetId, 150));
     } else {
@@ -104,13 +108,14 @@ export function shopScene(game: Game): Scene {
   const paintActions = (handle: ReturnType<typeof openModal>, g: Good): void => {
     const s = game.s;
     if (owned(g)) {
+      const bakeryFurniture = g.kind === 'furniture' && !g.rooms.includes('home');
       handle.setActions([
         {
-          label: g.kind === 'item' ? '👗 去美妆间穿上' : g.kind === 'furniture' ? '🛋️ 回家摆出来' : '🏠 应用到我的小屋',
+          label: g.kind === 'item' ? '👗 去美妆间穿上' : g.kind === 'furniture' ? (bakeryFurniture ? '🍩 去魔法屋摆出来' : '🛋️ 回家摆出来') : '🏠 应用到我的小屋',
           variant: 'pink',
           onClick: () => {
             if (g.kind === 'theme') void game.do({ type: 'setRoomTheme', room: 'home', themeId: g.id }).then(() => game.goScene('home'));
-            else game.goScene(g.kind === 'item' ? 'salon' : 'home');
+            else game.goScene(g.kind === 'item' ? 'salon' : bakeryFurniture ? 'bakery' : 'home');
           },
         },
         { label: '继续逛逛', variant: 'cream' },

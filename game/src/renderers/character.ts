@@ -7,6 +7,7 @@
 import type { Content } from '../core/content';
 import type { Expression, ItemDef, Look, Pose, Species } from '../core/types';
 import { normalizeOutfit } from '../core/default';
+import { NEW_BANGS, newBagSVG, newCrownSVG, newDressSVG, newHairBack, newShoeSVG, newWandHead, newWingsSVG } from './wardrobe';
 
 export interface CharacterRenderOptions {
   expression?: Expression;
@@ -50,6 +51,8 @@ function hairSheen(d: string, uid: string): string {
 }
 
 function backHair(style: string, color: string, shade: string): string {
+  const extra = newHairBack(style, color, shade);
+  if (extra) return `<g class="layer-back-hair">${extra}</g>`;
   switch (style) {
     case 'twin':
       return `<g class="layer-back-hair">
@@ -107,6 +110,7 @@ function frontHair(style: string, color: string, shade: string, uid: string): st
         <path d="M126 92 Q146 84 166 90" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="4.5" stroke-linecap="round"/>
         <path d="M178 93 Q188 95 194 101" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round"/>
       </g>`;
+  if (NEW_BANGS[style]) return base(NEW_BANGS[style]);
   switch (style) {
     case 'bob':
       return base(
@@ -170,6 +174,8 @@ function ears(species: Species): string {
 
 function wingsSVG(item: ItemDef | undefined, uid: string): string {
   if (!item || item.none) return '';
+  const extra = newWingsSVG(item);
+  if (extra) return `<g class="layer-wings" transform="translate(10 115) scale(5 4.6)">${extra}</g>`;
   const variant = item.variant ?? 'plain';
   const butterfly = variant === 'butterfly';
   // 梦幻蝶翼：一圈彩虹色；樱花水晶翅：黄 → 粉 → 紫；其余是从浅色到主题色的渐变
@@ -273,15 +279,20 @@ function dressSVG(
     hearts: heart(150, 300, 7, '#FFFFFF', 0.92) + heart(178, 322, 6, '#FECDD3') + heart(132, 330, 5.5, '#FFFFFF', 0.9) + heart(196, 298, 5.5, '#FFFFFF', 0.9),
   };
 
+  const newDress = newDressSVG(dress, skirt);
+  const newShoe = shoes ? newShoeSVG(shoes) : '';
   return `<g class="layer-dress">
+          ${newShoe ? '' : `
           <!-- 鞋子 -->
           <ellipse cx="141" cy="${legs.shoe}" rx="13" ry="8" fill="${shoeFill}" stroke="${shoeStroke}" stroke-width="1.8"/>
           <ellipse cx="179" cy="${legs.shoe}" rx="13" ry="8" fill="${shoeFill}" stroke="${shoeStroke}" stroke-width="1.8"/>
-          ${shoeGlow}
+          ${shoeGlow}`}
           <!-- 小腿 -->
           <rect x="135" y="${legs.y}" width="12" height="${legs.h}" rx="6" fill="${skin.leg}"/>
           <rect x="173" y="${legs.y}" width="12" height="${legs.h}" rx="6" fill="${skin.leg}"/>
 
+          ${newShoe ? `<g transform="translate(141 ${legs.shoe + 7})">${newShoe}</g><g transform="translate(179 ${legs.shoe + 7}) scale(-1 1)">${newShoe}</g>` : ''}
+          ${newDress ? `${arms}<g transform="translate(64 183) scale(3.2)">${newDress}</g>` : `
           <!-- 蓬蓬裙底衬白纱 -->
           <path d="M104 344 Q122 364 140 348 Q160 366 180 348 Q198 364 216 344 L208 326 L112 326 Z" fill="#FFFFFF" stroke="#FBCFE8" stroke-width="2"/>
 
@@ -315,7 +326,7 @@ function dressSVG(
           <rect x="131" y="232" width="58" height="10" rx="5" fill="#FFFFFF" opacity="0.95"/>
           <path d="M160 237 L144 228 C139 233, 139 243, 144 246 Z" fill="#FFE4F0" stroke="#EC4899" stroke-width="1.5"/>
           <path d="M160 237 L176 228 C181 233, 181 243, 176 246 Z" fill="#FFE4F0" stroke="#EC4899" stroke-width="1.5"/>
-          <circle cx="160" cy="237" r="4.5" fill="#FBBF24" stroke="#fff" stroke-width="1.4"/>
+          <circle cx="160" cy="237" r="4.5" fill="#FBBF24" stroke="#fff" stroke-width="1.4"/>`}
         </g>`;
 }
 
@@ -396,8 +407,35 @@ function faceSVG(
         </g>`;
 }
 
+
+function makeupFinish(outfit: Look['outfit'], expression: Expression): string {
+  const cheeks = (design: string) => [119, 201].map((x) => `<g transform="translate(${x} 161)">${design}</g>`).join('');
+  const blush: Record<string, string> = {
+    blush_coral: '<path d="M-5 1L-2 -2M0 2L3 -1" stroke="#FFF7ED" stroke-width="1.4" stroke-linecap="round"/>',
+    blush_cream_peach: '<circle cx="-3" r="1.4" fill="#FFF"/><circle cx="1" cy="2" r="1" fill="#FFF"/><circle cx="4" cy="-1" r="1.2" fill="#FFF"/>',
+    blush_rose: '<path d="M-4 0Q-3 -5 0 -2Q3 -5 4 0Q3 3 0 4Q-3 3 -4 0Z" fill="#FFF1F2"/>',
+  };
+  const eye: Record<string, string> = {
+    eyes_gold: star(122, 134, 3.4, '#FDE047') + star(198, 134, 3.4, '#FDE047'),
+    eyes_silver_blue: '<path d="M117 138L124 133M196 133L203 138" stroke="#E0F2FE" stroke-width="2.2" stroke-linecap="round"/>',
+    eyes_apricot: '<circle cx="122" cy="135" r="1.6" fill="#FDBA74"/><circle cx="198" cy="135" r="1.6" fill="#FDBA74"/>',
+  };
+  const gloss: Record<string, string> = {
+    lips_melon: '<path d="M156 172Q160 174 164 172" fill="none" stroke="#FFE4E6" stroke-width="1.65" stroke-linecap="round"/>',
+    lips_orange: '<ellipse cx="160" cy="174.2" rx="3.8" ry="1.2" fill="#FDBA74"/>',
+    lips_berry: '<ellipse cx="156" cy="172" rx="1.6" ry="1" fill="#FCE7F3"/><ellipse cx="163" cy="173.4" rx="2.1" ry="1" fill="#FCE7F3"/>',
+  };
+  const glossOn = expression === 'smile' || expression === 'wink';
+  return (blush[outfit.blush] ? cheeks(blush[outfit.blush]) : '') + (eye[outfit.eyeshadow] ?? '') + (glossOn ? gloss[outfit.lips] ?? '' : '');
+}
+
 function crownSVG(crown: ItemDef | undefined, uid: string): string {
   if (!crown || crown.none) return '';
+  const extra = newCrownSVG(crown);
+  if (extra) {
+    const clip = crown.id.endsWith('_clip');
+    return `<g class="layer-crown" transform="${clip ? 'translate(173 63) scale(1.35)' : 'translate(90 -7) scale(2.33)'}">${extra}</g>`;
+  }
   if (crown.id === 'crown_bow') {
     return `<g class="layer-crown">
         <path d="M160 72 C136 46, 112 58, 124 80 C134 90, 150 82, 160 76 Z" fill="#FF6FA8" stroke="#BE185D" stroke-width="2"/>
@@ -449,7 +487,8 @@ function handheldSVG(wand: ItemDef | undefined, bag: ItemDef | undefined, uid: s
   if (wand && !wand.none) {
     // 只有彩虹魔法棒用极光渐变；星星魔法棒是金黄色的（以前没写 variant 的魔法棒都被画成了极光色）
     const rainbow = wand.id === 'wand_rainbow';
-    const head = wand.variant === 'heart'
+    const extra = newWandHead(wand.id);
+    const head = extra ? `<g transform="translate(0 -67) scale(1.85)">${extra}</g>` : wand.variant === 'heart'
       ? heart(0, -66, 22, '#FB7185', 1)
       : `<path d="M0 -90 L7 -74 L24 -72 L11 -61 L15 -45 L0 -54 L-15 -45 L-11 -61 L-24 -72 L-7 -74 Z" fill="${rainbow ? `url(#auroraDress_${uid})` : '#FDE047'}" stroke="#F59E0B" stroke-width="2"/>`;
     const headStroke = wand.variant === 'heart' ? `<path d="M0 -46 C-17 -58, -19 -72, -10 -76 C-4 -78, 0 -73, 0 -71 C0 -73, 4 -78, 10 -76 C19 -72, 17 -58, 0 -46 Z" fill="none" stroke="#BE185D" stroke-width="1.6"/>` : '';
@@ -459,7 +498,10 @@ function handheldSVG(wand: ItemDef | undefined, bag: ItemDef | undefined, uid: s
         <circle cx="0" cy="-68" r="4.5" fill="#FFFFFF" opacity="0.85"/>
       </g>`;
   }
-  if (bag && !bag.none && bag.id === 'bag_basket') {
+  const extraBag = bag ? newBagSVG(bag) : '';
+  if (extraBag) {
+    out += `<g class="layer-bag" transform="translate(56 254) scale(1.07)">${extraBag}</g>`;
+  } else if (bag && !bag.none && bag.id === 'bag_basket') {
     // 鲜花小提篮：编织的小提篮，上面插着几朵小花
     const bloom = (x: number, y: number, color: string) =>
       `${[0, 72, 144, 216, 288].map((deg) => `<circle cx="${(x + 3.4 * Math.cos((deg * Math.PI) / 180)).toFixed(1)}" cy="${(y + 3.4 * Math.sin((deg * Math.PI) / 180)).toFixed(1)}" r="2.9" fill="${color}"/>`).join('')}<circle cx="${x}" cy="${y}" r="1.6" fill="#FDE047"/>`;
@@ -545,6 +587,7 @@ export function renderCharacterSVG(look: Partial<Look> | null | undefined, conte
         ${ears(species)}
         ${dress ? dressSVG(dress, item(outfit.shoes), pose, skin, uid) : ''}
         ${faceSVG(skin, lipsColor, blushColor, eyeItem && !eyeItem.none ? eyeItem.color : undefined, expression, Boolean(opts.still), uid)}
+        ${makeupFinish(outfit, expression)}
         ${frontHair(hairStyle, hairColor?.color ?? '#FCD34D', hairColor?.shade ?? '#D97706', uid)}
         ${crownSVG(item(outfit.crown), uid)}
         ${handheldSVG(item(outfit.wand), item(outfit.bag), uid)}

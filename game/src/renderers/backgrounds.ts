@@ -16,6 +16,33 @@ function flower(x: number, y: number, c: string, s = 1): string {
 }
 
 const BACKGROUND: Record<string, string> = {
+  candy_shop: `<rect width="320" height="400" fill="#FCE7F3"/>
+    <rect y="305" width="320" height="95" fill="#FBCFE8"/><path d="M0 320H320M0 349H320M0 385H320M56 320L38 400M160 320V400M264 320L282 400" stroke="#FFF" stroke-width="2"/>
+    <path d="M0 28H320V87Q305 106 290 87Q274 107 258 87Q242 107 226 87Q210 107 194 87Q178 107 162 87Q146 107 130 87Q114 107 98 87Q82 107 66 87Q50 107 34 87Q18 107 0 87Z" fill="#F472B6"/>
+    <path d="M33 28V87M97 28V87M161 28V87M225 28V87M289 28V87" stroke="#FDE68A" stroke-width="27"/>
+    <path d="M36 299V158M281 299V174" stroke="#D97706" stroke-width="6"/><circle cx="36" cy="157" r="27" fill="#FB7185" stroke="#FFF" stroke-width="4"/><circle cx="281" cy="165" r="25" fill="#A78BFA" stroke="#FFF" stroke-width="4"/>
+    <path d="M22 154Q55 135 50 158Q32 175 37 153M265 165Q285 141 296 163Q287 182 277 168" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>`,
+  snow_castle: `<rect width="320" height="400" fill="#BAE6FD"/><path d="M0 303Q52 266 105 307Q174 268 226 307Q275 286 320 315V400H0Z" fill="#F0F9FF"/>
+    <g fill="#E0E7FF" stroke="#818CF8" stroke-width="2"><path d="M21 294V128H71V294ZM249 294V128H299V294Z"/><path d="M17 128L46 78L75 128ZM245 128L274 78L303 128Z"/><path d="M90 282V150H103V136H116V150H129V136H142V150H155V136H168V150H181V136H194V150H207V136H220V150H232V282Z"/></g>
+    <path d="M137 281V219Q160 172 183 219V281Z" fill="#7DD3FC" stroke="#60A5FA" stroke-width="2"/><path d="M40 159H52V203H40ZM268 159H280V203H268Z" fill="#F0F9FF"/>
+    ${[[33,47],[92,63],[163,52],[221,65],[288,43],[21,235],[302,222]].map(([x,y])=>star(x,y,9,'#FFF')).join('')}`,
+  pet_meadow: `<rect width="320" height="400" fill="#D1FAE5"/><circle cx="257" cy="72" r="34" fill="#FDE68A"/>
+    <path d="M0 180Q65 113 137 177Q217 111 320 175V400H0Z" fill="#86EFAC"/><path d="M0 245Q80 217 158 243Q245 215 320 238V400H0Z" fill="#6EE7B7"/>
+    <path d="M11 284V204L51 172L91 204V284Z" fill="#FDBA74" stroke="#C2410C" stroke-width="3"/><path d="M5 203L51 164L97 203" fill="none" stroke="#F472B6" stroke-width="9" stroke-linecap="round"/><path d="M34 284V239Q51 211 68 239V284Z" fill="#92400E"/><path d="M241 269H301L292 293H251Z" fill="#60A5FA" stroke="#0284C7" stroke-width="3"/><ellipse cx="271" cy="269" rx="29" ry="9" fill="#E0F2FE"/>
+    ${[22,55,265,295].map((x,i)=>flower(x,326+i%2*27,['#F472B6','#A78BFA'][i%2],1.25)).join('')}`,
+  gift_room: `<rect width="320" height="400" fill="#FEF3C7"/><rect y="312" width="320" height="88" fill="#FDBA74"/>
+    <path d="M0 45Q160 135 320 45" fill="none" stroke="#F59E0B" stroke-width="3"/>
+    ${[[26,59],[67,75],[108,85],[149,90],[190,87],[231,79],[272,65]].map(([x,y],i)=>`<path d="M${x} ${y}l25 3l-11 25Z" fill="${['#FB7185','#38BDF8','#A78BFA'][i%3]}"/>`).join('')}
+    <path d="M13 244H91V321H13Z M239 257H307V327H239Z" fill="#7DD3FC" stroke="#0284C7" stroke-width="3"/><path d="M44 235H60V322H44Z M266 246H281V327H266Z" fill="#F472B6"/><path d="M52 245Q19 232 30 219Q42 210 52 235Q62 210 74 219Q85 232 52 245ZM273 256Q248 249 252 234Q263 226 273 247Q287 226 295 234Q302 249 273 256Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="2"/>`,
+  rainbow_park: `<rect width="320" height="400" fill="#E0F2FE"/><path d="M0 252Q82 195 160 242Q240 201 320 248V400H0Z" fill="#A7F3D0"/><path d="M0 354Q160 309 320 350V400H0Z" fill="#FDE68A"/>
+    ${['#FB7185','#FBBF24','#34D399','#60A5FA','#A78BFA'].map((c,i)=>{const r=99-i*11;return `<path d="M${160-r} 151a${r} ${r} 0 0 1 ${2*r} 0" fill="none" stroke="${c}" stroke-width="10"/>`;}).join('')}
+    <path d="M11 290L53 188L95 290M225 290L264 190L307 290" fill="none" stroke="#A78BFA" stroke-width="7"/>
+    <path d="M39 216V267M66 216V267M251 215V265M277 215V265" stroke="#6366F1" stroke-width="2"/><path d="M36 267H69M248 265H280" stroke="#F472B6" stroke-width="7" stroke-linecap="round"/>`,
+  moon_garden: `<rect width="320" height="400" fill="#312E81"/><path d="M244 37a36 36 0 1 0 33 51a29 29 0 0 1 -33 -51Z" fill="#FEF08A"/>
+    <path d="M0 244Q60 176 147 249Q234 188 320 240V400H0Z" fill="#4338CA"/><path d="M0 295Q72 254 156 297Q243 254 320 294V400H0Z" fill="#0F766E"/>
+    ${[[28,54],[72,82],[128,51],[167,94],[209,62],[295,119],[20,160]].map(([x,y])=>star(x,y,6,'#FFF7D6')).join('')}
+    <path d="M23 313V214Q38 197 53 214V313M267 313V214Q282 197 297 214V313" fill="none" stroke="#A78BFA" stroke-width="5"/><path d="M26 229H50V257H26ZM270 229H294V257H270Z" fill="#FDE68A" stroke="#FBBF24" stroke-width="2"/>
+    ${[25,57,86,239,268,295].map((x,i)=>flower(x,337+(i%3)*8,['#F9A8D4','#DDD6FE','#FDE047'][i%3],1.4)).join('')}`,
   castle: `
     <defs><linearGradient id="bgWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE4F2"/><stop offset="100%" stop-color="#F3E8FF"/></linearGradient></defs>
     <rect width="320" height="400" fill="url(#bgWall)"/>

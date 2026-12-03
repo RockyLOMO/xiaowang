@@ -25,7 +25,7 @@ import { adjustLevel, levelCapFor, recordLearning } from './learning';
 import { canPlace, normalizeRotation, roomKey } from './room';
 import { isSafeSvg } from './sanitize';
 import { advanceQuest, canStart, draftOf, instantiate, makeQuestRecord, orderQuests, resolveParams, subjectOf, subjectOutfit } from './quests';
-import { defaultGarden, HARVEST_YIELD, MAX_FLOWERS } from './garden';
+import { defaultGarden, flowerCounts, HARVEST_YIELD, MAX_FLOWERS } from './garden';
 import { englishTopic } from './englishTopics';
 import { isTier, tierReward } from './tiers';
 import {
@@ -886,7 +886,7 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
       const key = `bouquet:${action.orderId}`;
       assertFresh(save, key);
       // 花篮里的花才拿得出来：每一种都不能超过现有的，花束里至少要有一朵
-      const used = { rose: 0, tulip: 0, sunflower: 0, lily: 0 } as Record<FlowerId, number>;
+      const used = flowerCounts();
       for (const id of FLOWER_IDS) {
         const count = action.used?.[id];
         if (count === undefined) continue;

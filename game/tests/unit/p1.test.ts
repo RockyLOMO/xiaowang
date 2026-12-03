@@ -408,7 +408,7 @@ describe('魔法花园', () => {
         { id: 2, flower: null, stage: 0 },
         { id: 3, flower: null, stage: 0 },
       ],
-      flowers: { rose: 0, tulip: 2, sunflower: 999, lily: 0 },
+      flowers: { rose: 0, tulip: 2, sunflower: 999, lily: 0, daisy: 0, lavender: 0, carnation: 0, bluebell: 0 },
       bouquets: 0,
     });
   });
@@ -484,7 +484,7 @@ describe('魔法花园', () => {
     expect(save.inventory.coins - coins2).toBeLessThanOrEqual(16);
     expect(save.inventory.stars).toBe(stars2 + 2);
     expect(save.learning.skills['math.count']).toEqual({ independent: 1, hinted: 1, skipped: 0 });
-    expect(save.garden!.flowers).toEqual({ rose: 1, tulip: 0, sunflower: 0, lily: 0 });
+    expect(save.garden!.flowers).toEqual({ rose: 1, tulip: 0, sunflower: 0, lily: 0, daisy: 0, lavender: 0, carnation: 0, bluebell: 0 });
     expect(reload(save, content).garden?.bouquets).toBe(2);
   });
 
@@ -522,7 +522,7 @@ describe('魔法花园', () => {
       expect(two.lines[1].count).toBeLessThanOrEqual(5);
       expect(two.total).toBe(two.lines[0].count + two.lines[1].count);
       expect(['fox', 'kitty', 'princess', 'sheep']).toContain(two.npc);
-      expect(bouquetSentence(two, content)).toMatch(/^Pick \d+ (red|pink|yellow|white) (roses|tulips|sunflowers|lilies) and \d+ /);
+      expect(bouquetSentence(two, content)).toMatch(/^Pick \d+ (red|pink|yellow|white|purple|blue) (roses|tulips|sunflowers|lilies|daisies|lavender sprigs|carnations|bluebells) and \d+ /);
       expect(bouquetSentence(one, content)).toMatch(/^I want \d+ /);
       expect(bouquetZh(two)).toContain(`（共 ${two.total} 朵）`);
       expect(bouquetSkillIds(two)).toContain('math.count');

@@ -56,7 +56,10 @@ function loadDraft(game: Game): Draft {
     if (!raw) return base;
     const saved = JSON.parse(raw) as Partial<Draft>;
     const c = game.content;
-    const okItem = (id: unknown, slot: Slot) => typeof id === 'string' && c.item(id)?.slot === slot;
+    const okItem = (id: unknown, slot: Slot) => {
+      const item = typeof id === 'string' ? c.item(id) : undefined;
+      return item?.slot === slot && item.price === 0;
+    };
     const merged: Draft = {
       ...base,
       step: typeof saved.step === 'number' && saved.step >= 0 && saved.step < STEPS.length ? saved.step : 0,
@@ -69,7 +72,7 @@ function loadDraft(game: Game): Draft {
       shoes: okItem(saved.shoes, 'shoes') ? (saved.shoes as string) : base.shoes,
       crown: okItem(saved.crown, 'crown') ? (saved.crown as string) : base.crown,
       bag: okItem(saved.bag, 'bag') ? (saved.bag as string) : base.bag,
-      themeId: c.roomThemes.has(saved.themeId ?? '') ? (saved.themeId as string) : base.themeId,
+      themeId: c.roomThemes.get(saved.themeId ?? '')?.starter ? (saved.themeId as string) : base.themeId,
       petKind: c.petDef(saved.petKind ?? '')?.id ?? base.petKind,
       petName: cleanText(saved.petName, 8) || base.petName,
     };
@@ -149,8 +152,8 @@ export function createScene(game: Game): Scene {
     const pick = <T,>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
     draft.skin = pick(SKIN_IDS);
     draft.eyes = pick(EYE_IDS);
-    draft.hairStyle = pick(c.itemsInCategory('hair').filter((i) => i.slot === 'hairStyle')).id;
-    draft.hairColor = pick(c.itemsInCategory('hair').filter((i) => i.slot === 'hairColor')).id;
+    draft.hairStyle = pick(c.itemsInCategory('hair').filter((i) => i.slot === 'hairStyle' && i.price === 0)).id;
+    draft.hairColor = pick(c.itemsInCategory('hair').filter((i) => i.slot === 'hairColor' && i.price === 0)).id;
   };
 
   const steps: Array<() => HTMLElement> = [
@@ -210,12 +213,12 @@ export function createScene(game: Game): Scene {
           save();
           draw();
         }),
-        optionGrid('发型', itemOptions(c.itemsInCategory('hair').filter((i) => i.slot === 'hairStyle').map((i) => i.id)), draft.hairStyle, (id) => {
+        optionGrid('发型', itemOptions(c.itemsInCategory('hair').filter((i) => i.slot === 'hairStyle' && i.price === 0).map((i) => i.id)), draft.hairStyle, (id) => {
           draft.hairStyle = id;
           save();
           draw();
         }),
-        optionGrid('头发颜色', itemOptions(c.itemsInCategory('hair').filter((i) => i.slot === 'hairColor').map((i) => i.id)), draft.hairColor, (id) => {
+        optionGrid('头发颜色', itemOptions(c.itemsInCategory('hair').filter((i) => i.slot === 'hairColor' && i.price === 0).map((i) => i.id)), draft.hairColor, (id) => {
           draft.hairColor = id;
           save();
           draw();

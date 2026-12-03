@@ -202,7 +202,7 @@ const SETTINGS = obj(
 const GARDEN = obj({
   characterId: ID,
   plots: arr(obj({ id: int(0, 3), flower: nullable(en(...FLOWER_IDS)), stage: int(0, 3) }), 4),
-  flowers: dict(int(0, 999), 4, /^(rose|tulip|sunflower|lily)$/),
+  flowers: dict(int(0, 999), FLOWER_IDS.length, new RegExp(`^(?:${FLOWER_IDS.join('|')})$`)),
   bouquets: int(0, 1_000_000_000),
 });
 const PROFILE_BUNDLE = obj(

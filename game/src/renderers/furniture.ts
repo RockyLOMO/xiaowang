@@ -3,6 +3,7 @@
  * 由 room.artTransform 负责摆到房间的正确位置。
  */
 import type { FurnitureDef } from '../core/types';
+import { P2_FURNITURE_ART } from './furnitureExpansion';
 
 export interface FurnitureArtOptions {
   /** 房间主题色（床单、地毯等跟着主题变） */
@@ -298,6 +299,9 @@ const ART: Record<string, (o: FurnitureArtOptions) => string> = {
 };
 
 export function renderFurnitureSVG(def: FurnitureDef, options: FurnitureArtOptions = {}): string {
-  const art = ART[def.id]?.(options) ?? '';
+  const extra = P2_FURNITURE_ART[def.id]?.(options);
+  const art = extra
+    ? `<g transform="scale(${def.artW / 80} ${def.artH / 80})">${extra}</g>`
+    : ART[def.id]?.(options) ?? '';
   return `<svg width="${def.artW}" height="${def.artH}" viewBox="0 0 ${def.artW} ${def.artH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${def.name}">${art}</svg>`;
 }

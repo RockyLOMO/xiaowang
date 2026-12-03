@@ -55,7 +55,7 @@ const POSES: Array<{ id: Pose; label: string }> = [
   { id: 'jump', label: '⬆️ 跳起来' },
 ];
 const NUDGES = ['别着急，再听一听客人想要什么～', '好像不是这一件哦，看看客人指的地方？', '没关系，我把中文小提示打开啦～'];
-const THEME_BG: Record<string, string> = { forest: 'garden', starry: 'starry', birthday: 'castle', rainy: 'rainbow', ocean: 'seaside' };
+const THEME_BG: Record<string, string> = { forest: 'garden', starry: 'starry', birthday: 'castle', rainy: 'rainbow', ocean: 'seaside', dessert: 'candy_shop', ice: 'snow_castle', rainbow: 'rainbow_park', pets: 'pet_meadow', tea_garden: 'moon_garden' };
 const DRESS_SLOTS: Slot[] = ['dress', 'shoes', 'hairStyle', 'hairColor'];
 const EXTRA_SLOTS: Slot[] = ['crown', 'bag', 'wings', 'wand', 'lips', 'blush', 'eyeshadow'];
 
@@ -819,7 +819,7 @@ export function salonScene(game: Game): Scene {
     const owned = game.s.progress.stickers;
     const group = (label: string, inner: HTMLElement): HTMLElement => h('div', { class: 'opt-group' }, h('h4', { class: 'opt-title' }, label), inner);
     const chipBtn = (label: string, active: boolean, onClick: () => void, className = 'mini-chip'): HTMLElement =>
-      h('button', { type: 'button', class: `${className}${active ? ' active' : ''}`, 'aria-pressed': active ? 'true' : 'false', onclick: onClick }, label);
+      h('button', { type: 'button', class: `${className}${active ? ' active' : ''}`, 'aria-pressed': active ? 'true' : 'false', onclick: () => { onClick(); draw(); } }, label);
     return [
       group(
         '背景',

@@ -493,8 +493,8 @@ describe('完整故事链', () => {
     expect(save.quests.map((q) => q.templateId)).toContain('story_first_decor');
   });
 
-  it('所有 5 个时装秀挑战都能完成，且只能完成一次', () => {
-    for (const t of content.raw.quests.templates.filter((x) => x.kind === 'challenge')) {
+  it('所有时装秀挑战都能完成，且只能完成一次', () => {
+    for (const t of content.raw.quests.templates.filter((x) => x.kind === 'challenge' && x.steps.some((step) => step.type === 'catwalk'))) {
       const save = freshSave(content);
       apply(save, { type: 'startQuest', templateId: t.id, seed: t.id }, content);
       const step = content.templates.get(t.id)!.steps[0];

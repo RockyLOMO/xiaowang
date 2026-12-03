@@ -1,11 +1,11 @@
 import type { Game } from '../game';
 import type { Tier } from '../core/types';
-import { petRoute, routeNeighbors } from '../core/playActivities';
+import { activityRng, pairDeck, petRoute, routeNeighbors } from '../core/playActivities';
 import { Rng, makeId } from '../core/rng';
 import { renderPetSVG } from '../renderers/pets';
 import { artNode, svgSpan } from '../ui/art';
 import { h } from '../ui/dom';
-import { playPanel } from './playPanel';
+import { availableActivity, playPanel } from './playPanel';
 
 const TOYS = [
   ['furn.teddy', 'Teddy Bear', '小熊玩偶'], ['item.petacc_bow', 'Bow', '蝴蝶结'],
@@ -28,10 +28,14 @@ export function openPetPlay(game: Game): void {
   let cell: number;
   let blocked: Set<number>;
   let done: boolean;
+  let bound: ReturnType<typeof availableActivity>;
+  let pending = false;
   let message: 'match' | 'retry' | '';
-  const reset = () => {
+  const reset = (quest?: typeof bound) => {
+    bound = quest;
     order = rng.shuffle(TOYS.map((_, index) => index)).slice(0, [3, 4, 6][tier - 1]);
     deck = rng.shuffle([...order, ...order]);
+    if (quest) deck = pairDeck(quest.step.tier, activityRng(quest.questId, quest.stepIndex));
     shown = [];
     matched = new Set();
     given = [];
@@ -44,16 +48,27 @@ export function openPetPlay(game: Game): void {
   const art = (index: number) => artNode(game.content, TOYS[index][0], { size: 42 });
   const pet = (size: number) => svgSpan(renderPetSVG(game.s.pet.kind, def, { accessory: game.s.pet.accessory, happy: true, size }));
   playPanel(game, ['Play with Your Pet', '陪小伙伴玩'], (panel) => {
-    const finish = () => {
+    const offered = availableActivity(game, 'pairs');
+    const finish = async () => {
       done = true;
-      void game.do({ type: 'petAction', action: 'play' });
-      game.speakAction('Well done!');
+      pending = true;
+      if (bound) {
+        const saved = await game.do({ type: 'completeActivity', questId: bound.questId, stepIndex: bound.stepIndex, mode: 'pairs', values: [...matched] });
+        if (!saved) { done = false; message = 'retry'; }
+      }
+      if (done) await game.do({ type: 'petAction', action: 'play' });
+      pending = false;
+      if (panel.body.isConnected) {
+        if (done) game.speakAction('Well done!');
+        panel.draw();
+      }
     };
     const next = order[given.length];
     const direction = (from: number, to: number) => ({ '-4': 'Up', '4': 'Down', '-1': 'Left', '1': 'Right' })[String(to - from)];
     return [
-      h('div', { class: 'row wrap' }, ...([['pairs', 'Match Pairs', '找配对'], ['give', 'Give Toys', '送玩具'], ['route', 'Follow the Path', '走路线']] as const).map(([id, en, zh]) => panel.button(en, zh, () => { mode = id; reset(); panel.draw(); }, mode === id))),
-      h('div', { class: 'row wrap' }, ...([1, 2, 3] as const).map((level) => panel.button('★'.repeat(level), ['一星', '二星', '三星'][level - 1], () => { tier = level; reset(); panel.draw(); }, tier === level))),
+      h('div', { class: 'row wrap' }, ...([['pairs', 'Match Pairs', '找配对'], ['give', 'Give Toys', '送玩具'], ['route', 'Follow the Path', '走路线']] as const).map(([id, en, zh]) => panel.button(en, zh, () => { mode = id; reset(); panel.draw(); }, pending || mode === id))),
+      !bound ? h('div', { class: 'row wrap' }, ...([1, 2, 3] as const).map((level) => panel.button('★'.repeat(level), ['一星', '二星', '三星'][level - 1], () => { tier = level; reset(); panel.draw(); }, pending || tier === level))) : null,
+      offered && !bound ? panel.button('Wish Round', '心愿挑战', () => { mode = 'pairs'; tier = offered.step.tier; reset(offered); panel.draw(); }, pending) : null,
       mode === 'pairs' ? [h('p', null, panel.label('Turn over two cards.', '翻开两张卡，找一样的图案。')),
         h('div', { class: 'play-tray row wrap' }, ...deck.map((toy, index) => {
           const open = matched.has(index) || shown.includes(index);
@@ -67,7 +82,7 @@ export function openPetPlay(game: Game): void {
                 if (deck[shown[0]] === deck[shown[1]]) {
                   shown.forEach((card) => matched.add(card));
                   message = 'match';
-                  if (matched.size === deck.length) finish();
+                  if (matched.size === deck.length) void finish();
                 } else message = 'retry';
               }
               panel.draw();
@@ -84,7 +99,7 @@ export function openPetPlay(game: Game): void {
               given.push(toy);
               message = 'match';
               game.speakAction(TOYS[toy][1]);
-              if (given.length === tier) finish();
+              if (given.length === tier) void finish();
             }
             panel.draw();
           },
@@ -94,12 +109,12 @@ export function openPetPlay(game: Game): void {
         h('div', { class: 'pet-play-path', role: 'group', 'aria-label': 'Path / 路线' }, ...Array.from({ length: 16 }, (_, index) => {
           const canMove = routeNeighbors(cell).includes(index) && !blocked.has(index);
           return h('button', { type: 'button', class: 'mini-tile', disabled: done || !canMove, 'aria-label': canMove ? direction(cell, index) : `Space ${index + 1}`,
-            onclick: () => { const label = direction(cell, index); cell = index; game.speakAction(label ?? 'Move'); if (cell === 15) finish(); panel.draw(); },
+            onclick: () => { const label = direction(cell, index); cell = index; game.speakAction(label ?? 'Move'); if (cell === 15) void finish(); panel.draw(); },
           }, cell === index ? pet(44) : index === 15 ? art(next) : blocked.has(index) ? artNode(game.content, 'furn.plant', { size: 32 }) : '·');
         })),
       ],
-      panel.button('Play Again', '再玩一次', () => { reset(); panel.draw(); }),
-      done || message ? h('p', { role: 'status' }, done ? panel.label('Well done!', '完成啦！') : message === 'match' ? panel.label('You got it!', '找对啦！') : panel.label('Try again.', '再试一次。')) : null,
+      panel.button('Play Again', '再玩一次', () => { reset(); panel.draw(); }, pending),
+      !pending && (done || message) ? h('p', { role: 'status' }, done ? panel.label('Well done!', '完成啦！') : message === 'match' ? panel.label('You got it!', '找对啦！') : panel.label('Try again.', '再试一次。')) : null,
     ];
   });
 }

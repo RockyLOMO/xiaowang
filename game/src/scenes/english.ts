@@ -6,7 +6,8 @@
  */
 import { Rng } from '../core/rng';
 import type { Game } from '../game';
-import { ENGLISH_TOPICS, type EnglishCard, type EnglishTopic } from '../core/englishTopics';
+import { ENGLISH_TOPICS, cardsOfTopic, type EnglishCard, type EnglishTopic } from '../core/englishTopics';
+import { renderPattern } from '../core/english';
 import { artNode } from '../ui/art';
 import { h, mount, svgNode } from '../ui/dom';
 import { candyBtn, flyCoinsToHud } from '../ui/feedback';
@@ -63,6 +64,10 @@ export function englishScene(game: Game): Scene {
   let setHinted = false;
 
   const word = (card: EnglishCard) => game.content.word(card.word)!;
+  const sentence = (card: EnglishCard) => {
+    const pattern = card.pattern ? game.content.pattern(card.pattern) : undefined;
+    return pattern ? renderPattern(pattern, [word(card).en]).sentence : card.line;
+  };
   /** 这一题算不算独立完成：没有点错，也没有看英文、看中文提示 */
   const independent = (): boolean => wrong.size === 0 && !showChinese && !showEnglish;
   /** 这一组的奖励按单词模式还是短句模式算 */
@@ -71,7 +76,7 @@ export function englishScene(game: Game): Scene {
 
   function startQuestion(): void {
     const card = deck[index];
-    choices = rng.shuffle([card, ...rng.shuffle(topic.cards.filter((choice) => choice !== card)).slice(0, 2)]);
+    choices = rng.shuffle([card, ...rng.shuffle(cardsOfTopic(topic).filter((choice) => choice !== card)).slice(0, 2)]);
     showEnglish = showChinese = listened = done = false;
     wrong = new Set();
     feedback = ['Listen and choose a picture.', topic.instruction];
@@ -81,7 +86,7 @@ export function englishScene(game: Game): Scene {
   function startTopic(selected: EnglishTopic): void {
     game.voice.stop();
     topic = selected;
-    deck = rng.shuffle(topic.cards).slice(0, 4);
+    deck = rng.shuffle(cardsOfTopic(topic)).slice(0, 4);
     index = 0;
     setHinted = false;
     startQuestion();
@@ -114,7 +119,7 @@ export function englishScene(game: Game): Scene {
     saving = true;
     draw();
     const saved = await game.do({
-      type: 'learning', skillIds: [`en.word.${choice.word}`],
+      type: 'learning', skillIds: [`en.word.${choice.word}`, ...(roundMode() === 'sentence' && choice.pattern ? [`en.pattern.${choice.pattern}`] : [])],
       outcome: own ? 'independent' : 'hinted',
       label: `英语屋 · ${topic.title}`,
     });
@@ -133,7 +138,7 @@ export function englishScene(game: Game): Scene {
         if (rewarded && origin) flyCoinsToHud(origin.x, origin.y, 5);
       }
       game.audio.sparkle();
-      game.speakEn(topic.dialogue ? word(choice).en : choice.line);
+      game.speakEn(topic.dialogue ? word(choice).en : sentence(choice));
     } else {
       feedback = ['Progress could not be saved. Choose again to retry.', '这次进度没能保存，点选项再试一次。'];
     }
@@ -145,8 +150,8 @@ export function englishScene(game: Game): Scene {
     if (!root) return;
     const card = deck[index];
     const fullLine = inSentences || topic.dialogue;
-    const prompt = fullLine ? card.line : word(card).en;
-    const example = topic.dialogue ? word(card).en : card.line;
+    const prompt = fullLine ? sentence(card) : word(card).en;
+    const example = topic.dialogue ? word(card).en : sentence(card);
     const settings = game.s.settings;
     const label = (en: string, zh: string) => bilingual(en, zh, settings.languageMode);
     const canListen = game.voice.canSpeakEnglish(game.content, game.content.clipKey(prompt));

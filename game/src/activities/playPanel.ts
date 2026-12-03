@@ -1,8 +1,19 @@
 import type { Game } from '../game';
 import type { PlayLevel } from '../core/playActivities';
+import type { PlayQuestMode } from '../core/types';
+import { draftOf } from '../core/quests';
 import { bilingual } from '../ui/bilingual';
 import { h, mount, type Child } from '../ui/dom';
 import { candyBtn, openModal } from '../ui/feedback';
+
+export function availableActivity(game: Game, mode: PlayQuestMode) {
+  for (const quest of game.s.quests) {
+    if (quest.status !== 'active') continue;
+    const step = draftOf(quest, game.s, game.content)?.steps[quest.stepIndex];
+    if (step?.type === 'activity' && step.mode === mode) return { questId: quest.questId, stepIndex: quest.stepIndex, step };
+  }
+  return undefined;
+}
 
 export function playPanel(game: Game, title: [string, string], render: (panel: ReturnType<typeof makePanel>) => Child[]): void {
   const panel = makePanel(game);

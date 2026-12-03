@@ -4507,6 +4507,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.arm",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/arm.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.bag",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/bag.mp3",
@@ -4947,6 +4957,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.chair",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/chair.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.cherry",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/cherry.mp3",
@@ -5377,6 +5397,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.duck",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/duck.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.ear",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/ear.mp3",
@@ -5400,6 +5430,16 @@
       "assetId": "voice.cori-bright.egg",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/egg.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.excuse-me",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/excuse-me.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -5507,6 +5547,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.foot",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/foot.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.forest-butterfly-dress",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/forest-butterfly-dress.mp3",
@@ -5520,6 +5570,16 @@
       "assetId": "voice.cori-bright.four",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/four.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.fox",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/fox.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -5587,6 +5647,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.gold",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/gold.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.gold-crown",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/gold-crown.mp3",
@@ -5617,9 +5687,29 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.good-night",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/good-night.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.goodbye",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/goodbye.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.gray",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/gray.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -5667,6 +5757,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.hair-clip",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/hair-clip.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.half-up-hair",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/half-up-hair.mp3",
@@ -5677,9 +5777,29 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.hand",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/hand.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.hat",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/hat.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.headband",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/headband.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -5817,6 +5937,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.leaf",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/leaf.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.leaf-wings",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/leaf-wings.mp3",
@@ -5830,6 +5960,16 @@
       "assetId": "voice.cori-bright.left",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/left.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.leg",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/leg.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -6187,6 +6327,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.owl",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/owl.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.party-balloon-stand",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/party-balloon-stand.mp3",
@@ -6340,6 +6490,16 @@
       "assetId": "voice.cori-bright.petal-shoes",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/petal-shoes.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.petals",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/petals.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -6510,6 +6670,16 @@
       "assetId": "voice.cori-bright.play-tunnel",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/play-tunnel.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.please",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/please.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -6857,6 +7027,26 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.sandals",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/sandals.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.scarf",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/scarf.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.seashell-dress",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/seashell-dress.mp3",
@@ -6870,6 +7060,16 @@
       "assetId": "voice.cori-bright.seed",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/seed.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.sheep",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/sheep.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -6967,6 +7167,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.silver",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/silver.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.silver-blue-eyeshadow",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/silver-blue-eyeshadow.mp3",
@@ -7047,9 +7257,39 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.soil",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/soil.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.sorry",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/sorry.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.space-explorer-dress",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/space-explorer-dress.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.spatula",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/spatula.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -7150,6 +7390,16 @@
       "assetId": "voice.cori-bright.starfish-crown",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/starfish-crown.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.stem",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/stem.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -7327,6 +7577,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.tray",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/tray.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.triangle",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/triangle.mp3",
@@ -7370,6 +7630,16 @@
       "assetId": "voice.cori-bright.turn-on-the-light",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/turn-on-the-light.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori-bright.turquoise",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/turquoise.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -7517,6 +7787,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.whisk",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/whisk.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.white",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/white.mp3",
@@ -7650,6 +7930,16 @@
       "assetId": "voice.cori.apricot-eyeshadow",
       "type": "audio",
       "path": "assets/audio/voice/cori/apricot-eyeshadow.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.arm",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/arm.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -8097,6 +8387,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.chair",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/chair.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.cherry",
       "type": "audio",
       "path": "assets/audio/voice/cori/cherry.mp3",
@@ -8527,6 +8827,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.duck",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/duck.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.ear",
       "type": "audio",
       "path": "assets/audio/voice/cori/ear.mp3",
@@ -8550,6 +8860,16 @@
       "assetId": "voice.cori.egg",
       "type": "audio",
       "path": "assets/audio/voice/cori/egg.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.excuse-me",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/excuse-me.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -8657,6 +8977,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.foot",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/foot.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.forest-butterfly-dress",
       "type": "audio",
       "path": "assets/audio/voice/cori/forest-butterfly-dress.mp3",
@@ -8670,6 +9000,16 @@
       "assetId": "voice.cori.four",
       "type": "audio",
       "path": "assets/audio/voice/cori/four.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.fox",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/fox.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -8737,6 +9077,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.gold",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/gold.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.gold-crown",
       "type": "audio",
       "path": "assets/audio/voice/cori/gold-crown.mp3",
@@ -8767,9 +9117,29 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.good-night",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/good-night.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.goodbye",
       "type": "audio",
       "path": "assets/audio/voice/cori/goodbye.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.gray",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/gray.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -8817,6 +9187,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.hair-clip",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/hair-clip.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.half-up-hair",
       "type": "audio",
       "path": "assets/audio/voice/cori/half-up-hair.mp3",
@@ -8827,9 +9207,29 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.hand",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/hand.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.hat",
       "type": "audio",
       "path": "assets/audio/voice/cori/hat.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.headband",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/headband.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -8967,6 +9367,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.leaf",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/leaf.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.leaf-wings",
       "type": "audio",
       "path": "assets/audio/voice/cori/leaf-wings.mp3",
@@ -8980,6 +9390,16 @@
       "assetId": "voice.cori.left",
       "type": "audio",
       "path": "assets/audio/voice/cori/left.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.leg",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/leg.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -9337,6 +9757,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.owl",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/owl.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.party-balloon-stand",
       "type": "audio",
       "path": "assets/audio/voice/cori/party-balloon-stand.mp3",
@@ -9490,6 +9920,16 @@
       "assetId": "voice.cori.petal-shoes",
       "type": "audio",
       "path": "assets/audio/voice/cori/petal-shoes.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.petals",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/petals.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -9660,6 +10100,16 @@
       "assetId": "voice.cori.play-tunnel",
       "type": "audio",
       "path": "assets/audio/voice/cori/play-tunnel.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.please",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/please.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -10007,6 +10457,26 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.sandals",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/sandals.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.scarf",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/scarf.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.seashell-dress",
       "type": "audio",
       "path": "assets/audio/voice/cori/seashell-dress.mp3",
@@ -10020,6 +10490,16 @@
       "assetId": "voice.cori.seed",
       "type": "audio",
       "path": "assets/audio/voice/cori/seed.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.sheep",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/sheep.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -10117,6 +10597,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.silver",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/silver.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.silver-blue-eyeshadow",
       "type": "audio",
       "path": "assets/audio/voice/cori/silver-blue-eyeshadow.mp3",
@@ -10197,9 +10687,39 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.soil",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/soil.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.sorry",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/sorry.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.space-explorer-dress",
       "type": "audio",
       "path": "assets/audio/voice/cori/space-explorer-dress.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.spatula",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/spatula.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -10300,6 +10820,16 @@
       "assetId": "voice.cori.starfish-crown",
       "type": "audio",
       "path": "assets/audio/voice/cori/starfish-crown.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.stem",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/stem.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -10477,6 +11007,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.tray",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/tray.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.triangle",
       "type": "audio",
       "path": "assets/audio/voice/cori/triangle.mp3",
@@ -10520,6 +11060,16 @@
       "assetId": "voice.cori.turn-on-the-light",
       "type": "audio",
       "path": "assets/audio/voice/cori/turn-on-the-light.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.cori.turquoise",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/turquoise.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
@@ -10667,6 +11217,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.whisk",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/whisk.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.white",
       "type": "audio",
       "path": "assets/audio/voice/cori/white.mp3",
@@ -10800,6 +11360,16 @@
       "assetId": "voice.maisie.apricot-eyeshadow",
       "type": "audio",
       "path": "assets/audio/voice/maisie/apricot-eyeshadow.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.arm",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/arm.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -11247,6 +11817,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.chair",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/chair.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.cherry",
       "type": "audio",
       "path": "assets/audio/voice/maisie/cherry.mp3",
@@ -11677,6 +12257,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.duck",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/duck.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.ear",
       "type": "audio",
       "path": "assets/audio/voice/maisie/ear.mp3",
@@ -11700,6 +12290,16 @@
       "assetId": "voice.maisie.egg",
       "type": "audio",
       "path": "assets/audio/voice/maisie/egg.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.excuse-me",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/excuse-me.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -11807,6 +12407,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.foot",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/foot.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.forest-butterfly-dress",
       "type": "audio",
       "path": "assets/audio/voice/maisie/forest-butterfly-dress.mp3",
@@ -11820,6 +12430,16 @@
       "assetId": "voice.maisie.four",
       "type": "audio",
       "path": "assets/audio/voice/maisie/four.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.fox",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/fox.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -11887,6 +12507,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.gold",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/gold.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.gold-crown",
       "type": "audio",
       "path": "assets/audio/voice/maisie/gold-crown.mp3",
@@ -11917,9 +12547,29 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.good-night",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/good-night.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.goodbye",
       "type": "audio",
       "path": "assets/audio/voice/maisie/goodbye.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.gray",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/gray.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -11967,6 +12617,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.hair-clip",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/hair-clip.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.half-up-hair",
       "type": "audio",
       "path": "assets/audio/voice/maisie/half-up-hair.mp3",
@@ -11977,9 +12637,29 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.hand",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/hand.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.hat",
       "type": "audio",
       "path": "assets/audio/voice/maisie/hat.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.headband",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/headband.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -12117,6 +12797,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.leaf",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/leaf.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.leaf-wings",
       "type": "audio",
       "path": "assets/audio/voice/maisie/leaf-wings.mp3",
@@ -12130,6 +12820,16 @@
       "assetId": "voice.maisie.left",
       "type": "audio",
       "path": "assets/audio/voice/maisie/left.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.leg",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/leg.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -12487,6 +13187,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.owl",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/owl.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.party-balloon-stand",
       "type": "audio",
       "path": "assets/audio/voice/maisie/party-balloon-stand.mp3",
@@ -12640,6 +13350,16 @@
       "assetId": "voice.maisie.petal-shoes",
       "type": "audio",
       "path": "assets/audio/voice/maisie/petal-shoes.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.petals",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/petals.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -12810,6 +13530,16 @@
       "assetId": "voice.maisie.play-tunnel",
       "type": "audio",
       "path": "assets/audio/voice/maisie/play-tunnel.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.please",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/please.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -13157,6 +13887,26 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.sandals",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/sandals.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.scarf",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/scarf.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.seashell-dress",
       "type": "audio",
       "path": "assets/audio/voice/maisie/seashell-dress.mp3",
@@ -13170,6 +13920,16 @@
       "assetId": "voice.maisie.seed",
       "type": "audio",
       "path": "assets/audio/voice/maisie/seed.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.sheep",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/sheep.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -13267,6 +14027,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.silver",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/silver.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.silver-blue-eyeshadow",
       "type": "audio",
       "path": "assets/audio/voice/maisie/silver-blue-eyeshadow.mp3",
@@ -13347,9 +14117,39 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.soil",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/soil.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.sorry",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/sorry.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.space-explorer-dress",
       "type": "audio",
       "path": "assets/audio/voice/maisie/space-explorer-dress.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.spatula",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/spatula.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -13450,6 +14250,16 @@
       "assetId": "voice.maisie.starfish-crown",
       "type": "audio",
       "path": "assets/audio/voice/maisie/starfish-crown.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.stem",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/stem.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -13627,6 +14437,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.maisie.tray",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/tray.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.maisie.triangle",
       "type": "audio",
       "path": "assets/audio/voice/maisie/triangle.mp3",
@@ -13670,6 +14490,16 @@
       "assetId": "voice.maisie.turn-on-the-light",
       "type": "audio",
       "path": "assets/audio/voice/maisie/turn-on-the-light.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.turquoise",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/turquoise.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
@@ -13810,6 +14640,16 @@
       "assetId": "voice.maisie.watermelon-lipstick",
       "type": "audio",
       "path": "assets/audio/voice/maisie/watermelon-lipstick.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.whisk",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/whisk.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",

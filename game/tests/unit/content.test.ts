@@ -112,7 +112,7 @@ describe('静态内容与素材清单', () => {
   it('任务步骤只使用白名单类型，且没有未解析的 $ 参数', () => {
     // P1 新增 harvest：在魔法花园采摘某种花
     const whitelist = new Set([
-      'talk', 'visit', 'place', 'dress', 'catwalk', 'cook', 'pay', 'serve', 'buy', 'photo', 'pet', 'petPlace', 'find', 'interact', 'harvest',
+      'talk', 'visit', 'place', 'dress', 'catwalk', 'cook', 'pay', 'serve', 'buy', 'photo', 'pet', 'petPlace', 'find', 'interact', 'harvest', 'activity',
     ]);
     const declared = new Set<string>();
     for (const t of content.raw.quests.templates) {

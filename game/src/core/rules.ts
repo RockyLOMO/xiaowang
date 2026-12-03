@@ -18,7 +18,7 @@ import type {
   StickerPlacement,
   QuestTemplate,
 } from './types';
-import { FLOWER_IDS, RuleError, SLOTS, SCENE_IDS } from './types';
+import { FLOWER_IDS, PLAY_QUEST_SCENES, RuleError, SLOTS, SCENE_IDS } from './types';
 import { Rng, clone, hashSeed, makeId } from './rng';
 import { bump, evaluateMilestones, evaluateStickers, gardenReady } from './progress';
 import { adjustLevel, levelCapFor, recordLearning } from './learning';
@@ -27,6 +27,7 @@ import { isSafeSvg } from './sanitize';
 import { advanceQuest, canStart, draftOf, instantiate, makeQuestRecord, orderQuests, resolveParams, subjectOf, subjectOutfit } from './quests';
 import { defaultGarden, flowerCounts, HARVEST_YIELD, MAX_FLOWERS } from './garden';
 import { englishTopic } from './englishTopics';
+import { validActivityProof } from './playActivities';
 import { isTier, tierReward } from './tiers';
 import {
   DEFAULT_THEME,
@@ -402,8 +403,22 @@ export function starterChoices(content: Content): { dresses: string[]; shoes: st
 export function applyAction(save: SaveData, action: Action, content: Content, ctx: RuleContext): void {
   switch (action.type) {
     case 'event':
+      if (action.event.type === 'activity') throw new RuleError('ACTIVITY_PROOF_REQUIRED');
       applyEvent(save, action.event, content, ctx);
       break;
+
+    case 'completeActivity': {
+      const quest = save.quests.find((entry) => entry.questId === action.questId && entry.status === 'active');
+      const step = quest && draftOf(quest, save, content)?.steps[quest.stepIndex];
+      if (!quest || quest.stepIndex !== action.stepIndex || step?.type !== 'activity' || step.mode !== action.mode ||
+        save.profile.lastScene !== PLAY_QUEST_SCENES[step.mode]) throw new RuleError('ACTIVITY_EXPIRED', '这局心愿已换了，请重新开始。');
+      if (!Array.isArray(action.values) || !validActivityProof(step.mode, step.tier, quest.questId, quest.stepIndex, action.values, step.flower)) {
+        throw new RuleError('ACTIVITY_INCOMPLETE', '再看看心愿要求。');
+      }
+      advanceQuest(quest, save, content, { type: 'activity', mode: step.mode });
+      bump(save.progress, `activity.${step.mode}`);
+      break;
+    }
 
     case 'visit': {
       if (!(SCENE_IDS as readonly string[]).includes(action.scene)) throw new RuleError('UNKNOWN_SCENE');
@@ -451,7 +466,9 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
       if (!template) throw new RuleError('UNKNOWN_QUEST');
       const check = canStart(template, save, content);
       if (!check.ok) throw new RuleError('QUEST_BLOCKED', check.reason);
-      startQuestInternal(save, template, action.seed ?? makeId('s', ctx.now), action.doneSteps ?? 0, content, ctx);
+      const starterBranch = template.id === 'story_new_home_cook' || template.id === 'story_new_home_dress';
+      if (action.doneSteps && !starterBranch) throw new RuleError('INVALID_QUEST_STEP');
+      startQuestInternal(save, template, action.seed ?? makeId('s', ctx.now), starterBranch && action.doneSteps === 3 ? 3 : 0, content, ctx);
       break;
     }
 

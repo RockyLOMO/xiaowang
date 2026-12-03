@@ -1,0 +1,37 @@
+import { SORT_THINGS } from '../../src/core/playActivities';
+import { closeAllDialogs, createCharacter, dismissGuide, expect, expectHealthyPage, openApp, readSave, saveUntil, test } from './helpers';
+
+test('从原心愿板挑战整理，摆错可取回，完成后只发一次奖励', async ({ page }, info) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await openApp(page);
+  await createCharacter(page);
+  await dismissGuide(page);
+  await page.getByRole('button', { name: '心愿板' }).click();
+  const offer = page.locator('.wish-card', { hasText: '整理玩具挑战' });
+  await offer.getByRole('button', { name: /开始挑战/ }).click();
+  await saveUntil(page, (s) => s.quests.some((q) => q.templateId === 'challenge_p2_tidy'));
+  const before = Number((await readSave(page))!.inventory?.coins);
+  await page.getByRole('button', { name: /整理玩具与找物/ }).click();
+  const sorting = page.getByRole('dialog', { name: /Toy Sorting/ });
+  await sorting.getByRole('button', { name: /心愿挑战/ }).click();
+  const boxes = sorting.locator('.play-card');
+  const teddy = sorting.getByRole('button', { name: /小熊玩偶/ });
+  await teddy.click();
+  await boxes.nth(2).getByRole('button', { name: /放这里/ }).click();
+  await sorting.getByRole('button', { name: /确认/ }).click();
+  await expect(sorting.getByRole('status')).toContainText('再试一次');
+  for (const item of SORT_THINGS) {
+    await sorting.getByRole('button', { name: new RegExp(item.zh) }).click();
+    await boxes.nth(item.kind).getByRole('button', { name: /放这里/ }).click();
+  }
+  await sorting.getByRole('button', { name: /确认/ }).click();
+  const paid = await saveUntil(page, (s) => (s.progress?.metrics as Record<string, number>)['activity.sorting'] === 1);
+  expect(Number(paid.inventory?.coins) - before).toBeGreaterThanOrEqual(5);
+  await expect(sorting.getByRole('status')).toContainText('整理好啦');
+  await expect(sorting.getByRole('button', { name: /确认/ })).toBeDisabled();
+  await expectHealthyPage(page);
+  await page.screenshot({ path: info.outputPath('ipad-activity-challenge.png'), animations: 'disabled' });
+  await closeAllDialogs(page);
+  await page.reload();
+  expect((await saveUntil(page, (s) => Number(s.inventory?.coins) === Number(paid.inventory?.coins))).progress?.metrics).toMatchObject({ 'activity.sorting': 1 });
+});

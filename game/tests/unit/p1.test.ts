@@ -8,7 +8,7 @@ import { FLOWER_IDS, RuleError } from '../../src/core/types';
 import { applyAction } from '../../src/core/rules';
 import { DEFAULT_APPEARANCE, DEFAULT_OUTFIT } from '../../src/core/default';
 import { bouquetSentence, bouquetSkillIds, bouquetZh, defaultGarden, FLOWERS, makeBouquetOrder, normalizeGarden, type FlowerSpec } from '../../src/core/garden';
-import { ENGLISH_TOPICS } from '../../src/core/englishTopics';
+import { ENGLISH_TOPICS, cardsOfTopic } from '../../src/core/englishTopics';
 import { makeEnglishWish } from '../../src/core/english';
 import { offeredStories, questStepScene } from '../../src/core/quests';
 import { gardenReady } from '../../src/core/progress';
@@ -93,7 +93,7 @@ describe('P1 内容', () => {
     expect([1, 2, 3].map((tier) => tierReward(content, tier as Tier).coins)).toEqual([[5, 8], [10, 14], [16, 22]]);
     expect([1, 2, 3].map((tier) => tierReward(content, tier as Tier).stars)).toEqual([1, 2, 3]);
     // 三星单：全套造型、派对大订单、礼物丝带、图形饼干
-    expect(wishes.filter((t) => tierOf(content, t.id) === 3).map((t) => t.id)).toEqual(['wish_full_look', 'wish_bakery_party_big', 'wish_ribbon_measure', 'wish_shape_cookies']);
+    expect(wishes.filter((t) => tierOf(content, t.id) === 3).map((t) => t.id)).toEqual(expect.arrayContaining(['wish_full_look', 'wish_bakery_party_big', 'wish_ribbon_measure', 'wish_shape_cookies']));
     expect(tierLabel(3)).toBe('★★★ 派对大单');
     expect(rewardText(eco.englishRound.word)).toBe('6 币');
     expect(rewardText(tierReward(content, 1))).toBe('5–8 币');
@@ -111,13 +111,15 @@ describe('P1 内容', () => {
     for (const topic of ENGLISH_TOPICS) {
       expect(topic.cards.length, topic.id).toBeGreaterThanOrEqual(3);
       expect(topic.cards.length, topic.id).toBeLessThanOrEqual(4);
-      expect(new Set(topic.cards.map((c) => c.word)).size, topic.id).toBe(topic.cards.length);
-      for (const card of topic.cards) {
+      const pool = cardsOfTopic(topic);
+      expect(new Set(pool.map((c) => c.word)).size, topic.id).toBe(pool.length);
+      for (const card of pool) {
         expect(content.word(card.word), `${topic.id}/${card.word}`).toBeTruthy();
         expect(card.line, `${topic.id}/${card.word}`).toMatch(/[A-Za-z]/);
         if (card.asset) expect(content.assets.has(card.asset), card.asset).toBe(true);
         if (card.flower) expect(FLOWER_IDS, card.flower).toContain(card.flower);
         if (card.color) expect(card.color).toMatch(/^#[0-9A-F]{6}$/i);
+        if (card.pattern) expect(content.pattern(card.pattern)?.kinds).toEqual(['english-room']);
       }
     }
     // 新增的四个主题

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { bouquetSequence, matchesSequence, petRoute, plateMathAnswer, plateMathRound, routeNeighbors, shuffledPieces } from '../../src/core/playActivities';
+import { activityRng, bouquetSequence, matchesSequence, petRoute, plateMathAnswer, plateMathRound, routeNeighbors, shuffledPieces, SORT_THINGS, sortTargets } from '../../src/core/playActivities';
 import { Rng } from '../../src/core/rng';
+import { apply, freshSave, loadContent, reload } from '../helpers';
 
 test('活动生成稳定可解，覆盖相等、减到零和十进制数量', () => {
   const rng = new Rng('play-activities');
@@ -26,4 +27,23 @@ test('活动生成稳定可解，覆盖相等、减到零和十进制数量', ()
       expect([...pieces].sort((a, b) => a - b)).toEqual(solved);
     }
   }
+});
+
+test('同一活动只推进绑定的任务，重载后也不能重领', () => {
+  const content = loadContent();
+  const save = freshSave(content);
+  apply(save, { type: 'visit', scene: 'home' }, content);
+  apply(save, { type: 'startQuest', templateId: 'challenge_p2_tidy', seed: 'tidy' }, content);
+  const quest = save.quests.find((entry) => entry.templateId === 'challenge_p2_tidy')!;
+  const values = sortTargets(activityRng(quest.questId, quest.stepIndex).shuffle(SORT_THINGS), 1);
+  const proof = { type: 'completeActivity', questId: quest.questId, stepIndex: quest.stepIndex, mode: 'sorting', values } as const;
+  expect(() => apply(save, { type: 'event', event: { type: 'activity', mode: 'sorting' } }, content)).toThrowError(/ACTIVITY_PROOF_REQUIRED/);
+  expect(() => apply(save, { ...proof, values: [0] }, content)).toThrowError(/心愿要求/);
+  const before = save.inventory.coins;
+  apply(save, proof, content);
+  expect(save.inventory.coins - before).toBeGreaterThanOrEqual(5);
+  expect(save.progress.metrics['activity.sorting']).toBe(1);
+  const loaded = reload(save, content);
+  expect(() => apply(loaded, proof, content)).toThrowError(/已换/);
+  expect(loaded.inventory.coins).toBe(save.inventory.coins);
 });

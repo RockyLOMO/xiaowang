@@ -108,7 +108,7 @@ export function makeEnglishWish(targets: EnglishTarget[], rng: { pick: <T>(a: re
   );
   if (!candidates.length) {
     // 这个数量下没有句型的类别限制能对上：退回到同样数量的所有句型；连这个数量的句型都没有就把目标并成一句
-    const sameSize = patterns.filter((p) => p.slots === targets.length && p.id !== 'putpet' && p.id !== 'look');
+    const sameSize = patterns.filter((p) => p.slots === targets.length && p.id !== 'putpet' && p.id !== 'look' && !p.kinds?.includes('english-room'));
     candidates = sameSize.length ? sameSize : [joinAll(targets.length)];
   }
   const pattern = rng.pick(candidates);

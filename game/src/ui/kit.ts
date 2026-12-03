@@ -2,7 +2,9 @@
  * 跨场景复用的界面组件：向导、心愿板、居民对话、奖励展示。
  */
 import type { Content } from '../core/content';
-import type { JournalEntry, Look, QuestRecord, QuestTemplate, SaveData, SceneId, Species, Tier } from '../core/types';import { draftOf, offerWishes, offeredStories, questStepScene, stepText, subjectLook } from '../core/quests';
+import type { JournalEntry, Look, QuestRecord, QuestTemplate, SaveData, SceneId, Species, Tier } from '../core/types';
+import { canStart, draftOf, offerWishes, offeredStories, questStepScene, stepText, subjectLook } from '../core/quests';
+import { bilingual } from './bilingual';
 import { storyDone } from '../core/progress';
 import { Rng } from '../core/rng';
 import { tierLabel, tierOf } from '../core/tiers';
@@ -252,6 +254,8 @@ export function openWishes(game: Game): ModalHandle {
     // 正在讲的故事（可能同时有几段），和还没开始、等孩子来接的故事
     const stories = s.quests.filter((q) => q.kind === 'story' && q.status === 'active');
     const offered = offeredStories(content, s);
+    const activeChallenges = s.quests.filter((q) => q.status === 'active' && q.kind === 'challenge' && content.templates.get(q.templateId)?.steps.some((step) => step.type === 'activity'));
+    const challenges = content.raw.quests.templates.filter((template) => template.kind === 'challenge' && template.steps.some((step) => step.type === 'activity') && canStart(template, s, content).ok);
     const goStory = (q: QuestRecord) => {
       closeModal(handle);
       game.go(questStepScene(q, s, content) as SceneId);
@@ -259,6 +263,20 @@ export function openWishes(game: Game): ModalHandle {
     return h(
       'div',
       { class: 'wish-board' },
+      activeChallenges.length || challenges.length ? h('div', { class: 'wish-group' },
+        h('h4', null, bilingual('Play Challenges', '小游戏挑战', s.settings.languageMode)),
+        ...activeChallenges.map((q) => wishCard(game, q.npc, q.title, stepText(q, s, content), [
+          pill('去完成 →', 'gold', () => goStory(q)),
+          candyBtn('✕', 'cream', () => void game.do({ type: 'skipQuest', questId: q.questId }), { 'aria-label': '放弃挑战' }),
+        ], tierOf(content, q.templateId))),
+        ...challenges.map((template) => wishCard(game, template.npc ?? content.guide().id, template.title, template.stepTexts?.[0] ?? '', [
+          pill('开始挑战 →', 'mint', async () => {
+            if (!await game.do({ type: 'startQuest', templateId: template.id })) return;
+            closeModal(handle);
+            game.go(template.scene);
+          }),
+        ], template.tier)),
+      ) : null,
       choice || stories.length || offered.length
         ? h(
             'div',

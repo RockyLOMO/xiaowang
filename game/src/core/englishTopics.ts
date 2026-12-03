@@ -13,7 +13,8 @@ export interface EnglishCard {
   asset?: string;
   color?: string;
   flower?: FlowerId;
-  picture?: 'fruit' | 'kitchen' | 'pet' | 'position' | 'weather' | 'quantity';
+  picture?: 'fruit' | 'kitchen' | 'pet' | 'position' | 'weather' | 'quantity' | 'plantPart';
+  pattern?: string;
   /** 客人说的句子（短句模式念整句） */
   line: string;
   zh: string;
@@ -115,4 +116,57 @@ export const ENGLISH_TOPICS: readonly EnglishTopic[] = [
   ] },
 ];
 
+const EXTRA_CARDS: Record<string, EnglishCard[]> = {
+  body: [
+    {"word":"hand","icon":"👋","line":"Wave your hand.","zh":"挥挥你的手。","pattern":"room_hand"},
+    {"word":"foot","icon":"🦶","line":"Lift one foot.","zh":"抬起一只脚。","pattern":"room_foot"},
+    {"word":"arm","icon":"💪","line":"Bend your arm.","zh":"弯一弯胳膊。","pattern":"room_arm"},
+    {"word":"leg","icon":"🦵","line":"Stretch one leg.","zh":"伸一伸腿。"},
+  ],
+  animals: [
+    {"word":"fox","asset":"npc.fox","line":"A fox is hiding in the garden.","zh":"有只狐狸躲在花园里。","pattern":"room_fox"},
+    {"word":"sheep","asset":"npc.sheep","line":"This is a sheep.","zh":"这是一只绵羊。","pattern":"room_sheep"},
+    {"word":"duck","icon":"🦆","line":"A duck is swimming.","zh":"一只鸭子在游水。"},
+    {"word":"owl","icon":"🦉","line":"Look up! An owl is in the tree.","zh":"抬头看，树上有只猫头鹰。"},
+  ],
+  colors: [
+    {"word":"gold","color":"#D4A017","line":"The crown is gold.","zh":"皇冠是金色的。"},
+    {"word":"silver","color":"#B5BEC9","line":"The mirror is silver.","zh":"镜子是银色的。"},
+    {"word":"turquoise","color":"#2DD4BF","line":"The cup is turquoise.","zh":"杯子是青绿色的。"},
+    {"word":"gray","color":"#727A86","line":"The clouds are gray.","zh":"云朵是灰色的。"},
+  ],
+  clothes: [
+    {"word":"scarf","asset":"item.petacc_scarf","line":"Wrap the scarf around your neck.","zh":"把围巾围在脖子上。","pattern":"room_scarf"},
+    {"word":"headband","asset":"item.crown_rainbow_band","line":"Put on the headband.","zh":"戴上发箍。","pattern":"room_headband"},
+    {"word":"hair clip","asset":"item.crown_strawberry_clip","line":"The hair clip holds your hair in place.","zh":"发夹能夹牢头发。","pattern":"room_hair_clip"},
+    {"word":"sandals","asset":"item.shoes_sandals","line":"Wear your sandals at the beach.","zh":"去沙滩时穿上凉鞋。"},
+  ],
+  furniture: [
+    {"word":"bookshelf","asset":"furn.bookshelf","line":"The books are on the bookshelf.","zh":"书放在书架上。","pattern":"room_bookshelf"},
+    {"word":"mirror","asset":"furn.mirror","line":"Look in the mirror.","zh":"照照镜子。","pattern":"room_mirror"},
+    {"word":"wardrobe","asset":"furn.wardrobe","line":"Put the dress in the wardrobe.","zh":"把裙子放进衣柜。","pattern":"room_wardrobe"},
+    {"word":"chair","asset":"furn.cloud_chair","line":"Sit on the chair.","zh":"坐在椅子上。"},
+  ],
+  garden: [
+    {"word":"leaf","picture":"plantPart","line":"This green part is a leaf.","zh":"这个绿色的部分是叶子。","pattern":"room_leaf"},
+    {"word":"stem","picture":"plantPart","line":"The stem holds the flower up.","zh":"花茎支撑着花。","pattern":"room_stem"},
+    {"word":"soil","picture":"plantPart","line":"The seed is in the soil.","zh":"种子在土壤里。"},
+    {"word":"petals","picture":"plantPart","line":"The petals surround the center.","zh":"花瓣围绕着花心。"},
+  ],
+  manners: [
+    {"word":"please","icon":"🙏","line":"What can you say to ask politely?","zh":"想有礼貌地提出请求，可以说什么？"},
+    {"word":"excuse me","icon":"✋","line":"What do you say when you need to get past someone?","zh":"想请别人让一下时，可以说什么？"},
+    {"word":"sorry","icon":"💗","line":"You stepped on my foot.","zh":"你踩到我的脚了。"},
+    {"word":"good night","icon":"🌛","line":"Sleep well. See you in the morning.","zh":"睡个好觉，明天早上见。"},
+  ],
+  kitchen: [
+    {"word":"oven","asset":"furn.oven","line":"Bake the cookies in the oven.","zh":"把饼干放进烤箱烤。","pattern":"room_oven"},
+    {"word":"whisk","picture":"kitchen","line":"Beat the eggs with a whisk.","zh":"用打蛋器打鸡蛋。","pattern":"room_whisk"},
+    {"word":"spatula","picture":"kitchen","line":"Scrape the bowl with a spatula.","zh":"用刮刀刮一刮碗边。","pattern":"room_spatula"},
+    {"word":"tray","picture":"kitchen","line":"Carry the cups on a tray.","zh":"用托盘来端杯子。"},
+  ],
+};
+
 export const englishTopic = (id: string): EnglishTopic | undefined => ENGLISH_TOPICS.find((t) => t.id === id);
+
+export const cardsOfTopic = (topic: EnglishTopic): EnglishCard[] => [...topic.cards, ...(EXTRA_CARDS[topic.id] ?? [])];

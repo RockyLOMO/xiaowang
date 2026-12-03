@@ -289,6 +289,8 @@ export interface ScenesContent {
 }
 
 // ───────────────────── 任务 ─────────────────────
+export const PLAY_QUEST_SCENES = { sharing: 'bakery', bouquet: 'garden', sorting: 'home', pairs: 'home', treasure: 'town' } as const;
+export type PlayQuestMode = keyof typeof PLAY_QUEST_SCENES;
 /** 运行时允许执行的白名单步骤类型；不从 JSON 执行任意脚本 */
 export type StepDef =
   | { type: 'talk'; npc: string }
@@ -306,7 +308,8 @@ export type StepDef =
   | { type: 'find'; discovery: string }
   | { type: 'interact'; key: string }
   /** 在魔法花园采摘某种花（跨场景故事用） */
-  | { type: 'harvest'; flower: FlowerId };
+  | { type: 'harvest'; flower: FlowerId }
+  | { type: 'activity'; mode: PlayQuestMode; tier: Tier; flower?: FlowerId };
 
 export type QuestKind = 'story' | 'wish' | 'challenge';
 export interface Reward {
@@ -644,10 +647,12 @@ export type GameEvent =
   | { type: 'petPlace'; furniture: string; relation: string }
   | { type: 'find'; discovery: string }
   | { type: 'interact'; key: string }
-  | { type: 'harvest'; flower: FlowerId };
+  | { type: 'harvest'; flower: FlowerId }
+  | { type: 'activity'; mode: PlayQuestMode };
 
 export type Action =
   | { type: 'claimWelcomeFurniture' }
+  | { type: 'completeActivity'; questId: string; stepIndex: number; mode: PlayQuestMode; values: (string | number)[] }
   | { type: 'event'; event: GameEvent }
   | { type: 'visit'; scene: string }
   | { type: 'setOutfit'; subject: string; outfit: Outfit }

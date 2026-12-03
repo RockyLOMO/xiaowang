@@ -16,7 +16,7 @@ import type {
   StepDef,
   StepState,
 } from './types';
-import { FLOWER_IDS } from './types';
+import { FLOWER_IDS, PLAY_QUEST_SCENES } from './types';
 import { Rng, makeId } from './rng';
 import { roomKey } from './room';
 import { storyDone } from './progress';
@@ -231,6 +231,10 @@ export function canStart(template: QuestTemplate, save: SaveData, content: Conte
   }
   const scene = content.sceneUnlocked(template.scene, save.progress.unlocks);
   if (!scene.ok) return no(scene.hint);
+  for (const step of template.steps) if (step.type === 'activity') {
+    const activityScene = content.sceneUnlocked(PLAY_QUEST_SCENES[step.mode], save.progress.unlocks);
+    if (!activityScene.ok) return no(activityScene.hint);
+  }
   const pre = template.prereq;
   if (pre?.allStories?.some((id) => !storyDone(save.progress, id))) return no('前面的故事还没完成');
   if (pre?.anyStories?.length && !pre.anyStories.some((id) => storyDone(save.progress, id))) return no('前面的故事还没完成');
@@ -320,6 +324,7 @@ export function isQuestSolvable(q: QuestRecord, save: SaveData, content: Content
       }
       case 'pay':
         break;
+      case 'activity':
       // 花种是免费的，想采就能采到
       case 'harvest':
       case 'photo':
@@ -388,6 +393,8 @@ function evalEvent(step: StepDef, q: QuestRecord, event: GameEvent): boolean {
       return event.type === 'find' && event.discovery === step.discovery;
     case 'harvest':
       return event.type === 'harvest' && event.flower === step.flower;
+    case 'activity':
+      return event.type === 'activity' && event.mode === step.mode;
   }
 }
 
@@ -466,6 +473,8 @@ export function questStepScene(q: QuestRecord, save: SaveData, content: Content)
       return 'home';
     case 'harvest':
       return 'garden';
+    case 'activity':
+      return PLAY_QUEST_SCENES[step.mode];
     case 'find':
       return content.raw.scenes.discoveries.find((d) => d.id === step.discovery)?.scene ?? q.scene;
     default:

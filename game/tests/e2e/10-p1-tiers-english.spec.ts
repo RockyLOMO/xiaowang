@@ -474,7 +474,7 @@ test.describe('星光英语屋（手机竖屏）', () => {
     await expect(board.locator('.english-progress')).toHaveText('1 / 4');
     await expect(board.locator('.english-option .paint-svg')).toHaveCount(3);
     await topics.nth(6).click();
-    await expect(board.locator('.english-option .flower-svg')).toHaveCount(3);
+    await expect(board.locator('.english-option svg')).toHaveCount(3);
     await topics.nth(5).click();
     await expect(board.locator('.english-option svg').first()).toBeVisible();
     await expectNoHorizontalScroll(page);

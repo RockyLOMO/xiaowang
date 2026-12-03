@@ -19,7 +19,7 @@ import type {
   StickerDef,
 } from './types';
 import spokenPhrases from './spoken-phrases.mjs';
-import { FLOWER_IDS, FURNITURE_INTERACTIONS, HAIR_STYLES, CASHIER_MATH_TEMPLATE_IDS, SLOTS, SCENE_IDS, TIERS } from './types';
+import { FLOWER_IDS, FURNITURE_INTERACTIONS, HAIR_STYLES, CASHIER_MATH_TEMPLATE_IDS, PLAY_QUEST_SCENES, SLOTS, SCENE_IDS, TIERS } from './types';
 
 export interface ManifestEntry {
   assetId: string;
@@ -243,9 +243,15 @@ export function validateContent(raw: RawContent): string[] {
         case 'harvest':
           ref(s.flower, '花', (id) => (FLOWER_IDS as readonly string[]).includes(id));
           break;
+        case 'activity':
+          if (!Object.hasOwn(PLAY_QUEST_SCENES, s.mode) || !TIERS.includes(s.tier)) fail(`任务 ${t.id} 的小游戏或难度无效`);
+          if (s.flower !== undefined && (s.mode !== 'bouquet' || s.tier !== 1 || !FLOWER_IDS.includes(s.flower))) fail(`任务 ${t.id} 的同色花束要求无效`);
+          break;
         case 'interact':
         case 'buy':
           break;
+        default:
+          fail(`任务 ${t.id} 的步骤不受支持`);
       }
     }
     if (!isObj(t.reward)) fail(`任务 ${t.id} 缺少奖励配置`);

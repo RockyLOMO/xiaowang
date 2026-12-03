@@ -406,6 +406,11 @@
       "steps": [ { "type": "catwalk", "theme": "ocean" } ],
       "stepTexts": ["海洋主题：蓝色、白色、彩虹色、紫色，像大海一样梦幻！"],
       "reward": { "coins": [8, 12], "stars": 1 }
-    }
+    },
+    {"id":"challenge_dessert","kind":"challenge","scene":"salon","npc":"mimi","title":"甜品主题时装秀","repeat":"once","steps":[{"type":"catwalk","theme":"dessert"}],"stepTexts":["Choose two matching pieces for the dessert show. / 选两件带有粉色、白色或糖果元素的搭配。"],"reward":{"coins":[8,12],"stars":1}},
+    {"id":"challenge_ice","kind":"challenge","scene":"salon","npc":"princess","title":"冰雪主题时装秀","repeat":"once","steps":[{"type":"catwalk","theme":"ice"}],"stepTexts":["Choose two matching pieces for the ice show. / 选两件带有蓝色、白色或冰雪元素的搭配。"],"reward":{"coins":[8,12],"stars":1}},
+    {"id":"challenge_rainbow","kind":"challenge","scene":"salon","npc":"bear","title":"彩虹主题时装秀","repeat":"once","steps":[{"type":"catwalk","theme":"rainbow"}],"stepTexts":["Choose two matching pieces for the rainbow show. / 选两件带有彩虹色、黄色或蓝色的搭配。"],"reward":{"coins":[8,12],"stars":1}},
+    {"id":"challenge_pets","kind":"challenge","scene":"salon","npc":"kitty","title":"萌宠主题时装秀","repeat":"once","steps":[{"type":"catwalk","theme":"pets"}],"stepTexts":["Choose two matching pieces for the pet show. / 选两件带有宠物、棕色或粉色的搭配。"],"reward":{"coins":[8,12],"stars":1}},
+    {"id":"challenge_tea_garden","kind":"challenge","scene":"salon","npc":"fox","title":"花园茶会时装秀","repeat":"once","steps":[{"type":"catwalk","theme":"tea_garden"}],"stepTexts":["Choose two matching pieces for the garden tea show. / 选两件带有花朵、粉色或白色的搭配。"],"reward":{"coins":[8,12],"stars":1}}
   ]
 }

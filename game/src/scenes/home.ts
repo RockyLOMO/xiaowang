@@ -5,6 +5,9 @@ import type { Game } from '../game';
 import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
 import { openGuide } from '../ui/kit';
+import { openSorting } from '../activities/sorting';
+import { bilingual } from '../ui/bilingual';
+import { candyBtn } from '../ui/feedback';
 import { RoomEditor } from '../activities/roomEditor';
 
 /** 每次打开页面只自动弹出一次向导（切换页签、从别的场景回来都不重复弹） */
@@ -30,6 +33,7 @@ export function homeScene(game: Game): Scene {
         petDef ? h('span', { class: 'chip' }, `🐾 ${s.pet.name}（${petDef.name}）· 亲密度 ${s.pet.affinity}`) : null,
       ),
       host,
+      candyBtn(bilingual('Toy Sorting', '整理玩具与找物', s.settings.languageMode), 'mint', () => openSorting(game)),
     );
     editor?.unmount();
     editor = new RoomEditor(game, 'home');

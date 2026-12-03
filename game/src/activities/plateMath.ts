@@ -1,0 +1,71 @@
+import type { Game } from '../game';
+import { plateMathAnswer, plateMathRound, type PlateMathKind } from '../core/playActivities';
+import { Rng, makeId } from '../core/rng';
+import type { RecipeDef, Tier } from '../core/types';
+import { renderFoodSVG } from '../renderers/food';
+import { svgSpan } from '../ui/art';
+import { h } from '../ui/dom';
+import { playPanel } from './playPanel';
+
+export function openPlateMath(game: Game, recipe: RecipeDef, toppings: string[]): void {
+  const rng = new Rng(makeId('plates'));
+  let kind: PlateMathKind = 'compare';
+  let tier: Tier = 1;
+  let counts = plateMathRound(kind, tier, rng);
+  let remaining = counts[0];
+  let result = '';
+  const reset = () => {
+    counts = plateMathRound(kind, tier, rng);
+    remaining = counts[0];
+    result = '';
+  };
+  playPanel(game, ['Count the Plates', '数一数盘子'], (panel) => {
+    const compare = kind === 'compare';
+    const question = compare ? 'Which plate has more, or are they the same?' : counts[1] === 1 ?
+      'Give away one portion. How many are left?' : `Give away ${counts[1]} portions. How many are left?`;
+    const check = (answer: number) => {
+      result = answer === plateMathAnswer(kind, counts) ? 'done' : 'retry';
+      if (result === 'done') game.speakAction(compare ? 'That is right!' : `${remaining} left.`);
+      panel.draw();
+    };
+    const plate = (count: number, en: string, zh: string, move?: (size: number) => void, limit = 0) => {
+      const icon = (size: number) => {
+        const art = svgSpan(renderFoodSVG(recipe, toppings, 32));
+        const label = size === 10 ? panel.label('10 portions', '10 份') : null;
+        return move ? h('button', {
+          type: 'button', class: 'mini-tile', disabled: result === 'done' || limit < size,
+          'aria-label': size === 10 ? 'Give ten / 分走十份' : 'Give one / 分走一份', onclick: () => move(size),
+        }, art, label) : h('span', { class: 'mini-tile' }, art, label);
+      };
+      return h('section', { class: 'glass-card play-card', 'data-count': count }, panel.label(en, zh),
+        h('div', { class: 'row wrap' }, ...Array.from({ length: Math.floor(count / 10) }, () => icon(10)), ...Array.from({ length: count % 10 }, () => icon(1))));
+    };
+    const leftToGive = counts[1] - (counts[0] - remaining);
+    return [
+      h('div', { class: 'row wrap' },
+        panel.button('Compare', '比一比', () => { kind = 'compare'; reset(); panel.draw(); }, compare),
+        panel.button('Take Away', '减一减', () => { kind = 'sub'; reset(); panel.draw(); }, !compare),
+        ...([1, 2, 3] as const).map((next) => panel.button('★'.repeat(next), ['一星', '二星', '三星'][next - 1], () => { tier = next; reset(); panel.draw(); }, tier === next))),
+      h('div', { class: 'row wrap' }, panel.label(question, compare ? '哪一盘更多，还是一样多？' : `分走 ${counts[1]} 份。还剩多少？`), panel.button('Listen', '听一听', () => game.speakEn(question))),
+      h('div', { class: 'play-grid' }, compare ? plate(counts[0], 'Left', '左边') : plate(remaining, 'On the tray', '托盘上', (size) => {
+        remaining -= size;
+        game.speakAction(size === 10 ? 'Give ten.' : 'Give one.');
+        panel.draw();
+      }, leftToGive), compare ? plate(counts[1], 'Right', '右边') : plate(counts[0] - remaining, 'Shared', '分出去的')),
+      h('div', { class: 'row wrap' }, ...(compare ? [
+        panel.button('Left', '左边多', () => check(1), result === 'done'),
+        panel.button('Same', '一样多', () => check(0), result === 'done'),
+        panel.button('Right', '右边多', () => check(-1), result === 'done'),
+      ] : [
+        panel.button('Split Ten', '拆开十份', () => {
+          // Move only the requested remainder from a bundle. The other portions stay on the tray.
+          remaining -= leftToGive;
+          game.speakAction('Give ' + leftToGive + '.');
+          panel.draw();
+        }, leftToGive <= 0 || leftToGive >= 10 || remaining % 10 > 0),
+        ...[Math.max(0, remaining - 1), Math.max(1, remaining), remaining + 2].map((answer) => panel.button(String(answer), answer + ' 份', () => check(answer), leftToGive !== 0 || result === 'done')),
+      ]), panel.button('Play Again', '再玩一次', () => { reset(); panel.draw(); })),
+      result ? h('p', { role: 'status' }, result === 'done' ? panel.label('That is right!', '答对啦！') : panel.label('Count again.', '再数一数。')) : null,
+    ];
+  });
+}

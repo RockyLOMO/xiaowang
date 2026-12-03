@@ -1,3 +1,5 @@
+import { openOutfitMemory } from '../activities/outfitMemory';
+import { bilingual } from '../ui/bilingual';
 /**
  * 闪耀美妆衣帽间：自由装扮 / 接待客人（英语听选）/ 时装秀 / 拍照。
  * - 自由模式没有任务限制，也没有错误提示；可以试穿还没买的衣服，离开试衣间自动恢复原样。
@@ -904,6 +906,7 @@ export function salonScene(game: Game): Scene {
             switchTab,
             game,
           ),
+          candyBtn(bilingual('Outfit Memory', '搭配记忆', game.s.settings.languageMode), 'cream', () => openOutfitMemory(game)),
           hint && tab !== 'serve' ? h('div', { class: 'scene-hint', role: 'status' }, '🐰 ', hint) : null,
         ),
         h('div', { class: 'salon-layout' }, stage(), h('div', { class: 'salon-side' }, ...side())),

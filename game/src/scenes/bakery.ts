@@ -1,3 +1,5 @@
+import { openSharing } from '../activities/sharing';
+import { bilingual } from '../ui/bilingual';
 /**
  * 甜甜圈魔法屋：营业 / 自由厨房 / 店铺布置。
  * 营业时可以选「直接端给客人」（不算账），也可以进收银台算一算；
@@ -452,6 +454,7 @@ export function bakeryScene(game: Game): Scene {
           h(
             'div',
             { class: 'row wrap order-next' },
+            candyBtn(bilingual('Share with Friends', '朋友分餐', game.s.settings.languageMode), 'mint', () => openSharing(game, made[0]?.recipe, made[0]?.toppings)),
             next(1, '招待下一位客人', 'gold'),
             next(2, '双份甜品单', 'purple'),
             next(3, '派对大订单', 'pink'),
@@ -504,6 +507,7 @@ export function bakeryScene(game: Game): Scene {
           candyBtn('📷 存进我的食谱册', 'pink', () => {
             void game.do({ type: 'saveCustomRecipe', recipe: { name: toppings.length ? `${def.name}·${toppings.map((t) => c().ingredients.get(t)?.zh ?? '').join('')}` : def.name, recipe: def.id, toppings } });
           }),
+          candyBtn(bilingual('Share with Friends', '朋友分餐', game.s.settings.languageMode), 'mint', () => openSharing(game, def.id, toppings)),
           candyBtn('🔁 再做一个', 'cream', () => {
             freeKitchen?.destroy();
             freeKitchen = new Kitchen(game, { recipe: def.id, requiredToppings: [], onReady: onFreeReady });

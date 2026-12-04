@@ -25,6 +25,7 @@ test('桌面五个尺寸同时显示 HUD、房间、核心动作，目录在场�
   await page.getByRole('button', { name: /^照顾小伙伴/ }).click();
   const pet = page.getByRole('dialog', { name: '我的小伙伴' });
   await pet.getByRole('button', { name: /喂食/ }).click();
+  await expect(page.getByText('它看起来很开心！', { exact: true })).toBeAttached();
   await closeAllDialogs(page);
   await page.getByRole('button', { name: /^照顾小伙伴/ }).click();
   await pet.getByRole('button', { name: /喂食/ }).click();

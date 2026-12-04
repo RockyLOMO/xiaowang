@@ -58,7 +58,7 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
       if (success) celebrate();
     };
     const target = things[sought];
-    const canHear = game.s.settings.voice && game.s.settings.actionVoice && game.voice.canSpeakEnglish(game.content, game.content.clipKey(findLine()));
+    const canHear = game.s.settings.voice && game.s.settings.actionVoice && game.voice.canSpeakEnglish(game.content, findLine());
     const hint = level === 3 ? '找出两件花草物品。' : `找一找${level === 2 ? ['左边', '中间', '右边'][spots[sought].side] + '的' : ''}${target.zh}。`;
     const select = (index: number) => {
       if (done) return;

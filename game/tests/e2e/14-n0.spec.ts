@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import {
-  closeAllDialogs, closeCelebrations, createCharacter, dismissGuide, downloadText, expect, expectHealthyPage, gotoScene, openApp, openParentCenter, parentTab,
-  ownedFurnitureOf, readSave, roomOfSave, saveUntil, SUB, test,
+  closeAllDialogs, closeCelebrations, createCharacter, dismissGuide, downloadText, expect, expectClip, expectHealthyPage, gotoScene, openApp, openParentCenter, parentTab,
+  ownedFurnitureOf, readSave, roomOfSave, saveUntil, SUB, test, passStartGate,
 } from './helpers';
 
 test('iPad 小镇、英语屋、雨夜、小屋家具试摆购买和宠物朗读', async ({ page }, info) => {
@@ -50,18 +50,16 @@ test('iPad 小镇、英语屋、雨夜、小屋家具试摆购买和宠物朗读
   await page.setViewportSize({ width: 360, height: 740 });
   await take('phone-pet');
   await page.setViewportSize({ width: 768, height: 1024 });
-  const perform = async (name: RegExp, key: string) => {
-    const playback = page.waitForResponse((res) => res.url().endsWith('/' + key + '.mp3') && res.ok());
-    await pet.getByRole('button', { name }).click();
-    await playback;
+  const perform = async (name: RegExp, text: string) => {
+    await expectClip(page, text, () => pet.getByRole('button', { name }).click());
     await closeCelebrations(page);
   };
-  await perform(/喂食/, 'feed-the-pet');
-  await perform(/摸摸/, 'pat-the-pet');
-  await perform(/玩球/, 'let-s-play-ball');
-  await perform(/洗澡/, 'give-it-a-bath');
-  await perform(/睡觉/, 'time-for-bed');
-  await perform(/梳毛/, 'brush-its-fur');
+  await perform(/喂食/, 'Feed the pet.');
+  await perform(/摸摸/, 'Pat the pet.');
+  await perform(/玩球/, "Let's play ball!");
+  await perform(/洗澡/, 'Give it a bath.');
+  await perform(/睡觉/, 'Time for bed.');
+  await perform(/梳毛/, 'Brush its fur.');
   await closeAllDialogs(page);
   await gotoScene(page, 'town');
   await expect(page.locator('.town-canvas [data-scene]')).toHaveCount(12);
@@ -89,6 +87,7 @@ test('旧版真实角色在同一存储中按需领取家具且保留原布局',
   await page.unrouteAll({ behavior: 'wait' });
   await page.goto(SUB);
   await page.getByRole('button', { name: '继续扮演旧家具档' }).click();
+  await passStartGate(page);
   await dismissGuide(page);
   await page.getByRole('tab', { name: /摆家具/ }).click();
   expect(ownedFurnitureOf((await readSave(page))!)).toHaveLength(4);
@@ -118,6 +117,7 @@ test('旧版真实角色在同一存储中按需领取家具且保留原布局',
     expect(restored.inventory).toEqual(old.inventory);
     expect(restored.settings).toMatchObject({ languageMode: 'en-zh', actionVoice: true, chineseNarration: false });
     await imported.getByRole('button', { name: '继续扮演旧家具档' }).click();
+    await passStartGate(imported);
     await dismissGuide(imported);
     await imported.getByRole('tab', { name: /摆家具/ }).click();
     await imported.getByRole('button', { name: /领取新家家具礼包/ }).click();

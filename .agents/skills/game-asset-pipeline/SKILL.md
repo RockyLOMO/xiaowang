@@ -12,30 +12,30 @@ description: Add or change the assets of the current xiaowang game/ - inline SVG
 ## 2. 什么时候用 / 不该用
 
 - **用**：加或改物品、家具、甜品、食材、居民、宠物、拍照背景、贴纸、界面图标的画法；改了 `public/content/*.json` 之后重建清单；加或补英语朗读片段、换声音包；核对来源与许可。
-- **不用**：界面排版、按钮、弹窗 → `game-ui-design`；角色分层与换装 → `paper-doll-system`；题目与奖励 → `educational-content`；只想在浏览器里看素材 → `game-playtest`。不要为了「顺手」跑完整的 `npm run voice`（会联网，约 20 分钟）。
+- **不用**：界面排版、按钮、弹窗 → `game-ui-design`；角色分层与换装 → `paper-doll-system`；题目与奖励 → `educational-content`；只想在浏览器里看素材 → `game-playtest`。不要为了「顺手」跑完整的 `npm run voice`（主声音整套重做约 55 分钟；只补缺失或过期的片段用 `npm run voice -- --only-missing`）。
 
 ## 3. 先读哪里
 
 - `game/public/assets/CREDITS.md`（美术、音效、语音、字体、第三方代码的来源与授权）
-- `game/scripts/gen-manifest.mjs`、`game/scripts/gen-voice.mjs`、`game/scripts/voices.mjs`、`game/scripts/spoken-list.mjs`
+- `game/scripts/gen-manifest.mjs`、`game/scripts/gen-voice.mjs`、`game/scripts/voices.mjs`、`game/scripts/check-voice.mjs`、`game/scripts/piper-batch.py`；语音目录 `game/src/core/voice-catalog.mjs`（要朗读的全部英文和拼句片段，单测和运行时逐项对拍）；`game/scripts/spoken-list.mjs` 是旧的 344 段基础名单（单测对拍用）
 - `game/src/renderers/registry.ts`（`artSvg`：assetId → 渲染器）、`game/src/ui/art.ts`（`artNode` / `svgSpan`）、`game/src/renderers/uid.ts`（`scopeIds` / `svgUid`）
 - `game/src/core/content.ts` 的 `validateContent` 与 `checkManifest`
-- `../../../AGENTS.md` §2.8（素材同源、可追溯）；`../../../docs/game/27-待实现事项与未验证清单.md` §2（微软女童声能不能对外分发仍未决定）
+- `../../../AGENTS.md` §2.8（素材同源、可追溯）；`../../../docs/game/27-待实现事项与未验证清单.md` §2（微软女童声：已核实没有再分发授权，不得公开发布）
 
 ## 4. 最小工作流
 
 1. **清单是产物，不要手改**：改完内容或画法后运行 `npm run manifest`（= `node scripts/gen-manifest.mjs`）。`tests/unit/content.test.ts` 会核对内容、清单和真实文件三者一致。
-2. **清单条目的真实字段**：内联 SVG（`type: 'svg-inline'`）是 `assetId`、`type`、`path`（`null`）、`renderer`、`key`、`width`、`height`、`anchor`、`license`、`source`、`version`、`status`；音频（`type: 'audio'`）是 `assetId`、`type`、`path`、`status`、`fallback`、`license`、`source`、`version`。顶层还有 `version`、`note`、`voices`（每套声音的 `id`、`label`、`lang`、`default`、`sample`、`status`、`license`、`source`）。**没有 sha256 和 size 字段**；`renderer` 的取值就是 `registry.ts` 里 `artSvg` 的 `case`（`character`、`item`、`furniture`、`roomTheme`、`food`、`ingredient`、`npc`、`pet`、`background`、`stickerFrame`、`icon`）；`anchor` 只有 `center`、`bottom-center`、`top-left`、`feet-center`。
+2. **清单条目的真实字段**：内联 SVG（`type: 'svg-inline'`）是 `assetId`、`type`、`path`（`null`）、`renderer`、`key`、`width`、`height`、`anchor`、`license`、`source`、`version`、`status`；音频（`type: 'audio'`）只列已经入库的文件，除 `assetId`、`type`、`path`、`status`、`fallback`、`version` 外还带 `voice`、`category`、`tier`、`kind`、`bytes`（字节数）、`hash`（朗读文本的哈希）、`gen`（生成参数签名），`license` / `source` 是指向 `voices` 的引用。顶层还有 `version`、`note`、`catalog`（语音目录规模）、`voices`（每套声音的 `id`、`label`、`lang`、`default`、`sample`、`status`、`role`、`public`、`gen`、`license`、`source`）。语音目录里没有文件的片段不进清单，运行时查不到就退回设备语音。清单条目多，写成不带缩进的紧凑格式。`renderer` 的取值就是 `registry.ts` 里 `artSvg` 的 `case`（`character`、`item`、`furniture`、`roomTheme`、`food`、`ingredient`、`npc`、`pet`、`background`、`stickerFrame`、`icon`）；`anchor` 只有 `center`、`bottom-center`、`top-left`、`feet-center`。
 3. **加一件物品 / 家具 / 甜品**：先在 `public/content/items.json`（或 `recipes.json`、`npcs.json`、`scenes.json`）里加定义并给 `assetId`（`item.<id>`、`furn.<id>`、`theme.<id>`、`food.<id>`、`ing.<id>`、`npc.<id>`、`pet.<id>`、`bg.<id>`、`sticker.<id>`、`ui.<图标>`），再在对应渲染器里画（`renderers/items.ts`、`furniture.ts`、`food.ts`、`npcs.ts`、`pets.ts`、`backgrounds.ts`、`icons.ts`；可复用的衣饰小件在 `wardrobe.ts`），最后 `npm run manifest`。
 4. **画法要安全、不撞 id**：同一份图形一页出现多次时用 `scopeIds(markup, svgUid())` 给 `defs` 里的 id 加实例后缀；渲染器输出只走 `svgNode()` / `svgSpan()` / `artNode()`，不要把 SVG 字符串当 `h()` 的子节点。要换成手绘图片时只改清单条目（`type: 'image'` + `path` + 宽高 + 授权），`artNode` 会用 `<img>` 显示，存档不受影响——现在清单里还没有这种条目。
-5. **语音**：要朗读的片段 = `skills.json` 的单词 + 物品和家具的 `en` + `src/core/spoken-phrases.mjs` 的固定短句；名单和文件名规则在 `spoken-list.mjs`，运行时 `Content.clipKey()` 用同一套规则。新增英文后用 `npm run voice -- --only-missing`（只补缺失文件，已有的不重做），`npm run voice -- <声音>` 只做一套，整套重做会先删目录。需要 Node 20+、`uvx`、`ffmpeg` / `ffprobe`，微软那套每次都要联网。加声音包改 `scripts/voices.mjs` 的 `VOICES`。
-6. **许可**：每个条目都要有 `license` 与 `source`（`checkManifest` 会查），`CREDITS.md` 与清单同步。`maisie`（`en-GB-MaisieNeural`）仍是默认声音，授权写的是「未确认」；对外发布前先按 docs 27 §2 决定。
+5. **语音**：要朗读的全部英文在 `src/core/voice-catalog.mjs`（`catalogEntries(raw)`；运行时 `Content.voicePlan(text)` 用同一份目录决定播哪些片段）。改了会朗读的英文后用 `npm run voice -- --only-missing`（按文本哈希和生成参数判断，只补缺失或过期的，已有的不重做），`--tier 1` 只处理第一批，`npm run voice -- maisie --only-missing` 换另一套；`npm run voice` 是整套重做。做完用 `npm run voice:check` 核对（主声音第一批必须齐全）。需要 Node 20+、`uvx`、`ffmpeg` / `ffprobe`；Piper（`piper-tts` 固定 1.9.0）离线生成，微软那套每次都要联网。加声音包改 `scripts/voices.mjs` 的 `VOICES`。
+6. **许可**：每个条目都要有 `license` 与 `source`（`checkManifest` 会查），`CREDITS.md` 与清单同步。默认声音是 `cori-bright`（Piper，可随项目分发，依据见 `CREDITS.md`）；`maisie`（`en-GB-MaisieNeural`）已核实没有再分发授权，不得公开发布，公开构建用 `npm run build:public` 排除它；`cori` 是旧声音，不再补新片段。
 
 ## 5. 真实验收
 
 - 在 `game/` 里 `npm test`：`tests/unit/content.test.ts` 校验 7 个内容文件与清单的结构和交叉引用、每个 assetId 都能在清单里找到、ready 的文件真实存在（含大小写）、每个内联 SVG 都能渲染出完整安全的图形且实例 id 不重名、图标与 `ICON_KEYS` 一致。
 - `npm run typecheck`。
-- 改了英文名或加了片段：跑完 `npm run voice -- --only-missing` 后确认清单里对应条目 `status: 'ready'`，再跑 `npm run test:e2e -- tests/e2e/08-english.spec.ts`（它等 `/audio/voice/*.mp3` 的真实响应）。
+- 改了英文名或加了片段：跑完 `npm run voice -- --only-missing` 和 `npm run voice:check` 后，再跑 `npm run test:e2e -- tests/e2e/08-english.spec.ts` 和 `tests/e2e/23-voice-preload.spec.ts`（核对播放的片段、预加载后不再发请求）。
 - 新画法必须在页面里真的出现并截图看过（`game-playtest`），不能只看渲染函数返回了字符串；`expectNoRawSvgText` / `expectUniqueIds` 用来抓 SVG 被当文字显示和 id 冲突。
 - 声音只能机器检查（文件大小、时长、响度），请用户用人耳听一遍。
 

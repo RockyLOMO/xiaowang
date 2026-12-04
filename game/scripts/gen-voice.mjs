@@ -1,27 +1,30 @@
-// 生成英语朗读音频：public/assets/audio/voice/<声音>/<片段>.mp3。片段 = 词表里的单词 + 衣服饰品、家具的英文名（名单见 spoken-list.mjs）。
-// 三套声音的配置在 scripts/voices.mjs。
+// 生成英语朗读音频：public/assets/audio/voice/<声音>/<片段>.mp3。
+// 片段名单来自 src/core/voice-catalog.mjs（游戏里会读到的全部英文：单词、物品、句子和拼句用的片段），
+// 三套声音的配置在 scripts/voices.mjs。做完会接着重新生成素材清单（scripts/gen-manifest.mjs）。
 //
 // 用法（在 game/ 下）：
-//   npm run voice                      生成全部三套，再更新素材清单
-//   npm run voice -- cori              只生成某一套（maisie / cori / cori-bright）
-//   npm run voice -- --only-missing    只补还没有文件的片段：已有的文件原样保留，不重做（新增了几个单词时用，几分钟就好）
-//   npm run voice -- cori --only-missing   只给某一套补缺失的片段
-// 参数直接传给本脚本，所以上面两种写法都可以；本脚本做完会接着重新生成素材清单（scripts/gen-manifest.mjs）。
+//   npm run voice                               主声音（cori-bright）整套重做
+//   npm run voice -- --only-missing             只补缺失或过期的片段（已有的原样保留；几分钟到几十分钟）
+//   npm run voice -- --tier 1                   只重做第一批发行的片段（其他批次不动）
+//   npm run voice -- --tier 1 --only-missing    只补第一批发行的片段
+//   npm run voice -- maisie --only-missing      指定另一套声音（cori 已停止补新片段，加 --force 才生成）
+//   选项：--jobs <n> 并行数（默认 4）
+// 不加 --only-missing 就是重做：这次要生成的片段全部重新生成，已经不在语音目录里的旧文件一并清掉。
+// 「过期」指片段的文本变了（按文本哈希）或这套声音的生成参数变了（工具版本、模型、语速、音调、后期处理）。
 //
 // 需要：
 //   - Node 20 以上；
 //   - uv（命令 uvx）：临时运行 Piper 和 edge-tts，不装进系统、不改 PATH；
 //   - ffmpeg、ffprobe 在 PATH 里；
 //   - 能联网：微软的声音每次都要联网；Piper 的声音模型只在第一次运行时下载（约 114 MB，放到 .cache/，之后离线可用）。
-//   全部生成一遍大约 20 分钟（微软每段要联网等 2–3 秒）。
 //
 // 每段音频都做同样的处理：去掉开头结尾多余的安静、统一响度、转成 22.05 kHz 单声道 64 kbps 的 MP3（每段 10 KB 左右）。
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { spokenEntries } from './spoken-list.mjs';
-import { PIPER_MODEL, SAMPLE_WORD, VOICES } from './voices.mjs';
+import { catalogEntries, textHash } from '../src/core/voice-catalog.mjs';
+import { EDGE_TTS_VERSION, PIPER_MODEL, PIPER_TTS_VERSION, SAMPLE_WORD, VOICES, voiceSignature } from './voices.mjs';
 
 const GAME = new URL('../', import.meta.url);
 /** 项目目录下的相对路径 → 本机路径（game/.cache/ 等临时文件都在这里，已加进 .gitignore） */
@@ -40,17 +43,60 @@ if (usesProxy && !process.env.NODE_USE_ENV_PROXY && Number(process.versions.node
   process.exit(again.status ?? 1);
 }
 
-/** 运行一个命令行工具；不成功时把工具自己的报错里最关键的几行带出来 */
-const run = (command, args, options = {}) => {
-  const result = spawnSync(command, args, { stdio: ['pipe', 'pipe', 'pipe'], encoding: 'utf8', ...options });
-  if (result.error?.code === 'ENOENT') throw new Error(`找不到 ${command}。这个脚本需要 uv（命令 uvx）和 ffmpeg / ffprobe，请先安装并确认它们在 PATH 里。`);
-  if (result.error || result.status !== 0) {
-    const lines = (result.stderr ?? '').trim().split('\n').map((line) => line.replace(/^\[[^\]]*\]\s*/, '').trim()).filter(Boolean);
-    const detail = (lines.filter((line) => /error|invalid|no such|not found|failed|用法|usage/i.test(line)).slice(-3).join(' | ')) || lines.slice(-2).join(' | ');
-    throw new Error(`${command} 没有运行成功（${result.error?.message ?? `退出码 ${result.status}`}）${detail ? `：${detail}` : ''}`);
-  }
-  return result;
+// ───────────────────── 参数 ─────────────────────
+
+const argv = process.argv.slice(2);
+const option = (name) => argv.indexOf(name);
+const onlyMissing = argv.includes('--only-missing');
+const force = argv.includes('--force');
+const tier = option('--tier') >= 0 ? Number(argv[option('--tier') + 1]) : 0;
+const jobs = Math.max(1, Math.min(8, option('--jobs') >= 0 ? Number(argv[option('--jobs') + 1]) || 4 : 4));
+const wanted = argv.filter((arg, index) => !arg.startsWith('--') && argv[index - 1] !== '--tier' && argv[index - 1] !== '--jobs');
+const voices = wanted.length ? VOICES.filter((voice) => wanted.includes(voice.id)) : VOICES.filter((voice) => voice.role === 'main');
+if (!voices.length) throw new Error(`没有这样的声音：${wanted.join(' ')}（可选：${VOICES.map((voice) => voice.id).join(' / ')}）`);
+for (const voice of voices) {
+  if (!voice.generate && !force) throw new Error(`${voice.id} 是旧声音，已经不再补新片段；确实要生成的话加 --force`);
+}
+
+// ───────────────────── 工具 ─────────────────────
+
+/** 把工具自己的报错里最关键的几行提炼出来 */
+const detailOf = (command, code, stderr) => {
+  const lines = (stderr ?? '').trim().split('\n').map((line) => line.replace(/^\[[^\]]*\]\s*/, '').trim()).filter(Boolean);
+  const detail = (lines.filter((line) => /error|invalid|no such|not found|failed|用法|usage/i.test(line)).slice(-3).join(' | ')) || lines.slice(-2).join(' | ');
+  return `${command} 没有运行成功（退出码 ${code}）${detail ? `：${detail}` : ''}`;
 };
+
+/** 异步运行一个命令行工具，收集输出；不成功时抛出带关键报错的 Error */
+const runAsync = (command, args, options = {}) =>
+  new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'], ...options });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => { stdout += chunk; });
+    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    child.on('error', (error) => reject(error.code === 'ENOENT' ? new Error(`找不到 ${command}。这个脚本需要 uv（命令 uvx）和 ffmpeg / ffprobe，请先安装并确认它们在 PATH 里。`) : error));
+    child.on('close', (code) => (code === 0 ? resolve({ stdout, stderr }) : reject(new Error(detailOf(command, code, stderr)))));
+    child.stdin.end(options.input ?? '');
+  });
+
+/** 固定并发地跑一批任务；每项的结果是 { ok, value } 或 { ok: false, error }，不会因为一项失败而中断 */
+async function pool(items, limit, worker) {
+  const results = new Array(items.length);
+  let next = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      try {
+        results[index] = { ok: true, value: await worker(items[index], index) };
+      } catch (error) {
+        results[index] = { ok: false, error };
+      }
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
 
 const download = async (url, target, expectedMd5) => {
   if (existsSync(target) && md5(readFileSync(target)) === expectedMd5) return;
@@ -72,21 +118,24 @@ const piperModel = async () => {
   return model;
 };
 
-// ───────────────────── 合成 ─────────────────────
+// ───────────────────── 合成与后期 ─────────────────────
 
 /** 用微软 Edge 的在线语音合成，直接得到 mp3。带负号的参数要写成 --rate=-10% 一个整体，否则会被当成选项 */
 const synthesizeEdge = (voice, text, output) =>
-  run('uvx', ['--from', 'edge-tts', 'edge-tts', '--voice', voice.voice, `--rate=${voice.rate}`, '--text', text, '--write-media', output, '--no-progress']);
+  runAsync('uvx', ['--from', `edge-tts==${EDGE_TTS_VERSION}`, 'edge-tts', '--voice', voice.voice, `--rate=${voice.rate}`, '--text', text, '--write-media', output, '--no-progress']);
 
-/** 用 Piper 在本机合成，得到 wav */
-const synthesizePiper = (voice, text, output, model) =>
-  run('uvx', ['--from', 'piper-tts', 'piper', '-m', model, '--length-scale', String(voice.lengthScale), '-f', output], { input: `${text}\n` });
+/** 用 Piper 在本机合成：一次加载模型，把一批片段写成 wav（scripts/piper-batch.py） */
+const synthesizePiper = (voice, entries, shard, model, rawDir) => {
+  const jobsFile = `${WORK}${voice.id}-jobs-${shard}.json`;
+  writeFileSync(jobsFile, JSON.stringify(entries.map((entry) => ({ id: entry.id, text: entry.text }))), 'utf8');
+  return runAsync('uvx', ['--from', `piper-tts==${PIPER_TTS_VERSION}`, 'python', pathOf('scripts/piper-batch.py'), model, String(voice.lengthScale), jobsFile, rawDir]);
+};
 
 /**
  * 把合成出来的音频整理成游戏里用的样子：去掉开头结尾多余的安静、（需要时）调高音调、统一响度、转成 22.05 kHz 单声道 MP3。
  * 响度按平均值对齐到 -18 dB，同时保证最响的地方不超过 -1.5 dB，这样三套声音听起来一样大小。
  */
-const polish = (voice, raw, output) => {
+const polish = async (voice, raw, output) => {
   const trimmed = `${output}.trim.wav`;
   const filters = [
     // 各留一点点安静（开头 0.05 秒、结尾 0.15 秒），听起来不突兀
@@ -96,80 +145,142 @@ const polish = (voice, raw, output) => {
     'areverse',
     ...(voice.pitch && voice.pitch !== 1 ? [`rubberband=pitch=${voice.pitch}:formant=shifted`] : []),
   ];
-  const first = run('ffmpeg', ['-hide_banner', '-nostats', '-y', '-i', raw, '-af', `${filters.join(',')},volumedetect`, '-ar', '22050', '-ac', '1', trimmed]);
+  const first = await runAsync('ffmpeg', ['-hide_banner', '-nostats', '-y', '-i', raw, '-af', `${filters.join(',')},volumedetect`, '-ar', '22050', '-ac', '1', trimmed]);
   const mean = Number(/mean_volume:\s*(-?[\d.]+) dB/.exec(first.stderr)?.[1] ?? -18);
   const max = Number(/max_volume:\s*(-?[\d.]+) dB/.exec(first.stderr)?.[1] ?? 0);
   const gain = Math.min(-18 - mean, -1.5 - max);
-  run('ffmpeg', ['-hide_banner', '-nostats', '-y', '-i', trimmed, '-af', `volume=${gain.toFixed(1)}dB`, '-codec:a', 'libmp3lame', '-b:a', '64k', output]);
+  await runAsync('ffmpeg', ['-hide_banner', '-nostats', '-y', '-i', trimmed, '-af', `volume=${gain.toFixed(1)}dB`, '-codec:a', 'libmp3lame', '-b:a', '64k', output]);
   rmSync(trimmed, { force: true });
 };
 
-const durationOf = (file) => Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).stdout.trim());
+const durationOf = async (file) => Number((await runAsync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file])).stdout.trim());
 
 // ───────────────────── 主流程 ─────────────────────
 
 const readContent = (name) => JSON.parse(readFileSync(pathOf(`public/content/${name}.json`), 'utf8'));
-// 要生成哪些片段（单词 + 衣服饰品、家具的英文名），名单和文件名的规则在 spoken-list.mjs
-const clips = spokenEntries({ items: readContent('items'), skills: readContent('skills') });
-if (new Set(clips.map((clip) => clip.key)).size !== clips.length) throw new Error('有英文片段整理成文件名后重名');
-if (!clips.some((clip) => clip.key === SAMPLE_WORD)) throw new Error(`试听单词 ${SAMPLE_WORD} 不在要生成的片段里`);
+const raw = {
+  items: readContent('items'), skills: readContent('skills'), recipes: readContent('recipes'), npcs: readContent('npcs'),
+  economy: readContent('economy'), scenes: readContent('scenes'), quests: readContent('quests'),
+};
+const catalog = catalogEntries(raw);
+const entries = tier ? catalog.filter((entry) => entry.tier === tier) : catalog;
+if (!catalog.some((entry) => entry.id === SAMPLE_WORD)) throw new Error(`试听单词 ${SAMPLE_WORD} 不在语音目录里`);
+console.log(`语音目录：${catalog.length} 段（第一批发行的 ${catalog.filter((entry) => entry.tier === 1).length} 段），本次处理 ${entries.length} 段。`);
 
-const args = process.argv.slice(2);
-// 只补缺失的片段：已有的文件不动，目录也不清空。内容里删掉的英文这时不会跟着删掉，要清理就用一次完整生成
-const onlyMissing = args.includes('--only-missing');
-const wanted = args.filter((arg) => arg !== '--only-missing');
-const voices = wanted.length ? VOICES.filter((v) => wanted.includes(v.id)) : VOICES;
-if (!voices.length) throw new Error(`没有这样的声音：${wanted.join(' ')}（可选：${VOICES.map((v) => v.id).join(' / ')}）`);
+/** 清单里已入库的片段：assetId → 条目（用来判断文本和生成参数有没有变） */
+const listed = new Map();
+const manifestFile = pathOf('public/assets/manifest.json');
+if (existsSync(manifestFile)) {
+  try {
+    for (const asset of JSON.parse(readFileSync(manifestFile, 'utf8')).assets ?? []) listed.set(asset.assetId, asset);
+  } catch {
+    console.log('  现有清单读不出来，按全部重做处理。');
+  }
+}
 
 mkdirSync(WORK, { recursive: true });
 let failures = 0;
 for (const voice of voices) {
   const started = Date.now();
-  const model = voice.engine === 'piper' ? await piperModel() : null;
+  const signature = voiceSignature(voice);
   const outDir = pathOf(`public/assets/audio/voice/${voice.id}/`);
+  const fileOf = (id) => `${outDir}${id}.mp3`;
+  let todo = entries;
+  let kept = 0;
+  let orphans = 0;
   if (onlyMissing) {
     mkdirSync(outDir, { recursive: true });
+    todo = entries.filter((entry) => {
+      const asset = listed.get(`voice.${voice.id}.${entry.id}`);
+      const current = existsSync(fileOf(entry.id)) && asset?.hash === textHash(entry.text) && asset?.gen === signature;
+      if (current) kept += 1;
+      return !current;
+    });
+    // 目录里已经不在语音目录里的旧文件：清单不会再引用它们，删掉免得跟着发布
+    const ids = new Set(catalog.map((entry) => entry.id));
+    for (const name of readdirSync(outDir)) {
+      if (name.endsWith('.mp3') && !ids.has(name.slice(0, -4))) {
+        rmSync(`${outDir}${name}`, { force: true });
+        orphans += 1;
+      }
+    }
   } else {
-    // 整个目录重新生成，内容里删掉的英文不会留下旧文件
-    rmSync(outDir, { recursive: true, force: true });
+    // 重做：清掉这次要生成的片段和已经不在语音目录里的旧文件（其他批次的文件不动）
     mkdirSync(outDir, { recursive: true });
+    const ids = new Set(catalog.map((entry) => entry.id));
+    for (const name of readdirSync(outDir)) {
+      const id = name.endsWith('.mp3') ? name.slice(0, -4) : '';
+      if (!id || !ids.has(id) || todo.some((entry) => entry.id === id)) rmSync(`${outDir}${name}`, { force: true });
+    }
   }
+  console.log(`${voice.id}（${voice.label}）：要生成 ${todo.length} 段${kept ? `，已有的 ${kept} 段没有重做` : ''}${orphans ? `，清掉了 ${orphans} 个不再需要的旧文件` : ''}。`);
+  if (!todo.length) continue;
+
+  const rawDir = `${WORK}${voice.id}-raw/`;
+  rmSync(rawDir, { recursive: true, force: true });
+  mkdirSync(rawDir, { recursive: true });
+  try {
+    if (voice.engine === 'piper') {
+      const model = await piperModel();
+      const shardSize = Math.ceil(todo.length / jobs);
+      const shards = Array.from({ length: jobs }, (_, index) => todo.slice(index * shardSize, (index + 1) * shardSize)).filter((shard) => shard.length);
+      await Promise.all(shards.map((shard, index) => synthesizePiper(voice, shard, index, model, rawDir)));
+    } else {
+      // 微软的在线语音逐段请求（每段 2–3 秒），串行执行
+      let done = 0;
+      for (const entry of todo) {
+        await synthesizeEdge(voice, entry.text, `${rawDir}${entry.id}.mp3`);
+        done += 1;
+        if (done % 50 === 0) console.log(`  合成 ${done}/${todo.length}`);
+      }
+    }
+  } catch (error) {
+    // 合成这一步整体失败（模型没下载好、工具不在 PATH、微软接口不通）：已有的文件不动，直接报告
+    failures += todo.length;
+    console.log(`  合成失败：${String(error.message).split('\n')[0]}`);
+    rmSync(rawDir, { recursive: true, force: true });
+    continue;
+  }
+
   let failed = 0;
-  let kept = 0;
   let bytes = 0;
   let seconds = 0;
-  for (const clip of clips) {
-    const output = `${outDir}${clip.key}.mp3`;
-    if (onlyMissing && existsSync(output)) {
-      kept += 1;
-      continue;
-    }
+  let finished = 0;
+  const results = await pool(todo, jobs, async (entry) => {
+    const isEdge = voice.engine === 'edge';
+    const output = fileOf(entry.id);
+    const rawFile = `${rawDir}${entry.id}.${isEdge ? 'mp3' : 'wav'}`;
     try {
-      const isEdge = voice.engine === 'edge';
-      const raw = `${WORK}${voice.id}-${clip.key}.${isEdge ? 'mp3' : 'wav'}`;
-      if (isEdge) synthesizeEdge(voice, clip.text, raw);
-      else synthesizePiper(voice, clip.text, raw, model);
-      polish(voice, raw, output);
-      rmSync(raw, { force: true });
-      const duration = durationOf(output);
+      await polish(voice, rawFile, output);
+      const duration = await durationOf(output);
       if (statSync(output).size < 1500 || duration < 0.25) throw new Error(`生成出来的音频太短（${duration.toFixed(2)} 秒）`);
-      bytes += statSync(output).size;
-      seconds += duration;
-    } catch (error) {
-      failed += 1;
-      console.log(`  失败 ${clip.key}（${clip.text}）：${String(error.message).split('\n')[0]}`);
+      return { size: statSync(output).size, duration };
+    } finally {
+      rmSync(rawFile, { force: true });
+      finished += 1;
+      if (finished % 250 === 0) console.log(`  后期处理 ${finished}/${todo.length}`);
     }
-  }
+  });
+  results.forEach((result, index) => {
+    if (result.ok) {
+      bytes += result.value.size;
+      seconds += result.value.duration;
+    } else {
+      failed += 1;
+      console.log(`  失败 ${todo[index].id}（${todo[index].text}）：${String(result.error.message).split('\n')[0]}`);
+    }
+  });
   failures += failed;
-  const count = clips.length - failed - kept;
+  const made = todo.length - failed;
   console.log(
-    `${voice.id}（${voice.label}）：${kept ? `补做 ${count} 段，已有的 ${kept} 段没有重做` : `${count}/${clips.length} 段`}，新做 ${count} 段共 ${(bytes / 1024).toFixed(0)} KB，平均每段 ${(seconds / Math.max(count, 1)).toFixed(2)} 秒，用时 ${((Date.now() - started) / 1000).toFixed(0)} 秒`,
+    `${voice.id}：新做 ${made} 段共 ${(bytes / 1024).toFixed(0)} KB，平均每段 ${(seconds / Math.max(made, 1)).toFixed(2)} 秒，用时 ${((Date.now() - started) / 1000).toFixed(0)} 秒`,
   );
+  rmSync(rawDir, { recursive: true, force: true });
 }
 rmSync(WORK, { recursive: true, force: true });
 
 if (failures) process.exitCode = 1;
-// 清单要跟着音频文件走：有文件就是 ready，没有就是 pending。放在这里做是因为 npm 会把 `npm run voice -- xxx` 的参数接在整条命令的最后，
+// 清单要跟着音频文件走：有文件就是 ready。放在这里做是因为 npm 会把 `npm run voice -- xxx` 的参数接在整条命令的最后，
 // 清单那一步不能和生成音频写在同一个 npm script 里用 && 连起来（那样参数会落到清单那一步，音频那一步收不到，变成整套重做）
 const manifest = spawnSync(process.execPath, [pathOf('scripts/gen-manifest.mjs')], { stdio: 'inherit' });
 if (manifest.status !== 0) {

@@ -16,6 +16,7 @@ import {
   openApp,
   openParentCenter,
   parentTab,
+  passStartGate,
   playIntroStory,
   readSave,
   test,
@@ -50,6 +51,8 @@ test.describe('部署方式', () => {
       expect(requests.length).toBeGreaterThan(5);
       for (const url of requests) {
         const parsed = new URL(url);
+        // 预加载之后音频从缓存里播放：浏览器读取的是内存里的 blob: 地址，不是网络请求
+        if (parsed.protocol === 'blob:' || parsed.protocol === 'data:') continue;
         expect(parsed.origin, `只允许同源请求：${url}`).toBe(origin);
         if (base !== ROOT) expect(parsed.pathname.startsWith(base), `${url} 不在 ${base} 下`).toBe(true);
         else expect(parsed.pathname.includes('xiaowang'), `${url} 不应写死子路径`).toBe(false);
@@ -134,6 +137,7 @@ test.describe('各种屏幕', () => {
           await expectTouchTargets(page, 48, `创建角色第 ${step} 步`);
           await page.getByRole('button', { name: step < 6 ? '下一步 →' : /拿到钥匙/ }).click();
         }
+        await passStartGate(page);
         await expect(page.locator('.room-editor')).toBeVisible({ timeout: 15_000 });
         await dismissGuide(page);
 

@@ -19,6 +19,8 @@ import type {
   StickerDef,
 } from './types';
 import spokenPhrases from './spoken-phrases.mjs';
+import { createCatalog } from './voice-catalog.mjs';
+import { PUBLIC_BUILD } from './release';
 import { FLOWER_IDS, FURNITURE_INTERACTIONS, HAIR_STYLES, CASHIER_MATH_TEMPLATE_IDS, PLAY_QUEST_SCENES, SLOTS, SCENE_IDS, TIERS } from './types';
 
 export interface ManifestEntry {
@@ -36,6 +38,14 @@ export interface ManifestEntry {
   /** pending：计划中的素材（如待录制的语音），运行时走 fallback */
   status: 'ready' | 'pending';
   fallback?: string;
+  /** 以下几项只有语音片段（type = 'audio'）有：哪套声音、语音目录里的分类和批次、字节数、朗读文本的哈希、生成参数签名 */
+  voice?: string;
+  category?: string;
+  tier?: number;
+  kind?: string;
+  bytes?: number;
+  hash?: string;
+  gen?: string;
 }
 export interface AssetManifest {
   version: string;
@@ -56,6 +66,12 @@ export interface ManifestVoice {
   sample: string;
   /** ready：试听片段的音频已经入库 */
   status: 'ready' | 'pending';
+  /** main 长期主声音 / optional 可选的第二套 / legacy 旧声音（不再补新片段）。旧清单没有这一项 */
+  role?: 'main' | 'optional' | 'legacy';
+  /** 公开构建是否包含这套声音；false 时公开构建的菜单和预加载都不带它。旧清单没有这一项，按 true 处理 */
+  public?: boolean;
+  /** 这套声音的生成参数签名（见 scripts/voices.mjs 的 voiceSignature）；清单里语音条目的 gen 要和它一致 */
+  gen?: string;
   license: string;
   source: string;
 }
@@ -389,9 +405,9 @@ export class Content {
   word(id: string) {
     return this.raw.skills.words.find((w) => w.id === id);
   }
-  /** 能用的声音包：试听片段的音频已经入库的 */
+  /** 能用的声音包：试听片段的音频已经入库；公开构建再排除清单里标了 public: false 的 */
   voices(): ManifestVoice[] {
-    return (this.manifest.voices ?? []).filter((v) => v.status === 'ready');
+    return (this.manifest.voices ?? []).filter((v) => v.status === 'ready' && (!PUBLIC_BUILD || v.public !== false));
   }
   voice(id: string): ManifestVoice | undefined {
     return this.voices().find((v) => v.id === id);
@@ -413,6 +429,16 @@ export class Content {
     if (named?.en) return voiceKeyOf(named.en);
     const phrase = spokenPhrases.find((entry) => entry.toLowerCase() === wanted);
     return phrase ? voiceKeyOf(wanted).replace(/-$/, '') : undefined;
+  }
+  /** 语音目录（全部会朗读的英文和拼句片段），第一次用到时才建 */
+  private catalog: ReturnType<typeof createCatalog> | undefined;
+  /**
+   * 这段英文在声音包里要播放哪些片段（按顺序）：整句一句一段，动态句子由几段拼起来。
+   * 语音目录里没有收录的（昵称等无界的文本）返回 undefined，由设备自带的语音朗读。
+   */
+  voicePlan(text: string): string[] | undefined {
+    this.catalog ??= createCatalog(this.raw);
+    return this.catalog.plan(text) ?? undefined;
   }
   pattern(id: string) {
     return this.raw.skills.patterns.find((p) => p.id === id);
@@ -473,11 +499,17 @@ export async function fetchJson(url: string): Promise<unknown> {
   return res.json();
 }
 
-/** 浏览器启动时加载全部静态内容；任何一步失败都抛出明确错误 */
-export async function loadContentFromNetwork(base: string): Promise<Content> {
+/**
+ * 浏览器启动时加载全部静态内容；任何一步失败都抛出明确错误。
+ * onProgress：每下载完一份就报告一次（done / total），给加载界面显示真实进度。
+ */
+export async function loadContentFromNetwork(base: string, onProgress?: (done: number, total: number) => void): Promise<Content> {
+  const total = CONTENT_FILES.length + 1;
+  let done = 0;
+  const track = <T>(promise: Promise<T>): Promise<T> => promise.then((value) => { done += 1; onProgress?.(done, total); return value; });
   const [items, skills, recipes, npcs, economy, scenes, quests, manifest] = await Promise.all([
-    ...CONTENT_FILES.map((name) => fetchJson(`${base}content/${name}.json`)),
-    fetchJson(`${base}assets/manifest.json`),
+    ...CONTENT_FILES.map((name) => track(fetchJson(`${base}content/${name}.json`))),
+    track(fetchJson(`${base}assets/manifest.json`)),
   ]);
   return parseContent({ items, skills, recipes, npcs, economy, scenes, quests } as unknown, manifest);
 }

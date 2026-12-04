@@ -33,12 +33,19 @@ export function loadContent(): Content {
 }
 
 /** 大小写敏感的文件存在性检查（Windows 文件系统本身不区分大小写，部署到 Linux 后路径大小写出错会 404） */
+const directoryNames = new Map<string, Set<string>>();
+
 export function fileExistsCaseSensitive(relative: string): boolean {
   const parts = relative.split('/').filter(Boolean);
   let dir = PUBLIC.replace(/[\\/]$/, '');
   for (let i = 0; i < parts.length; i++) {
-    const names = existsSync(dir) ? readdirSync(dir) : [];
-    if (!names.includes(parts[i])) return false;
+    // 每个目录只读一次：清单里有几千个语音文件时，逐个文件都读一遍目录会慢到超时
+    let names = directoryNames.get(dir);
+    if (!names) {
+      names = new Set(existsSync(dir) ? readdirSync(dir) : []);
+      directoryNames.set(dir, names);
+    }
+    if (!names.has(parts[i])) return false;
     if (i < parts.length - 1) dir = `${dir}/${parts[i]}`;
   }
   return true;

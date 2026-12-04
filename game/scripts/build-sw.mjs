@@ -1,0 +1,94 @@
+// 构建后生成 dist/sw.js（离线外壳）：把 app shell 写进预缓存清单——index.html、全部 JS / CSS 分包（含动态 import 的）、
+// 内容 JSON 和素材清单。语音片段不在这里预缓存：它们由页面里的资源加载器按当前角色选中的声音包下载到 dreamtown-assets-v1。
+// 用法：node scripts/build-sw.mjs   （npm run build 会接着做这一步；npm run build:public 在处理完产物之后也会做）
+// 版本号是全部外壳文件内容的哈希：任何一个文件变了就是一个新版本，新版本整套装好之后才接管。
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+if (!existsSync(join(dist, 'index.html'))) {
+  console.error('找不到 dist/index.html：先运行 vite build。');
+  process.exit(1);
+}
+
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]));
+const isShell = (file) => {
+  const rel = relative(dist, file).split(sep).join('/');
+  return rel === 'index.html' || /^assets\/[^/]+\.(js|css)$/.test(rel) || /^content\/[^/]+\.json$/.test(rel) || rel === 'assets/manifest.json';
+};
+const files = walk(dist).filter(isShell).map((file) => relative(dist, file).split(sep).join('/')).sort();
+const digest = createHash('sha256');
+for (const file of files) digest.update(file).update(readFileSync(join(dist, file)));
+const version = digest.digest('hex').slice(0, 12);
+
+const source = `/* 梦幻小镇的离线外壳（由 scripts/build-sw.mjs 生成，版本 ${version}）。
+ * app shell 预缓存 + 版本化静态资源缓存优先；账号、会话、存档接口（/api/）永远走网络，不缓存。 */
+const VERSION = ${JSON.stringify(version)};
+const SHELL = 'dreamtown-shell-' + VERSION;
+/* 页面里的资源加载器（src/ui/preload.ts）下载语音片段用的缓存名 */
+const ASSETS = 'dreamtown-assets-v1';
+const PRECACHE = ${JSON.stringify(['./', ...files.map((file) => `./${file}`)])};
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    // 保留当前和上一个版本：正在游玩的页面可能还在请求旧版本的分包
+    const keys = (await caches.keys()).filter((key) => key.startsWith('dreamtown-shell-')).sort();
+    const stale = keys.filter((key) => key !== SHELL).slice(0, Math.max(0, keys.length - 2));
+    await Promise.all(stale.map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/api/')) return;
+  if (request.mode === 'navigate') {
+    // 任何页面地址（刷新、深链）都回到完整的 app shell
+    event.respondWith((async () => (await caches.open(SHELL)).match('./index.html') ?? fetch(request))());
+    return;
+  }
+  event.respondWith(cacheFirst(request));
+});
+
+async function cacheFirst(request) {
+  const shell = await caches.open(SHELL);
+  const hit = (await shell.match(request, { ignoreSearch: true }))
+    ?? (await caches.open(ASSETS).then((cache) => cache.match(request, { ignoreSearch: true })).catch(() => undefined));
+  if (!hit) return fetch(request);
+  const range = request.headers.get('range');
+  if (!range) return hit;
+  // 音频播放会带 Range：按范围从缓存里切一段返回
+  const buffer = await hit.arrayBuffer();
+  const total = buffer.byteLength;
+  const match = /^bytes=(\\d*)-(\\d*)$/.exec(range.trim());
+  if (!match) return hit;
+  const suffix = match[1] === '';
+  const start = suffix ? Math.max(0, total - Number(match[2])) : Number(match[1]);
+  const end = !suffix && match[2] !== '' ? Math.min(Number(match[2]), total - 1) : total - 1;
+  if (start > end || start >= total) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + total } });
+  }
+  const chunk = buffer.slice(start, end + 1);
+  return new Response(chunk, {
+    status: 206,
+    headers: {
+      'Content-Type': hit.headers.get('Content-Type') ?? 'application/octet-stream',
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(chunk.byteLength),
+    },
+  });
+}
+`;
+
+writeFileSync(join(dist, 'sw.js'), source, 'utf8');
+console.log(`sw.js：版本 ${version}，预缓存 ${files.length + 1} 个外壳文件`);

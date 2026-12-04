@@ -11,11 +11,12 @@ import { defineSharedConfig } from '../tools/playwright/shared-config';
  * 本工程已冻结：只在显式指定时才安装、启动或验证。
  */
 
-const { origin, port, basePath } = projectOrigin('game-next');
+const { origin, port, basePath, timeout } = projectOrigin('game-next');
 
 export default defineSharedConfig({
   testDir: './tests/e2e',
   baseURL: origin,
+  timeout,
   webServer: {
     command: `node tests/e2e/static-server.mjs ${port} dist-e2e`,
     url: `${origin}${basePath}`,

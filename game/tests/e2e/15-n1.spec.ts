@@ -1,4 +1,4 @@
-import { closeAllDialogs, cookDish, createCharacter, dismissGuide, expect, expectHealthyPage, gotoScene, openApp, readSave, saveUntil, skillsOf, test } from './helpers';
+import { closeAllDialogs, cookDish, createCharacter, dismissGuide, expect, expectClip, expectHealthyPage, gotoScene, openApp, readSave, saveUntil, skillsOf, test } from './helpers';
 
 test('N1 分餐、搭配记忆、整理与找物用真实物件完成，原存档保留', async ({ page }, info) => {
   await page.addInitScript(() => {
@@ -69,12 +69,10 @@ test('N1 分餐、搭配记忆、整理与找物用真实物件完成，原存�
   const sharing = page.getByRole('dialog', { name: /Share with Friends/ });
   await sharing.getByRole('button', { name: /一星/ }).click();
   const plates = sharing.locator('.play-card');
-  await plates.first().getByRole('button', { name: /分一份/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-last-utterance', 'en-US:One for Mimi.');
+  await expectClip(page, 'One for Mimi.', () => plates.first().getByRole('button', { name: /分一份/ }).click());
   await sharing.getByRole('button', { name: /确认/ }).click();
   await expect(sharing.getByRole('status')).toContainText('再数数');
-  await plates.first().getByRole('button', { name: /取回一份/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-last-utterance', 'en-US:Take one back.');
+  await expectClip(page, 'Take one back.', () => plates.first().getByRole('button', { name: /取回一份/ }).click());
   await expect(sharing.locator('.play-tray')).toHaveAttribute('data-left', '4');
   for (const plate of await plates.all()) {
     await plate.getByRole('button', { name: /分一份/ }).click();

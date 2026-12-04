@@ -948,7 +948,7 @@ export class RoomEditor {
     let menu: ModalHandle;
     const playWish = () => {
       const line = lines[available[wish].id];
-      if (!game.voice.canSpeakEnglish(content, content.clipKey(line))) {
+      if (!game.voice.canSpeakEnglish(content, line)) {
         retried = true;
         showWords = true;
       }

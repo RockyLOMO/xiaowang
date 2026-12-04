@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   closeAllDialogs, createCharacter, downloadText, expect, gotoScene, openApp, openParentCenter,
-  parentTab, playIntroStory, readSave, saveUntil, SUB, test, trackInto,
+  parentTab, playIntroStory, readSave, saveUntil, SUB, test, trackInto, passStartGate,
 } from './helpers';
 
 const p1Dist = process.env.P1_DIST;
@@ -48,6 +48,7 @@ test('旧 P1 正式构建的 IndexedDB 和导出文件均能延续到 P2', async
   await page.unrouteAll({ behavior: 'wait' });
   await page.goto(SUB);
   await page.getByRole('button', { name: '继续扮演旧档小莓' }).click();
+  await passStartGate(page);
   await expect(page.locator('.garden')).toBeVisible();
   await expect(page.locator('.seed-chip')).toHaveCount(8);
   await expect(second).toHaveAccessibleName(/粉郁金香，该晒太阳/);

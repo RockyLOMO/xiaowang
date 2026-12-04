@@ -955,7 +955,7 @@ export function applyAction(save: SaveData, action: Action, content: Content, ct
         else delete patch.voiceEn;
       }
       if ('languageMode' in patch && !['en-zh', 'en', 'zh-en'].some((mode) => mode === patch.languageMode)) delete patch.languageMode;
-      for (const key of ['actionVoice', 'chineseNarration']) if (key in patch && typeof patch[key] !== 'boolean') delete patch[key];
+      for (const key of ['actionVoice', 'chineseNarration', 'voiceFallback']) if (key in patch && typeof patch[key] !== 'boolean') delete patch[key];
       Object.assign(save.settings, patch);
       break;
     }

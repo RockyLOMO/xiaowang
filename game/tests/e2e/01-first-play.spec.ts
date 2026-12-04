@@ -10,6 +10,7 @@ import {
   expect,
   openApp,
   ownedFurnitureOf,
+  passStartGate,
   placedIn,
   readSave,
   reloadAndContinue,
@@ -73,6 +74,7 @@ test.describe('第一次进入（手机竖屏）', () => {
     // 确认之前没有生成正式角色
     expect(await readSave(page)).toBeNull();
     await page.getByRole('button', { name: /拿到钥匙/ }).click();
+    await passStartGate(page);
     await expect(page.locator('.room-editor')).toBeVisible({ timeout: 15_000 });
 
     const id = await currentCharacterId(page);
@@ -158,6 +160,7 @@ test.describe('第一次进入（手机竖屏）', () => {
     await expect(card).toContainText('25 星星币');
     await expect(card.getByRole('button', { name: '继续扮演小云朵' })).toBeVisible();
     await card.getByRole('button', { name: /继续/ }).click();
+    await passStartGate(page);
     await expect(page.locator('.room-editor')).toBeVisible();
   });
 });

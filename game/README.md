@@ -50,7 +50,7 @@ game/
   public/
     content/    items / recipes / npcs / quests / skills / economy / scenes 七个 JSON
     assets/     manifest.json（素材清单）、CREDITS.md、audio/voice/（英语朗读的三套声音）
-  scripts/      gen-manifest.mjs（重新生成素材清单）；voices.mjs + gen-voice.mjs（生成英语朗读音频）
+  scripts/      gen-manifest.mjs（重新生成素材清单）；voices.mjs + gen-voice.mjs（生成英语朗读音频）；check-voice.mjs（核对语音覆盖率）
   tests/
     unit/       规则、存储、内容、题目生成的单元测试
     e2e/        真实浏览器里的端到端测试
@@ -120,21 +120,21 @@ npm run test:old-engine -- chrome  # 换 Chrome 做对照
 
 ## 语音
 
-英语的单词和物品名（"strawberry"、"pink dress"）用音频文件朗读，有三套声音，家长可以在**家长中心 → 设置**里切换并试听，
-也可以选「设备自带」。英语句子和中文没有音频文件，由设备自带的语音朗读。
+英语的单词、物品名和常用句子用预先生成的音频朗读，有三套声音，家长可以在**家长中心 → 设置**里切换并试听，也可以选「设备自带」。
+进入游戏前会把当前这套声音全部下载好（加载界面显示真实的份数、字节数和进度），之后播放不再联网；
+声音包里没有的句子和中文用设备自带的语音朗读（只读本机语音，没有就显示文字）。
 
 | 声音 | 来源 | 授权 |
 | --- | --- | --- |
-| 微软女童声（英音，默认） | Microsoft Edge 在线语音 en-GB-MaisieNeural | **未确认**：微软没有说明这种输出能否对外分发。自己家里用没有问题，对外公开发布前请先确认，或换用下面两套 |
-| 英音女声（Piper） | 开源工具 Piper + 声音模型 en_GB-cori-high，本机离线生成 | 可随项目分发（训练录音来自公有领域的 LibriVox） |
-| 英音女声·调亮（Piper） | 同上，再用 ffmpeg 把音调调高 15% | 同上 |
+| 英音女声·调亮（Piper，**默认**） | 开源工具 Piper（`piper-tts` 1.9.0）+ 声音模型 en_GB-cori-high，本机离线生成，再用 ffmpeg 把音调调高 15% | 可随项目分发，依据见 `public/assets/CREDITS.md` |
+| 微软女童声（英音） | Microsoft Edge 在线语音 en-GB-MaisieNeural | **未获授权，不得公开发布**；公开构建（`npm run build:public`）不含它的音频和菜单入口 |
+| 英音女声（Piper）旧声音 | 同 Piper，不调音调 | 同上。不再补新片段，已经生成的历史音频保留 |
 
-- 声音的配置在 `scripts/voices.mjs`（名称、来源、授权、哪一套是默认），片段名单的规则在 `scripts/spoken-list.mjs`。
-- 重新生成全部：`npm run voice`（三套都重做，约 22 分钟），做完会自动更新素材清单。需要 `uv`（命令 `uvx`）和 `ffmpeg`，并能联网；
-  Piper 的声音模型第一次运行时下载约 109 MB 到 `.cache/`（已忽略，不会提交）。
-- 只补新单词：`npm run voice -- --only-missing`（已有的文件原样保留，只生成还没有的，一两分钟）；只补某一套加 `cori` 等名字。
-  注意参数要写在 `--` 后面；整个目录重做才会删掉内容里已经去掉的单词的旧文件。
-- 想把默认声音换成 Piper 的：把 `scripts/voices.mjs` 里的 `default: true` 挪到那一套上，再运行 `npm run manifest`。
+- 声音的配置在 `scripts/voices.mjs`（名称、来源、授权、哪一套默认、是否进公开构建）；要朗读的全部英文和拼句用的片段在 `src/core/voice-catalog.mjs`（单测会和运行时逐项对拍）。
+- 重做主声音：`npm run voice`；只补缺失或过期的片段：`npm run voice -- --only-missing`；只处理第一批：`--tier 1`；换另一套：`npm run voice -- maisie --only-missing`。
+  需要 `uv`（命令 `uvx`）和 `ffmpeg`；Piper 的声音模型第一次运行时下载约 114 MB 到 `.cache/`（已忽略，不会提交）。做完会自动更新素材清单。
+- 核对覆盖率：`npm run voice:check`（主声音第一批必须齐全；`-- --strict` 连第二批也要求齐全）。
+- 公开构建：`npm run build:public`（产物里去掉授权未核实的那套声音）。
 
 ## 数据与隐私
 

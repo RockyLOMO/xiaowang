@@ -19,6 +19,7 @@ import {
   expectHealthyPage,
   expectNoHorizontalScroll,
   gotoScene,
+  lastClipAfter,
   metricsOf,
   openApp,
   readSave,
@@ -405,13 +406,11 @@ test.describe('美妆间的难度星级（平板竖屏）', () => {
 test.describe('星光英语屋（手机竖屏）', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  /** 点「听题目」，从请求到的音频文件名知道读的是哪个单词（单词的 id 就是文件名） */
+  /** 点「听题目」，从播放的语音片段知道读的是哪个单词（单词的 id 就是片段名；预加载后从缓存播放，没有网络请求） */
   async function listenForWord(page: Page): Promise<string> {
     const board = page.getByRole('region', { name: '英语练习' });
-    const requested = page.waitForRequest((request) => /\/audio\/voice\/[^/]+\/[a-z0-9_-]+\.mp3$/.test(request.url()));
-    await board.getByRole('button', { name: /听题目/ }).click();
-    const url = new URL((await requested).url());
-    const key = url.pathname.split('/').pop()!.replace(/\.mp3$/, '');
+    const assetId = await lastClipAfter(page, () => board.getByRole('button', { name: /听题目/ }).click());
+    const key = assetId.split('.').pop()!;
     const word = content.raw.skills.words.find((w) => w.id === key);
     expect(word, `音频 ${key} 应该对应词表里的一个单词`).toBeTruthy();
     return word!.zh;

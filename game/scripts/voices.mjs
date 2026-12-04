@@ -1,13 +1,34 @@
-// 英语单词朗读用的声音包。生成脚本（gen-voice.mjs）和素材清单脚本（gen-manifest.mjs）共用这一份配置，
-// 游戏运行时只读清单（manifest.json 里的 voices 和 voice.<声音>.<单词> 条目），不读这个文件。
+// 英语朗读用的声音包。生成脚本（gen-voice.mjs）和素材清单脚本（gen-manifest.mjs）共用这一份配置，
+// 游戏运行时只读清单（manifest.json 里的 voices 和 voice.<声音>.<片段> 条目），不读这个文件。
 //
-// 一套声音 = 一个目录 public/assets/audio/voice/<id>/，里面每个英语单词一个 mp3（文件名是单词 id，空格等换成 -）。
+// 一套声音 = 一个目录 public/assets/audio/voice/<id>/，里面每段英文一个 mp3（文件名是片段 id，空格等换成 -）。
 // 增减声音包：在这里加 / 删一项，运行 npm run voice 生成文件（清单会自动更新）。
 // 家长中心「声音与动效」里列出的就是这里的声音，再加一项「设备自带」。
+//
+// role：
+//   main      长期主声音：新角色默认，优先补齐全部语音
+//   optional  可选的第二套声音：授权有边界时 public 设为 false，公开构建不带它
+//   legacy    旧声音：不再批量生成新片段（generate = false），历史音频保留
+// generate：正式生成（npm run voice）时是否给这套声音补新片段。
 
 export const SAMPLE_WORD = 'strawberry'; // 家长中心里「试听」用的单词
 
 export const VOICES = [
+  {
+    id: 'cori-bright',
+    label: '英音女声·调亮（Piper）',
+    lang: 'en-GB',
+    engine: 'piper',
+    lengthScale: 1.1,
+    // 在 cori 的基础上把音调调高 15%，听起来年轻一些（不是真正的童声）
+    pitch: 1.15,
+    default: true,
+    role: 'main',
+    public: true,
+    generate: true,
+    license: '可随项目分发（依据见 public/assets/CREDITS.md）：en_GB-cori-high 的模型卡写明训练数据是 LibriVox 公有领域录音、从零训练，Piper 官方的 COMMERCIAL_USE.md 把它列为 Public domain。上游对模型权重和生成音频不作授权表态（LICENSING.md：Piper takes no position on it）。再经 ffmpeg rubberband 滤镜调高 15% 音调；生成工具 piper-tts 1.9.0 是 GPL-3.0-or-later，只约束工具本身，不随音频分发。',
+    source: '同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）',
+  },
   {
     id: 'maisie',
     label: '微软女童声（英音）',
@@ -15,9 +36,12 @@ export const VOICES = [
     engine: 'edge',
     voice: 'en-GB-MaisieNeural',
     rate: '-10%',
-    // 新角色的默认声音。对外正式发布前请先看下面 license 的说明。
-    default: true,
-    license: '未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。',
+    default: false,
+    role: 'optional',
+    // 授权没有核实：公开构建（npm run build:public）不带这套声音的音频和菜单入口
+    public: false,
+    generate: true,
+    license: '未获授权，不得公开发布：edge-tts 是对微软 Edge 消费者版 Read Aloud 端点的非官方客户端，微软没有发布任何允许再分发这种音频的条款。仅限家庭自用；公开发布请改用有授权的语音服务。',
     source: 'Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）',
   },
   {
@@ -27,19 +51,13 @@ export const VOICES = [
     engine: 'piper',
     lengthScale: 1.1,
     pitch: 1,
-    license: '可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。',
+    default: false,
+    role: 'legacy',
+    public: true,
+    // 旧声音：不再补新片段，保留已经生成的历史音频
+    generate: false,
+    license: '可随项目分发（依据见 public/assets/CREDITS.md）：en_GB-cori-high 的模型卡写明训练数据是 LibriVox 公有领域录音、从零训练，Piper 官方的 COMMERCIAL_USE.md 把它列为 Public domain。上游对模型权重和生成音频不作授权表态（LICENSING.md：Piper takes no position on it）。生成工具 piper-tts 1.9.0 是 GPL-3.0-or-later，只约束工具本身，不随音频分发。',
     source: 'Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）',
-  },
-  {
-    id: 'cori-bright',
-    label: '英音女声·调亮（Piper）',
-    lang: 'en-GB',
-    engine: 'piper',
-    lengthScale: 1.1,
-    // 在 cori 的基础上把音调调高 15%，听起来年轻一些（不是真正的童声）
-    pitch: 1.15,
-    license: '可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。',
-    source: '同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）',
   },
 ];
 
@@ -65,3 +83,29 @@ export const voiceAsset = (voice, wordKey) => ({
 });
 
 export const DEFAULT_VOICE = VOICES.find((v) => v.default)?.id ?? 'system';
+
+/** 生成工具的版本：固定下来，生成参数签名里带上，换版本时旧片段会被判定为过期并重做 */
+export const PIPER_TTS_VERSION = '1.9.0';
+export const EDGE_TTS_VERSION = '7.4.2';
+/** 后期处理的口径（去首尾安静、统一响度、22.05 kHz 单声道 64 kbps）。改了处理方式就改这个版本号 */
+export const ENCODER_VERSION = 'trim-v1/22050-mono/64k/-18dB';
+
+const fnv1a = (text) => {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index++) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+};
+
+/**
+ * 一套声音的生成参数签名。片段的文本没变但签名变了（换工具版本、换模型、改语速或音调、改后期处理），
+ * gen-voice.mjs 会重做这一段；清单里每个已入库的片段都带着生成时的签名。
+ */
+export function voiceSignature(voice) {
+  const tool = voice.engine === 'piper'
+    ? `piper-tts@${PIPER_TTS_VERSION} ${PIPER_MODEL.file}@${PIPER_MODEL.md5}`
+    : `edge-tts@${EDGE_TTS_VERSION} ${voice.voice}@${voice.rate}`;
+  return fnv1a([voice.engine, tool, `lengthScale=${voice.lengthScale ?? ''}`, `pitch=${voice.pitch ?? ''}`, ENCODER_VERSION].join('|'));
+}

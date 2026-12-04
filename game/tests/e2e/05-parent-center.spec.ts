@@ -9,6 +9,7 @@ import {
   expect,
   gateQuestion,
   gotoScene,
+  lastClipAfter,
   holdParentButton,
   listProfiles,
   openApp,
@@ -149,13 +150,14 @@ test.describe('家长中心（桌面）', () => {
     const chip = (id: string) => page.getByRole('button', { name: label(id), exact: true });
     const preview = () => page.getByRole('button', { name: '试听选中的英语单词声音' }).click();
     const dressTile = (name: string) => page.locator('.salon-side .item-tile', { hasText: name }).first();
-    /** 游戏向服务器要了哪些语音文件（声音 / 片段） */
-    const clips: string[] = [];
-    page.on('request', (request) => {
-      const match = /assets\/audio\/voice\/([a-z-]+)\/([a-z0-9_-]+)\.mp3$/.exec(request.url());
-      if (match) clips.push(`${match[1]}/${match[2]}`);
-    });
-    const waitClip = (name: string) => expect.poll(() => clips.includes(name), `应该读取语音文件 ${name}`).toBe(true);
+    /** 游戏播放了哪段语音：预加载之后音频从缓存播放，没有网络请求可看，VoiceEngine 把最后播放的片段记在 <html data-last-clip> 上 */
+    const waitClip = async (name: string, trigger: () => Promise<void>) => {
+      const [voice, key] = name.split('/');
+      expect(await lastClipAfter(page, trigger), `应该播放语音片段 ${name}`).toBe(`voice.${voice}.${key}`);
+    };
+    const noClip = async (trigger: () => Promise<void>) => {
+      expect(await lastClipAfter(page, trigger, 900), '不应播放语音片段').toBe('');
+    };
 
     await openApp(page);
     await createCharacter(page, { nickname: '小莓' });
@@ -164,42 +166,34 @@ test.describe('家长中心（桌面）', () => {
     const other = voices.find((v) => v.id !== defaultId)!;
     expect(defaultId).not.toBe('system');
 
-    // 新角色用清单里的默认声音：点一件衣服，读的是这套声音里的音频文件
+    // 新角色用清单里的默认声音：点一件衣服，读的是这套声音里的音频
     expect((await readSave(page))!.settings?.voiceEn).toBe(defaultId);
     await gotoScene(page, 'salon');
     await page.getByRole('tab', { name: /自由装扮/ }).click();
-    await dressTile('blue dress').click();
+    await waitClip(`${defaultId}/blue-dress`, () => dressTile('blue dress').click());
     await expect(dressTile('blue dress')).toHaveClass(/selected/);
-    await waitClip(`${defaultId}/blue-dress`);
 
-    // 家长中心：默认声音是选中的；换另一套并试听，读的是这套的文件；选「设备自带」后试听不再读文件
+    // 家长中心：默认声音是选中的；换另一套并试听，读的是这套的片段；选「设备自带」后试听不再读片段
     await openParentCenter(page);
     await parentTab(page, /设置/);
     await expect(chip(defaultId)).toHaveAttribute('aria-pressed', 'true');
     await chip(other.id).click();
     await expect(chip(other.id)).toHaveAttribute('aria-pressed', 'true');
     expect((await saveUntil(page, (save) => save.settings?.voiceEn === other.id, '朗读的声音没有保存')).settings?.voiceEn).toBe(other.id);
-    await preview();
-    await waitClip(`${other.id}/strawberry`);
+    await waitClip(`${other.id}/strawberry`, preview);
     await page.getByRole('button', { name: '设备自带', exact: true }).click();
     await expect(page.getByRole('button', { name: '设备自带', exact: true })).toHaveAttribute('aria-pressed', 'true');
     expect((await saveUntil(page, (save) => save.settings?.voiceEn === 'system', '选「设备自带」没有保存')).settings?.voiceEn).toBe('system');
-    let before = clips.length;
-    await preview();
-    await page.waitForTimeout(700);
-    expect(clips.slice(before), '选「设备自带」时试听不应读取语音文件').toEqual([]);
+    await noClip(preview);
 
-    // 回到游戏：选「设备自带」时点衣服不读语音文件
+    // 回到游戏：选「设备自带」时点衣服不读语音片段
     await page.getByRole('button', { name: '回到小镇地图' }).click();
     await gotoScene(page, 'salon');
     await page.getByRole('tab', { name: /自由装扮/ }).click();
-    before = clips.length;
-    await dressTile('pink dress').click();
+    await noClip(() => dressTile('pink dress').click());
     await expect(dressTile('pink dress')).toHaveClass(/selected/);
-    await page.waitForTimeout(700);
-    expect(clips.slice(before), '选「设备自带」时点衣服不应读取语音文件').toEqual([]);
 
-    // 再选回另一套声音：读的是这套声音的文件，刷新后设置还在
+    // 再选回另一套声音：读的是这套声音的片段，刷新后设置还在
     await openParentCenter(page);
     await parentTab(page, /设置/);
     await chip(other.id).click();
@@ -209,8 +203,7 @@ test.describe('家长中心（桌面）', () => {
     expect((await readSave(page))!.settings?.voiceEn).toBe(other.id);
     await gotoScene(page, 'salon');
     await page.getByRole('tab', { name: /自由装扮/ }).click();
-    await dressTile('yellow dress').click();
-    await waitClip(`${other.id}/yellow-dress`);
+    await waitClip(`${other.id}/yellow-dress`, () => dressTile('yellow dress').click());
   });
 
   test('删除角色要输入昵称确认；昵称不对不删；删掉别的角色不影响正在玩的，删掉正在玩的会回到角色选择', async ({ page }) => {

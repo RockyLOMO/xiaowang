@@ -232,6 +232,22 @@ export async function openApp(page: Page, base = SUB): Promise<void> {
   await expect(page.locator('.profiles')).toBeVisible({ timeout: 20_000 });
 }
 
+/**
+ * 进入游戏前的那道门：冷启动时先把当前角色的声音包下载好，然后点一下「开始游戏 / 继续」。
+ * 同一个标签页里刷新（资源全部命中缓存）不会再要求点击。
+ */
+export async function passStartGate(page: Page): Promise<void> {
+  const root = page.locator('#loading-root');
+  const button = page.locator('#loading-root:not([hidden]) button');
+  // 刚点完「继续 / 拿到钥匙」时加载界面可能还没弹出来：先等它出现（已经通过这道门时它不会出现）
+  await root.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
+  await expect.poll(async () => (await button.count()) > 0 || (await root.isHidden()), { timeout: 180_000, message: '加载界面一直没有结束' }).toBe(true);
+  if (await button.count()) {
+    await button.click();
+    await expect(root).toBeHidden({ timeout: 15_000 });
+  }
+}
+
 /** 6 步创建向导走完，进入小屋。可选项不填时全部使用默认值；alreadyOpen = true 表示向导已经打开了。 */
 export async function createCharacter(
   page: Page,
@@ -251,7 +267,8 @@ export async function createCharacter(
   if (opts.petName !== undefined) await page.locator('#petname').fill(opts.petName);
   await next.click(); // 我的小镇
   await page.getByRole('button', { name: /拿到钥匙/ }).click();
-  await expect(page.locator('.room-editor')).toBeVisible({ timeout: 15_000 });
+  await passStartGate(page);
+  await expect(page.locator('.room-editor')).toBeVisible({ timeout: 30_000 });
 }
 
 /** 关掉向导弹窗（新手故事还留在第一步，之后随时可以点向导继续） */
@@ -288,6 +305,31 @@ export async function dismissNotice(page: Page, message: string | RegExp): Promi
 
 /** 顶部的星星币数字 */
 export const hudCoins = (page: Page): Promise<number> => page.locator('[data-hud="coins"]').innerText().then((t) => Number(t.trim()));
+
+/**
+ * 触发一次操作，返回它播放的语音片段（清单里的 assetId）。
+ * 预加载之后音频从缓存播放，没有网络请求可看；VoiceEngine 会把最后开始播放的片段记在 <html data-last-clip> 上。
+ */
+export async function lastClipAfter(page: Page, trigger: () => Promise<void>, waitMs = 12_000): Promise<string> {
+  await page.evaluate(() => { delete document.documentElement.dataset.lastClip; });
+  await trigger();
+  return page.evaluate(async (limit) => {
+    for (let attempt = 0; attempt < Math.ceil(limit / 50); attempt++) {
+      const clip = document.documentElement.dataset.lastClip;
+      if (clip) return clip;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return '';
+  }, waitMs);
+}
+
+/** 触发一次操作，核对它读的是这段英文在当前声音包里的片段（多段拼接时看最后一段） */
+export async function expectClip(page: Page, text: string, trigger: () => Promise<void>, voiceId = content.defaultVoice()): Promise<void> {
+  const parts = content.voicePlan(text);
+  expect(parts, `语音目录里没有「${text}」`).toBeTruthy();
+  const expected = `voice.${voiceId}.${parts![parts!.length - 1]}`;
+  expect(await lastClipAfter(page, trigger), `应该播放「${text}」`).toBe(expected);
+}
 
 /** 改地址栏的 #/scene（和点顶部栏、点地图建筑是同一条路由） */
 export async function gotoScene(page: Page, scene: string): Promise<void> {

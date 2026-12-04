@@ -381,6 +381,18 @@ describe('学习记录与设置', () => {
     json.settings.voiceEn = 'retired-voice';
     expect(reload(json, content).settings.voiceEn).toBe(content.defaultVoice());
   });
+
+  it('系统语音兜底：新角色默认开启；关掉后保存、重新读取还在；非布尔值当作没有改；旧存档没有这一项时按开启处理', () => {
+    const save = freshSave(content);
+    expect(save.settings.voiceFallback).toBe(true);
+    apply(save, { type: 'setSettings', patch: { voiceFallback: false } }, content);
+    expect(reload(save, content).settings.voiceFallback).toBe(false);
+    apply(save, { type: 'setSettings', patch: { voiceFallback: 'no' as never } }, content);
+    expect(save.settings.voiceFallback).toBe(false);
+    const json = JSON.parse(JSON.stringify(save));
+    delete json.settings.voiceFallback;
+    expect(reload(json, content).settings.voiceFallback).toBe(true);
+  });
 });
 
 describe('随机动作模糊测试', () => {

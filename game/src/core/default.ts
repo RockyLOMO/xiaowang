@@ -98,6 +98,7 @@ export function defaultSettings(characterId: string, restMinutes: number, voiceE
     subjectRatio: 'even',
     parentPin: '',
     voiceEn,
+    voiceFallback: true,
     languageMode: 'en-zh',
     actionVoice: true,
     chineseNarration: false,
@@ -382,6 +383,8 @@ export function fillSaveDefaults(save: SaveData, content: Content): SaveData {
   s.settings.parentPin = typeof s.settings.parentPin === 'string' ? s.settings.parentPin.replace(/\D/g, '').slice(0, 8) : '';
   // 英语朗读的声音包：旧存档里没有这一项，或者存的是这个版本不认识的声音包，就用默认的那一套
   if (s.settings.voiceEn !== SYSTEM_VOICE && !content.voice(String(s.settings.voiceEn))) s.settings.voiceEn = content.defaultVoice();
+  // 系统语音兜底：旧存档没有这一项，按开启处理
+  s.settings.voiceFallback = s.settings.voiceFallback !== false;
   if (!['en-zh', 'en', 'zh-en'].includes(s.settings.languageMode)) s.settings.languageMode = 'en-zh';
   s.settings.actionVoice = s.settings.actionVoice !== false;
   s.settings.chineseNarration = s.settings.chineseNarration === true;

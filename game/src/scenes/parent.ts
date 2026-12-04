@@ -217,23 +217,42 @@ export function parentScene(game: Game): Scene {
   // ───────────────────── 设置 ─────────────────────
   const settingsTab = (): HTMLElement => {
     const s = game.s;
-    // 单个英语单词的朗读声音：音频已经入库的声音包各一项，再加一项「设备自带」。英语句子和中文始终用设备自带的语音
+    // 英语朗读的声音：音频已经入库的声音包各一项，再加一项「设备自带」。声音包里没有的句子和中文用设备自带的语音
     const voices = game.content.voices();
+    const mainVoice = voices.find((v) => v.role === 'main') ?? voices[0];
+    const chosen = voices.find((v) => v.id === s.settings.voiceEn);
     const voiceRows: HTMLElement[] = voices.length
       ? [
           choiceRow(
-            '英语单词和物品名用哪个声音读',
+            '英语用哪个声音读',
             [...voices.map((v) => ({ value: v.id, text: v.label })), { value: SYSTEM_VOICE, text: '设备自带' }],
             s.settings.voiceEn,
-            (v) => set({ voiceEn: v }),
+            (v) => {
+              if (v === s.settings.voiceEn) return;
+              // 先把新声音包下载好再切换；没下载成功就保留原来的声音
+              void game.hooks.prepareVoice?.(v).then((ok) => {
+                if (ok !== false) set({ voiceEn: v });
+                else toast('新声音没有下载成功，先保留原来的声音。', 'gentle');
+              });
+            },
           ),
           h(
             'div',
             { class: 'row wrap' },
             candyBtn('🔊 试听', 'cream', () => game.previewVoice(s.settings.voiceEn), { 'aria-label': '试听选中的英语单词声音' }),
-            h('span', { class: 'muted small' }, '点衣服、家具时读的英语都用它，离线也能用。英语句子和中文仍用设备自带的语音，离线时不保证可用。'),
+            h('span', { class: 'muted small' }, '单词、物品名和常用句子都用它朗读；进入游戏前会先把这一套声音下载好。中文朗读用设备自带的语音。'),
           ),
-        ]
+          // 旧声音：不再补新句子。给还在用它的旧用户一个明确的升级入口，不静默替换
+          chosen?.role === 'legacy' && mainVoice
+            ? h(
+                'div',
+                { class: 'row wrap' },
+                h('span', { class: 'muted small' }, '这套是旧声音，已经不再补新句子，新句子会改用设备自带的语音。'),
+                candyBtn('换成新声音', 'pink', () => set({ voiceEn: mainVoice.id }), { 'aria-label': '把朗读声音换成新的默认声音' }),
+              )
+            : null,
+          toggle('声音包里没有的句子，用设备自带的语音接着读', s.settings.voiceFallback, (voiceFallback) => set({ voiceFallback })),
+        ].filter((row): row is HTMLElement => row !== null)
       : [h('p', { class: 'muted small' }, '朗读使用设备自带的语音，离线时不保证可用。')];
     return h(
       'div',

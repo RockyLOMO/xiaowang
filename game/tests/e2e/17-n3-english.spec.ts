@@ -1,7 +1,9 @@
-import { content, createCharacter, dismissGuide, expect, expectHealthyPage, expectNoHorizontalScroll, gotoScene, openApp, readSave, saveUntil, skillsOf, test } from './helpers';
+import { content, createCharacter, dismissGuide, expect, expectHealthyPage, expectNoHorizontalScroll, gotoScene, lastClipAfter, openApp, openParentCenter, parentTab, readSave, saveUntil, skillsOf, test } from './helpers';
 
 test('N3 六个主题以真实 SVG 听选，写学习记录；无英语语音时显示英文', async ({ page }, info) => {
   await page.setViewportSize({ width: 768, height: 1024 });
+  // 这台「设备」没有任何系统语音：声音包里的片段照常播放，选「设备自带」时就没有声音
+  await page.addInitScript(() => { speechSynthesis.getVoices = () => []; });
   await openApp(page);
   await createCharacter(page);
   await dismissGuide(page);
@@ -18,9 +20,7 @@ test('N3 六个主题以真实 SVG 听选，写学习记录；无英语语音时
     await expect(board.locator('.english-option svg')).toHaveCount(3);
     const listen = board.getByRole('button', { name: /听题目/ });
     await expect(listen).toBeVisible();
-    const clip = page.waitForResponse((res) => /\/audio\/voice\/.*\.mp3$/.test(res.url()) && res.ok());
-    await listen.click();
-    await clip;
+    expect(await lastClipAfter(page, () => listen.click())).toMatch(/^voice\./);
     await board.getByRole('button', { name: '看英文' }).click();
     const shown = await board.locator('.english-question [lang="en"]').innerText();
     const word = content.raw.skills.words.find((entry) => entry.en === shown)!;
@@ -31,7 +31,12 @@ test('N3 六个主题以真实 SVG 听选，写学习记录；无英语语音时
   await expectNoHorizontalScroll(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: info.outputPath('ipad-english-topics.png'), animations: 'disabled' });
-  await page.evaluate(() => { speechSynthesis.getVoices = () => []; });
+  // 选「设备自带」而这台设备没有英语语音：题目直接以文字显示，没有「听题目」
+  await openParentCenter(page);
+  await parentTab(page, /设置/);
+  await page.getByRole('button', { name: '设备自带', exact: true }).click();
+  await page.getByRole('button', { name: '回到小镇地图' }).click();
+  await gotoScene(page, 'english');
   await topics.getByRole('button', { name: /数星星/ }).click();
   await board.getByRole('button', { name: '短句' }).click();
   await expect(board.locator('.english-question [lang="en"]')).toHaveText(/I see (one|two|three|four) stars?\./);

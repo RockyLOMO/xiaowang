@@ -7,6 +7,8 @@ export default defineConfig({
     outDir: 'dist',
     target: 'es2020',
     sourcemap: false,
+    // 语音目录（几千条片段的名单）单独打一个分包，和主包并行加载：主包保持在 500 kB 以下
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'voice-catalog', test: /voice-catalog/ }] } } },
   },
   test: {
     environment: 'node',

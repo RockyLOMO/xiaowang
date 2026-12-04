@@ -13,11 +13,12 @@ import { defineSharedConfig } from '../tools/playwright/shared-config';
  *   端口上已有服务时不会复用；确认那是本工程自己的服务后，设 E2E_REUSE_SERVER=1 才复用
  */
 
-const { origin, port, basePath } = projectOrigin('game');
+const { origin, port, basePath, timeout } = projectOrigin('game');
 
 export default defineSharedConfig({
   testDir: './tests/e2e',
   baseURL: origin,
+  timeout,
   webServer: {
     command: `node tests/e2e/static-server.mjs ${port}`,
     url: `${origin}${basePath}`,

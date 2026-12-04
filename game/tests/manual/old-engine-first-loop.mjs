@@ -251,6 +251,9 @@ try {
       await sleep(250);
     }
     await must('拿到钥匙');
+    // 进入游戏前要先把这套声音下载好，再点一次「开始游戏」（浏览器要求有用户操作才能出声）
+    await waitFor('#loading-root:not([hidden]) button', 180000);
+    await must('开始游戏');
     await waitFor('.room-editor');
     await waitFor('.modal-guide', 10000);
     await sleep(500);

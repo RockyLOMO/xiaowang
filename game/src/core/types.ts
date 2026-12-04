@@ -590,6 +590,8 @@ export interface SettingsRecord {
   parentPin: string;
   /** 单个英语单词和物品名用哪套声音朗读：素材清单里的声音包 id，或 'system'（设备自带语音） */
   voiceEn: string;
+  /** 声音包里没有这一段、或播放失败时，是否自动改用设备自带的语音（旧存档没有这一项，按 true 处理） */
+  voiceFallback: boolean;
   languageMode: 'en-zh' | 'en' | 'zh-en';
   actionVoice: boolean;
   chineseNarration: boolean;

@@ -198,8 +198,10 @@ const SETTINGS = obj(
     actionVoice: bool,
     chineseNarration: bool,
     voiceEn: str(32, /^[A-Za-z0-9_-]{0,32}$/),
+    // 系统语音兜底。旧版本导出的文件里没有它，读取存档时按开启处理
+    voiceFallback: bool,
   },
-  ['migrateLegacyAsked', 'voiceEn', 'languageMode', 'actionVoice', 'chineseNarration'],
+  ['migrateLegacyAsked', 'voiceEn', 'languageMode', 'actionVoice', 'chineseNarration', 'voiceFallback'],
 );
 /** 魔法花园：4 块花圃、花篮里每种花的数量、包好的花束数 */
 const GARDEN = obj({

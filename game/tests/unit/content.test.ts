@@ -1,10 +1,11 @@
 import spokenPhrases from '../../src/core/spoken-phrases.mjs';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { checkManifest, validateContent } from '../../src/core/content';
 import { DEFAULT_OUTFIT } from '../../src/core/default';
 import { isSafeSvg } from '../../src/core/sanitize';
+import { createCatalog, textHash } from '../../src/core/voice-catalog.mjs';
 import { artSvg } from '../../src/renderers/registry';
 import { ICON_KEYS } from '../../src/renderers/icons';
 import { VOICES } from '../../scripts/voices.mjs';
@@ -141,9 +142,27 @@ describe('静态内容与素材清单', () => {
     expect(content.defaultVoice()).toBe(ready.find((v) => v.default)?.id ?? ready[0]?.id ?? 'system');
     expect(content.voice('no-such-voice')).toBeUndefined();
     expect(content.voice(ready[0].id)?.label).toBeTruthy();
+    // 定位：默认声音是长期主声音；授权未核实的那套不进公开构建；旧声音不再补新片段
+    expect(voices.map((v) => [v.id, v.role, v.public])).toEqual(VOICES.map((v) => [v.id, v.role, v.public]));
+    expect(VOICES.filter((v) => v.default).map((v) => v.id)).toEqual(['cori-bright']);
+    expect(VOICES.find((v) => v.id === 'maisie')?.public).toBe(false);
+    expect(VOICES.find((v) => v.id === 'cori')?.generate).toBe(false);
+    expect(content.defaultVoice()).toBe('cori-bright');
   });
 
-  it('每个会朗读的英文片段（单词、衣服饰品和家具的英文名）在每套声音里都有音频文件，条目带着来源和授权', () => {
+  it('公开构建：清单里 public: false 的声音包不出现在菜单里，新角色也不会用它', async () => {
+    vi.resetModules();
+    vi.doMock('../../src/core/release', () => ({ PUBLIC_BUILD: true }));
+    const { Content } = await import('../../src/core/content');
+    const publicContent = new Content(content.raw, content.manifest);
+    expect(publicContent.voices().map((v) => v.id)).not.toContain('maisie');
+    expect(publicContent.voice('maisie')).toBeUndefined();
+    expect(publicContent.defaultVoice()).toBe('cori-bright');
+    vi.doUnmock('../../src/core/release');
+    vi.resetModules();
+  });
+
+  it('单词、衣服饰品、家具的英文名和固定短句在每套声音里都有音频；清单里的语音条目都对应语音目录里的片段，带字节数、哈希和生成签名', () => {
     const voices = content.manifest.voices ?? [];
     expect(voices.length).toBeGreaterThanOrEqual(3);
     const spoken = [
@@ -156,19 +175,25 @@ describe('静态内容与素材清单', () => {
     const keys = new Set(spoken.map((text) => content.clipKey(text)!));
     expect(keys.size).toBeGreaterThan(120);
     expect([...keys].every((key) => /^[a-z0-9_-]+$/.test(key)), '文件名只能有字母数字和 - _').toBe(true);
+    const catalog = createCatalog(content.raw);
     for (const voice of voices) {
       const prefix = `voice.${voice.id}.`;
       expect(voice.status, `${voice.id} 的试听片段应已入库`).toBe('ready');
       expect(voice.license, voice.id).not.toMatch(VOICE_PENDING);
       expect(keys.has(content.clipKey(voice.sample)!), `${voice.id} 的试听片段 ${voice.sample} 应在片段名单里`).toBe(true);
-      // 清单里这套声音的条目和会朗读的片段一一对应，不多不少
       const listed = content.manifest.assets.filter((a) => a.assetId.startsWith(prefix));
-      expect(new Set(listed.map((a) => a.assetId.slice(prefix.length))), voice.id).toEqual(keys);
+      const listedKeys = new Set(listed.map((a) => a.assetId.slice(prefix.length)));
+      // 基础片段一套都不能少；主声音还会有语音目录里其余已生成的片段
+      for (const key of keys) expect(listedKeys.has(key), `${voice.id}/${key}`).toBe(true);
       for (const a of listed) {
-        expect(a, a.assetId).toMatchObject({ type: 'audio', status: 'ready', license: voice.license, source: voice.source });
-        expect(a.path, a.assetId).toBe(`assets/audio/voice/${voice.id}/${a.assetId.slice(prefix.length)}.mp3`);
+        const id = a.assetId.slice(prefix.length);
+        const entry = catalog.byId.get(id);
+        expect(entry, `${a.assetId} 不在语音目录里`).toBeDefined();
+        expect(a, a.assetId).toMatchObject({ type: 'audio', status: 'ready', voice: voice.id, license: `voices.${voice.id}`, source: 'scripts/gen-voice.mjs', fallback: 'speech-synthesis', gen: voice.gen });
+        expect(a.hash, a.assetId).toBe(textHash(entry!.text));
+        expect(a.bytes, a.assetId).toBeGreaterThan(0);
+        expect(a.path, a.assetId).toBe(`assets/audio/voice/${voice.id}/${id}.mp3`);
         expect(fileExistsCaseSensitive(a.path as string), a.assetId).toBe(true);
-        expect(a.fallback).toBe('speech-synthesis');
       }
     }
   });

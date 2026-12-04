@@ -3,7 +3,7 @@
  * 目标用户主要在平板和手机上玩，所以单独用触摸事件验证一遍。
  */
 import type { Page } from '@playwright/test';
-import { createCharacter, dismissGuide, expect, openApp, placedIn, readSave, recipeNeeds, roomOfSave, roomPoints, saveUntil, test, dismissNotice } from './helpers';
+import { createCharacter, dismissGuide, expect, openApp, passStartGate, placedIn, readSave, recipeNeeds, roomOfSave, roomPoints, saveUntil, test, dismissNotice } from './helpers';
 
 type Point = { x: number; y: number };
 
@@ -132,6 +132,7 @@ test.describe('触摸屏（手机竖屏）', () => {
     await tap(/开始创建我的角色/);
     for (let step = 0; step < 5; step++) await tap('下一步 →');
     await tap(/拿到钥匙/);
+    await passStartGate(page);
     await expect(page.locator('.room-editor')).toBeVisible({ timeout: 15_000 });
     const touch = await fingers(page);
 

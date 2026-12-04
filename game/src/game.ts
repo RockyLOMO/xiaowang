@@ -19,6 +19,8 @@ export interface GameHooks {
   journal: (entries: JournalEntry[]) => void;
   conflict: () => void;
   storageError: (error: Error) => void;
+  /** 家长在家长中心换声音：先把新声音包下载好再切换；返回 false 表示没下载成功，保留原来的声音 */
+  prepareVoice?: (voiceId: string) => Promise<boolean>;
 }
 
 export type OpenResult = { ok: true } | { ok: false; reason: 'busy' | 'missing' };
@@ -38,10 +40,10 @@ export class Game {
   private listeners = new Set<() => void>();
   private queue: Promise<unknown> = Promise.resolve();
 
-  async init(): Promise<void> {
+  async init(onProgress?: (done: number, total: number) => void): Promise<void> {
     // 站点根目录或子路径（如 /xiaowang/）都从这里解析，不写死域名
     this.base = new URL('.', window.location.href).href;
-    this.content = await loadContentFromNetwork(this.base);
+    this.content = await loadContentFromNetwork(this.base, onProgress);
     const opened = await openRepository(this.content);
     this.repo = opened.repo;
     this.storageProblem = opened.problem;
@@ -183,7 +185,7 @@ export class Game {
     if (!this.save) return;
     const st = this.save.settings;
     this.audio.configure({ sound: st.sound, bgm: st.bgm });
-    this.voice.configure({ voice: st.voice, voiceEn: st.voiceEn });
+    this.voice.configure({ voice: st.voice, voiceEn: st.voiceEn, voiceFallback: st.voiceFallback });
     document.documentElement.dataset.motion = st.motion ? 'on' : 'off';
     document.documentElement.dataset.sound = st.sound ? 'on' : 'off';
   }
@@ -212,16 +214,16 @@ export class Game {
   }
 
   /**
-   * 朗读一段英文。是「会朗读的片段」的（单个的单词，以及衣服饰品、家具的英文名，如 "strawberry"、"pink dress"）用家长选的声音包，
-   * 句子用设备自带的语音。voiceId 用来临时换一套声音（家长中心的「试听」），不传 = 设置里选的。
+   * 朗读一段英文：家长选的声音包里有这一段（单词、物品名、句子，或能拼出来的动态句子）就用它，
+   * 否则按设置退回设备自带的语音。voiceId 用来临时换一套声音（家长中心的「试听」），不传 = 设置里选的。
    */
   speakEn(text: string, voiceId?: string): void {
-    this.voice.speak(text, 'en-US', this.content, this.content.clipKey(text), voiceId);
+    this.voice.speak(text, 'en-US', { content: this.content, voiceId });
   }
 
   speakPrompt(text: string, playback?: { started: () => void; failed: () => void }): void {
     if (!playback && !this.save?.settings.actionVoice) return;
-    this.voice.speak(text, 'en-US', this.content, this.content.clipKey(text), undefined, false, playback);
+    this.voice.speak(text, 'en-US', { content: this.content, playback });
   }
 
   /** 家长中心「试听」：用指定的声音读一个示例单词（'system' = 设备自带语音） */
@@ -238,7 +240,7 @@ export class Game {
     const now = Date.now();
     if (text === this.lastActionVoice.text && now - this.lastActionVoice.at < 500) return;
     this.lastActionVoice = { text, at: now };
-    this.voice.speak(text, 'en-US', this.content, this.content.clipKey(text), undefined, true);
+    this.voice.speak(text, 'en-US', { content: this.content, action: true });
   }
 
   narrateZh(text: string): void {

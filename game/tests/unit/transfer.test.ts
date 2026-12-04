@@ -138,6 +138,31 @@ describe('导出 / 导入', () => {
     expect(await importInto(retired)).toBe(content.defaultVoice());
   });
 
+  it('系统语音兜底跟着存档走：导出再导入后不变；旧文件没有这一项时按开启处理；非布尔值被拒绝', async () => {
+    const repo = new MemoryRepository(content);
+    const save = freshSave(content, 'c_fallback');
+    apply(save, { type: 'setSettings', patch: { voiceFallback: false } }, content);
+    await repo.create(save);
+    const json = JSON.parse(await exportToJson(await buildExport([(await repo.load('c_fallback'))!], content, false))) as ExportBundle;
+    expect(json.profiles[0].settings.voiceFallback).toBe(false);
+
+    const importInto = async (bundle: object) => {
+      const into = new MemoryRepository(content);
+      const preview = await inspectImport(JSON.stringify(bundle), content, opts);
+      expect(preview.ok).toBe(true);
+      if (!preview.ok) return undefined;
+      await applyImport(into, preview, 'add', content);
+      return (await into.load('c_fallback'))!.settings.voiceFallback;
+    };
+    expect(await importInto(json)).toBe(false);
+    const old = JSON.parse(JSON.stringify(json)) as { profiles: Array<{ settings: Record<string, unknown> }> };
+    delete old.profiles[0].settings.voiceFallback;
+    expect(await importInto(old)).toBe(true);
+    const bad = JSON.parse(JSON.stringify(json)) as { profiles: Array<{ settings: Record<string, unknown> }> };
+    bad.profiles[0].settings.voiceFallback = 'yes';
+    expect((await inspectImport(JSON.stringify(bad), content, opts)).ok).toBe(false);
+  });
+
   it('角色数量达到上限时拒绝再新增', async () => {
     for (let i = 0; i < opts.maxProfiles; i++) await target.create(freshSave(content, `full${i}`));
     const preview = await inspectImport(await bundleJson(false), content, { existingIds: ['full0', 'full1', 'full2', 'full3', 'full4'], maxProfiles: 5 });

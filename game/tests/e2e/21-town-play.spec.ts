@@ -1,4 +1,4 @@
-import { closeAllDialogs, coinsOf, createCharacter, dismissGuide, expect, expectHealthyPage, gotoScene, openApp, readSave, saveUntil, test } from './helpers';
+import { closeAllDialogs, coinsOf, createCharacter, dismissGuide, expect, expectClip, expectHealthyPage, gotoScene, lastClipAfter, openApp, readSave, saveUntil, test } from './helpers';
 
 test('桌面地图可进英语屋，米米兔拼图任务可重载并只奖励一次', async ({ page }, info) => {
   await page.setViewportSize({ width: 1366, height: 650 });
@@ -86,12 +86,11 @@ test('小猫的物件可拖进图形容器，找物可在场景里听指令并�
   await page.screenshot({ path: info.outputPath('toy-sorting.png'), animations: 'disabled' });
   await toy.getByRole('button', { name: '关闭' }).click();
   await page.locator('[data-npc="kitty"]').click();
-  await page.getByRole('button', { name: /场景找物/ }).click();
+  const firstLine = await lastClipAfter(page, () => page.getByRole('button', { name: /场景找物/ }).click());
+  expect(firstLine, '打开找物时读的是「Find the …」').toMatch(/^voice\.[a-z-]+\.find-the-/);
   const finding = page.getByRole('dialog', { name: /Find Objects/ });
-  await expect(page.locator('html')).toHaveAttribute('data-last-utterance', /^Find the /);
   await expect(finding.locator('.find-room button')).toHaveCount(9);
-  await finding.getByRole('button', { name: /三星/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-last-utterance', 'Find two plants.');
+  await expectClip(page, 'Find two plants.', () => finding.getByRole('button', { name: /三星/ }).click());
   await finding.getByRole('button', { name: /Teddy Bear/ }).click();
   const retry = page.getByRole('dialog', { name: /Try Again/ });
   await expect(retry).toContainText('再仔细找一找');
@@ -103,7 +102,6 @@ test('小猫的物件可拖进图形容器，找物可在场景里听指令并�
   await expect(success).toContainText('找到啦');
   await page.screenshot({ path: info.outputPath('find-room.png'), animations: 'disabled' });
   await success.getByRole('button', { name: /知道啦/ }).click();
-  await finding.getByRole('button', { name: /下一轮/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-last-utterance', 'Find two plants.');
+  await expectClip(page, 'Find two plants.', () => finding.getByRole('button', { name: /下一轮/ }).click());
   await expectHealthyPage(page);
 });

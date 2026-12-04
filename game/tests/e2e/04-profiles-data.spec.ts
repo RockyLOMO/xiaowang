@@ -18,6 +18,7 @@ import {
   ownedItemsOf,
   outfitOf,
   parentTab,
+  passStartGate,
   playIntroStory,
   readSave,
   skillsOf,
@@ -125,6 +126,7 @@ test.describe('多角色与数据搬家', () => {
     trackInto(issues, other);
     await other.goto(SUB);
     await other.getByRole('button', { name: '继续扮演小云朵' }).click();
+    await passStartGate(other);
     await expect(other.locator('.room-editor')).toBeVisible();
     expect(await other.locator('[data-hud="coins"]').innerText()).toBe('25');
 
@@ -138,6 +140,7 @@ test.describe('多角色与数据搬家', () => {
     // 关掉占着的那个窗口，再试一次就进去了
     await other.close();
     await busy.getByRole('button', { name: /我关好了，再试一次/ }).click();
+    await passStartGate(third);
     await expect(busy).toBeHidden();
     await expect(third.locator('.room-editor')).toBeVisible();
     expect(await third.locator('[data-hud="coins"]').innerText()).toBe('25');
@@ -223,6 +226,7 @@ test.describe('多角色与数据搬家', () => {
 
       // 在新设备上接着玩：回到导出时所在的场景
       await other.getByRole('button', { name: /继续/ }).click();
+      await passStartGate(other);
       await expect(other.locator('.bakery')).toBeVisible();
       await expect(other.locator('[data-hud="coins"]')).toHaveText('32');
 
@@ -305,6 +309,7 @@ test.describe('多角色与数据搬家', () => {
 
     // 带着旧进度继续玩
     await page.getByRole('button', { name: /继续/ }).click();
+    await passStartGate(page);
     await expect(page.locator('.room-editor')).toBeVisible();
     await expect(page.locator('[data-hud="coins"]')).toHaveText('77');
     await dismissGuide(page);
@@ -339,6 +344,7 @@ test.describe('多角色与数据搬家', () => {
       const second = await context.newPage();
       trackInto(issues, second);
       await second.goto(`${SUB}#/home`);
+      await passStartGate(second);
       await expect(second.locator('.room-editor')).toBeVisible();
 
       // 第二个窗口一进来就写了一笔（记下「来过小屋」），第一个窗口手里的进度已经旧了：

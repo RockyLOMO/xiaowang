@@ -289,7 +289,7 @@ export interface ScenesContent {
 }
 
 // ───────────────────── 任务 ─────────────────────
-export const PLAY_QUEST_SCENES = { sharing: 'bakery', bouquet: 'garden', sorting: 'home', pairs: 'home', treasure: 'town' } as const;
+export const PLAY_QUEST_SCENES = { sharing: 'bakery', bouquet: 'garden', sorting: 'home', pairs: 'home', treasure: 'town', puzzle: 'town' } as const;
 export type PlayQuestMode = keyof typeof PLAY_QUEST_SCENES;
 /** 运行时允许执行的白名单步骤类型；不从 JSON 执行任意脚本 */
 export type StepDef =

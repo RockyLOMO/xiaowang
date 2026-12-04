@@ -26,6 +26,8 @@ test('N1 分餐、搭配记忆、整理与找物用真实物件完成，原存�
   await sorting.getByRole('button', { name: /确认/ }).click();
   await expect(sorting.getByRole('status')).toContainText('整理好啦');
   await sorting.getByRole('button', { name: /Find 找物/ }).click();
+  const showWords = sorting.getByRole('button', { name: /看文字/ });
+  if (await showWords.isVisible()) await showWords.click();
   const wanted = (await sorting.locator('p .bilingual-label [lang="en"]').first().innerText()).replace(/^Find the /, '').replace(/.$/, '');
   await sorting.getByRole('button', { name: new RegExp(wanted + ' ', 'i') }).click();
   await expect(sorting.getByRole('status')).toContainText('找到啦');

@@ -18,6 +18,7 @@ export function availableActivity(game: Game, mode: PlayQuestMode) {
 export function playPanel(game: Game, title: [string, string], render: (panel: ReturnType<typeof makePanel>) => Child[]): void {
   const panel = makePanel(game);
   openModal({
+    kind: 'activity',
     title: title.join(' / '),
     titleContent: panel.label(...title),
     closeContent: panel.label('Close', '关闭'),

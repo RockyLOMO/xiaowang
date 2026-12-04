@@ -4,6 +4,36 @@ import { PLAY_QUEST_SCENES, TIERS } from '../../src/core/types';
 import { Rng } from '../../src/core/rng';
 import { apply, freshSave, loadContent, reload } from '../helpers';
 
+function solve(pieces: number[]): number[] {
+  const swaps: number[] = [];
+  for (let index = 0; index < pieces.length; index++) {
+    if (pieces[index] === index) continue;
+    const other = pieces.indexOf(index);
+    swaps.push(index, other);
+    [pieces[index], pieces[other]] = [pieces[other], pieces[index]];
+  }
+  return swaps;
+}
+
+test('米米兔的拼图验证真实交换并且只能领奖一次', () => {
+  const content = loadContent();
+  const save = freshSave(content);
+  apply(save, { type: 'visit', scene: 'town' }, content);
+  const templateId = 'challenge_stage_puzzle';
+  apply(save, { type: 'startQuest', templateId, seed: 'picture' }, content);
+  const quest = save.quests.find((entry) => entry.templateId === templateId)!;
+  const values = solve(shuffledPieces(4, activityRng(quest.questId, 0)));
+  const action = { type: 'completeActivity', mode: 'puzzle', questId: quest.questId, stepIndex: 0, values } as const;
+  expect(() => apply(save, { ...action, values: [0, 12] }, content)).toThrow();
+  expect(() => apply(save, { ...action, values: [2, 2] }, content)).toThrow();
+  const before = save.inventory.coins;
+  apply(save, action, content);
+  expect(save.inventory.coins - before).toBeGreaterThanOrEqual(5);
+  const restored = reload(save, content);
+  expect(() => apply(restored, action, content)).toThrow();
+  expect(restored.inventory.coins).toBe(save.inventory.coins);
+});
+
 test('活动生成稳定可解，覆盖相等、减到零和十进制数量', () => {
   const rng = new Rng('play-activities');
   expect(plateMathAnswer('compare', [4, 4])).toBe(0);
@@ -81,6 +111,7 @@ test('五条跨场景故事的步骤能推进，完成后写一次性标记与�
             case 'sorting': values = sortTargets(round.shuffle(SORT_THINGS), step.tier); break;
             case 'bouquet': values = bouquetSequence(step.tier, round).target; break;
             case 'treasure': values = treasureTargets(step.tier, round); break;
+            case 'puzzle': values = solve(shuffledPieces([4, 9, 12][step.tier - 1], round)); break;
             case 'pairs': {
               const deck = pairDeck(step.tier, round);
               values = Array.from(new Set(deck)).flatMap((card) => deck.flatMap((entry, index) => entry === card ? [index] : []));

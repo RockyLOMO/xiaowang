@@ -96,7 +96,7 @@ test.describe('魔法花园（桌面）', () => {
     expect(gardenOf(unlocked).plots).toEqual([0, 1, 2, 3].map((id) => ({ id, flower: null, stage: 0 })));
     await gotoScene(page, 'town');
     await expect(page.locator('.town-canvas [data-scene="garden"]')).toHaveAttribute('aria-label', '魔法花园');
-    await page.locator('.quick-bar').getByRole('button', { name: /花园/ }).click();
+    await page.locator('.town-canvas [data-scene="garden"]').click();
     await expect(page.locator('.garden')).toBeVisible();
     await expect(page.locator('.plot-tile')).toHaveCount(4);
     await expect(page.locator('.seed-chip')).toHaveCount(8);
@@ -235,6 +235,8 @@ test.describe('魔法花园（桌面）', () => {
     await page.getByRole('dialog', { name: '家具预览' }).getByRole('button', { name: /回家摆出来/ }).click();
     await expect(page.locator('.room-editor')).toBeVisible();
     await page.getByRole('tab', { name: /摆家具/ }).click();
+    const catalogue = page.getByRole('button', { name: /打开家具目录/ });
+    if (await catalogue.isVisible()) await catalogue.click();
     await page.getByRole('button', { name: '拿起彩虹挂画' }).click();
     await page.getByRole('button', { name: /放下$/ }).click();
     await saveUntil(page, (save) => save.rooms.some((room) => (room.furniture as Array<{ furnitureId: string }>).some((p) => p.furnitureId === 'painting')));

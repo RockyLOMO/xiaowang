@@ -13,7 +13,7 @@ import { RoomEditor } from '../activities/roomEditor';
 /** 每次打开页面只自动弹出一次向导（切换页签、从别的场景回来都不重复弹） */
 let greetedProfile: string | null = null;
 
-export function homeScene(game: Game): Scene {
+export function homeScene(game: Game, entry?: string): Scene {
   let root: HTMLElement | null = null;
   let editor: RoomEditor | null = null;
 
@@ -37,11 +37,12 @@ export function homeScene(game: Game): Scene {
     editor?.unmount();
     editor = new RoomEditor(game, 'home', () => [
       candyBtn(bilingual('Toy Sorting', '整理玩具与找物', game.s.settings.languageMode), 'mint', () => openSorting(game)),
+      candyBtn(bilingual('Find Objects', '场景找物', game.s.settings.languageMode), 'cream', () => openSorting(game, 'find')),
     ]);
     editor.mount(host);
     // 第一次搬进新家：向导自动出来打招呼（每个角色每次打开页面只一次）
     const story = s.quests.find((q) => q.templateId === 'story_new_home');
-    if (story?.stepIndex === 0 && !s.profile.tutorialDone && greetedProfile !== s.profile.characterId) {
+    if (entry !== 'pet' && story?.stepIndex === 0 && !s.profile.tutorialDone && greetedProfile !== s.profile.characterId) {
       greetedProfile = s.profile.characterId;
       window.setTimeout(() => {
         if (root && game.hasProfile) openGuide(game);
@@ -53,6 +54,7 @@ export function homeScene(game: Game): Scene {
     mount(view) {
       root = view;
       draw();
+      if (entry === 'pet') editor?.openPetMenu();
     },
     unmount() {
       editor?.unmount();

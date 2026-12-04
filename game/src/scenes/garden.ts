@@ -28,10 +28,10 @@ type Basket = Record<FlowerId, number>;
 const emptyBasket = flowerCounts;
 const totalOf = (counts: Partial<Record<FlowerId, number>>): number => FLOWERS.reduce((n, f) => n + Math.max(0, counts[f.id] ?? 0), 0);
 
-export function gardenScene(game: Game): Scene {
+export function gardenScene(game: Game, entry?: string): Scene {
   const c = () => game.content;
   let root: HTMLElement | null = null;
-  let tab: Tab = 'beds';
+  let tab: Tab = entry === 'pattern' ? 'bouquet' : 'beds';
   let pickedSeed: FlowerId = 'rose';
   let order: BouquetOrder | null = null;
   /** 这一单已经放进包装纸的花（还没从花篮里扣，包装成功时才扣） */
@@ -149,7 +149,7 @@ export function gardenScene(game: Game): Scene {
     return h(
       'div',
       { class: 'garden-beds glass-card' },
-      h('h3', { class: 'section-title' }, '🌱 选一包种子，再点花圃：播种 → 浇水 → 晒太阳 → 采摘'),
+      h('h3', { class: 'section-title' }, bilingual('Pick seeds and tap a flower bed.', '选一包种子，再点花圃。', game.s.settings.languageMode)),
       h(
         'div',
         { class: 'seed-row', role: 'group', 'aria-label': '选种子' },
@@ -169,8 +169,7 @@ export function gardenScene(game: Game): Scene {
               },
             },
             h('span', { class: 'seed-art', html: renderFlowerSVG(f.id, 40) }),
-            h('span', { class: 'seed-name' }, f.zh),
-            h('span', { class: 'seed-en', lang: 'en' }, f.en),
+            bilingual(f.en, f.zh, game.s.settings.languageMode),
             h('span', { class: 'seed-stock' }, `篮中 ${stock(f.id)}`),
           ),
         ),
@@ -454,6 +453,7 @@ export function gardenScene(game: Game): Scene {
     mount(view) {
       root = view;
       draw();
+      if (entry === 'pattern') openBouquetPattern(game);
     },
     unmount() {
       off();

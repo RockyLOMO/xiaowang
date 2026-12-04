@@ -64,9 +64,9 @@ test('iPad 小镇、英语屋、雨夜、小屋家具试摆购买和宠物朗读
   await perform(/梳毛/, 'brush-its-fur');
   await closeAllDialogs(page);
   await gotoScene(page, 'town');
-  await expect(page.locator('.town-canvas [data-scene]')).toHaveCount(11);
+  await expect(page.locator('.town-canvas [data-scene]')).toHaveCount(12);
   await take('ipad-town');
-  await page.locator('.town-english-link').click();
+  await page.locator('.town-canvas [data-scene="english"]').click();
   await expect(page.locator('.english-room')).toBeVisible();
   await take('ipad-english');
 });

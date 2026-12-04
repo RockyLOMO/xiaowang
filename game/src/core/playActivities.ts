@@ -115,6 +115,18 @@ export function validActivityProof(mode: PlayQuestMode, tier: Tier, questId: str
     case 'bouquet': return matchesSequence(values, bouquetSequence(tier, rng).target.map((id) => flower ?? id));
     case 'sorting': return matchesSequence(values, sortTargets(rng.shuffle(SORT_THINGS), tier));
     case 'treasure': return matchesSequence(values, treasureTargets(tier, rng));
+    case 'puzzle': {
+      const size = [4, 9, 12][tier - 1];
+      if (!values.length || values.length % 2 || values.length > 200) return false;
+      if (!Array.from(values).every((value) => typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < size)) return false;
+      const swaps = values as number[];
+      const pieces = shuffledPieces(size, rng);
+      for (let i = 0; i < swaps.length; i += 2) {
+        const [from, to] = [swaps[i], swaps[i + 1]];
+        [pieces[from], pieces[to]] = [pieces[to], pieces[from]];
+      }
+      return pieces.every((piece, index) => piece === index);
+    }
     case 'pairs': {
       const deck = pairDeck(tier, rng);
       if (values.length !== deck.length || new Set(values).size !== deck.length) return false;

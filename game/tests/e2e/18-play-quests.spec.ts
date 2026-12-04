@@ -1,7 +1,7 @@
 import { SORT_THINGS } from '../../src/core/playActivities';
 import { closeAllDialogs, createCharacter, dismissGuide, expect, expectHealthyPage, openApp, readSave, saveUntil, test } from './helpers';
 
-test('从原心愿板挑战整理，摆错可取回，完成后只发一次奖励', async ({ page }, info) => {
+test('从原心愿板挑战整理，摆错留在原位，完成后只发一次奖励', async ({ page }, info) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await openApp(page);
   await createCharacter(page);
@@ -18,8 +18,9 @@ test('从原心愿板挑战整理，摆错可取回，完成后只发一次奖�
   const teddy = sorting.getByRole('button', { name: /小熊玩偶/ });
   await teddy.click();
   await boxes.nth(2).getByRole('button', { name: /放这里/ }).click();
-  await sorting.getByRole('button', { name: /确认/ }).click();
   await expect(sorting.getByRole('status')).toContainText('再试一次');
+  await expect(sorting.locator('.play-tray').getByRole('button', { name: /小熊玩偶/ })).toBeVisible();
+  await expect(sorting.getByRole('button', { name: /确认/ })).toBeDisabled();
   for (const item of SORT_THINGS) {
     await sorting.getByRole('button', { name: new RegExp(item.zh) }).click();
     await boxes.nth(item.kind).getByRole('button', { name: /放这里/ }).click();

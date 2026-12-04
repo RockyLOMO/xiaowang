@@ -1,8 +1,22 @@
 /**
- * 小镇地图（520×390）：绘本风的可点击建筑，不做自由行走和寻路。
+ * 小镇地图：原街区坐标保留，英语屋和居民广场向东扩展。
  */
 import type { Content } from '../core/content';
 import { scopeIds, svgUid } from './uid';
+import { renderNpcAvatarSVG } from './npcs';
+
+const SIGN_EN: Record<string, string> = {
+  home: 'Home', salon: 'Salon', bakery: 'Bakery', shop: 'Boutique', album: 'Album', petpark: 'Pet Park',
+  garden: 'Garden', jewel: 'Jewels & Tailors', party: 'Party Hall', adventure: 'Adventure', library: 'Library & Post', english: 'English Room',
+};
+
+export const TOWN_RESIDENTS = [
+  { id: 'mimi', en: 'Mimi', x: 555, y: 166 },
+  { id: 'bear', en: 'Bear', x: 453, y: 146 },
+  { id: 'kitty', en: 'Kitty', x: 96, y: 270 },
+  { id: 'fox', en: 'Fox', x: 533, y: 269 },
+  { id: 'sheep', en: 'Sheep', x: 228, y: 147 },
+] as const;
 
 export interface BuildingSpec {
   scene: string;
@@ -28,10 +42,11 @@ export const BUILDINGS: BuildingSpec[] = [
   { scene: 'party', name: '派对厅', x: 82, y: 313, w: 68, h: 43, roof: '#FB7185', body: '#FFF1F2', sign: 'balloon' },
   { scene: 'adventure', name: '童话探险区', x: 220, y: 316, w: 68, h: 43, roof: '#FCD34D', body: '#FFFBEB', sign: 'map' },
   { scene: 'library', name: '图书馆与邮局', x: 371, y: 313, w: 68, h: 43, roof: '#A78BFA', body: '#FAF5FF', sign: 'letter' },
+  { scene: 'english', name: '星光英语屋', x: 547, y: 61, w: 76, h: 44, roof: '#7C77E8', body: '#EEF2FF', sign: 'book' },
 ];
 
 /** 地图的逻辑尺寸 */
-export const TOWN_W = 520;
+export const TOWN_W = 650;
 export const TOWN_H = 390;
 
 function signIcon(kind: string, x: number, y: number, roof: string): string {
@@ -73,9 +88,11 @@ export interface TownRenderOptions {
   busy: readonly string[];
   /** 已发现的隐藏星星 id */
   found: readonly string[];
+  language: 'en-zh' | 'en' | 'zh-en';
+  puzzleState: 'new' | 'active' | 'done';
 }
 
-function house(b: BuildingSpec, state: 'open' | 'locked' | 'soon', busy: boolean, hint: string): string {
+function house(b: BuildingSpec, state: 'open' | 'locked' | 'soon', busy: boolean, hint: string, language: TownRenderOptions['language'] = 'en-zh'): string {
   const cx = b.x + b.w / 2;
   const label = b.name.length > 7 ? `${b.name.slice(0, 7)}…` : b.name;
   // 已开放的建筑屋顶高一些更醒目；未开放的矮一些，后排才不会被前排挡住
@@ -95,7 +112,8 @@ function house(b: BuildingSpec, state: 'open' | 'locked' | 'soon', busy: boolean
       ${signIcon(b.sign, cx, b.y + 14, b.roof)}
       ${busy && state === 'open' ? `<g class="bld-busy"><circle cx="${b.x + b.w + 2}" cy="${b.y - 6}" r="9" fill="#FDE047" stroke="#D97706" stroke-width="1.6"/><text x="${b.x + b.w + 2}" y="${b.y - 1}" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">!</text></g>` : ''}
       ${state !== 'open' ? `<g class="bld-lock"><circle cx="${b.x + b.w + 2}" cy="${b.y - 4}" r="8.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/><rect x="${b.x + b.w - 2.5}" y="${b.y - 4}" width="9" height="7" rx="1.6" fill="#94A3B8"/><path d="M${b.x + b.w - 1} ${b.y - 4} L${b.x + b.w - 1} ${b.y - 7} A${2.5} ${2.5} 0 0 1 ${b.x + b.w + 4} ${b.y - 7} L${b.x + b.w + 4} ${b.y - 4}" fill="none" stroke="#94A3B8" stroke-width="1.6"/></g>` : ''}
-      <text x="${cx}" y="${b.y + b.h + 15}" text-anchor="middle" class="bld-label">${label}</text>
+      <text x="${cx}" y="${b.y + b.h + 14}" text-anchor="middle" class="bld-label">${language === 'zh-en' ? label : SIGN_EN[b.scene]}</text>
+      ${language !== 'en' ? `<text x="${cx}" y="${b.y + b.h + 24}" text-anchor="middle" class="bld-label bld-label-sub">${language === 'zh-en' ? SIGN_EN[b.scene] : label}</text>` : ''}
     </g>`;
 }
 
@@ -141,14 +159,15 @@ export function renderTownSVG(content: Content, opts: TownRenderOptions): string
     <ellipse cx="80" cy="190" rx="150" ry="60" fill="#BBF0D0"/>
     <ellipse cx="330" cy="230" rx="150" ry="76" fill="#A7E8C0"/>
     <rect x="0" y="160" width="${TOWN_W}" height="${TOWN_H - 160}" fill="#A7E8C0"/>
-    <path d="M0 168 Q176 128 332 155 Q416 168 520 150 L520 220 L0 220 Z" fill="#BBF0D0"/>
+    <path d="M0 168 Q176 128 332 155 Q496 181 650 150 L650 220 L0 220 Z" fill="#BBF0D0"/>
     <g fill="none" stroke="#FDE7C8" stroke-width="13" stroke-linecap="round">
       <path d="M39 146 Q125 127 221 149 T484 142 M43 268 Q130 289 220 273 T480 269"/>
       <path d="M65 106V141 M197 98V144 M322 113V147 M452 106V144 M71 147V191 M196 148V208 M320 148V190 M446 149V205 M116 275V311 M254 279V316 M405 271V311"/>
       <path d="M247 148 Q225 196 250 268"/>
+      <path d="M484 142 Q550 165 585 140 V104 M585 140 Q606 243 540 273 Q510 281 480 269"/>
     </g>
     <ellipse cx="249" cy="157" rx="29" ry="23" fill="#FFF4DC"/>
-    ${BUILDINGS.map((b) => house(b, stateOf(b.scene), opts.busy.includes(b.scene), hintOf(b.scene))).join('\n')}
+    ${BUILDINGS.map((b) => house(b, stateOf(b.scene), opts.busy.includes(b.scene), hintOf(b.scene), opts.language)).join('\n')}
     <g class="fountain" transform="translate(44 -21) scale(.6)">
       <ellipse cx="344" cy="248" rx="24" ry="9" fill="#BAE6FD" stroke="#38BDF8" stroke-width="2"/>
       <path d="M322 240 L366 240 L360 248 L328 248 Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
@@ -158,6 +177,19 @@ export function renderTownSVG(content: Content, opts: TownRenderOptions): string
     ${tree(122, 39, 0.85)}${tree(381, 41, 0.65)}${tree(506, 232, 0.72)}${tree(462, 325, 0.78)}${tree(8, 140, 0.8)}${tree(392, 128, 0.85)}${tree(386, 206, 0.7)}
     ${bush(10, 154, 0.8)}${bush(390, 158, 0.7)}${bush(104, 270, 0.6)}
     ${flowers(390, 150)}${flowers(14, 174)}${flowers(121, 302)}${flowers(380, 196)}
+    ${tree(621, 223, 1.2)}${tree(592, 313, 1.3)}${flowers(623, 280)}${flowers(549, 330)}
+    ${TOWN_RESIDENTS.map(({ id, en, x, y }) => {
+      const npc = content.npcs.get(id);
+      if (!npc) return '';
+      const marker = id === 'mimi' && opts.puzzleState !== 'done' ? (opts.puzzleState === 'active' ? '?' : '!') : '';
+      return `<g class="town-resident" role="button" tabindex="0" aria-label="${en} / ${npc.name}" data-npc="${id}" transform="translate(${x} ${y})">
+        <circle r="18" fill="#FFFBEB" stroke="#FFF" stroke-width="2"/>
+        <g transform="translate(-16 -17)">${renderNpcAvatarSVG(npc.species, true, 32)}</g>
+        <text y="27" class="bld-label" text-anchor="middle">${opts.language === 'zh-en' ? npc.name : en}</text>
+        ${opts.language !== 'en' ? `<text y="37" class="bld-label bld-label-sub" text-anchor="middle">${opts.language === 'zh-en' ? en : npc.name}</text>` : ''}
+        ${marker ? `<circle cx="16" cy="-14" r="8" fill="#FDE047"/><text x="16" y="-10" fill="#7C2D12" font-size="12" font-weight="900" text-anchor="middle">${marker}</text>` : ''}
+      </g>`;
+    }).join('')}
     ${undiscovered
       .map(
         (d) =>

@@ -321,6 +321,7 @@ export class RoomEditor {
         }
       }
       return [
+        this.desktop.matches ? this.welcomeFurniture() : null,
         this.desktop.matches ? candyBtn(this.label('Furniture', '打开家具目录'), 'pink', () => this.openCatalogue()) :
           h('div', { class: 'inline-furniture' }, this.furnitureCatalogue()),
         h('div', { class: 'tray-row' }, undo),
@@ -361,6 +362,12 @@ export class RoomEditor {
     refresh();
   }
 
+  private welcomeFurniture(): Child {
+    return this.roomId === 'home' && !this.game.s.progress.storyFlags[WELCOME_FURNITURE_FLAG]
+      ? candyBtn(this.label('Claim Welcome Pack', '领取新家家具礼包'), 'gold', () => void this.game.do({ type: 'claimWelcomeFurniture' }))
+      : null;
+  }
+
   private furnitureCatalogue(refresh?: () => void): Child[] {
     const game = this.game;
     const offered = [...this.defs.values()].filter((def) => def.rooms.includes(this.roomId));
@@ -376,6 +383,14 @@ export class RoomEditor {
       (this.shelf === 'all' || (this.shelf === 'mine') === owned.has(def.id)) &&
       (!this.shelfGroup || categoryOf(def.id) === this.shelfGroup)
     ));
+    if (refresh && this.shelf !== 'shop') {
+      const acquisition = new Map(game.s.inventory.furniture.map((item, index) => [item.furnitureId, index + 1]));
+      const stored = (id: string) => {
+        const instance = owned.get(id);
+        return instance !== undefined && !used.has(instance.instanceId) ? acquisition.get(id) ?? 0 : 0;
+      };
+      filtered.sort((a, b) => stored(b.id) - stored(a.id));
+    }
     const pageCount = Math.max(1, Math.ceil(filtered.length / 8));
     this.shelfPage = Math.min(this.shelfPage, pageCount - 1);
     const visible = refresh ? filtered.slice(this.shelfPage * 8, (this.shelfPage + 1) * 8) : filtered;
@@ -387,9 +402,7 @@ export class RoomEditor {
     const groups = [{ en: 'All Types', zh: '全部分类' }, ...FURNITURE_GROUPS, { en: 'Decor', zh: '装饰' }]
       .filter((group, i) => i === 0 || offered.some((def) => categoryOf(def.id) === group.en));
     return [
-      this.roomId === 'home' && !game.s.progress.storyFlags[WELCOME_FURNITURE_FLAG]
-        ? candyBtn(this.label('Claim Welcome Pack', '领取新家家具礼包'), 'gold', () => void game.do({ type: 'claimWelcomeFurniture' }))
-        : null,
+      !refresh ? this.welcomeFurniture() : null,
       h('div', { class: 'tray-row wrap', role: 'group', 'aria-label': '家具范围' },
         ...filters.map(({ id, en, zh }) => candyBtn(this.label(en, zh), this.shelf === id ? 'pink' : 'cream', () => {
           this.shelf = id;
@@ -835,7 +848,7 @@ export class RoomEditor {
   }
 
   // ───────────────────── 宠物 ─────────────────────
-  private openPetMenu(): void {
+  openPetMenu(): void {
     const game = this.game;
     const content = game.content;
     let action: string | undefined;
@@ -849,6 +862,7 @@ export class RoomEditor {
     let retried = false;
     let showWords = false;
     let message = '';
+    let careFeedback = false;
     let panel: 'care' | 'accessories' | 'location' = 'care';
     const playWish = () => {
       const line = lines[available[wish].id];
@@ -913,7 +927,7 @@ export class RoomEditor {
             candyBtn(this.label('Show Words', '看英文提示'), 'cream', () => { showWords = true; retried = true; paint(); }),
             candyBtn(this.label('Listen Again', '再听一次'), 'cream', () => { playWish(); paint(); }),
             candyBtn('自由照顾', 'cream', () => { wish = -1; message = ''; paint(); })),
-          h('p', { role: 'status' }, message)) : null,
+          h('p', { role: 'status' }, message || (careFeedback ? this.label('Your pet looks happy!', '它看起来很开心！') : ''))) : null,
         panel === 'care' && cur.pet.unlockedActions.includes('play') ? candyBtn(this.label('Play with Your Pet', '陪小伙伴玩'), 'mint', () => openPetPlay(game)) : null,
         panel === 'care' ? h(
           'div',
@@ -950,7 +964,10 @@ export class RoomEditor {
                       wish = (wish + 1) % available.length;
                       showWords = false;
                       playWish();
-                    } else game.speakAction(PET_LABELS[a.id][1]);
+                    } else {
+                      careFeedback = true;
+                      game.speakPrompt(PET_LABELS[a.id][1]);
+                    }
                     game.audio.pop();
                     paint();
                     window.clearTimeout(this.petReset);

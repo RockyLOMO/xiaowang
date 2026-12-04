@@ -33,7 +33,7 @@ let hudOff: (() => void) | null = null;
 /** 上次因为「另一个窗口正在玩这个角色」而没能打开的角色；关掉那个窗口后点「再试一次」直接重试它 */
 let pendingProfile: string | null = null;
 
-const SCENES: Record<string, (g: Game) => Scene> = {
+const SCENES: Record<string, (g: Game, entry?: string) => Scene> = {
   town: townScene,
   home: homeScene,
   salon: salonScene,
@@ -138,7 +138,7 @@ async function handleRoute(_path: string, parts: string[]): Promise<void> {
     return;
   }
   rest.ensure();
-  show(factory(game), name as ShellScene);
+  show(factory(game, parts[1]), name as ShellScene);
   if ((SCENE_IDS as readonly string[]).includes(name)) void game.do({ type: 'visit', scene: name as SceneId });
 }
 

@@ -56,6 +56,7 @@ test('N2 触控路线、送玩具、拼图、寻宝和花束规律', async ({ pa
   await closeAllDialogs(page);
 
   await gotoScene(page, 'town');
+  await page.locator('[data-npc="mimi"]').tap();
   await page.getByRole('button', { name: /魔法拼图/ }).tap();
   const puzzle = page.getByRole('dialog', { name: /Magic Puzzle/ });
   await puzzle.getByRole('button', { name: /查看参考/ }).tap();

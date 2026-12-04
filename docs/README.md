@@ -8,12 +8,12 @@
 | [game-s1/](game-s1/) | 已冻结的 S1 探索与验证 | [16 历史融合方案](game-s1/16-game-S1素材动画融合与玩法扩充方案.md) · [F0 + F1 实测与三版截图](game-s1/16-f0-f1/README.md) · [14 原版玩法保真](game-s1/14-game原版玩法保留与S1美术重制实施方案.md) · [15 历史预览实现与验证](game-s1/15-game-S1重制实现与验证.md) · [历史截图](game-s1/15-s1-remaster/) |
 | [`game-next/`](game-next/) | 已冻结的新工程 `game-next/`（Phaser） | `9` Phaser 技术架构与完整玩法实施方案、`12` game-next 实现与验证 |
 | [`prototypes/`](prototypes/) | `prototypes/`（E0 / E1 美术小样，已冻结） | `13` 体验优先与玩法原型探索实施计划 |
-| [`env/`](env/) | 本机的开发环境、工具和 Skills，各工程通用 | `10` Agent 开发环境与 Skills 准备指南、`11` 开发环境版本清单与实测记录 |
+| [`env/`](env/) | 本机的开发环境、工具和 Skills，各工程通用 | `10` Agent 开发环境与 Skills 准备指南、`11` 开发环境版本清单与实测记录、`26` 公共工具链与 Agent Skills 统一方案（现行入口写在 10、11 的开头） |
 | [`adr/`](adr/) | 架构决策记录（跨工程，按编号排） | `ADR-001` 新工程 game-next 的基线 |
 
 ## 从哪里开始
 
-- Agent 和人：先读仓库根目录的 [`AGENTS.md`](../AGENTS.md)，第 1 节有「要做的事 → 读哪里」。
+- Agent 和人：先读仓库根目录的 [`AGENTS.md`](../AGENTS.md)，第 1 节有「要做的事 → 读哪里」。公共工具链（Playwright、Skills、环境体检）的入口都在仓库根目录，见 `AGENTS.md` 第 4、5 节和 [docs/env/26](env/26-全仓库公共工具链与Agent-Skills统一实施方案.md)。
 - 2026-12-03 起恢复原版 game/ 开发：17 号方案的 P2、19 号方案的 N0–N4、25 号方案的 PC 舞台到 2026-12-04 都已实施（验证记录 18、20、26），22 号 UI 修整方案也已实施（验证记录 [22-UI排版滚动条与交互细节修整验证](game/22-UI排版滚动条与交互细节修整验证.md)），剩余事项见 [27 待实现事项与未验证清单](game/27-待实现事项与未验证清单.md)。game-s1/、game-next/ 和 prototypes/ 冻结保留。
 
 ## 2026-12-02 整理记录

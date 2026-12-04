@@ -1,4 +1,5 @@
-import { defineConfig } from '@playwright/test';
+import { projectOrigin } from '../tools/playwright/projects.mjs';
+import { defineSharedConfig } from '../tools/playwright/shared-config';
 
 /**
  * 端到端测试（核心短测）：用本机安装的 Chrome 打开构建产物 dist/，模拟真实静态托管。
@@ -8,47 +9,20 @@ import { defineConfig } from '@playwright/test';
  * 只证明技术行为（版式尺寸、点击 / 拖动 / 键盘、状态和金币、不访问外部地址、不写任何存档）；
  * 画面好不好看、方向选哪个，由人看过截图后决定（G1），测试不替人打勾。
  *
- * 浏览器：默认用本机安装的 Chrome（channel = 'chrome'）。没有 Chrome 的环境可以：
- *   npx playwright install chromium
- *   E2E_CHANNEL=bundled npm run test:e2e
+ * 公共选项（浏览器选择、代理绕过、超时、串行执行、失败产物）和 Playwright 本体都在仓库根目录
+ * （tools/playwright/）；这里只声明本工程的目录、端口和静态服务。
+ * 端口 4187：和开发服务器（4180）、game-next 的端到端服务（4180）、截图脚本的临时服务（4189）错开。
+ * 本工程已冻结：只在显式指定时才安装、启动或验证。
  */
 
-// 端到端测试只访问本机静态服务器。开发机若配置了 HTTP(S)_PROXY，本机地址不应该经过代理
-for (const key of ['NO_PROXY', 'no_proxy']) {
-  const current = process.env[key];
-  if (!current?.split(',').includes('127.0.0.1')) {
-    process.env[key] = current ? `${current},127.0.0.1,localhost` : '127.0.0.1,localhost';
-  }
-}
+const { origin, port, basePath } = projectOrigin('prototypes');
 
-// 和开发服务器（4180）、game-next 的端到端服务（也是 4180）、截图脚本的临时服务（4189）错开
-const PORT = Number(process.env.E2E_PORT ?? 4187);
-const channel = process.env.E2E_CHANNEL?.trim();
-const ORIGIN = `http://127.0.0.1:${PORT}`;
-
-export default defineConfig({
+export default defineSharedConfig({
   testDir: './tests/e2e',
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
-  // 用例之间不共享浏览器状态；串行执行，输出好读，也不会几个画面抢着出声
-  fullyParallel: false,
-  workers: 1,
-  reporter: [['list']],
-  use: {
-    baseURL: ORIGIN,
-    channel: channel && channel !== 'bundled' ? channel : undefined,
-    headless: true,
-    locale: 'zh-CN',
-    // 找不到控件时 15 秒就报错，不用等到整个用例超时
-    actionTimeout: 15_000,
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-  },
+  baseURL: origin,
   webServer: {
-    command: `node tests/e2e/static-server.mjs ${PORT} dist`,
-    url: `${ORIGIN}/`,
-    // 端口上已经有别的服务时直接报错，不去接管（可能是别的项目的服务，或者一份过期的构建）
-    reuseExistingServer: false,
+    command: `node tests/e2e/static-server.mjs ${port} dist`,
+    url: `${origin}${basePath}`,
     timeout: 30_000,
   },
 });

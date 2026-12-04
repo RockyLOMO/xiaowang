@@ -5,6 +5,8 @@
 > 目标：Windows 10 本机、Codex / Claude Code 等 Coding Agent、Phaser 3.90 + TypeScript + Vite、纯静态 Web。
 > 本文是准备和实施指南，不是本机软件检测报告。命令需在实际机器验证；不默认安装全部可选工具，不要求云服务、Docker 或本地大模型。与游戏架构冲突时以 9 号文档为准。
 
+> **现行入口（2026-12-04 起）**：公共工具链已经统一到仓库根目录——根 `package.json` / `package-lock.json`（只装 `@playwright/test` 1.65.1）、`tools/playwright/`、`.playwright/cli.config.json`、`scripts/setup.ps1`、`scripts/check-env.ps1 -Project`、`scripts/sync-skills.ps1`；方案和实测见 [26-全仓库公共工具链与Agent-Skills统一实施方案.md](26-全仓库公共工具链与Agent-Skills统一实施方案.md)。本文第 3.1 节的全局 `playwright-cli` 安装和第 9 节的初始化脚本是 2026-11-30 为 game-next 环境写的计划，不再是现行做法；其余内容作为环境准备的历史参考保留。
+
 ## 1. 核心目标
 
 让 Agent 能独立完成「读取规格 → 编码 → 生成/加工素材 → 启动游戏 → 真实浏览器试玩 → 看截图和日志 → 修复 → 重测 → Git 提交」。优先提高真实游戏质量，而不是堆积 Skill 或 MCP。游戏运行仍然纯前端；以下美术、测试、AI 工具只在开发阶段使用，不进入玩家运行环境。

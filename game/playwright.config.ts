@@ -1,50 +1,26 @@
-import { defineConfig } from '@playwright/test';
+import { projectOrigin } from '../tools/playwright/projects.mjs';
+import { defineSharedConfig } from '../tools/playwright/shared-config';
 
 /**
  * 端到端测试：用真实的 Chrome 打开构建产物（game/dist），模拟真实的静态托管。
- *   npm run test:e2e            先构建，再跑全部用例
- *   npm run test:e2e -- --headed 观察整个过程
+ *   npm run test:e2e              先构建，再跑全部用例
+ *   npm run test:e2e -- --headed  观察整个过程
  *
- * 浏览器：默认用本机安装的 Chrome（channel = chrome）。没有 Chrome 的环境（例如 CI）可以：
- *   npx playwright install chromium
- *   E2E_CHANNEL=bundled npm run test:e2e
+ * 公共选项（浏览器选择、代理绕过、超时、串行执行、失败截图和 trace）在 tools/playwright/shared-config.ts，
+ * Playwright 本身只在仓库根目录安装一份；这里只声明本工程的目录、端口和静态服务。
+ *   端口：默认 4179，E2E_PORT 可以换一个
+ *   浏览器：默认本机 Chrome；E2E_CHANNEL=bundled 用配套 Chromium（先 npx playwright install chromium）
+ *   端口上已有服务时不会复用；确认那是本工程自己的服务后，设 E2E_REUSE_SERVER=1 才复用
  */
 
-// 端到端测试只访问本机静态服务器。开发机若配置了 HTTP(S)_PROXY，本机地址不应该经过代理
-for (const key of ['NO_PROXY', 'no_proxy']) {
-  const current = process.env[key];
-  if (!current?.split(',').includes('127.0.0.1')) {
-    process.env[key] = current ? `${current},127.0.0.1,localhost` : '127.0.0.1,localhost';
-  }
-}
+const { origin, port, basePath } = projectOrigin('game');
 
-const PORT = Number(process.env.E2E_PORT ?? 4179);
-const channel = process.env.E2E_CHANNEL?.trim();
-const ORIGIN = `http://127.0.0.1:${PORT}`;
-
-export default defineConfig({
+export default defineSharedConfig({
   testDir: './tests/e2e',
-  timeout: 120_000,
-  expect: { timeout: 10_000 },
-  // 用例之间不共享浏览器状态；为了输出好读，串行执行
-  fullyParallel: false,
-  workers: 1,
-  reporter: [['list']],
-  use: {
-    baseURL: ORIGIN,
-    channel: channel && channel !== 'bundled' ? channel : undefined,
-    headless: true,
-    locale: 'zh-CN',
-    timezoneId: 'Asia/Shanghai',
-    // 找不到控件时 15 秒就报错，不用等到整个用例超时
-    actionTimeout: 15_000,
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-  },
+  baseURL: origin,
   webServer: {
-    command: `node tests/e2e/static-server.mjs ${PORT}`,
-    url: `${ORIGIN}/xiaowang/`,
-    reuseExistingServer: !process.env.CI,
+    command: `node tests/e2e/static-server.mjs ${port}`,
+    url: `${origin}${basePath}`,
     timeout: 30_000,
   },
 });

@@ -1,0 +1,4 @@
+{
+  "browser": { "browserName": "chromium", "launchOptions": { "channel": "chrome" } },
+  "network": { "allowedOrigins": ["http://127.0.0.1:*", "http://localhost:*"] }
+}

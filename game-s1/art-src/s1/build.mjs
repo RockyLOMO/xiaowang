@@ -13,7 +13,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { S1, S1_INGREDIENT_STYLE, CHARACTERS, CHARACTER_LABEL, EXPRESSIONS, EXPRESSION_LABEL } from './palette.mjs';
 import { resetSvgKit, createPainter, wrapSvg } from './svgkit.mjs';
 import { INGREDIENTS, TOPPINGS, KITCHEN } from './subjects-food.mjs';

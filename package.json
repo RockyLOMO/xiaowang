@@ -1,0 +1,22 @@
+{
+  "name": "xiaowang",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "setup": "pwsh -NoLogo -NoProfile -File scripts/setup.ps1",
+    "doctor": "pwsh -NoLogo -NoProfile -File scripts/check-env.ps1",
+    "skills:sync": "pwsh -NoLogo -NoProfile -File scripts/sync-skills.ps1",
+    "skills:check": "pwsh -NoLogo -NoProfile -File scripts/sync-skills.ps1 -Check",
+    "dev:game": "npm --prefix game run dev",
+    "test:game": "npm --prefix game run test:all",
+    "test:game-next": "npm --prefix game-next run test:all",
+    "test:game-s1": "npm --prefix game-s1 run test:all",
+    "browser:check": "node tools/playwright/browser.mjs check"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

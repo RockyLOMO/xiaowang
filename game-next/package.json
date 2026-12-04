@@ -24,7 +24,6 @@
     "phaser": "3.90.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
     "@types/node": "24.19.4",
     "typescript": "5.9.3",
     "vite": "6.4.6",

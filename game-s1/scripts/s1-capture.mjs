@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'node:module';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 
 // 复用 tests/e2e/helpers.ts（和孩子实际会走的操作是同一套），不另写一遍。
 // 那边的 import 不带扩展名（打包器的写法），Node 自己解析不了：先挂一个只补扩展名的解析钩子，再动态 import。

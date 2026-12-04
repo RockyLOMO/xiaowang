@@ -2,7 +2,7 @@
 
 日期：2026-12-04  
 核查基线：main 458ff1a351c2c1120a26b3a38c4861ac842c1230  
-状态：待实施（本文只制定计划，不代表迁移、安装或测试已完成）。  
+状态：已实施（2026-12-04）。四个工程都迁到根目录的同一份 Playwright；只有 `game/` 跑了完整回归，其余三个冻结工程只迁移并做了类型检查（用户决定）。实测结果和与方案的出入见第 12 节。  
 范围：仓库根目录、game/、game-next/、game-s1/、prototypes/ 中实际存在的公共开发工具入口。原版 game/ 为唯一开发主线；其余工程继续冻结。与 docs/game/25 语音及启动预加载方案互不替代。
 
 ## 1. 目标和原则
@@ -246,3 +246,51 @@ AGENTS.md 新增统一入口与规则：可见改动必须实际运行页面；�
 - 不把本期和语音、UI、玩法新增混在一个实现提交中。
 
 最终目标：一套根工具链 + 一份 Skill 源 + 一个 Playwright 版本 + 统一验证规则；各游戏保留独立构建、测试用例、运行环境和存档。
+
+## 12. 实施记录（2026-12-04）
+
+### 12.1 范围和决定
+
+- 用户决定：`game`、`game-next`、`game-s1`、`prototypes` 四个工程都改成根目录统一的一份 Playwright；只有 `game/` 跑测试验证，其余三个不跑。
+- 清点时发现 `prototypes/` 也声明并安装了 `@playwright/test` 1.65.1（方案第 2 节的表没有列到），一并迁移。
+
+### 12.2 做了什么
+
+| 批次 | 结果 |
+| --- | --- |
+| T0 清点 | 四个工程的 Playwright 声明、lockfile、配置、CLI 配置、引用、脚本、Skills、启动脚本、`.gitignore` 全部核对；仓库里没有 CI |
+| T1 根依赖 | 新建根 `package.json`、`package-lock.json`、`.node-version`（24.22.2）；四个工程移除 Playwright 声明，lockfile 各只删 46 行 Playwright 条目，`npm ci` 后都从根目录解析 |
+| T2 统一 Playwright | `tools/playwright/`（公共配置工厂、工程注册表、公共设备表、CLI 调度、代理绕过）和根 `.playwright/cli.config.json`；删除遮蔽根配置的 `game-next/.playwright/cli.config.json`；四个工程的配置只留目录、端口、静态服务；默认系统 Chrome、端口被占不复用、`NO_PROXY` 完整合并；`game-s1` 端口 4179 → 4182 |
+| T3 Skills、环境、文档 | Skills 改为 6 个（新增 `browser-playtest`，撤销 `phaser-game-dev`，正文移入历史 reference）；`sync-skills.ps1` 加受管撤销清单；`check-env.ps1` 加 `-Project` 并去掉写死的 game-next；新增 `setup.ps1`；根命令；`AGENTS.md`、`CLAUDE.md`、`game/README.md`、`docs/README.md`、`docs/env/10`、`11` 同步 |
+| T4 回归 | 见 12.3 |
+
+### 12.3 实测
+
+完整表格在 [11 号文档第 0 节](11-开发环境版本清单与实测记录.md)。要点：
+
+- 根目录 `npm ci` + `game/` `npm ci` 通过；从 `game/` 解析到的三个 Playwright 包都指向根 `node_modules`。
+- `game` `npm run test:all`：单测 284 通过，端到端 60 通过、2 跳过、0 失败；`npm run test:old-engine`：`RESULT: PASS（msedge 92.0.902.67）`。
+- `npm run browser:check` 全部通过：CLI 往返、外网被拒、双会话隔离、代理绕过（有对照）。
+- 端口被未知服务占用时，端到端直接报错，不复用。
+- 三个冻结工程只跑了 `npm run typecheck`（通过）。
+
+### 12.4 与方案的出入
+
+1. 方案写「三个子项目完成验证后移除直接重复的 Playwright 声明」；按用户决定，三个冻结工程没有跑测试就迁移了。它们能否用根目录的 Playwright 跑端到端，没有验证。
+2. `prototypes/` 方案没列，按实际引用迁移。它和 `game-s1` 有 5 个脚本直接 import 裸包 `playwright`，改成了 `@playwright/test`（方案 4.1 的做法）。
+3. CLI 调度用固定的本地入口 `node node_modules/playwright/cli.js`，没有依赖 `npm exec --offline --no` 的参数语义（方案 4.1 允许）。
+4. `check-env.ps1` 的 `-Project` 多了 `prototypes`；`setup.ps1` 不接受 `all`，历史工程要逐个显式指定。
+5. 「端口被占不复用」做成了公共规则，四个工程都跟着变了；原来除 `prototypes` 外都是 `reuseExistingServer: !CI`。
+6. 方案 T4 的「核对 CI / 静态发布路径」：仓库里没有 CI；`game/dist` 里没有工具代码。
+
+### 12.5 过程中发生的事
+
+- `game-next` 的 `npm ci` 第一次失败：`esbuild.exe` 被 2026-12-01 启动的 game-next 预览服务（PID 14776，端口 4176）占用，`npm ci` 清空 `node_modules` 后装不回来。经用户同意结束了那个进程，重装成功（48 个包）。
+- 根目录自检脚本自己的两个问题已修：同步等待子进程时卡住了同进程的测试服务器；CLI 的后台守护进程占着输出管道导致命令不返回。
+- `game/tests/e2e/static-server.mjs`：找不到首页时原来一直不回响应，现在明确回 404。
+
+### 12.6 没有验证的
+
+- `game-next`、`game-s1`、`prototypes` 的单测和端到端。
+- 真机、WebKit、Firefox；CI（仓库里没有）。
+- `npm run setup` 只验证了 `-Plan`、无需安装、未知工程三种状态；真正执行 `npm ci` 的分支没有通过脚本跑过（各工程的 `npm ci` 是手工执行的）。

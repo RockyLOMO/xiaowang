@@ -64,7 +64,8 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (rel === '/' || rel === '') {
-    await serveFile(res, resolve(DIST, 'index.html'));
+    // 找不到首页就明确回 404：不能让请求一直挂着（健康检查会等到超时才报错，看不出原因）
+    if (!(await serveFile(res, resolve(DIST, 'index.html')))) res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end(`404 ${base}index.html`);
     return;
   }
   if (await serveFile(res, target)) return;

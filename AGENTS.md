@@ -8,7 +8,7 @@
 |---|---|
 | 原版后续开发 | 先读 [docs/game 的状态表](docs/game/README.md) 和 [27 待实现事项与未验证清单](docs/game/27-待实现事项与未验证清单.md)。玩法规格见 [17 原版扩容](docs/game/17-P2原版玩法深化与内容扩容实施方案.md)，N0–N4 的实施记录见 [20](docs/game/20-N0至N4实现与验证.md)，PC 舞台见 [25 方案](docs/game/25-PC游戏舞台与沉浸式学习交互改造方案.md) 和 [26 验证](docs/game/26-PC游戏舞台与沉浸式交互实现与验证.md) |
 | 原版玩法和验证基线 | [原版 README](game/README.md) 和 docs/01–04 |
-| 环境、工具、Skills | docs/10、11 和第 5 节 |
+| 环境、工具、Skills | 第 3–5 节；公共工具链（根目录 `package.json`、`tools/playwright/`）见 [docs/env/26](docs/env/26-全仓库公共工具链与Agent-Skills统一实施方案.md)，本机实测记录见 docs/env/10、11 |
 | 全仓库编号索引 | [docs/README.md](docs/README.md) |
 
 - 2026-12-03 恢复原版 game/ 的开发。保留白底卡片、鲜艳可爱的程序化 SVG、现有操作流程和全部 P0/P1 功能。按 17 号方案用实际可玩的内容扩充现有场景。
@@ -36,21 +36,22 @@
 
 | 项目 | 当前基线 |
 |---|---|
-| Node / npm | 本机 Node 24.22.2 / npm 11.19.1 |
-| TypeScript / Vite / Vitest | 7.0.2 / 8.4.0 / 5.1.2 |
-| Playwright / fake-indexeddb / @types/node | 1.65.1 / 6.2.8 / 24.19.4 |
+| Node / npm | 本机 Node 24.22.2 / npm 11.19.1（仓库根 `.node-version` 推荐 24.22.2） |
+| 根目录公共工具 | `@playwright/test` 1.65.1（带 `playwright`、`playwright-core` 各 1.65.1），锁在仓库根 `package-lock.json` |
+| TypeScript / Vite / Vitest | 7.0.2 / 8.4.0 / 5.1.2（`game/`） |
+| fake-indexeddb / @types/node | 6.2.8 / 24.19.4（`game/`） |
 
-版本以 `game/package-lock.json` 为准，使用项目自带的 `npx playwright test`。冻结工程的依赖版本分别见其 lockfile 和历史文档。
+Playwright 只在仓库根目录安装一份，`game/`、`game-next/`、`game-s1/`、`prototypes/` 都从根目录解析，不再各自声明。TypeScript、Vite、Vitest 等仍以各工程自己的 lockfile 为准。冻结工程的依赖版本分别见其 lockfile 和历史文档。
 
-版本变更要有理由，并通过 `npm run test:all`。之后的依赖升级先在临时目录解析整棵依赖树，确认没有非正式版本。
+版本变更要有理由，并通过 `npm run test:game`（根目录）或 `game/` 里的 `npm run test:all`。之后的依赖升级先在临时目录解析整棵依赖树，确认没有非正式版本。
 
 ## 4. 命令
 
-在 `game/` 执行开发和验证命令。使用系统 Chrome 时设 `E2E_CHANNEL=chrome`。E2E 默认回环端口 4179，可通过 `E2E_PORT` 错开。
+在 `game/` 执行开发和验证命令。端到端默认用本机 Chrome（`E2E_CHANNEL=bundled` 改用 Playwright 配套的 Chromium，`msedge` 等只能显式指定）。默认回环端口 4179，可用 `E2E_PORT` 错开。端口上已有服务时不会复用；确认那是本工程自己的服务后，设 `E2E_REUSE_SERVER=1` 才复用。
 
 | 命令 | 作用 |
 |---|---|
-| `npm ci` | 按 lockfile 可复现安装 |
+| `npm ci` | 按 lockfile 可复现安装（Playwright 从仓库根目录解析） |
 | `npm run dev` | Vite 开发服务器 http://127.0.0.1:5173/（只监听回环地址） |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest 单测（`tests/unit/`） |
@@ -59,9 +60,22 @@
 | `npm run build` | 类型检查及构建 |
 | `npm run test:e2e` | 构建后运行真实浏览器端到端测试 |
 | `npm run test:all` | 单测和端到端测试 |
-| `npm run test:old-engine` | 本机旧内核冒烟 |
+| `npm run test:old-engine` | 本机旧内核冒烟（默认端口 4181） |
 
-仓库根目录：`pwsh -File scripts/check-env.ps1` 做环境体检（加 `-Json` 供解析；加 `-Strict` 把强烈推荐项也当失败）。它只读，不安装。
+仓库根目录的公共入口（都从根目录运行）：
+
+| 命令 | 作用 |
+|---|---|
+| `npm ci` | 安装根目录的公共工具（Playwright） |
+| `npm run setup` | 显式初始化：先打印计划，经确认后根目录和 `game/` 各 `npm ci`；`-Plan` 只看计划，`-Project game-next` 等只对某个冻结工程 |
+| `npm run doctor` | 只读环境体检；`-- -Project game-next`、`-Project all`、`-Json`、`-Strict` |
+| `npm run skills:sync` / `npm run skills:check` | 同步 / 只校验 Skills 副本 |
+| `npm run dev:game` / `npm run test:game` | `game/` 的开发服务器 / `test:all` |
+| `npm run test:game-next` / `npm run test:game-s1` | 显式运行冻结工程的 `test:all` |
+| `npm run browser:check` | 根 Playwright 自检：版本、浏览器、CLI 往返、网络约束、双会话隔离、代理绕过 |
+| `node tools/playwright/browser.mjs run --session <名字> <命令>` | 浏览器实测的命令入口（见 `browser-playtest` Skill） |
+
+`scripts/check-env.ps1` 和 `scripts/setup.ps1` 也可以直接用 `pwsh -File` 运行。
 
 冻结工程历史启动入口（仅用于对照）：
 
@@ -73,24 +87,32 @@
 
 | Skill | 什么时候用 |
 |---|---|
+| `browser-playtest` | 在本机页面上做浏览器实测：打开、快照、真实点击拖拽、截图、控制台、关会话 |
 | `game-playtest` | 每次可见功能变更之后：起服务、真实点击拖拽、截图、控制台、复测 |
-| `game-asset-pipeline` | 新素材、图集、manifest、图片或语音文件 |
-| `paper-doll-system` | 角色、衣饰、表情 |
+| `game-asset-pipeline` | 新素材、清单、渲染器、图片或语音文件 |
+| `paper-doll-system` | 角色、衣饰、宠物、拍照 |
 | `educational-content` | 英语、数学题目、难度、家长范围 |
 | `game-ui-design` | UI、布局、弹窗、可访问交互 |
 
-- 源只维护一份：`.agents/skills/<名称>/SKILL.md`。改完运行 `pwsh -File scripts/sync-skills.ps1` 生成 `.claude/skills/` 副本（Claude Code 读取）；加 `-Check` 只校验。不要直接改副本。
-- 仓库旧 Skill 中的 Phaser、图集和调试桥说明留作历史参考。原版复用同样的检查原则，使用 game/ 现有 Playwright、SVG 和 manifest。
+- 源只维护一份：`.agents/skills/<名称>/SKILL.md`。改完运行 `npm run skills:sync`（或 `pwsh -File scripts/sync-skills.ps1`）生成 `.claude/skills/` 副本（Claude Code 读取）；`npm run skills:check` 只校验。不要直接改副本。
+- `phaser-game-dev` 已撤销：它的正文和旧的纸娃娃说明都在 `paper-doll-system/references/history-game-next-phaser.md`，只在明确要动 `game-next/` 时读。
 - 有 Skill 不等于验证过，不能跳过实际测试。
 
-## 6. 原版试玩
+## 6. 验证规则
 
-- 使用 game/ 的 Playwright 测试和现有旧内核脚本驱动真实界面。验收覆盖购买、装备、合法制作、布置、触摸、刷新和旧档导入。
+1. **可见改动必须实际运行页面**。优先用仓库根目录的 Playwright（端到端用例或 `browser-playtest`），不用宿主内置的浏览器替代验收；确有兼容故障时可以声明例外并记录。
+2. **截图要真的看过**。模型可以看截图，但不得假称看过；没有图像能力的模型做 DOM、尺寸和断言验证，把截图交给有视觉能力的 Agent，视觉验收在它确认之前算未完成。
+3. **长流程用固定脚本跑**，返回精简报告；不要反复读取大快照或整份失败日志。
+4. **工具自己的问题（会话、服务、代理、浏览器启动）和产品缺陷分开报告**。
+
+## 7. 原版试玩
+
+- 使用仓库根目录的 Playwright（`game/` 的端到端用例和旧内核脚本都从根目录解析）驱动真实界面。验收覆盖购买、装备、合法制作、布置、触摸、刷新和旧档导入。
 - 使用系统 Chrome、隔离测试 profile 和回环地址。禁止连接用户的真实存档、上传截图或写 IndexedDB 伪造完成。保存代表视口截图并实际检查。
 
-## 7. 本机注意（Windows 10 LTSC）
+## 8. 本机注意（Windows 10 LTSC）
 
-- 配置了 HTTP(S)_PROXY：Node 进程访问 127.0.0.1 要绕过代理。端到端测试已在 `playwright.config.ts` 里处理；自己写访问本机服务的脚本时要设 `NO_PROXY`。
+- 配置了 HTTP(S)_PROXY：Node 进程访问 127.0.0.1 要绕过代理。端到端测试由 `tools/playwright/no-proxy.mjs` 统一把回环地址写进 `NO_PROXY`；自己写访问本机服务的脚本时要设 `NO_PROXY`。
 - 系统字体很旧：默认以文本呈现的 emoji 后面要补变体选择符（U+FE0F），部分新 emoji 没有字形。
 - 没有 winget，工具用 Scoop 管理（用户级）。`docker`、`jq`、`tesseract` 未安装，用之前先查。
 - 含中文的 `.ps1` 要存成带 BOM 的 UTF-8，否则 Windows PowerShell 5.1 会解析错。`.bat` 保持纯 ASCII、CRLF 换行（`goto` 标签在 LF 换行下会出错）。用脚本改写带 BOM 的文件时用 `[IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)` 读（它会剥掉 BOM），写回时只加一个 BOM：写成两个 BOM 时整段说明会被当成命令执行、`param()` 失效。改完用 `[System.Management.Automation.Language.Parser]::ParseFile` 在 5.1 和 7 各解析一次。
@@ -98,12 +120,12 @@
 - **网页地址的默认打开方式是悬空的**：`http://` 登记给了 `IE.HTTP`，但 IE 没有安装。脚本里不要用 `Start-Process <网址>` 打开网页，那不会打开 Chrome；先从 `App Paths` 或常见安装目录找到 `chrome.exe` / `msedge.exe` 再打开（`start-game-next.ps1` 里的 `Open-InBrowser`）。
 - **本机防火墙对专用网络和公用网络都没有启用**：任何监听 `0.0.0.0` 的服务都会立刻对所在网络开放。不要未经用户同意绑定所有网卡；要验证局域网功能，用只绑定回环地址的办法代替。
 
-## 8. Git
+## 9. Git
 
 - 提交前审查 `git status`、`git diff`、测试结果、许可和密钥；只提交本任务相关的内容。
 - 用户没有要求时不 commit、不 push、不合并 main、不部署、不公开。
 - 仓库目前是私有。公开或对外发布前，要复核语音等素材的分发许可。
 
-## 9. 汇报
+## 10. 汇报
 
 写明：做了什么、实际结果（命令和关键输出）、哪些已验证、哪些未验证、哪些仍是占位，以及覆盖到的浏览器、渲染器和视口。

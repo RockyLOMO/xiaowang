@@ -59,7 +59,7 @@ game/
 
 ## 本地开发
 
-需要 Node 20.19+ 或 22.12+。
+需要 Node 20.19+ 或 22.12+。Playwright 不在本目录安装：它只在仓库根目录装一份（先在根目录 `npm ci`），本目录的端到端测试和旧内核脚本都从根目录解析。
 
 ```bash
 npm ci
@@ -93,14 +93,14 @@ npm run test:e2e   # 先构建，再用真实浏览器跑端到端测试（Playw
 npm run test:all   # 两者都跑
 ```
 
-使用本机系统 Chrome 时设 E2E_CHANNEL=chrome。使用 Playwright 自带 Chromium 的环境（例如 CI）：
+端到端测试默认用本机系统 Chrome。没有 Chrome 的环境（例如 CI）改用 Playwright 自带的 Chromium：
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium      # 在仓库根目录执行
 E2E_CHANNEL=bundled npm run test:e2e
 ```
 
-测试会自己启动一个本机静态服务器（同时模拟站点根目录和 `/xiaowang/` 子路径两种部署），不需要手动起服务。
+测试会自己启动一个本机静态服务器（同时模拟站点根目录和 `/xiaowang/` 子路径两种部署），不需要手动起服务。默认端口 4179（`E2E_PORT` 可以换）；端口上已经有服务时不会复用，确认那是本工程自己的服务后设 `E2E_REUSE_SERVER=1` 才复用。
 想在浏览器里看着它跑：`npx playwright test --headed`。
 
 旧版浏览器另有一段手动的冒烟检查（Playwright 的自动点击在旧浏览器上用不了，所以它只用最原始的操作，走一遍第一轮，最后到魔法花园种一朵花）：

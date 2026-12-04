@@ -1,68 +1,59 @@
 ---
 name: paper-doll-system
-description: Build or change the xiaowang game-next paper-doll character system (纸娃娃) - character manifest with rig, anchor points, slots, layers and coverTags, fixed layer order, atlas trim and anchor handling, try-on versus committed outfit, and combination screenshot checks, per docs/9 §6.1, §10.3 and §11.3. Use for 角色, 换装, 衣服/发型/表情, paper doll, PaperDoll, rig, layer, coverTags, 锚点, 试穿.
+description: Build or change the dress-up and character system of the current xiaowang game/ (纸娃娃) - the layered inline-SVG character renderer, outfit slots and item categories, wardrobe tiles, try-on versus committed outfit, pets and their accessories, and photo and album snapshots. Use for 角色、换装、纸娃娃、衣服、发型、妆容、配饰、鞋子、试衣间、试穿、宠物饰品、拍照、paper-doll-system.
 ---
 
-# 纸娃娃系统（game-next）
+# 纸娃娃与装扮系统（原版 game/）
 
-规则来自 docs/9 §6.1、§10.3、§11.3；有冲突以 docs/9 为准。
+## 1. 适用对象
 
-## 现状
+原版 `game/` 的装扮系统：`game/src/scenes/salon.ts`（自由装扮 / 接待客人 / 时装秀 / 拍照）、`game/src/renderers/character.ts`（分层角色）、`game/src/renderers/wardrobe.ts`（衣饰小件）、`game/src/renderers/items.ts`（衣橱图标）、`game/src/renderers/pets.ts`（宠物与饰品）、`game/public/content/items.json`。没有图集、没有 `rig.json`、没有 `characters.json`、没有 `coverTags`。`game-next/` 的 Phaser 纸娃娃已冻结，本 Skill 不适用于它。
 
-纸娃娃已经实现：`game-next/src/engine/actors/PaperDoll.ts` 按图层把帧叠起来，缺的帧画成写着 ID 的占位块。
+## 2. 什么时候用 / 不该用
 
-- **数据**：`game-next/public/content/characters.json`。它是产物，源头是 `art-src/character/rig.json`（骨架、层序、锚点、每个槽位用哪个模板）加 `public/content/items.json`，由 `scripts/lib/character-spec.mjs` 组合生成。改数据改源头，然后 `npm run assets:build -- --rig-only`。
-- **用法**：`new PaperDoll(scene, look, catalog, assets, { height })` 建一个；`placeFeetAt(x, y)` 把脚底放到某个位置；`setLook(look)` / `setSlot(slot, itemId)` 换装；`startBlinking(scope)`、`startBreathing(scope)` 加动作（登记在作用域上，重画或退出时自动停）。
-- **帧名的约定**：身体 `char.body.<front|back>.<肤色>`、眼睛 `char.eyes.<颜色>`（闭眼是 `char.eyes.closed`）、嘴 `char.mouth.default`、影子 `char.fx.shadow`；可穿戴 `char.wear.<物品ID>`、妆容 `char.makeup.<物品ID>`；发型分前后两层，`char.hair.<back|front>.{style}.{color}`。
-- **试穿和保存分开**：试穿只改纸娃娃上的 `look`（不提交命令）；确认之后才提交 `SetOutfit`。
+- **用**：加或改物品、槽位、分类、衣橱格子、试衣间、时装秀、拍照、角色或宠物的画法。
+- **不用**：素材清单、语音、许可 → `game-asset-pipeline`；界面排版、按钮、弹窗 → `game-ui-design`；英语听选题目、奖励、难度 → `educational-content`；明确要改 `game-next/` 的纸娃娃时才读 `references/history-game-next-phaser.md`（仅历史参考）。
 
-`characters.json` 里每个部件的实际字段（和下面 docs/9 的示例表略有出入，以这里为准）：
+## 3. 先读哪里
 
-| 字段 | 含义 |
-|---|---|
-| `id`、`itemId`、`slot` | 部件 ID（`part.<物品ID>`）、对应的物品、槽位 |
-| `kind` | `hair`、`wear`、`makeup`，或者 `none`（「不戴」） |
-| `rig` | 骨架版本 |
-| `anchor` | 挂靠的锚点，例如 `headTop` |
-| `layers` | 这个部件画在哪几个图层上（发型有 `backHair`、`frontHair` 两个） |
-| `coverTags` | 这个部件遮住哪些部位 |
-| `assetIds` | 用到的帧。发型部件的帧名带 `{style}` `{color}` 占位，运行时按当前发型和发色替换 |
-| `styleKey` | 发型部件对应的样式名 |
+- `game/src/core/types.ts`：`SLOTS`（11 个槽位）、`Outfit = Record<Slot, string>`、`Look`、`Appearance`、`Expression`、`Pose`、`Species`、`ItemCategory`、`ItemDef`
+- `game/public/content/items.json`：`categories`（`hair` / `dress` / `makeup` / `accessory` / `shoes` / `pet` 及其 `slots`）、`items`（`id`、`slot`、`en`、`zh`、`price`、`words`、`tags`、`assetId`，可选 `color` / `accent` / `shade` / `hairStyle` / `trim` / `gradient` / `glass` / `variant` / `none`）、`furniture`、`roomThemes`
+- `game/src/renderers/character.ts` 与 `wardrobe.ts`；`game/src/scenes/salon.ts`；`game/src/core/default.ts` 的 `normalizeOutfit`；`game/src/core/progress.ts` 的 `fashionMatch` / `fashionReachable`
+- `../../../docs/game/27-待实现事项与未验证清单.md`（衣柜搭配记忆等未实现项）
+- 历史 Phaser 纸娃娃（骨架、锚点、coverTags、图集裁边）见 `references/history-game-next-phaser.md`，只在明确做 `game-next/` 时读。
 
-## 数据
+## 4. 最小工作流
 
-角色是统一模板：正面、1024×1536、透明背景、固定锚点和轮廓。manifest 里每个部件记录：
+1. **数据**：槽位是固定的 11 个（`hairStyle`、`hairColor`、`dress`、`shoes`、`crown`、`bag`、`wings`、`wand`、`lips`、`blush`、`eyeshadow`），宠物饰品是第 12 个 `slot: 'petAcc'`（在 `ItemDef` 里，但不在 `SLOTS` 里）。`words` 必须是 `skills.json` 里存在的单词 id（`content.ts` 会校验），`tags` 用于时装秀主题（`fashionMatch` 按 `item.tags` 与 `theme.tags` 的交集计数）。加物品就往 `items.json` 的 `items` 里加，然后 `npm run manifest`。
+2. **画法**：`renderCharacterSVG(look, content, opts)` 输出一个 `viewBox="0 0 320 400"` 的 SVG，层序固定——影子 → 翅膀 → 后发 → 耳朵 → 裙子 / 鞋 / 腿 / 手臂 → 脸与妆容 → 妆容细节 → 前发 → 头饰 → 手持物；每个实例的 `defs` id 带 `ch<n>` 前缀。P2 的新衣饰在 `wardrobe.ts`（`newDressSVG`、`newHairBack`、`NEW_BANGS`、`newCrownSVG`、`newShoeSVG`、`newBagSVG`、`newWingsSVG`、`newWandHead`、`newPetAccessory`），`character.ts` 先试这些再回退到内置画法。衣橱格子里的缩略图是 `renderItemIconSVG`（60×60），宠物是 `renderPetSVG`（100×100，脚底对齐）。
+3. **试穿和提交分开**：`salon.ts` 里 `tryOn` + `overlay: Partial<Outfit>` 只改界面上的 `shownLook()`，不写存档；点「离开试衣间（恢复原样）」清空 `overlay`。不在试衣间时点已拥有的物品才 `game.do({ type: 'setOutfit', subject, outfit })`；未拥有的物品先弹 `unlockModal`（「先试试看」进试衣间、「去精品店」）。宠物饰品走 `petAccessory` 动作 + `petTry`。
+4. **存档只存物品 id**：`Outfit` 是 `Record<Slot, string>`；读档时 `normalizeOutfit` 把不认识的 id 记进 `unknownIds` 并回退到默认造型。照片存的是 `look` 快照 + `svg` + 可选 `png`（`AlbumRecord`，画面由 `renderers/backgrounds.ts` 的 `composePhotoSVG` 拼）。
+5. 改完先跑 `npm run typecheck` 和 `npm test`（`tests/unit/content.test.ts` 校验物品引用与渲染，`tests/unit/p1.test.ts` 校验新衣饰画得出来且不是拿别的图形顶替）。
 
-| 字段 | 含义 |
-|---|---|
-| `id`、`kind`、`slot` | 稳定 ID；类别（clothing、hair、accessory…）；槽位 |
-| `rig` | 骨架版本，例如 `girl.v1` |
-| `anchor` | 挂靠的锚点：`headTop`、`neck`、`waist`、`handL`、`handR`、`feet` |
-| `layer`、`offset` | 层级序号；相对锚点的偏移 |
-| `coverTags` | 这个部件遮住哪些部位 |
-| `compatibleBodyIds` | 兼容的身体 |
-| `assetId`、`price`、`words`、`themeTags` | 资源 ID、价格、点读单词、主题标签 |
+## 5. 真实验收
 
-docs/9 里的示例：
+- 端到端 `game/tests/e2e/02-salon-album.spec.ts`：自由装扮、试穿没买的衣服不写存档且离开即恢复、随机穿搭和卸妆只动已拥有的物品、接待客人、照片入册。
+- `game/tests/e2e/22-ui-polish.spec.ts` 的美妆间部分：衣橱网格不出现半截卡片、桌面视口不滚动。
+- 自己用浏览器走一遍并真的看截图：层序、遮挡、锚点、缩略图与上身是否一致；刷新后已提交的装扮保持、未提交的预览消失。
+- `expectNoRawSvgText` / `expectUniqueIds`（`game/tests/e2e/helpers.ts`）确认 SVG 没被当文字显示、id 不冲突。
 
-```json
-{"id":"dress.starry.01","kind":"clothing","slot":"dress","price":30,"assetId":"wear.starry.01","rig":"girl.v1","layer":40,"anchor":"waist","offset":[0,0],"coverTags":["upperLeg"],"words":["dress","star","purple"],"themeTags":["starry"]}
+## 6. 失败出口
+
+| 现象 | 怎么定位 | 报告什么 |
+| --- | --- | --- |
+| 身上出现默认件或「不戴」 | `normalizeOutfit` 拒绝了 id（清单里没有，或 `item.slot !== slot`） | 物品 id + 槽位 |
+| 衣橱格子或舞台出现占位图（`art-missing`） | 清单里没有这条 `assetId` | assetId + `npm run manifest` 的输出 |
+| 新衣服画成了旧蓬蓬裙 | `wardrobe.ts` 里 `DRESS_SHAPES[item.variant]` 与 `DRESS_BADGES[item.id]` 必须同时命中，否则 `newDressSVG` 返回空串回退 | 物品 id + `variant` |
+| 试穿后刷新还在，或离开试衣间没恢复 | `tryOn` / `overlay` 泄漏进了 `setOutfit` | 复现步骤 + 存档里的 `outfit` |
+| 同页多个角色渐变串色、id 重复 | 新加的 `defs` id 没带实例前缀 | `expectUniqueIds` 列出的 `id×次数` |
+| 点物品不读英语 | 物品 `en` 改了但没补音频 | `npm run voice -- --only-missing` 的输出 |
+
+## 7. 报告格式
+
+```text
+改动：<内容文件 / 渲染器 / 场景>
+命令：<实际执行的命令与退出码>
+验证：<单测与端到端 spec、截图路径 + 是否真的看过>
+存档：<提交 / 试穿 / 刷新后的实际表现>
+未验证：<项 + 原因>
 ```
-
-## 规则
-
-- **叠放顺序固定**（从后到前）：影子 → 后发 / 后翅 → 身体 → 腿鞋 → 服装 → 五官妆容 → 前发 → 帽饰 → 手持物 → 前景特效。层级是稳定的枚举加覆盖规则，不由数据任意重排。
-- **遮挡**用 `coverTags` 控制，例如长裙遮腿、帽子遮住部分头发。
-- **图集**打包时保留 `sourceSize` 和 trim 信息；不能拿裁剪后图块的中心当人物坐标。
-- **存档**只存真实的 ItemId、颜色和 bodyId，不存纹理实例。肤色、发色先用人工确认的变体，少量 tint；不做每帧重新栅格化 SVG。
-- **试穿**状态单独 clone，确认后才发 `SetOutfit`；预览不写库。未购买的商品可以预览，不能永久穿戴。
-- **复用**：同一身体兼容所有服装，表情和配色独立出图层；新增衣服优先复用图层、配色参数、锚点和纹理图集，不每件新画一套完整人物。
-- **委托**：给 NPC 用的玩家衣服不会被消耗；找不到不同槽位的目标时降低组合复杂度，不生成无解委托；试用件只在订单内有效，不进入仓库。
-- **动作**（呼吸、眨眼、招手、转圈）用 Tween 和 Sprite 帧完成；表现回调不发奖励。
-
-## 验收
-
-- 同一个 seed 下截图比较所有已支持的部件组合：锚点、裁边、遮挡、边缘都正确。
-- 横屏和竖屏各看一次，WebGL 和 Canvas 各一次。
-- 刷新后已确认的装扮保持；没确认的预览在刷新后消失。
-- 发型、裙装、饰品是用图层和配色组合出来的，数量达标不靠逐件出图（目标量见 docs/9 §6.1、§10.2）。

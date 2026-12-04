@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { ART_STYLES, STYLE_IDS, EXPRESSIONS, CHARACTERS, EXPRESSION_LABEL, CHARACTER_LABEL } from '../../src/shared/palette.ts';
 import { VIEW_NAMES, computeStage, CHARACTER } from '../../src/shared/layout.ts';
 import { resetSvgKit, createPainter, wrapSvg } from './svgkit.mjs';

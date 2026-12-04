@@ -150,14 +150,14 @@ test.describe('各种屏幕', () => {
         await visit('小镇', () => gotoScene(page, 'town'));
         await visit('小镇 · 未开放的建筑', () => page.locator('.town-canvas [data-scene="party"]').click());
         await closeAllDialogs(page);
-        await visit('向导', () => page.locator('.guide-fab').click());
+        await visit('向导', () => page.getByRole('button', { name: '向导提示' }).click());
         await closeAllDialogs(page);
         await visit('心愿板', () => page.getByRole('button', { name: '心愿板' }).click());
         await closeAllDialogs(page);
 
         if (device.full) {
           // 走一遍新手故事，把精品店解锁，这样每个店都能进去看
-          await page.locator('.guide-fab').click();
+          await page.getByRole('button', { name: '向导提示' }).click();
           await playIntroStory(page, 'cook');
           await visit('魔法屋 · 营业', () => tab(/营业/));
           await visit('魔法屋 · 自由厨房', () => tab(/自由厨房/));

@@ -24,13 +24,15 @@ test('N1 分餐、搭配记忆、整理与找物用真实物件完成，原存�
   await sorting.getByRole('button', { name: /放这里/ }).first().click();
   await expect(sorting.locator('.play-card').first().getByRole('button', { name: /小熊玩偶/ })).toBeVisible();
   await sorting.getByRole('button', { name: /确认/ }).click();
-  await expect(sorting.getByRole('status')).toContainText('整理好啦');
-  await sorting.getByRole('button', { name: /Find 找物/ }).click();
-  const showWords = sorting.getByRole('button', { name: /看文字/ });
+  await expect(page.getByRole('dialog', { name: /Well Done/ })).toContainText('整理好啦');
+  await closeAllDialogs(page);
+  await page.getByRole('button', { name: /场景找物/ }).click();
+  const finding = page.getByRole('dialog', { name: /Find Objects/ });
+  const showWords = finding.getByRole('button', { name: /看文字/ });
   if (await showWords.isVisible()) await showWords.click();
-  const wanted = (await sorting.locator('p .bilingual-label [lang="en"]').first().innerText()).replace(/^Find the /, '').replace(/.$/, '');
-  await sorting.getByRole('button', { name: new RegExp(wanted + ' ', 'i') }).click();
-  await expect(sorting.getByRole('status')).toContainText('找到啦');
+  const wanted = (await finding.locator('p .bilingual-label [lang="en"]').first().innerText()).replace(/^Find the /, '').replace(/.$/, '');
+  await finding.getByRole('button', { name: new RegExp(wanted + ' ', 'i') }).click();
+  await expect(page.getByRole('dialog', { name: /Well Done/ })).toContainText('找到啦');
   await screenshot('ipad-find');
   await closeAllDialogs(page);
 

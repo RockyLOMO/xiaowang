@@ -34,6 +34,7 @@ import {
   test,
   unlocksOf,
   type SaveSnapshot,
+  dismissNotice,
 } from './helpers';
 
 const mathSkills = (save: SaveSnapshot) => Object.entries(skillsOf(save)).filter(([id]) => id.startsWith('math.'));
@@ -52,11 +53,11 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     const shopBuilding = page.locator('.town-canvas [data-scene="shop"]');
     await expect(shopBuilding).toHaveAttribute('aria-label', '小镇精品店（未开放）');
     await shopBuilding.click();
-    await expect(page.locator('.toast-pill.show')).toContainText('完成新手故事后开放');
+    await dismissNotice(page, '完成新手故事后开放');
     await expect(page.locator('.town-canvas')).toBeVisible();
     // 直接输入地址也进不去，会被带回小镇
     await gotoScene(page, 'shop');
-    await expect(page.locator('.toast-pill.show')).toContainText('完成新手故事后开放');
+    await dismissNotice(page, '完成新手故事后开放');
     await expect(page.locator('.town-canvas')).toBeVisible();
     await expect(page.locator('.shop')).toHaveCount(0);
     // 还没开放的建筑只给预览：不会跳去别的页面，也不会当成可以进入的场景
@@ -74,10 +75,10 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     const gardenBuilding = page.locator('.town-canvas [data-scene="garden"]');
     await expect(gardenBuilding).toHaveAttribute('aria-label', '魔法花园（未开放）');
     await gardenBuilding.click();
-    await expect(page.locator('.toast-pill.show')).toContainText('去过美妆间和甜品魔法屋后开放');
+    await dismissNotice(page, '去过美妆间和甜品魔法屋后开放');
     await expect(page.locator('.town-canvas')).toBeVisible();
     await gotoScene(page, 'garden');
-    await expect(page.locator('.toast-pill.show')).toContainText('去过美妆间和甜品魔法屋后开放');
+    await dismissNotice(page, '去过美妆间和甜品魔法屋后开放');
     await expect(page.locator('.town-canvas')).toBeVisible();
     await expect(page.locator('.garden')).toHaveCount(0);
 
@@ -99,7 +100,7 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     const extra = labels.find((label) => !recipe.some((zh) => label.startsWith(`加入${zh}（`)));
     expect(extra, '总能找到一种配方里不用的材料').toBeTruthy();
     await page.locator(`.ingredients-grid .ing-tile[aria-label="${extra}"]`).click();
-    await expect(page.locator('.toast-pill.show')).toContainText('这个配方里不用');
+    await dismissNotice(page, '这个配方里不用');
     expect((await recipeNeeds(page)).every((x) => x.have === 0)).toBe(true);
     await page.getByRole('button', { name: new RegExp(`^加入${recipe[0]}（`) }).click();
     expect((await recipeNeeds(page))[0].have).toBe(1);
@@ -172,7 +173,7 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     const tooExpensive = page.getByRole('dialog', { name: '试穿一下' });
     const revision = Number((await readSave(page))!.profile?.revision);
     await tooExpensive.getByRole('button', { name: /^还差 \d+ 个星星币$/ }).click();
-    await expect(page.locator('.toast-pill.show')).toContainText('星星币还不够');
+    await dismissNotice(page, '星星币还不够');
     expect((await readSave(page))!.profile?.revision).toBe(revision);
     expect(coinsOf((await readSave(page))!)).toBe(coinsOf(afterHelp));
     // 买不起时只有「去心愿板」一个去处，没有付款按钮
@@ -330,7 +331,7 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     // 没买的主题只会提示，不会换
     await settle();
     await page.getByRole('button', { name: /^星空小屋/ }).click();
-    await expect(page.locator('.toast-pill.show')).toContainText('在精品店有售');
+    await dismissNotice(page, '在精品店有售');
     expect(roomOfSave((await readSave(page))!, 'home').themeId).toBe('strawberry');
 
     // ── 房间方案：保存一套摆法 → 改动 → 一键恢复 → 删除 ──

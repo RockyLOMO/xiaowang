@@ -21,6 +21,7 @@ import {
   test,
   trackInto,
   typeGateAnswer,
+  dismissNotice,
 } from './helpers';
 
 const parentGate = (page: Page) => page.getByRole('dialog', { name: '家长验证' });
@@ -114,7 +115,7 @@ test.describe('家长中心（桌面）', () => {
     const pinDialog = page.getByRole('dialog', { name: '设置家长 PIN' });
     await pinDialog.getByLabel('新的 PIN').fill('12');
     await pinDialog.getByRole('button', { name: '保存' }).click();
-    await expect(page.locator('.toast-pill.show')).toContainText('PIN 至少 4 位数字');
+    await dismissNotice(page, 'PIN 至少 4 位数字');
     // 弹窗还开着，可以接着改
     await pinDialog.getByLabel('新的 PIN').fill('2468');
     await pinDialog.getByRole('button', { name: '保存' }).click();
@@ -233,7 +234,7 @@ test.describe('家长中心（桌面）', () => {
     await expect(confirm).toContainText('建议先在「数据」页导出备份');
     await confirm.getByLabel('输入昵称以确认删除').fill('小云朵');
     await confirm.getByRole('button', { name: '确认删除' }).click();
-    await expect(page.locator('.toast-pill.show')).toContainText('昵称不一致，没有删除');
+    await dismissNotice(page, '昵称不一致，没有删除');
     expect((await listProfiles(page)).map((p) => p.nickname).sort()).toEqual(['小云朵', '小草莓']);
     // 弹窗还开着，改对昵称再删
     await confirm.getByLabel('输入昵称以确认删除').fill('小草莓');
@@ -330,7 +331,7 @@ test.describe('家长中心（桌面）', () => {
       // 关掉页面再打开：角色确实没有了（和提示说的一样），所以一定要导出备份
       await page.reload();
       await expect(page.getByRole('alert')).toContainText('临时试玩：这个浏览器打不开本地存储');
-      await expect(page.locator('.toast-pill.show')).toContainText('上次的角色存档找不到了');
+      await dismissNotice(page, '上次的角色存档找不到了');
       await expect(page.locator('.profile-card[data-profile]')).toHaveCount(0);
     } finally {
       await context.close();

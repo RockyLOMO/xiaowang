@@ -8,15 +8,29 @@ export type ToastKind = 'info' | 'gentle' | 'success';
 
 let toastTimer: number | null = null;
 export function toast(message: string, kind: ToastKind = 'info', ms = 2400): void {
+  if (kind === 'gentle') {
+    const existing = stack[stack.length - 1];
+    if (existing?.el.dataset.overlay === 'notice') {
+      existing.body.textContent = message;
+      return;
+    }
+    openModal({ title: '提示', kind: 'notice', className: 'modal-notice',
+      content: h('p', null, message), actions: [{ label: '知道啦', variant: 'cream' }] });
+    return;
+  }
   const el = document.getElementById('toast');
   if (!el) return;
-  el.textContent = message;
+  const dismiss = () => {
+    if (toastTimer !== null) window.clearTimeout(toastTimer);
+    toastTimer = null;
+    el.classList.remove('show');
+  };
+  mount(el, h('span', { role: 'status' }, message),
+    h('button', { type: 'button', class: 'icon-pill-btn toast-dismiss', 'aria-label': '关闭提示', onclick: dismiss }, '×'));
   el.setAttribute('class', `toast-pill show toast-${kind}`);
   if (toastTimer !== null) window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    el.classList.remove('show');
-    toastTimer = null;
-  }, ms);
+  toastTimer = window.setTimeout(dismiss, ms);
+  if (kind === 'success') celebrate();
 }
 
 // ───────────────────── 弹窗 ─────────────────────
@@ -37,7 +51,7 @@ export interface ModalOptions {
   closable?: boolean;
   onClose?: () => void;
   className?: string;
-  kind?: 'catalog' | 'activity' | 'dialogue' | 'reward' | 'settings';
+  kind?: 'catalog' | 'activity' | 'dialogue' | 'reward' | 'settings' | 'notice';
 }
 export interface ModalHandle {
   el: HTMLElement;

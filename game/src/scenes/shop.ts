@@ -9,7 +9,7 @@ import { Rng, makeId } from '../core/rng';
 import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
 import { bilingual, ITEM_CATEGORY_EN } from '../ui/bilingual';
-import { candyBtn, celebrate, closeModal, openModal, toast } from '../ui/feedback';
+import { candyBtn, closeModal, openModal, toast } from '../ui/feedback';
 import { artNode } from '../ui/art';
 import { coinIcon, openWishes, priceTag, sceneHint, tabBar } from '../ui/kit';
 import { Cashier } from '../activities/cashier';
@@ -140,7 +140,6 @@ export function shopScene(game: Game): Scene {
           void game.do({ type: 'buy', kind: g.kind, id: g.id }).then((ok) => {
             if (!ok) return;
             game.audio.fanfare();
-            celebrate();
             closeModal(handle);
             game.speakPrompt(g.en ? `You bought the ${g.en}!` : 'It is yours now!');
             toast(`🎁 恭喜！${g.name}是你的啦`, 'success');

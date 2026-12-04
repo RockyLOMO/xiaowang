@@ -18,7 +18,9 @@ test('从原心愿板挑战整理，摆错留在原位，完成后只发一次�
   const teddy = sorting.getByRole('button', { name: /小熊玩偶/ });
   await teddy.click();
   await boxes.nth(2).getByRole('button', { name: /放这里/ }).click();
-  await expect(sorting.getByRole('status')).toContainText('再试一次');
+  const retry = page.getByRole('dialog', { name: /Try Again/ });
+  await expect(retry).toContainText('试试放到别的地方');
+  await retry.getByRole('button', { name: /知道啦/ }).click();
   await expect(sorting.locator('.play-tray').getByRole('button', { name: /小熊玩偶/ })).toBeVisible();
   await expect(sorting.getByRole('button', { name: /确认/ })).toBeDisabled();
   for (const item of SORT_THINGS) {
@@ -28,7 +30,9 @@ test('从原心愿板挑战整理，摆错留在原位，完成后只发一次�
   await sorting.getByRole('button', { name: /确认/ }).click();
   const paid = await saveUntil(page, (s) => (s.progress?.metrics as Record<string, number>)['activity.sorting'] === 1);
   expect(Number(paid.inventory?.coins) - before).toBeGreaterThanOrEqual(5);
-  await expect(sorting.getByRole('status')).toContainText('整理好啦');
+  const reward = page.getByRole('dialog', { name: /完成：整理玩具挑战/ });
+  await expect(reward).toBeVisible();
+  await reward.getByRole('button', { name: '关闭' }).click();
   await expect(sorting.getByRole('button', { name: /确认/ })).toBeDisabled();
   await expectHealthyPage(page);
   await page.screenshot({ path: info.outputPath('ipad-activity-challenge.png'), animations: 'disabled' });

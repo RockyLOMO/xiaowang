@@ -251,6 +251,9 @@ h4 {
 }
 
 .hud-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 17px;
   font-weight: 800;
   background: linear-gradient(90deg, #db2777, #9333ea);
@@ -293,24 +296,7 @@ h4 {
   height: 22px;
 }
 
-/* 悬浮的向导按钮 */
-.guide-fab {
-  position: fixed;
-  right: 14px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 60;
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  border: 3px solid #fff;
-  background: linear-gradient(135deg, #ffe4f0, #e9d5ff);
-  box-shadow: 0 8px 20px rgba(219, 39, 119, 0.3), 0 0 0 4px rgba(255, 214, 232, 0.7);
-  display: grid;
-  place-items: center;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.guide-fab:hover { transform: translateY(-3px) scale(1.05); }
-.guide-fab:active { transform: scale(0.94); }
+.guide-button { background: linear-gradient(135deg, #fff4fa, #f1e7ff); }
 
 .scene-hint {
   font-size: 13.5px;
@@ -587,16 +573,20 @@ h4 {
 
 .toast-pill {
   position: fixed;
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  top: calc(12px + env(safe-area-inset-top, 0px));
   left: 50%;
-  transform: translateX(-50%) translateY(24px);
+  transform: translate(-50%, -12px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  background: linear-gradient(90deg, #ec4899, #a855f7);
-  color: #fff;
-  padding: 12px 22px;
-  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff8fc;
+  color: var(--text-main);
+  padding: 9px 12px 9px 18px;
+  border: 2px solid #e9c5f5;
+  border-radius: 18px;
   font-size: 15px;
   font-weight: 800;
   box-shadow: 0 10px 25px rgba(168, 85, 247, 0.35);
@@ -610,8 +600,8 @@ h4 {
   opacity: 1;
   visibility: visible;
 }
-.toast-pill.toast-gentle { background: linear-gradient(90deg, #fbbf24, #fb923c); color: #5b2e00; }
-.toast-pill.toast-success { background: linear-gradient(90deg, #34d399, #10b981); }
+.toast-pill.toast-success { border-color: #8bdcbc; }
+.toast-dismiss { pointer-events: auto; flex: none; }
 
 .modal-backdrop {
   position: fixed;
@@ -651,6 +641,7 @@ h4 {
   animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .modal-wide { max-width: 780px; }
+.modal-notice { max-width: 410px; }
 
 @keyframes popIn {
   0% { transform: scale(0.3) translateY(-18px); opacity: 0; }
@@ -827,6 +818,7 @@ h4 {
   .app-shell { padding-left: 10px; padding-right: 10px; }
   .top-hud { border-radius: 24px; padding: 8px 10px; gap: 6px; }
   .hud-title { display: none; }
+  [data-game-scene="town"] .hud-title { display: flex; font-size: 14px; }
   /* 第一行：回小镇 + 金币星星；第二行：四个图标按钮居中，每个 52×48 的热区 */
   .hud-actions { width: 100%; justify-content: center; gap: 10px; }
   .hud-btn { width: 52px; height: 48px; padding: 0; justify-content: center; white-space: nowrap; }
@@ -835,7 +827,7 @@ h4 {
   .tab-btn { padding: 6px 10px; font-size: 13.5px; }
   .candy-btn { padding: 10px 16px; }
   .modal-box { padding: 16px; border-radius: 24px; }
-  .toast-pill { font-size: 14px; padding: 11px 18px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); white-space: normal; }
+  .toast-pill { font-size: 14px; white-space: normal; }
 }
 
 @media (min-width: 900px) {

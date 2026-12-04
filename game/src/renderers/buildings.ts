@@ -12,8 +12,8 @@ const SIGN_EN: Record<string, string> = {
 
 export const TOWN_RESIDENTS = [
   { id: 'mimi', en: 'Mimi', x: 555, y: 166 },
-  { id: 'bear', en: 'Bear', x: 453, y: 146 },
-  { id: 'kitty', en: 'Kitty', x: 96, y: 270 },
+  { id: 'bear', en: 'Bear', x: 513, y: 161 },
+  { id: 'kitty', en: 'Kitty', x: 46, y: 281 },
   { id: 'fox', en: 'Fox', x: 533, y: 269 },
   { id: 'sheep', en: 'Sheep', x: 228, y: 147 },
 ] as const;

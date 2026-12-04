@@ -280,6 +280,12 @@ export async function closeAllDialogs(page: Page): Promise<void> {
   }
 }
 
+export async function dismissNotice(page: Page, message: string | RegExp): Promise<void> {
+  const notice = page.getByRole('dialog', { name: '提示', exact: true });
+  await expect(notice).toContainText(message);
+  await notice.getByRole('button', { name: '知道啦' }).click();
+}
+
 /** 顶部的星星币数字 */
 export const hudCoins = (page: Page): Promise<number> => page.locator('[data-hud="coins"]').innerText().then((t) => Number(t.trim()));
 

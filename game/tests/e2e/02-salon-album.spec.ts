@@ -23,6 +23,7 @@ import {
   skillsOf,
   stickersOf,
   test,
+  dismissNotice,
 } from './helpers';
 
 const tile = (page: import('@playwright/test').Page, en: string, zh: string) =>
@@ -169,7 +170,7 @@ test.describe('美妆间与图鉴（平板竖屏）', () => {
     if (await wrong.count()) {
       const beforeWrong = (await readSave(page))!.npcs?.outfits;
       await wrong.click();
-      await expect(page.locator('.toast-pill.show')).toContainText(/别着急|好像不是这一件|中文小提示/);
+      await dismissNotice(page, /别着急|好像不是这一件|中文小提示/);
       expect(coinsOf((await readSave(page))!)).toBe(coinsBefore);
       expect((await readSave(page))!.npcs?.outfits).toEqual(beforeWrong);
       await closeCelebrations(page);
@@ -237,7 +238,7 @@ test.describe('美妆间与图鉴（平板竖屏）', () => {
     const before = await countText();
     expect(before).toBeLessThan(2);
     await page.getByRole('button', { name: /走秀/ }).click();
-    await expect(page.locator('.toast-pill.show')).toContainText('再搭配一件主题单品');
+    await dismissNotice(page, '再搭配一件主题单品');
     expect(metricsOf((await readSave(page))!).catwalks ?? 0).toBe(0);
 
     // 蓝色星河裙（蓝色 + 星星）算主题单品：够了就走秀

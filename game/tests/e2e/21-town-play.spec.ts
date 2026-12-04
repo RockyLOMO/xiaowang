@@ -9,6 +9,22 @@ test('桌面地图可进英语屋，米米兔拼图任务可重载并只奖励�
   const map = page.locator('.town-canvas');
   await expect(map.locator('[data-scene]')).toHaveCount(12);
   await expect(map.locator('[data-npc]')).toHaveCount(5);
+  await expect(page.locator('.hud-title > svg')).toBeVisible();
+  expect(await map.evaluate((svg) => {
+    const buildings = [...svg.querySelectorAll('.bld')];
+    return [...svg.querySelectorAll('.town-resident')].flatMap((node) => {
+      const resident = node.getBoundingClientRect();
+      return buildings.filter((building) => {
+        const box = building.getBoundingClientRect();
+        return box.left < resident.right && resident.left < box.right && box.top < resident.bottom && resident.top < box.bottom;
+      }).map((building) => `${node.getAttribute('data-npc')} / ${building.getAttribute('data-scene')}`);
+    });
+  })).toEqual([]);
+  expect(await map.evaluate((svg) => [...svg.querySelectorAll('.town-resident')].every((resident) => {
+    const circle = resident.querySelector('circle')!.getBoundingClientRect();
+    const hit = document.elementFromPoint(circle.x + circle.width / 2, circle.y + circle.height / 2);
+    return hit?.closest('.town-resident') === resident;
+  }))).toBe(true);
   const bounds = (await map.boundingBox())!;
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(651);
   await page.screenshot({ path: info.outputPath('town-1366x650.png'), animations: 'disabled' });
@@ -68,18 +84,26 @@ test('小猫的物件可拖进图形容器，找物可在场景里听指令并�
   await toy.getByRole('button', { name: /小熊玩偶/ }).dragTo(toy.locator('.sort-boxes section').first());
   await expect(toy.locator('.sort-boxes .sorted', { hasText: '小熊玩偶' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('toy-sorting.png'), animations: 'disabled' });
-  await toy.getByRole('button', { name: /Find 找物/ }).click();
+  await toy.getByRole('button', { name: '关闭' }).click();
+  await page.locator('[data-npc="kitty"]').click();
+  await page.getByRole('button', { name: /场景找物/ }).click();
+  const finding = page.getByRole('dialog', { name: /Find Objects/ });
   await expect(page.locator('html')).toHaveAttribute('data-last-utterance', /^Find the /);
-  await expect(toy.locator('.find-room button')).toHaveCount(9);
-  await toy.getByRole('button', { name: /三星/ }).click();
+  await expect(finding.locator('.find-room button')).toHaveCount(9);
+  await finding.getByRole('button', { name: /三星/ }).click();
   await expect(page.locator('html')).toHaveAttribute('data-last-utterance', 'Find two plants.');
-  await toy.getByRole('button', { name: /Teddy Bear/ }).click();
-  await expect(toy.getByRole('status')).toContainText('再试一次');
-  await toy.getByRole('button', { name: /Flower \/ 花朵/ }).click();
-  await toy.getByRole('button', { name: /Plant \/ 盆栽/ }).click();
-  await expect(toy.getByRole('status')).toContainText('找到啦');
+  await finding.getByRole('button', { name: /Teddy Bear/ }).click();
+  const retry = page.getByRole('dialog', { name: /Try Again/ });
+  await expect(retry).toContainText('再仔细找一找');
+  await page.screenshot({ path: info.outputPath('find-retry.png'), animations: 'disabled' });
+  await retry.getByRole('button', { name: /知道啦/ }).click();
+  await finding.getByRole('button', { name: /Flower \/ 花朵/ }).click();
+  await finding.getByRole('button', { name: /Plant \/ 盆栽/ }).click();
+  const success = page.getByRole('dialog', { name: /Well Done/ });
+  await expect(success).toContainText('找到啦');
   await page.screenshot({ path: info.outputPath('find-room.png'), animations: 'disabled' });
-  await toy.getByRole('button', { name: /下一轮/ }).click();
+  await success.getByRole('button', { name: /知道啦/ }).click();
+  await finding.getByRole('button', { name: /下一轮/ }).click();
   await expect(page.locator('html')).toHaveAttribute('data-last-utterance', 'Find two plants.');
   await expectHealthyPage(page);
 });

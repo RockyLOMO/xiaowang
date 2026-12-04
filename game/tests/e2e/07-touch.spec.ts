@@ -3,7 +3,7 @@
  * 目标用户主要在平板和手机上玩，所以单独用触摸事件验证一遍。
  */
 import type { Page } from '@playwright/test';
-import { createCharacter, dismissGuide, expect, openApp, placedIn, readSave, recipeNeeds, roomOfSave, roomPoints, saveUntil, test } from './helpers';
+import { createCharacter, dismissGuide, expect, openApp, placedIn, readSave, recipeNeeds, roomOfSave, roomPoints, saveUntil, test, dismissNotice } from './helpers';
 
 type Point = { x: number; y: number };
 
@@ -46,7 +46,7 @@ test.describe('触摸屏（手机竖屏）', () => {
     await touch.drag(start, ontoTable, 8);
     await expect(page.locator('.room-overlay > rect')).toHaveAttribute('stroke', '#BE123C');
     await touch.up();
-    await expect(page.locator('.toast-pill.show')).toContainText('这里放不下');
+    await dismissNotice(page, '这里放不下');
     expect(await bed(page)).toMatchObject({ x: before.x, y: before.y });
 
     // ── 拖到一半被系统打断（来电、系统手势等）：不保存 ──

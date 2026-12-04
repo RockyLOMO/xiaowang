@@ -350,7 +350,6 @@ export function gardenScene(game: Game, entry?: string): Scene {
             return;
           }
           game.audio.fanfare();
-          celebrate();
           toast('好漂亮的一束花！自由插花不发给奖励，想赚星星币可以去接花束心愿～', 'success');
         }),
         candyBtn('重新插', 'cream', () => {

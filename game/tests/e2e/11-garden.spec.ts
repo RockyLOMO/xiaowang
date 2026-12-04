@@ -26,6 +26,7 @@ import {
   test,
   unlocksOf,
   type SaveSnapshot,
+  dismissNotice,
 } from './helpers';
 
 interface GardenRow {
@@ -131,7 +132,7 @@ test.describe('魔法花园（桌面）', () => {
     await line.getByRole('button', { name: `放进去一朵${zh}` }).click();
     await expect(line.locator('.bouquet-count')).toHaveText(`篮里 1 / 要 ${want}`);
     await order.getByRole('button', { name: /包装送给客人/ }).click();
-    await expect(page.locator('.toast-pill.show')).toContainText('再数一数');
+    await dismissNotice(page, '再数一数');
     expect(gardenOf((await readSave(page))!)).toEqual(gardenOf(beforeWrong));
     expect(coinsOf((await readSave(page))!)).toBe(coinsOf(beforeWrong));
     for (let i = 1; i < want; i++) await line.getByRole('button', { name: `放进去一朵${zh}` }).click();
@@ -192,7 +193,7 @@ test.describe('魔法花园（桌面）', () => {
     await page.getByRole('tab', { name: /花束包装台/ }).click();
     await page.getByRole('button', { name: '🌷 自由插花' }).click();
     await page.getByRole('button', { name: /插好啦/ }).click();
-    await expect(page.locator('.toast-pill.show')).toContainText('先放几朵花');
+    await dismissNotice(page, '先放几朵花');
     await expect(page.locator('.bouquet-svg.is-empty')).toBeVisible();
     const freeBefore = (await readSave(page))!;
     const leftOver = Object.values(gardenOf(freeBefore).flowers).reduce((n, v) => n + v, 0) as number;

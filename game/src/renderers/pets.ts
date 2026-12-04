@@ -16,10 +16,10 @@ export interface PetRenderOptions {
 
 const EAR: Record<PetKind, (c: string, s: string) => string> = {
   rabbit: (c, s) => `
-    <ellipse cx="36" cy="18" rx="8" ry="19" transform="rotate(-10 36 18)" fill="${c}" stroke="${s}" stroke-width="2.2"/>
-    <ellipse cx="36" cy="21" rx="4" ry="12" transform="rotate(-10 36 21)" fill="#FFC2DF"/>
-    <ellipse cx="64" cy="18" rx="8" ry="19" transform="rotate(10 64 18)" fill="${c}" stroke="${s}" stroke-width="2.2"/>
-    <ellipse cx="64" cy="21" rx="4" ry="12" transform="rotate(10 64 21)" fill="#FFC2DF"/>`,
+    <ellipse cx="36" cy="22" rx="8" ry="19" transform="rotate(-10 36 22)" fill="${c}" stroke="${s}" stroke-width="2.2"/>
+    <ellipse cx="36" cy="24" rx="4" ry="12" transform="rotate(-10 36 24)" fill="#FFC2DF"/>
+    <ellipse cx="64" cy="22" rx="8" ry="19" transform="rotate(10 64 22)" fill="${c}" stroke="${s}" stroke-width="2.2"/>
+    <ellipse cx="64" cy="24" rx="4" ry="12" transform="rotate(10 64 24)" fill="#FFC2DF"/>`,
   cat: (c, s) => `
     <path d="M30 36 L24 10 L46 26 Z" fill="${c}" stroke="${s}" stroke-width="2.2" stroke-linejoin="round"/>
     <path d="M70 36 L76 10 L54 26 Z" fill="${c}" stroke="${s}" stroke-width="2.2" stroke-linejoin="round"/>
@@ -110,7 +110,7 @@ export function renderPetSVG(kind: PetKind, def: PetDef, opts: PetRenderOptions 
     ? `<g fill="#A78BFA" font-family="'Comic Sans MS','Microsoft YaHei',sans-serif" font-weight="700"><text x="72" y="26" font-size="13">z</text><text x="82" y="14" font-size="10">z</text></g>`
     : '';
 
-  return `<svg width="${opts.size ?? 96}" height="${opts.size ?? 96}" viewBox="0 0 100 100" class="pet-svg" role="img" aria-label="${def.name}">
+  return `<svg width="${opts.size ?? 96}" height="${opts.size ?? 96}" viewBox="0 0 100 100" class="pet-svg" data-expression="${sleeping ? 'sleeping' : happy ? 'happy' : 'awake'}" role="img" aria-label="${def.name}">
     <ellipse cx="50" cy="94" rx="25" ry="4.5" fill="rgba(219,39,119,0.12)"/>
     ${TAIL[kind](c, s)}
     <ellipse cx="50" cy="76" rx="21" ry="17" fill="${c}" stroke="${s}" stroke-width="2.2"/>

@@ -32,6 +32,7 @@ let routeToken = 0;
 let hudOff: (() => void) | null = null;
 /** 上次因为「另一个窗口正在玩这个角色」而没能打开的角色；关掉那个窗口后点「再试一次」直接重试它 */
 let pendingProfile: string | null = null;
+let townNotice: string | undefined;
 
 const SCENES: Record<string, (g: Game, entry?: string) => Scene> = {
   town: townScene,
@@ -85,6 +86,8 @@ function busyOverlay(): void {
 async function handleRoute(_path: string, parts: string[]): Promise<void> {
   const token = ++routeToken;
   const name = parts[0] ?? '';
+  const notice = name === 'town' ? townNotice : undefined;
+  townNotice = undefined;
 
   if (name === '') {
     rest.stop();
@@ -133,12 +136,13 @@ async function handleRoute(_path: string, parts: string[]): Promise<void> {
   }
   const sceneId = name as SceneId;
   if (name !== 'parent' && name !== 'english' && name !== 'town' && !game.isUnlocked(sceneId)) {
-    toast(game.content.sceneUnlocked(sceneId, game.s.progress.unlocks).hint, 'gentle');
+    townNotice = game.content.sceneUnlocked(sceneId, game.s.progress.unlocks).hint;
     game.go('town');
     return;
   }
   rest.ensure();
   show(factory(game, parts[1]), name as ShellScene);
+  if (notice) toast(notice, 'gentle');
   if ((SCENE_IDS as readonly string[]).includes(name)) void game.do({ type: 'visit', scene: name as SceneId });
 }
 

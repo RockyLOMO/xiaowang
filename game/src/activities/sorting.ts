@@ -3,6 +3,7 @@ import { activityRng, SORT_THINGS, sortTargets, sortingComplete, type PlayLevel 
 import { Rng, makeId } from '../core/rng';
 import { artNode } from '../ui/art';
 import { h } from '../ui/dom';
+import { celebrate, openModal } from '../ui/feedback';
 import { availableActivity, playPanel } from './playPanel';
 
 let sortingDemonstrated = false;
@@ -15,14 +16,13 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
   let positions: number[];
   let targets: number[];
   let selected = -1;
-  let finding = mode === 'find';
+  const finding = mode === 'find';
   let sought = 0;
   let found: number[] = [];
   let showWords = false;
   let done = false;
   let bound: ReturnType<typeof availableActivity>;
   let pending = false;
-  let status = '';
   const reset = (next: PlayLevel, quest?: typeof bound) => {
     bound = quest;
     level = next;
@@ -39,7 +39,6 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
     sought = rng.int(0, things.length - 1);
     found = [];
     showWords = false;
-    status = '';
     done = false;
   };
   const where = (index: number) => index % 3 === 0 ? 'on the left' : index % 3 === 1 ? 'in the middle' : 'on the right';
@@ -47,8 +46,15 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
   const narrate = () => game.speakPrompt(finding ? findLine() : 'Pick a toy, then put it in a box.');
   reset(1);
   narrate();
-  playPanel(game, ['Toy Sorting', '整理玩具与找物'], (panel) => {
-    const offered = allowQuest ? availableActivity(game, 'sorting') : undefined;
+  playPanel(game, finding ? ['Find Objects', '场景找物'] : ['Toy Sorting', '整理玩具与找物'], (panel) => {
+    const offered = allowQuest && !finding ? availableActivity(game, 'sorting') : undefined;
+    const result = (en: string, zh: string, success = false) => {
+      const label = success ? panel.label('Well Done!', '太棒啦！') : panel.label('Try Again', '再试一次');
+      openModal({ title: success ? 'Well Done! / 太棒啦！' : 'Try Again / 再试一次', titleContent: label, kind: success ? 'reward' : 'notice', className: 'modal-notice',
+        content: h('p', { class: 'activity-result' }, panel.label(en, zh)),
+        actions: [{ label: panel.label('OK', '知道啦'), variant: success ? 'pink' : 'cream' }] });
+      if (success) celebrate();
+    };
     const target = things[sought];
     const canHear = game.s.settings.voice && game.s.settings.actionVoice && game.voice.canSpeakEnglish(game.content, game.content.clipKey(findLine()));
     const hint = level === 3 ? '找出两件花草物品。' : `找一找${level === 2 ? ['左边', '中间', '右边'][sought % 3] + '的' : ''}${target.zh}。`;
@@ -58,13 +64,15 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
         const correct = level === 3 ? ['furn.plant', 'furn.flower'].includes(things[index].art) : index === sought;
         if (correct) found.push(index);
         done = found.length === (level === 3 ? 2 : 1);
-        status = done ? 'done' : correct ? 'one' : 'try';
         game.speakPrompt(done ? `You found ${level === 3 ? 'two plants' : `the ${things[index].en.toLowerCase()}`}!` : correct ? 'One more plant.' : 'Look again.');
+        panel.draw();
+        if (done) result('You found it!', '找到啦！', true);
+        else if (!correct) result('Look again.', '再仔细找一找。');
+        return;
       } else {
         if (positions[index] !== -1) positions[index] = -1;
         selected = selected === index ? -1 : index;
         game.speakAction(things[index].en);
-        status = '';
       }
       panel.draw();
     };
@@ -74,9 +82,9 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
       if (correct) positions[index] = box;
       selected = -1;
       sortingDemonstrated = true;
-      status = correct ? '' : 'try';
       game.speakPrompt(correct ? `Put the ${things[index].en.toLowerCase()} here. Well done!` : 'Try a different place.');
       panel.draw();
+      if (!correct) result('Try a different place.', '试试放到别的地方。');
     };
     const tiles = (position: number) => things.flatMap((thing, index) => positions[index] !== position ? [] : [
       h('button', {
@@ -89,14 +97,10 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
       !finding && (level === 2 || level === 3) ? panel.label(thing.tall ? 'Tall' : 'Short', thing.tall ? '高' : '矮') : null),
     ]);
     return [
-      h('div', { class: 'row wrap' },
-        panel.button('Sort', '整理', () => { finding = false; reset(level); panel.draw(); narrate(); }, pending || !finding),
-        panel.button('Find', '找物', () => { finding = true; reset(level); panel.draw(); narrate(); }, pending || finding),
-        offered && !bound ? panel.button('Wish Round', '心愿挑战', () => { finding = false; reset(offered.step.tier, offered); panel.draw(); narrate(); }) : null,
-      ),
+      offered && !bound ? panel.button('Wish Round', '心愿挑战', () => { reset(offered.step.tier, offered); panel.draw(); narrate(); }) : null,
       !bound ? panel.levels((next) => { reset(next); panel.draw(); narrate(); }, level) : null,
       finding ? h('div', { class: 'row wrap' },
-        h('p', null, showWords || !canHear || done ? panel.label(findLine(), hint) : panel.label('Listen, then tap the object.', '听一听，再点物品。')),
+        h('p', null, found.length === 1 && !done ? panel.label('One more plant.', '再找一件花草物品。') : showWords || !canHear || done ? panel.label(findLine(), hint) : panel.label('Listen, then tap the object.', '听一听，再点物品。')),
         panel.button('Listen', '听一听', () => game.speakEn(findLine())),
         canHear && !showWords && !done ? panel.button('Show Words', '看文字', () => { showWords = true; panel.draw(); }) : null,
       ) : !sortingDemonstrated ? h('p', { class: 'sort-demo' }, artNode(game.content, 'furn.teddy', { size: 32 }), h('span', { 'aria-hidden': 'true' }, '→'), artNode(game.content, 'furn.toybox', { size: 38 }), panel.label('Pick a toy, then tap its box, or drag it.', '点玩具再点箱子，也可以拖进去。')) : null,
@@ -122,15 +126,15 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
             done = await game.do({ type: 'completeActivity', questId: bound.questId, stepIndex: bound.stepIndex, mode: 'sorting', values: positions });
             pending = false;
           }
-          status = done ? 'done' : 'try';
           if (panel.body.isConnected) {
             game.speakPrompt(done ? 'All tidy!' : 'Some toys need a different place.');
             panel.draw();
+            if (done && !bound) result('All tidy!', '整理好啦！', true);
+            if (!done) result('Some toys still need a place.', '还有物品需要整理。');
           }
         }, pending || done || positions.every((position) => position < 0)),
         panel.button(finding ? 'Next Round' : 'Play Again', finding ? '下一轮' : '再玩一次', () => { reset(bound ? 'free' : level); panel.draw(); narrate(); }, pending),
       ),
-      status ? h('p', { role: 'status' }, status === 'done' ? panel.label(finding ? 'You found it!' : 'All tidy!', finding ? '找到啦！' : '整理好啦！') : status === 'one' ? panel.label('One more plant.', '再找一件花草物品。') : panel.label('Try again.', '再试一次。')) : null,
     ];
   });
 }

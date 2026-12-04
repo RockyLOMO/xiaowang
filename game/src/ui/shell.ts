@@ -84,7 +84,8 @@ export function renderHud(game: Game, sceneId: ShellScene): HTMLElement {
       'div',
       { class: 'hud-left' },
       sceneId === 'town' ? null : hudButton('house', '回到小镇地图', bilingual('Town', '小镇', s.settings.languageMode), () => game.goScene('town')),
-      h('span', { class: 'hud-title' }, TITLE_EN[sceneId] ? bilingual(TITLE_EN[sceneId], sceneName(game, sceneId), s.settings.languageMode) : sceneName(game, sceneId)),
+      h('span', { class: 'hud-title' }, sceneId === 'town' ? svgNode(renderIconSVG('house', 28), { class: 'hud-ico', 'aria-hidden': 'true' }) : null,
+        TITLE_EN[sceneId] ? bilingual(TITLE_EN[sceneId], sceneName(game, sceneId), s.settings.languageMode) : sceneName(game, sceneId)),
       game.storageProblem ? h('span', { class: 'chip chip-warn', title: game.storageProblem }, '⚠️ 临时试玩') : null,
     ),
     h(
@@ -99,16 +100,17 @@ export function renderHud(game: Game, sceneId: ShellScene): HTMLElement {
       hudButton('letter', '心愿板', '', () => openWishes(game)),
       hudButton('book', '魔法贴纸图鉴', '', () => game.goScene('album')),
       sound,
+      renderGuideButton(game),
       parent,
     ),
   );
 }
 
-/** 悬浮的向导按钮：随时提示接下来可以做什么 */
+/** HUD 向导入口 */
 export function renderGuideButton(game: Game): HTMLElement {
   const guide = game.content.guide();
-  const btn = h('button', { type: 'button', class: 'guide-fab', title: `${guide.name}：我该做什么？`, 'aria-label': '向导提示' });
-  btn.appendChild(npcAvatar(game, guide.id, 56, true));
+  const btn = h('button', { type: 'button', class: 'icon-pill-btn hud-btn guide-button', title: `${guide.name}：我该做什么？`, 'aria-label': '向导提示' });
+  btn.appendChild(npcAvatar(game, guide.id, 26, true));
   btn.addEventListener('click', () => {
     game.audio.click();
     openGuide(game);
@@ -340,7 +342,7 @@ export function mountScene(root: HTMLElement, game: Game, sceneId: ShellScene, s
   const main = h('main', { class: 'scene' });
   const view = h('div', { class: 'view game-stage' });
   const hud = renderHud(game, sceneId);
-  mount(root, hud, main, renderGuideButton(game));
+  mount(root, hud, main);
   main.appendChild(view);
   scene.mount(view);
   if (sceneId !== 'english' && sceneId !== 'parent' && TITLE_EN[sceneId]) game.speakAction(TITLE_EN[sceneId]);

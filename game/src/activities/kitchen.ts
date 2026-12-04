@@ -313,11 +313,11 @@ export class Kitchen {
       ),
       h('div', { class: 'kitchen-steps' }, ...pills),
       h('div', { class: 'progress-track' }, h('div', { class: 'progress-fill', style: { width: `${Math.round(progress * 100)}%` } })),
-      stage === 'plate' || stage === 'ingredients'
+      stage === 'ingredients'
         ? h(
             'div',
             { class: 'ingredients-grid' },
-            ...c.raw.recipes.ingredients.map((ing) =>
+            ...[...c.raw.recipes.ingredients].sort((a, b) => Number(def.ingredients.some((item) => item.id === b.id)) - Number(def.ingredients.some((item) => item.id === a.id))).map((ing) =>
               h(
                 'button',
                 {

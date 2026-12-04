@@ -1,3 +1,5 @@
+import { bilingual } from '../ui/bilingual';
+
 /**
  * 收银台：一道数学题 + 几种等价的输入方式（玩具纸币 / 数字键盘 / 实物教具 / 数图形 / 用直尺量）。
  * 答错只有温柔提示和自动展开的「魔法提示」，没有红叉、不扣分。
@@ -191,6 +193,24 @@ export class Cashier {
     if (this.mode === 'ruler') this.pointer = (task.hint as { start: number }).start;
     // 构造时就渲染好：调用方可以直接把 el 挂到页面上
     this.render();
+    this.game.speakPrompt(this.instruction());
+  }
+
+  private instruction(): string {
+    const hint = this.task.hint;
+    switch (hint.kind) {
+      case 'change': return `The customer paid ${hint.paid}. The price is ${hint.total}. How much change?`;
+      case 'share': return `Share ${hint.total} treats among ${hint.groups} friends. How many does each friend get?`;
+      case 'count': return `You have ${hint.have} treats. You need ${hint.need}. How many more?`;
+      case 'add100': case 'make10': return `What is ${hint.a} plus ${hint.b}?`;
+      case 'mul': return `There are ${hint.qty} treats. Each costs ${hint.unit} coins. How much altogether?`;
+      case 'shape': return `Count the ${hint.ask.join(' and ')} shapes.`;
+      case 'measure': return 'How many centimeters long is the ribbon?';
+      case 'compare': return 'Which plate has more treats?';
+      case 'sub': return `What is ${hint.counts[0]} minus ${hint.counts[1]}?`;
+      case 'pattern': return 'Look at the flower pattern. What comes next?';
+      case 'time': return 'What time is it?';
+    }
   }
 
   private get unit(): string {
@@ -235,6 +255,7 @@ export class Cashier {
     if (val === this.task.answer) {
       this.finished = true;
       this.game.audio.coin();
+      this.game.speakPrompt(`Well done! The answer is ${val}.`);
       window.setTimeout(() => this.game.audio.fanfare(), 160);
       this.feedback = { kind: 'success', text: `🎉 答对啦！正好是 ${this.task.answer} ${this.unit}！` };
       this.render();
@@ -246,6 +267,7 @@ export class Cashier {
     this.usedHint = true;
     this.hintOpen = true;
     this.game.audio.gentle();
+    this.game.speakPrompt('Nearly there. Try again.');
     const dir = val < this.task.answer ? '比正确答案少了一点点' : '比正确答案多了一点点';
     this.feedback = { kind: 'gentle', text: `💛 差一点点就对啦（${val} ${this.unit}${dir}），我帮你打开了魔法提示，再试一次吧～` };
     this.clear();
@@ -461,6 +483,9 @@ export class Cashier {
           ),
         ),
         h('p', { class: 'math-eq' }, t.question),
+        h('div', { class: 'row wrap' },
+          bilingual(this.instruction(), '听听收银题。', this.game.s.settings.languageMode),
+          h('button', { type: 'button', class: 'candy-btn btn-cream btn-sm', onclick: () => this.game.speakEn(this.instruction()) }, bilingual('Listen', '听一听', this.game.s.settings.languageMode))),
         h('div', { class: 'math-answer' }, h('span', null, `${t.answerLabel}：`), h('b', { class: 'answer-value' }, val === null ? '?' : String(val)), h('span', null, this.unit)),
       ),
       this.hintOpen ? h('div', { class: 'magic-hint-panel show' }, hintText(t.hint)) : null,

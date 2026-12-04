@@ -22,7 +22,7 @@ export function toast(message: string, kind: ToastKind = 'info', ms = 2400): voi
 // ───────────────────── 弹窗 ─────────────────────
 export type ButtonVariant = 'pink' | 'purple' | 'gold' | 'mint' | 'cream';
 export interface ModalAction {
-  label: string;
+  label: Child;
   variant?: ButtonVariant;
   onClick?: () => void;
   /** 点击后保持弹窗打开 */

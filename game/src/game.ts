@@ -220,6 +220,7 @@ export class Game {
   }
 
   speakPrompt(text: string, playback?: { started: () => void; failed: () => void }): void {
+    if (!playback && !this.save?.settings.actionVoice) return;
     this.voice.speak(text, 'en-US', this.content, this.content.clipKey(text), undefined, false, playback);
   }
 

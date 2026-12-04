@@ -357,6 +357,7 @@ try {
     await goScene('home', '.room-editor', '07-home');
     await must('摆家具');
     await sleep(300);
+    if (await page.locator('.room-tray button', { hasText: '打开家具目录' }).count()) await must('打开家具目录');
     await must('拿起彩虹挂画');
     await page.waitForFunction(() => document.querySelector('.room-tray')?.textContent.includes('拿着「彩虹挂画」'), null, { timeout: 8000 });
     // 拿着家具时点一下墙上左边的空位，就挂在那里

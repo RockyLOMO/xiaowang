@@ -84,6 +84,8 @@ export function tabBar<T extends string>(
           class: `tab-btn${it.id === active ? ' active' : ''}`,
           onclick: () => {
             game.audio.page();
+            const english = it.label instanceof HTMLElement ? it.label.querySelector('[lang="en"]')?.textContent : null;
+            if (english && it.id !== active) game.speakAction(english);
             // 切换页签会整块重绘：焦点留在同一个页签上，键盘可以继续操作
             withKeptFocus(() => onSelect(it.id));
           },
@@ -395,17 +397,29 @@ export function openDialogue(game: Game, npcId: string): ModalHandle {
   if (!npc) return openModal({ title: '小镇', content: h('p', null, '这位居民暂时不在家。') });
   const rng = new Rng(`${npcId}:${Math.floor(Date.now() / 60000)}`);
   const line = `${rng.pick(npc.hello)} ${rng.pick(npc.lines)}`;
+  const linesEn: Record<string, string> = {
+    mimi: 'Hello! I am Mimi, your town guide. Tap me if you need help.',
+    princess: 'Hello! I love dresses and crowns. Shall we dress up?',
+    bear: 'Hello! I love cake. Let’s bake something together!',
+    kitty: 'Hello! I love pink bows. Would you help me choose a hairstyle?',
+    fox: 'Hello! I love orange flowers and peach juice.',
+    sheep: 'Hello! I love soft things. Let’s turn on a lamp when it rains.',
+  };
+  const en = linesEn[npcId] ?? `Hello, I am ${npc.en}. Nice to meet you!`;
+  const label = (english: string, chinese: string) => bilingual(english, chinese, game.s.settings.languageMode);
   void game.emit({ type: 'talk', npc: npcId });
   const handle = openModal({
     title: npc.name,
-    className: 'modal-guide',
-    content: h('div', { class: 'dialogue' }, npcAvatar(game, npcId, 96, true), h('div', { class: 'speech-bubble' }, h('p', null, line))),
+    titleContent: label(npc.en, npc.name), closeContent: label('Close', '关闭'), kind: 'dialogue', className: 'modal-guide',
+    content: h('div', { class: 'dialogue' }, npcAvatar(game, npcId, 96, true), h('div', { class: 'speech-bubble' }, h('p', null, label(en, line)))),
     actions: [
-      { label: '🔊 再听一遍', variant: 'cream', keepOpen: true, onClick: () => game.speakZh(line) },
-      { label: 'Goodbye! 再见👋', variant: 'pink' },
+      { label: label('Listen', '再听一遍'), variant: 'cream', keepOpen: true, onClick: () => game.speakEn(en) },
+      { label: label('Goodbye!', '再见'), variant: 'pink' },
     ],
+    onClose: () => game.voice.stop(),
   });
-  game.narrateZh(line);
+  if (game.s.settings.chineseNarration) game.narrateZh(line);
+  else game.speakPrompt(en);
   return handle;
 }
 
@@ -426,6 +440,7 @@ export function presentJournal(game: Game, entries: JournalEntry[]): void {
   const stickers = entries.filter((e) => e.kind === 'sticker');
   const coins = entries.reduce((n, e) => n + (e.kind === 'reward' ? e.coins : 0), 0);
   const stars = entries.reduce((n, e) => n + (e.kind === 'reward' ? e.stars : 0), 0);
+  const label = (en: string, zh: string) => bilingual(en, zh, game.s.settings.languageMode);
   let delay = 0;
   const later = (fn: () => void) => {
     window.setTimeout(fn, delay);
@@ -447,7 +462,7 @@ export function presentJournal(game: Game, entries: JournalEntry[]): void {
     const m = game.content.raw.scenes.milestones.find((x) => x.id === milestone.id);
     lines.push(h('div', { class: 'milestone-line' }, `🏅 居民手册：你成为了「${m?.name ?? milestone.id}」！`));
   }
-  if (coins || stars) lines.push(h('div', { class: 'reward-line' }, `+${coins} 星星币`, stars ? `，+${stars} 颗星星` : ''));
+  if (coins || stars) lines.push(h('div', { class: 'reward-line' }, label(`+${coins} coins${stars ? `, +${stars} stars` : ''}`, `+${coins} 星星币${stars ? `，+${stars} 颗星星` : ''}`)));
   for (const e of stickers) lines.push(h('div', { class: 'reward-line' }, stickerNode(game, e.id, 76), h('span', null, '获得贴纸「', h('b', null, game.content.stickers.get(e.id)?.name ?? e.id), '」')));
   const actions: ModalAction[] = [];
   const choice = quest ? pendingStoryChoice(game.content, game.s) : undefined;
@@ -466,11 +481,15 @@ export function presentJournal(game: Game, entries: JournalEntry[]): void {
   } else if (nextStory) {
     actions.push({ label: `继续故事：${nextStory.title} →`, variant: 'pink', onClick: () => game.go(questStepScene(nextStory, game.s, game.content) as SceneId) });
   }
-  actions.push({ label: nextStory ? '等会儿再去' : '太棒啦！', variant: nextStory ? 'cream' : 'pink' });
+  actions.push({ label: nextStory ? label('Later', '等会儿再去') : label('Great!', '太棒啦！'), variant: nextStory ? 'cream' : 'pink' });
+  const title = quest ? `🎉 完成：${quest.title}` : milestone ? '🏅 居民手册升级！' : '✨ 获得新贴纸！';
+  const en = quest ? 'Task complete!' : milestone ? 'New milestone!' : 'New sticker!';
   openModal({
-    title: quest ? `🎉 完成：${quest.title}` : milestone ? '🏅 居民手册升级！' : '✨ 获得新贴纸！',
+    title, titleContent: label(en, title), closeContent: label('Close', '关闭'), kind: 'reward',
     className: 'modal-reward',
     content: h('div', { class: 'reward-body' }, ...lines),
     actions,
+    onClose: () => game.voice.stop(),
   });
+  game.speakPrompt(`${en}${coins ? ` You earned ${coins} coins.` : ''}`);
 }

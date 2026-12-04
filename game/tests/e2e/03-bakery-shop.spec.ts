@@ -101,7 +101,7 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     await page.locator(`.ingredients-grid .ing-tile[aria-label="${extra}"]`).click();
     await expect(page.locator('.toast-pill.show')).toContainText('这个配方里不用');
     expect((await recipeNeeds(page)).every((x) => x.have === 0)).toBe(true);
-    await page.locator('.ingredients-grid .ing-tile', { hasText: recipe[0] }).click();
+    await page.getByRole('button', { name: new RegExp(`^加入${recipe[0]}（`) }).click();
     expect((await recipeNeeds(page))[0].have).toBe(1);
     await page.locator('.added-chip').click();
     expect((await recipeNeeds(page))[0].have).toBe(0);
@@ -189,6 +189,8 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     await expect(page.locator('.room-editor')).toBeVisible();
     await expect(page.locator('.scene-hint')).toContainText('把新家具摆到喜欢的位置');
     await page.getByRole('tab', { name: /摆家具/ }).click();
+    const catalogue = page.getByRole('button', { name: /打开家具目录/ });
+    if (await catalogue.isVisible()) await catalogue.click();
     await page.getByRole('button', { name: '拿起彩虹挂画' }).click();
     await expect(page.locator('.room-tray')).toContainText('拿着「彩虹挂画」');
     await expect(page.locator('.room-overlay > rect')).toHaveAttribute('stroke', '#059669');
@@ -409,6 +411,11 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
       .poll(() => page.locator('.room-canvas').evaluate((el) => document.activeElement === el), '收纳之后焦点回到画布上')
       .toBe(true);
     const pick = page.getByRole('button', { name: '拿起草莓小床' });
+    const catalogue = page.getByRole('button', { name: /打开家具目录/ });
+    if (await catalogue.isVisible()) {
+      await catalogue.focus();
+      await page.keyboard.press('Enter');
+    }
     await expect(pick).toBeVisible();
     await pick.focus();
     await page.keyboard.press('Enter');

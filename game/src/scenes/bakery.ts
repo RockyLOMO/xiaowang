@@ -64,6 +64,7 @@ export function bakeryScene(game: Game): Scene {
   let root: HTMLElement | null = null;
   let tab: Tab = 'serve';
   let order: Order | null = null;
+  let greeting: number | undefined;
   let phase: Phase = 'cook';
   let itemIndex = 0;
   let made: Array<{ recipe: string; toppings: string[] }> = [];
@@ -88,6 +89,11 @@ export function bakeryScene(game: Game): Scene {
     const tops = it.toppings.map((t) => c().ingredients.get(t)?.zh ?? '').join('、');
     return `${it.qty > 1 ? `${it.qty} 份` : '一份'}${def?.name ?? it.recipe}${tops ? `（加${tops}）` : ''}`;
   };
+  const orderEnglish = (o: Order): string => `Can I have ${o.items.map((item) => {
+    const food = c().recipes.get(item.recipe)?.en ?? item.recipe;
+    const toppings = item.toppings.map((id) => c().ingredients.get(id)?.en).filter(Boolean).join(' and ');
+    return `${item.qty} ${item.qty === 1 ? 'serving' : 'servings'} of ${food}${toppings ? ` with ${toppings}` : ''}`;
+  }).join(' and ')}, please?`;
 
   // ───────────────────── 订单生成 ─────────────────────
   /** 正在进行、当前要在魔法屋里做甜品的心愿或故事（跨场景的故事按当前步骤算） */
@@ -290,7 +296,7 @@ export function bakeryScene(game: Game): Scene {
     }
     completing = false;
     phase = 'done';
-    if (o.source === 'walkin') game.narrateZh('太好吃啦！谢谢小掌柜！');
+    if (o.source === 'walkin') game.speakPrompt('Delicious! Thank you for the treats.');
     draw();
   };
 
@@ -305,7 +311,8 @@ export function bakeryScene(game: Game): Scene {
     startItem();
     if (order.source === 'quest') void game.emit({ type: 'talk', npc: order.npc });
     const arrived = order;
-    window.setTimeout(() => { if (root && order === arrived) game.narrateZh(`${c().npcs.get(arrived.npc)?.name ?? ''}：我想要${arrived.line}`); }, 350);
+    window.clearTimeout(greeting);
+    greeting = window.setTimeout(() => { if (root && tab === 'serve' && order === arrived && phase === 'cook') game.speakPrompt(orderEnglish(arrived)); }, 350);
     draw();
   };
 
@@ -372,16 +379,16 @@ export function bakeryScene(game: Game): Scene {
           h(
             'div',
             { class: 'customer-name-tag' },
-            npc?.name ?? '',
+            npc ? bilingual(npc.en, npc.name, game.s.settings.languageMode) : '',
             // 难度星级：这一单有几星、能拿多少星星币
             o ? h('span', { class: `tier-badge tier-${o.tier}`, 'data-tier': o.tier }, tierLabel(o.tier)) : null,
             o && o.source === 'walkin' ? h('span', { class: 'tier-reward' }, `${rewardText(tierReward(c(), o.tier))} · ${o.tier} 颗星`) : null,
           ),
-          h('p', { class: 'order-text' }, done
+          h('p', { class: 'order-text' }, bilingual(done ? 'Delicious! Thank you!' : o ? orderEnglish(o) : '', done
             ? o?.tier === 3
               ? '太好吃啦！这场派对太棒了，谢谢小掌柜 💖'
               : '太好吃啦！算得又准又快，谢谢小掌柜 💖'
-            : `我想要${o?.line ?? ''}`),
+            : `我想要${o?.line ?? ''}`, game.s.settings.languageMode)),
           o
             ? h(
                 'div',
@@ -390,7 +397,7 @@ export function bakeryScene(game: Game): Scene {
                 ...[...new Set(required)].map((t) => h('span', { class: 'order-chip topping' }, `+${c().ingredients.get(t)?.zh ?? ''}`)),
               )
             : null,
-          h('div', { class: 'row' }, candyBtn('🔊 听客人点单', 'cream', () => order && game.speakZh(`我想要${order.line}`))),
+          h('div', { class: 'row' }, candyBtn(bilingual('Listen', '听客人点单', game.s.settings.languageMode), 'cream', () => order && game.speakEn(orderEnglish(order)))),
         ),
       ),
       tray(),
@@ -414,8 +421,8 @@ export function bakeryScene(game: Game): Scene {
       );
       right.appendChild(kitchen.el);
     } else if (phase === 'choose') {
-      const simple = candyBtn('🍓 直接端给客人', 'mint', (e: MouseEvent) => void complete(undefined, e.currentTarget as HTMLElement));
-      const mathBtn = candyBtn('🛎️ 算一算账', 'gold', () => startMath());
+      const simple = candyBtn(bilingual('Serve', '直接端给客人', game.s.settings.languageMode), 'mint', (e: MouseEvent) => void complete(undefined, e.currentTarget as HTMLElement));
+      const mathBtn = candyBtn(bilingual('Checkout', '算一算账', game.s.settings.languageMode), 'gold', () => startMath());
       right.append(
         h('div', { class: 'step-pill-bar' }, h('span', { class: 'step-pill done' }, '① 听客人点单'), h('span', { class: 'step-pill done' }, '② 制作'), h('span', { class: 'step-pill active' }, '③ 上菜 / 收银')),
         h(
@@ -543,9 +550,12 @@ export function bakeryScene(game: Game): Scene {
 
   const switchTab = (id: Tab): void => {
     if (id === tab) return;
+    window.clearTimeout(greeting);
+    game.voice.stop();
     if (tab === 'shop') dropShop();
     tab = id;
     if (id === 'serve' && !order) nextOrder();
+    else if (id === 'serve' && order && phase === 'cook') game.speakPrompt(orderEnglish(order));
     draw();
   };
 
@@ -588,6 +598,7 @@ export function bakeryScene(game: Game): Scene {
       else draw();
     },
     unmount() {
+      window.clearTimeout(greeting);
       off();
       kitchen?.destroy();
       freeKitchen?.destroy();

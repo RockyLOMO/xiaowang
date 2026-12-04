@@ -65,8 +65,7 @@ export function shopScene(game: Game): Scene {
         onclick: () => preview(g),
       },
       h('span', { class: 'item-svg-thumb' }, art(g, 64)),
-      h('span', { class: 'item-zh-label strong' }, g.name),
-      g.en ? h('span', { class: 'item-en-label' }, g.en) : null,
+      g.en ? bilingual(g.en, g.name, game.s.settings.languageMode) : h('span', { class: 'item-zh-label strong' }, g.name),
       owned(g) ? h('span', { class: 'owned-tag' }, '✓ 已拥有') : priceTag(g.price),
     );
 
@@ -84,16 +83,20 @@ export function shopScene(game: Game): Scene {
     } else {
       big.innerHTML = renderRoomSVG(c(), { roomId: `preview:${g.id}`, characterId: 'preview', themeId: g.id, furniture: [], ambience: { time: 'day', weather: 'sunny' }, petSpot: { kind: 'floor', x: 0.5, y: 0.86 }, layouts: [] });
     }
-    return h('div', { class: 'shop-preview-wrap' }, big, h('div', { class: 'unlock-name' }, g.name, g.en ? h('div', { class: 'muted' }, g.en) : null));
+    return h('div', { class: 'shop-preview-wrap' }, big, h('div', { class: 'unlock-name' }, g.en ? bilingual(g.en, g.name, game.s.settings.languageMode) : g.name));
   };
 
   const preview = (g: Good): void => {
     game.audio.click();
+    game.speakPrompt(g.en);
+    const title = g.kind === 'furniture' ? '家具预览' : g.kind === 'theme' ? '房间主题预览' : '试穿一下';
     const handle = openModal({
-      title: g.kind === 'furniture' ? '家具预览' : g.kind === 'theme' ? '房间主题预览' : '试穿一下',
+      title, titleContent: bilingual(g.kind === 'item' ? 'Try On' : 'Preview', title, game.s.settings.languageMode),
+      closeContent: bilingual('Close', '关闭', game.s.settings.languageMode), kind: 'catalog',
       className: 'modal-unlock',
       content: h('div', { class: 'unlock-body' }, previewBody(g), h('div', { class: 'unlock-price' }, owned(g) ? '你已经拥有它啦。' : `售价 ${g.price} 星星币（你有 ${game.s.inventory.coins}）`)),
       actions: [],
+      onClose: () => game.voice.stop(),
     });
     paintActions(handle, g);
     const offSub = game.subscribe(() => {
@@ -139,6 +142,7 @@ export function shopScene(game: Game): Scene {
             game.audio.fanfare();
             celebrate();
             closeModal(handle);
+            game.speakPrompt(g.en ? `You bought the ${g.en}!` : 'It is yours now!');
             toast(`🎁 恭喜！${g.name}是你的啦`, 'success');
           });
         },
@@ -165,7 +169,7 @@ export function shopScene(game: Game): Scene {
       confirmLabel: '🛎️ 算好了！',
     });
     const host = h('div');
-    const handle = openModal({ title: '帮忙收银：小店员换班啦', className: 'modal-wide', content: host, actions: [] });
+    const handle = openModal({ title: '帮忙收银：小店员换班啦', kind: 'activity', className: 'modal-wide', content: host, actions: [], onClose: () => game.voice.stop() });
     cashier.mount(host);
   };
 

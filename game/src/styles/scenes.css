@@ -1567,4 +1567,30 @@
   .pet-menu .pet-stage svg { width: 235px; height: 235px; max-width: 100%; }
   .pet-menu .pet-name { grid-column: 1; grid-row: 6; }
   .pet-menu .pet-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .english-room { margin-top: 0; min-height: 0; }
+  .english-sidebar { max-height: 100%; overflow: auto; padding: 16px; }
+  .english-board { gap: 8px; padding: 12px; }
+  .english-question { padding: 10px; }
+  .english-option { min-height: 82px; }
+  .salon { min-height: 0; }
+  .salon-layout { grid-template-columns: minmax(320px, .85fr) minmax(0, 1fr); min-height: 0; }
+  .salon-side { min-height: 0; max-height: 100%; overflow: auto; padding: 2px 6px 10px; }
+  .salon-stage { max-height: 100%; overflow: auto; }
+  .salon-stage .stage-box { width: min(290px, 70%, calc((100vh - 275px) * .8)); }
+  .bakery-layout, .free-layout { grid-template-columns: minmax(280px, .7fr) minmax(0, 1.3fr); }
+  .bakery-stage { position: sticky; top: 0; }
+  .bakery-awning, .shop-awning { height: 20px; }
+  .bakery .kitchen { display: grid; grid-template-columns: minmax(150px, .75fr) minmax(0, 1.25fr); gap: 8px; }
+  .bakery .kitchen-top { grid-column: 1; grid-row: 1 / span 5; display: flex; flex-direction: column; align-items: stretch; }
+  .bakery .kitchen > :not(.kitchen-top) { grid-column: 2; }
+  .bakery .kitchen-stage { min-height: 146px; }
+  .bakery :is(.ingredients-grid, .toppings-grid) { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); max-height: 178px; overflow: auto; padding: 2px 4px 5px; }
+  .bakery .ing-tile { min-height: 76px; padding: 4px; }
+  .bakery .ing-tile svg { width: 34px; height: 34px; }
+  .shop, .album { min-height: 0; }
+  .shop-grid, .album-tab { min-height: 0; overflow: auto; padding: 4px 8px 12px; }
+  .seed-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .plot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .garden-beds .plot-tile { min-width: 0; }
 }

@@ -35,6 +35,7 @@ test('原版纵向试玩：试穿购买、摆放开灯、采摘与自由厨房�
   await buy(/^贝壳灯，/);
   await gotoScene(page, 'home');
   await page.getByRole('tab', { name: /摆家具/ }).click();
+  await page.getByRole('button', { name: /打开家具目录/ }).click();
   await page.getByRole('button', { name: '拿起贝壳灯' }).click();
   await page.getByRole('button', { name: /放下$/ }).click();
   const withLamp = await saveUntil(page, (save) => roomOfSave(save, 'home').furniture.some((p) => p.furnitureId === 'shell_lamp'));

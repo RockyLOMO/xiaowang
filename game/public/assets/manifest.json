@@ -4877,6 +4877,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori-bright.berry-dress",
+      "type": "audio",
+      "path": "assets/audio/voice/cori-bright/berry-dress.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori-bright.berry-lipstick",
       "type": "audio",
       "path": "assets/audio/voice/cori-bright/berry-lipstick.mp3",
@@ -8307,6 +8317,16 @@
       "version": "1.0.0"
     },
     {
+      "assetId": "voice.cori.berry-dress",
+      "type": "audio",
+      "path": "assets/audio/voice/cori/berry-dress.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "可随项目分发：模型用 LibriVox 的公有领域录音训练（见模型卡），生成工具 Piper 是 MIT 许可。",
+      "source": "Piper 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
       "assetId": "voice.cori.berry-lipstick",
       "type": "audio",
       "path": "assets/audio/voice/cori/berry-lipstick.mp3",
@@ -11730,6 +11750,16 @@
       "assetId": "voice.maisie.bell-collar",
       "type": "audio",
       "path": "assets/audio/voice/maisie/bell-collar.mp3",
+      "status": "ready",
+      "fallback": "speech-synthesis",
+      "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",
+      "source": "Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）",
+      "version": "1.0.0"
+    },
+    {
+      "assetId": "voice.maisie.berry-dress",
+      "type": "audio",
+      "path": "assets/audio/voice/maisie/berry-dress.mp3",
       "status": "ready",
       "fallback": "speech-synthesis",
       "license": "未确认：微软 Edge 在线语音生成的音频能不能对外分发，没有明确的授权。自己家里用没有问题；公开发布前请先确认，或把默认声音换成下面两套 Piper 的声音。",

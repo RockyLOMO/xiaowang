@@ -10,11 +10,6 @@ import { townScene } from './scenes/town';
 import { homeScene } from './scenes/home';
 import { salonScene } from './scenes/salon';
 import { bakeryScene } from './scenes/bakery';
-import { shopScene } from './scenes/shop';
-import { albumScene } from './scenes/album';
-import { parentScene } from './scenes/parent';
-import { englishScene } from './scenes/english';
-import { gardenScene } from './scenes/garden';
 import { mountScene, RestTimer, type Scene, type ShellScene } from './ui/shell';
 import { presentJournal } from './ui/kit';
 import { parseHash, startRouter } from './ui/router';
@@ -34,16 +29,21 @@ let hudOff: (() => void) | null = null;
 let pendingProfile: string | null = null;
 let townNotice: string | undefined;
 
+/** 首屏和最常去的场景直接打包；其余的进站时再按需加载（见 LAZY_SCENES） */
 const SCENES: Record<string, (g: Game, entry?: string) => Scene> = {
   town: townScene,
   home: homeScene,
   salon: salonScene,
   bakery: bakeryScene,
-  shop: shopScene,
-  album: albumScene,
-  garden: gardenScene,
-  parent: parentScene,
-  english: englishScene,
+};
+
+/** 不在首屏的场景：第一次进入时才下载各自的代码，路由和玩法不变 */
+const LAZY_SCENES: Record<string, () => Promise<(g: Game, entry?: string) => Scene>> = {
+  shop: async () => (await import('./scenes/shop')).shopScene,
+  album: async () => (await import('./scenes/album')).albumScene,
+  garden: async () => (await import('./scenes/garden')).gardenScene,
+  parent: async () => (await import('./scenes/parent')).parentScene,
+  english: async () => (await import('./scenes/english')).englishScene,
 };
 
 function fatal(message: string, detail: string): void {
@@ -105,8 +105,9 @@ async function handleRoute(_path: string, parts: string[]): Promise<void> {
     show(createScene(game), null);
     return;
   }
-  const factory = SCENES[name];
-  if (!factory) {
+  const eager = SCENES[name];
+  const lazy = LAZY_SCENES[name];
+  if (!eager && !lazy) {
     game.go('/');
     return;
   }
@@ -141,6 +142,9 @@ async function handleRoute(_path: string, parts: string[]): Promise<void> {
     return;
   }
   rest.ensure();
+  // 按需加载的场景要等代码下载完：这段时间里如果又换了路由，就让最新的那次路由来挂载
+  const factory = eager ?? (await lazy!());
+  if (token !== routeToken) return;
   show(factory(game, parts[1]), name as ShellScene);
   if (notice) toast(notice, 'gentle');
   if ((SCENE_IDS as readonly string[]).includes(name)) void game.do({ type: 'visit', scene: name as SceneId });

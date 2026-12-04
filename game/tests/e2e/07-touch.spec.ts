@@ -225,7 +225,7 @@ test.describe('触摸屏（手机竖屏）', () => {
     await expect(pet).toContainText('看起来很开心');
     await expect(pet).toContainText('亲密度 1');
     await expect(page.locator('[data-hud="coins"]')).toHaveText('27');
-    await pet.getByRole('button', { name: /抱抱/ }).tap();
+    await pet.getByRole('button', { name: /好了/ }).tap();
     await expect(pet).toBeHidden();
 
     // 轻点换装

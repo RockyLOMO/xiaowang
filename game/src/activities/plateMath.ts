@@ -54,10 +54,10 @@ export function openPlateMath(game: Game, recipe: RecipeDef, toppings: string[])
     };
     const leftToGive = counts[1] - (counts[0] - remaining);
     return [
-      h('div', { class: 'row wrap' },
-        panel.button('Compare', '比一比', () => { kind = 'compare'; reset(); panel.draw(); }, compare),
-        panel.button('Take Away', '减一减', () => { kind = 'sub'; reset(); panel.draw(); }, !compare),
-        ...([1, 2, 3] as const).map((next) => panel.button('★'.repeat(next), ['一星', '二星', '三星'][next - 1], () => { tier = next; reset(); panel.draw(); }, tier === next))),
+      h('div', { class: 'row wrap play-modes' },
+        panel.toggle('Compare', '比一比', () => { kind = 'compare'; reset(); panel.draw(); }, compare),
+        panel.toggle('Take Away', '减一减', () => { kind = 'sub'; reset(); panel.draw(); }, !compare),
+        ...([1, 2, 3] as const).map((next) => panel.toggle('★'.repeat(next), ['一星', '二星', '三星'][next - 1], () => { tier = next; reset(); panel.draw(); }, tier === next))),
       h('div', { class: 'row wrap' }, panel.label(question, compare ? '哪一盘更多，还是一样多？' : `分走 ${counts[1]} 份。还剩多少？`), panel.button('Listen', '听一听', () => game.speakEn(question))),
       h('div', { class: 'play-grid' }, compare ? plate(counts[0], 'Left', '左边') : plate(remaining, 'On the tray', '托盘上', (size) => {
         remaining -= size;

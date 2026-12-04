@@ -28,6 +28,16 @@ export function toast(message: string, kind: ToastKind = 'info', ms = 2400): voi
   mount(el, h('span', { role: 'status' }, message),
     h('button', { type: 'button', class: 'icon-pill-btn toast-dismiss', 'aria-label': '关闭提示', onclick: dismiss }, '×'));
   el.setAttribute('class', `toast-pill show toast-${kind}`);
+  // 位置：顶部栏还在页面最上面时，优先放进顶部栏左右两组之间的空位——这样完全不压住下面的页签和内容；
+  // 空位不够宽（窄屏、很长的提示）就贴在顶部栏正下方。页面滚走了就回到默认位置
+  const hud = document.querySelector<HTMLElement>('.top-hud');
+  const box = hud?.getBoundingClientRect();
+  const left = hud?.querySelector<HTMLElement>('.hud-left')?.getBoundingClientRect();
+  const right = hud?.querySelector<HTMLElement>('.hud-coins')?.getBoundingClientRect();
+  const pinned = !!box && box.top >= 0 && box.top <= 24;
+  const inHud = pinned && !!left && !!right && right.left - left.right >= el.offsetWidth + 24;
+  el.style.top = !pinned ? '' : inHud ? `${Math.round(box.top + (box.height - el.offsetHeight) / 2)}px` : `${Math.round(box.bottom + 8)}px`;
+  el.style.left = inHud ? `${Math.round((left.right + right.left) / 2)}px` : '';
   if (toastTimer !== null) window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(dismiss, ms);
   if (kind === 'success') celebrate();

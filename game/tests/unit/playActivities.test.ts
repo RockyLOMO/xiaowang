@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { activityRng, bouquetSequence, matchesSequence, pairDeck, petRoute, plateMathAnswer, plateMathRound, routeNeighbors, sharingTargets, shuffledPieces, SORT_THINGS, sortTargets, treasureTargets } from '../../src/core/playActivities';
+import { activityRng, bouquetSequence, findSpots, matchesSequence, pairDeck, petRoute, plateMathAnswer, plateMathRound, routeNeighbors, sharingTargets, shuffledPieces, SORT_THINGS, sortTargets, treasureTargets } from '../../src/core/playActivities';
 import { PLAY_QUEST_SCENES, TIERS } from '../../src/core/types';
 import { Rng } from '../../src/core/rng';
 import { apply, freshSave, loadContent, reload } from '../helpers';
@@ -57,6 +57,29 @@ test('活动生成稳定可解，覆盖相等、减到零和十进制数量', ()
       expect(pieces).not.toEqual(solved);
       expect([...pieces].sort((a, b) => a - b)).toEqual(solved);
     }
+  }
+});
+
+test('找物房间的落点：九件东西各占一格，怎么洗牌都不会互相压住', () => {
+  const rng = new Rng('find-spots');
+  const arts = SORT_THINGS.map((thing) => thing.art);
+  for (let round = 0; round < 300; round++) {
+    const spots = findSpots(rng.shuffle(arts));
+    expect(spots).toHaveLength(9);
+    // 宽屏：三层，每层每侧有偏左 / 偏右两个落点——九个格子各不相同
+    expect(new Set(spots.map((spot) => `${spot.layer}:${spot.side}:${spot.offset}`)).size).toBe(9);
+    // 窄屏：每侧只有一列，地上那层拆成前后两排——九件东西仍然各占一格
+    expect(new Set(spots.map((spot) => `${spot.layer === 'floor' && spot.front ? 'front' : spot.layer}:${spot.side}`)).size).toBe(9);
+    for (const side of [0, 1, 2]) {
+      const onSide = spots.filter((spot) => spot.side === side);
+      expect(onSide, `第 ${side} 侧应该正好三件`).toHaveLength(3);
+      expect(onSide.filter((spot) => spot.layer === 'wall').length).toBeLessThanOrEqual(1);
+      expect(onSide.filter((spot) => spot.layer === 'table')).toHaveLength(1);
+      expect(onSide.filter((spot) => spot.layer === 'floor').length).toBeLessThanOrEqual(2);
+    }
+    // 墙上那件和它正下方地上的东西横向错开，不会上下对齐
+    const wall = spots.find((spot) => spot.layer === 'wall')!;
+    expect(spots.filter((spot) => spot.layer === 'floor' && spot.side === wall.side).every((spot) => spot.offset !== wall.offset)).toBe(true);
   }
 });
 

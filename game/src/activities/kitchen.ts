@@ -131,15 +131,15 @@ export class Kitchen {
     const progress = progressOf(s, def);
     const label = (en: string, zh: string) => bilingual(en, zh, this.game.s.settings.languageMode);
     const stepList = [
-      { label: `拿${VESSEL_NAME[def.vessel]}` },
-      { label: '加材料' },
-      ...def.process.map((p) => ({ label: p === 'stir' ? '搅拌均匀' : '放进烤箱' })),
-      { label: '装饰' },
+      { en: 'Plate', zh: `拿${VESSEL_NAME[def.vessel]}` },
+      { en: 'Add', zh: '加材料' },
+      ...def.process.map((p) => (p === 'stir' ? { en: 'Mix', zh: '搅拌' } : { en: 'Bake', zh: '烘烤' })),
+      { en: 'Decorate', zh: '装饰' },
     ];
-    const CIRCLED = ['①', '②', '③', '④', '⑤'];
     const doneProcess = (def.process.includes('stir') && s.stirred ? 1 : 0) + (def.process.includes('bake') && s.baked ? 1 : 0);
     const current = stage === 'plate' ? 0 : stage === 'ingredients' ? 1 : stage === 'process' ? 2 + doneProcess : stepList.length - 1;
-    const pills = stepList.map((st, i) => h('span', { class: `step-pill${i < current ? ' done' : i === current ? ' active' : ''}` }, `${CIRCLED[i]} ${st.label}`));
+    // 进度点 + 英主中辅短标签（外层已经有 ①②③ 的大流程，这里不再重复编号）
+    const pills = stepList.map((st, i) => h('span', { class: `step-pill${i < current ? ' done' : i === current ? ' active' : ''}` }, h('span', { class: 'step-dot', 'aria-hidden': 'true' }), label(st.en, st.zh)));
 
     const isRequired = (id: string): boolean => this.opts.requiredToppings.includes(id);
     const placed = h(
@@ -305,8 +305,9 @@ export class Kitchen {
               const have = s.added[ing.id] ?? 0;
               const remaining = Math.max(0, ing.count - have);
               return h('li', { class: remaining ? '' : 'done' }, d ? renderIngredientSvgNode(d, 28) : null,
-                h('span', null, h('span', { class: 'ingredient-name', 'data-zh': d?.zh ?? ing.id }, label(d?.en ?? ing.id, d?.zh ?? ing.id)), ' ', h('b', null, `${have}/${ing.count}`),
-                  h('small', { class: 'recipe-count' }, remaining ? `还需 ${remaining} 份` : '已配齐')));
+                h('span', { class: 'ingredient-name', 'data-zh': d?.zh ?? ing.id }, label(d?.en ?? ing.id, d?.zh ?? ing.id)),
+                h('b', null, `${have}/${ing.count}`),
+                h('small', { class: 'recipe-count' }, remaining ? `还需 ${remaining} 份` : '已配齐'));
             }),
           ),
         ),

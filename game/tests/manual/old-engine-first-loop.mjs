@@ -280,7 +280,7 @@ try {
     await must('摸摸', { scope: '.modal-pet' });
     await sleep(500);
     assert.ok((await text('.modal-pet')).includes('亲密度 1'), '亲密度应为 1');
-    await must('抱抱', { scope: '.modal-pet' });
+    await must('好了', { scope: '.modal-pet' });
     await page.waitForFunction(() => [...document.querySelectorAll('.modal-reward')].some((modal) => modal.textContent.includes('新家的钥匙')), null, { timeout: 8000 });
     assert.equal((await readSave()).coins, 32, '领奖后应有 32 星星币');
     await shot('04-first-reward');

@@ -314,13 +314,13 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     await expect(bedNode).toHaveAttribute('aria-pressed', 'true');
     expect(await stateOf('f_bed')).toMatchObject({ sleeping: true });
 
-    // ── 房间：夜晚、下雨（盖在家具上的暗色和雨点不能挡住点击） ──
+    // ── 夜晚、下雨（盖在家具上的暗色和雨点不能挡住点击）：开关在互动模式的右侧「房间控制」里 ──
     await settle();
-    await page.getByRole('tab', { name: /房间/ }).click();
-    await act(page, () => page.getByRole('button', { name: /变成夜晚/ }).click());
+    await page.getByRole('tab', { name: /互动/ }).click();
+    await act(page, () => page.getByRole('button', { name: /天黑了/ }).click());
     await expect(page.locator('.room-svg')).toHaveClass(/is-night/);
     await settle();
-    await act(page, () => page.getByRole('button', { name: /下雨啦/ }).click());
+    await act(page, () => page.getByRole('button', { name: /下雨了/ }).click());
     await expect(page.locator('.room-svg')).toHaveClass(/is-rainy/);
     const ambience = await saveUntil(page, (save) => {
       const room = roomOfSave(save, 'home').ambience;
@@ -328,8 +328,9 @@ test.describe('魔法屋、精品店与小屋（桌面）', () => {
     });
     expect(metricsOf(ambience).nightPlayed).toBe(1);
     expect(metricsOf(ambience).rainPlayed).toBe(1);
-    // 没买的主题只会提示，不会换
+    // ── 房间：没买的主题只会提示，不会换 ──
     await settle();
+    await page.getByRole('tab', { name: /房间/ }).click();
     await page.getByRole('button', { name: /^星空小屋/ }).click();
     await dismissNotice(page, '在精品店有售');
     expect(roomOfSave((await readSave(page))!, 'home').themeId).toBe('strawberry');

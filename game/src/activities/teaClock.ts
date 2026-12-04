@@ -39,7 +39,7 @@ export function openTeaClock(game: Game): void {
     const time = clockText(target);
     const question = `Which clock shows ${time}?`;
     return [
-      h('div', { class: 'row wrap' }, ...([1, 2, 3] as const).map((level) => panel.button('★'.repeat(level), ['一星', '二星', '三星'][level - 1], () => { tier = level; reset(); panel.draw(); }, tier === level))),
+      h('div', { class: 'row wrap' }, ...([1, 2, 3] as const).map((level) => panel.toggle('★'.repeat(level), ['一星', '二星', '三星'][level - 1], () => { tier = level; reset(); panel.draw(); }, tier === level))),
       h('div', { class: 'row wrap' }, panel.label(question, `哪张钟面显示 ${time}？`), panel.button('Listen', '听一听', () => game.speakEn(question))),
       h('div', { class: 'row wrap' }, ...options.map((minutes, index) => h('button', {
         type: 'button', class: 'mini-tile memory-item', 'data-time': clockText(minutes),

@@ -19,7 +19,7 @@ import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
 import { bilingual } from '../ui/bilingual';
 import { burst, candyBtn, celebrate, flyCoinsFrom, toast } from '../ui/feedback';
-import { npcAvatar, sceneHint, tabBar } from '../ui/kit';
+import { hintBubble, npcAvatar, sceneHint, tabBar } from '../ui/kit';
 import { renderBouquetSVG, renderFlowerSVG, renderPlotSVG } from '../renderers/flowers';
 
 type Tab = 'beds' | 'bouquet';
@@ -440,7 +440,7 @@ export function gardenScene(game: Game, entry?: string): Scene {
             },
             game,
           ),
-          hint && tab === 'beds' ? h('div', { class: 'scene-hint', role: 'status' }, '🐰 ', hint) : null,
+          hint && tab === 'beds' ? hintBubble(game, hint) : null,
         ),
         hostPanel(),
         tab === 'beds' ? bedsTab() : bouquetTab(),

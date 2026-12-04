@@ -11,7 +11,7 @@ test('从原心愿板挑战整理，摆错留在原位，完成后只发一次�
   await offer.getByRole('button', { name: /开始挑战/ }).click();
   await saveUntil(page, (s) => s.quests.some((q) => q.templateId === 'challenge_p2_tidy'));
   const before = Number((await readSave(page))!.inventory?.coins);
-  await page.getByRole('button', { name: /整理玩具与找物/ }).click();
+  await page.getByRole('button', { name: /整理玩具/ }).click();
   const sorting = page.getByRole('dialog', { name: /Toy Sorting/ });
   await sorting.getByRole('button', { name: /心愿挑战/ }).click();
   const boxes = sorting.locator('.play-card');

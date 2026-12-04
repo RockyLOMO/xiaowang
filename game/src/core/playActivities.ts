@@ -99,6 +99,42 @@ export function sortTargets(things: readonly (typeof SORT_THINGS)[number][], tie
   return things.map((thing) => tier === 2 ? (thing.tall ? 0 : 1) : tier === 3 ? (thing.tall ? (thing.kind === 0 ? 0 : 1) : 2) : thing.kind);
 }
 
+/** 找物房间里每件东西落在哪一层：墙上的挂架、桌上的小东西、地上的家具 */
+const FIND_LAYERS: Record<string, 'wall' | 'table' | 'floor'> = {
+  'furn.wallshelf': 'wall', 'furn.toy_phone': 'table', 'furn.flower': 'table', 'furn.bouquet_rack': 'table',
+  'furn.teddy': 'floor', 'furn.plant': 'floor', 'furn.toy_kitchen': 'floor', 'furn.bookshelf': 'floor', 'furn.rainbow_desk': 'floor',
+};
+
+export interface FindSpot {
+  /** 落在左 / 中 / 右哪一侧（0、1、2）：二星题的英文提示（on the left / in the middle / on the right）说的就是这个 */
+  side: number;
+  layer: 'wall' | 'table' | 'floor';
+  /** 在这一侧里的横向落点：0.25 偏左、0.5 正中、0.75 偏右 */
+  offset: number;
+  /** 同一侧第二件地上的东西：窄屏（每侧只放得下一列）时放到靠前的一排 */
+  front: boolean;
+}
+
+/**
+ * 找物房间里 9 件东西的落点。墙上那件先占一侧，三件桌上的东西每侧一件，
+ * 地上的东西从它右边那一侧起轮流放、每侧最多两件。
+ * 这样每个格子里最多一件东西：宽屏三层、每层每侧两个落点；窄屏四层、每层每侧一个落点——两种排法都不会互相压住。
+ */
+export function findSpots(arts: readonly string[]): FindSpot[] {
+  const layers = arts.map((art) => FIND_LAYERS[art] ?? 'floor');
+  const base = Math.max(0, layers.indexOf('wall')) % 3;
+  const floorTaken = [0, 0, 0];
+  let table = 0;
+  let floor = 0;
+  return layers.map((layer) => {
+    if (layer === 'wall') return { side: base, layer, offset: 0.25, front: false };
+    if (layer === 'table') return { side: (base + 1 + table++) % 3, layer, offset: 0.5, front: false };
+    const side = (base + 1 + floor++) % 3;
+    const n = floorTaken[side]++;
+    return { side, layer, offset: n === 0 ? (side === base ? 0.75 : 0.25) : 0.75, front: n > 0 };
+  });
+}
+
 export function pairDeck(tier: Tier, rng: Rng): number[] {
   const cards = rng.shuffle([0, 1, 2, 3, 4, 5]).slice(0, [3, 4, 6][tier - 1]);
   return rng.shuffle([...cards, ...cards]);

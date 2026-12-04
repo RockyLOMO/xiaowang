@@ -11,11 +11,11 @@ const SIGN_EN: Record<string, string> = {
 };
 
 export const TOWN_RESIDENTS = [
-  { id: 'mimi', en: 'Mimi', x: 555, y: 166 },
-  { id: 'bear', en: 'Bear', x: 513, y: 161 },
-  { id: 'kitty', en: 'Kitty', x: 46, y: 281 },
+  { id: 'mimi', en: 'Mimi', x: 562, y: 166 },
+  { id: 'bear', en: 'Bear', x: 520, y: 164 },
+  { id: 'kitty', en: 'Kitty', x: 40, y: 290 },
   { id: 'fox', en: 'Fox', x: 533, y: 269 },
-  { id: 'sheep', en: 'Sheep', x: 228, y: 147 },
+  { id: 'sheep', en: 'Sheep', x: 200, y: 150 },
 ] as const;
 
 export interface BuildingSpec {
@@ -92,11 +92,35 @@ export interface TownRenderOptions {
   puzzleState: 'new' | 'active' | 'done';
 }
 
+/** 一行地图文字的大致宽度（英文按平均字宽、中文按全角算），用来给文字垫一块浅色底 */
+const textWidth = (text: string, size: number): number =>
+  [...text].reduce((sum, ch) => sum + (/[\u0000-ÿ]/.test(ch) ? size * 0.56 : size), 0);
+
+/** 屋顶上的小特征：一眼认出是哪家店。只给已经开放的核心建筑画，都落在屋顶范围内 */
+function roofFeature(b: BuildingSpec): string {
+  const cx = b.x + b.w / 2;
+  const top = b.y - 21;
+  switch (b.scene) {
+    case 'bakery': // 小烟囱和两团蒸汽
+      return `<g class="bld-feature" aria-hidden="true"><rect x="${b.x + b.w - 21}" y="${top - 5}" width="8" height="13" rx="2" fill="#F9A8D4" stroke="#FFFFFF" stroke-width="1.4"/><circle cx="${b.x + b.w - 17}" cy="${top - 10}" r="3.2" fill="#FFFFFF" opacity="0.92"/><circle cx="${b.x + b.w - 12}" cy="${top - 15}" r="2.4" fill="#FFFFFF" opacity="0.78"/></g>`;
+    case 'salon': // 两颗小星星
+      return `<g class="bld-feature" aria-hidden="true" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.2">${star(cx - 23, top + 3, 5)}${star(cx + 25, top + 7, 3.6)}</g>`;
+    case 'garden': // 两片小叶子
+      return `<g class="bld-feature" aria-hidden="true"><path d="M${cx} ${top - 3} C${cx - 10} ${top - 11}, ${cx - 13} ${top - 1}, ${cx} ${top - 1} Z" fill="#86EFAC" stroke="#FFFFFF" stroke-width="1.2"/><path d="M${cx} ${top - 3} C${cx + 10} ${top - 11}, ${cx + 13} ${top - 1}, ${cx} ${top - 1} Z" fill="#4ADE80" stroke="#FFFFFF" stroke-width="1.2"/></g>`;
+    case 'english': // 屋顶上的 ABC
+      return `<g class="bld-feature" aria-hidden="true"><rect x="${cx - 15}" y="${top - 7}" width="30" height="13" rx="6.5" fill="#FFFFFF" stroke="#7C77E8" stroke-width="1.4"/><text x="${cx}" y="${top + 2.4}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#4C1D95" font-family="var(--font-cute)">ABC</text></g>`;
+    default:
+      return '';
+  }
+}
+
 function house(b: BuildingSpec, state: 'open' | 'locked' | 'soon', busy: boolean, hint: string, language: TownRenderOptions['language'] = 'en-zh'): string {
   const cx = b.x + b.w / 2;
-  const label = b.name.length > 7 ? `${b.name.slice(0, 7)}…` : b.name;
+  const label = b.name.length > 8 ? `${b.name.slice(0, 8)}…` : b.name;
   // 已开放的建筑屋顶高一些更醒目；未开放的矮一些，后排才不会被前排挡住
   const roofH = state === 'open' ? 44 : 30;
+  const twoLines = language !== 'en';
+  const pillW = Math.max(textWidth(language === 'zh-en' ? label : SIGN_EN[b.scene], 10.5), twoLines ? textWidth(language === 'zh-en' ? SIGN_EN[b.scene] : label, 8) : 0) + 10;
   return `<g class="bld bld-${state}" data-scene="${b.scene}" data-hint="${hint}" role="button" tabindex="0" aria-label="${b.name}${state === 'open' ? '' : '（未开放）'}">
       <ellipse cx="${cx}" cy="${b.y + b.h + 3}" rx="${b.w / 2 + 6}" ry="7" fill="rgba(120, 80, 140, 0.14)"/>
       <rect x="${b.x - 6}" y="${b.y - 4}" width="${b.w + 12}" height="${b.h + 6}" rx="10" fill="${b.body}" stroke="${b.roof}" stroke-width="2.4"/>
@@ -110,10 +134,13 @@ function house(b: BuildingSpec, state: 'open' | 'locked' | 'soon', busy: boolean
       <path d="M${b.x + b.w - 24} ${b.y + 20} L${b.x + b.w - 8} ${b.y + 20} M${b.x + b.w - 16} ${b.y + 12} L${b.x + b.w - 16} ${b.y + 28}" stroke="#FFFFFF" stroke-width="1.2"/>
       <circle cx="${cx}" cy="${b.y + 14}" r="13" fill="#FFFFFF" opacity="0.95"/>
       ${signIcon(b.sign, cx, b.y + 14, b.roof)}
+      ${state === 'open' ? roofFeature(b) : ''}
       ${busy && state === 'open' ? `<g class="bld-busy"><circle cx="${b.x + b.w + 2}" cy="${b.y - 6}" r="9" fill="#FDE047" stroke="#D97706" stroke-width="1.6"/><text x="${b.x + b.w + 2}" y="${b.y - 1}" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">!</text></g>` : ''}
-      ${state !== 'open' ? `<g class="bld-lock"><circle cx="${b.x + b.w + 2}" cy="${b.y - 4}" r="8.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/><rect x="${b.x + b.w - 2.5}" y="${b.y - 4}" width="9" height="7" rx="1.6" fill="#94A3B8"/><path d="M${b.x + b.w - 1} ${b.y - 4} L${b.x + b.w - 1} ${b.y - 7} A${2.5} ${2.5} 0 0 1 ${b.x + b.w + 4} ${b.y - 7} L${b.x + b.w + 4} ${b.y - 4}" fill="none" stroke="#94A3B8" stroke-width="1.6"/></g>` : ''}
+      ${state === 'locked' ? `<g class="bld-lock"><circle cx="${b.x + b.w + 2}" cy="${b.y - 4}" r="8.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/><rect x="${b.x + b.w - 2.5}" y="${b.y - 4}" width="9" height="7" rx="1.6" fill="#94A3B8"/><path d="M${b.x + b.w - 1} ${b.y - 4} L${b.x + b.w - 1} ${b.y - 7} A${2.5} ${2.5} 0 0 1 ${b.x + b.w + 4} ${b.y - 7} L${b.x + b.w + 4} ${b.y - 4}" fill="none" stroke="#94A3B8" stroke-width="1.6"/></g>` : ''}
+      ${state === 'soon' ? `<g class="bld-soon-tag" aria-hidden="true"><rect x="${b.x + b.w - 15}" y="${b.y - 13}" width="31" height="13" rx="6.5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/><text x="${b.x + b.w + 0.5}" y="${b.y - 3.8}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#64748B" font-family="var(--font-cute)">筹建中</text></g>` : ''}
+      <rect x="${cx - pillW / 2}" y="${b.y + b.h + 3}" width="${pillW}" height="${twoLines ? 25 : 15}" rx="7" fill="#FFFFFF" fill-opacity="0.74"/>
       <text x="${cx}" y="${b.y + b.h + 14}" text-anchor="middle" class="bld-label">${language === 'zh-en' ? label : SIGN_EN[b.scene]}</text>
-      ${language !== 'en' ? `<text x="${cx}" y="${b.y + b.h + 24}" text-anchor="middle" class="bld-label bld-label-sub">${language === 'zh-en' ? SIGN_EN[b.scene] : label}</text>` : ''}
+      ${twoLines ? `<text x="${cx}" y="${b.y + b.h + 24}" text-anchor="middle" class="bld-label bld-label-sub">${language === 'zh-en' ? SIGN_EN[b.scene] : label}</text>` : ''}
     </g>`;
 }
 

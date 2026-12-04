@@ -20,10 +20,10 @@ test('照顾猫咪：听懂心愿才执行动作，重复打开后释放菜单',
     await dialog.getByRole('button', { name: /喂食/ }).click();
     await expect(dialog).toContainText('做对啦');
     // 第 5 次照顾小伙伴正好攒够「宠物之友」贴纸：庆祝弹窗会叠在这个菜单上面，而且是在保存完成后才弹出来，
-    // 所以要等菜单更新之后再关它，否则它会挡住下面的「抱抱」
+    // 所以要等菜单更新之后再关它，否则它会挡住下面的「好了」
     await closeCelebrations(page);
     await expect(page.locator('.modal-backdrop.open')).toHaveCount(1);
-    await dialog.getByRole('button', { name: /抱抱/ }).click();
+    await dialog.getByRole('button', { name: /好了/ }).click();
     await expect(dialog).toHaveCount(0);
   }
   const delta = await heap() - baseline;

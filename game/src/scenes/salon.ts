@@ -20,7 +20,7 @@ import { rewardText, tierLabel, tierOf, tierReward } from '../core/tiers';
 import { h, mount, svgNode, downloadBlob } from '../ui/dom';
 import { burst, candyBtn, celebrate, flyCoinsFrom, flyCoinsToHud, openModal, toast, type ModalHandle } from '../ui/feedback';
 import { artNode } from '../ui/art';
-import { npcAvatar, priceTag, sceneHint, tabBar } from '../ui/kit';
+import { hintBubble, npcAvatar, priceTag, sceneHint, tabBar } from '../ui/kit';
 import { backgroundMarkup, composePhotoSVG } from '../renderers/backgrounds';
 import { renderCharacterSVG } from '../renderers/character';
 import { renderPetSVG } from '../renderers/pets';
@@ -87,6 +87,9 @@ async function rasterize(svg: string): Promise<Blob | null> {
 
 export function salonScene(game: Game): Scene {
   const c = () => game.content;
+  /** 衣橱网格每行的高度范围（像素）：可用高度够放几行就放几行，见 fitWardrobe */
+  const ROW_MIN = 80;
+  const ROW_MAX = 132;
   let root: HTMLElement | null = null;
   let stageEl: HTMLElement | null = null;
   let tab: Tab = 'free';
@@ -357,7 +360,7 @@ export function salonScene(game: Game): Scene {
   };
 
   // ───────────────────── 右侧：自由装扮 ─────────────────────
-  const subjectChip = (id: Subject, label: string, title: string): HTMLElement =>
+  const subjectChip = (id: Subject, label: Child, title: string): HTMLElement =>
     h(
       'button',
       {
@@ -458,13 +461,13 @@ export function salonScene(game: Game): Scene {
 
   const freeSide = (): Child[] => [
     h('div', { class: 'subject-chips', role: 'group', 'aria-label': '给谁打扮' },
-      subjectChip('self', '👸 我自己', '打扮我自己'),
+      subjectChip('self', bilingual('Me', '我自己', game.s.settings.languageMode), '打扮我自己'),
       ...[...c().npcs.keys()].map((id) => {
         const chip = subjectChip(id, '', `打扮${c().npcs.get(id)?.name ?? ''}`);
         chip.replaceChildren(npcAvatar(game, id, 44, true));
         return chip;
       }),
-      subjectChip('pet', '🐾 宠物', `给${game.s.pet.name}戴饰品`),
+      subjectChip('pet', bilingual('Pet', '宠物', game.s.settings.languageMode), `给${game.s.pet.name}戴饰品`),
     ),
     wardrobe(),
     isPet()
@@ -887,6 +890,7 @@ export function salonScene(game: Game): Scene {
     if (!root) return;
     if (tab === 'serve') syncServe();
     const hint = sceneHint(game, 'salon');
+    const sideNodes = side();
     mount(
       root,
       h(
@@ -907,21 +911,40 @@ export function salonScene(game: Game): Scene {
             game,
           ),
           candyBtn(bilingual('Outfit Memory', '搭配记忆', game.s.settings.languageMode), 'cream', () => openOutfitMemory(game)),
-          hint && tab !== 'serve' ? h('div', { class: 'scene-hint', role: 'status' }, '🐰 ', hint) : null,
+          hint && tab !== 'serve' ? hintBubble(game, hint) : null,
         ),
-        h('div', { class: 'salon-layout' }, stage(), h('div', { class: 'salon-side' }, ...side())),
+        h('div', { class: 'salon-layout' }, stage(), h('div', { class: `salon-side${sideNodes.some((node) => node instanceof HTMLElement && node.classList.contains('wardrobe')) ? ' has-wardrobe' : ''}` }, ...sideNodes)),
       ),
     );
+    fitWardrobe();
   };
 
   const side = (): Child[] => (tab === 'serve' ? serveSide() : tab === 'show' ? showSide() : tab === 'photo' ? photoSide() : freeSide());
 
+  /** 衣橱网格只露出整行：按可用高度算出能放几行、每行多高，行高和网格高度写进样式（矮屏上也不会留半截卡片） */
+  const fitWardrobe = (): void => {
+    const grid = root?.querySelector<HTMLElement>('.items-grid');
+    const card = grid?.parentElement;
+    const tabs = card?.querySelector<HTMLElement>('.cat-tabs');
+    if (!grid || !card || !tabs) return;
+    const cardStyle = getComputedStyle(card);
+    const gap = parseFloat(getComputedStyle(grid).rowGap) || 10;
+    const avail = card.clientHeight - parseFloat(cardStyle.paddingTop) - parseFloat(cardStyle.paddingBottom) - tabs.offsetHeight - (parseFloat(cardStyle.rowGap) || 0);
+    if (avail <= 0) return;
+    const rows = Math.max(1, Math.floor((avail + gap) / (ROW_MIN + gap)));
+    const row = Math.min(ROW_MAX, Math.floor((avail - (rows - 1) * gap) / rows));
+    grid.style.setProperty('--row', `${row}px`);
+    grid.style.maxHeight = `${rows * row + (rows - 1) * gap}px`;
+  };
+
   return {
     mount(view) {
       root = view;
+      window.addEventListener('resize', fitWardrobe);
       draw();
     },
     unmount() {
+      window.removeEventListener('resize', fitWardrobe);
       off();
       root = null;
       stageEl = null;

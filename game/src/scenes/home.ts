@@ -20,24 +20,16 @@ export function homeScene(game: Game, entry?: string): Scene {
   const draw = (): void => {
     if (!root) return;
     const s = game.s;
-    const petDef = game.content.petDef(s.pet.kind);
     // 新手故事讲完（拥有第一件心爱小物）后，向导不再自动弹出
     if (!s.profile.tutorialDone && s.progress.storyFlags['done:story_first_decor']) void game.do({ type: 'finishTutorial' });
+    // 小屋名称和小伙伴信息都在房间编辑器自己的左右两栏里（见 roomEditor 的 renderBar / renderTray）
     const host = h('div', { class: 'home-body' });
-    mount(
-      root,
-      h(
-        'div',
-        { class: 'home-head' },
-        h('span', { class: 'chip' }, `🏠 ${s.profile.nickname}的${game.content.roomThemes.get(s.rooms.find((r) => r.roomId.endsWith(':home'))?.themeId ?? '')?.name ?? '小屋'}`),
-        petDef ? h('span', { class: 'chip' }, `🐾 ${s.pet.name}（${petDef.name}）· 亲密度 ${s.pet.affinity}`) : null,
-      ),
-      host,
-    );
+    mount(root, host);
     editor?.unmount();
+    const language = s.settings.languageMode;
     editor = new RoomEditor(game, 'home', () => [
-      candyBtn(bilingual('Toy Sorting', '整理玩具与找物', game.s.settings.languageMode), 'mint', () => openSorting(game)),
-      candyBtn(bilingual('Find Objects', '场景找物', game.s.settings.languageMode), 'cream', () => openSorting(game, 'find')),
+      candyBtn(bilingual('Toy Sorting', '整理玩具', language), 'cream', () => openSorting(game)),
+      candyBtn(bilingual('Find Objects', '场景找物', language), 'cream', () => openSorting(game, 'find')),
     ]);
     editor.mount(host);
     // 第一次搬进新家：向导自动出来打招呼（每个角色每次打开页面只一次）

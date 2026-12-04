@@ -172,34 +172,38 @@
 .town-english-action { font-weight: 800; white-space: nowrap; }
 
 .english-room { margin-top: 16px; display: grid; grid-template-columns: minmax(270px, .72fr) minmax(0, 1.55fr); gap: 16px; align-items: start; }
+/* 侧栏和全站一样用浅粉 / 浅紫马卡龙色，不再是一块深紫色 */
 .english-sidebar {
   display: grid;
-  gap: 12px;
+  gap: 10px;
+  align-content: start;
   border-radius: 24px;
-  padding: clamp(16px, 3vw, 30px);
-  color: #fff8ff;
-  background: radial-gradient(ellipse at top right, #7852ab, #362052 79%);
+  padding: 14px;
+  border: 2px solid #fbcfe8;
+  color: var(--text-main);
+  background: linear-gradient(180deg, #fff1f7 0%, #f3e8ff 100%);
+  box-shadow: var(--shadow-card);
 }
-.english-sidebar h1 { font-family: Georgia, 'Songti SC', SimSun, serif; font-size: clamp(1.55rem, 4vw, 2.5rem); }
-.english-sidebar p { color: #f8e9ff; }
-.english-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.english-sidebar h1 { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 900; color: var(--pink-600); }
+.english-sidebar p { color: var(--text-soft); font-size: 13px; font-weight: 700; margin: 0; }
+.english-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .english-topics button {
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 48px;
-  padding: 8px;
-  border: 1px solid #f5e1ff69;
-  background: #ffffff19;
-  border-radius: 12px;
-  color: white;
+  padding: 4px 8px;
+  border: 2px solid #fbcfe8;
+  background: #fff;
+  border-radius: 14px;
+  color: var(--text-main);
   text-align: left;
-  font-size: .875rem;
+  font-size: 13px;
   font-weight: 800;
 }
-.english-topics button[aria-pressed="true"] { color: #432a57; background: #ffe8aa; border-color: #ffe8aa; }
+.english-topics button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, #ff88be, #ec4899); border-color: #ec4899; box-shadow: 0 3px 0 #be185d; }
 .english-topics .bilingual-label { min-width: 0; overflow-wrap: anywhere; }
-.english-board { display: grid; gap: 14px; background: #fffdfa; border-color: #e6d8f4; color: #422760; }
+.english-board { display: grid; gap: 10px; background: #fffdfa; border-color: #e6d8f4; color: #422760; }
 .english-board-top { justify-content: space-between; }
 .english-progress { font-weight: 800; }
 .english-question { padding: 16px; border-radius: 16px; background: #f3eaff; text-align: center; }
@@ -211,7 +215,7 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  min-height: 104px;
+  min-height: 132px;
   padding: 8px 4px;
   border: 2px solid #e6d8f5;
   border-radius: 16px;
@@ -224,12 +228,13 @@
 .english-option.retry { background: #fff1e2; border-color: #e4a473; }
 .english-option.correct { background: #ddf6e9; border-color: #63ad90; }
 .english-option:is(.retry, .correct):disabled { opacity: 1; }
-.english-picture { font-size: 2rem; }
-.english-picture.paint-svg { display: block; width: 66px; height: 66px; }
+/* 选项里的图放大到 96–104px：原来太小、四周留白太多 */
+.english-picture { font-size: 3rem; }
+svg.english-picture, .english-picture.paint-svg { display: block; width: 104px; height: 104px; }
 .english-flower { display: grid; place-items: end center; }
-.english-flower svg { width: auto; height: 68px; }
-.english-art { display: grid; place-items: end center; height: 70px; }
-.english-art svg { height: 64px; width: auto; max-width: 88px; }
+.english-flower svg { width: auto; height: 100px; }
+.english-art { display: grid; place-items: end center; height: 100px; }
+.english-art svg { height: 96px; width: auto; max-width: 130px; }
 .english-round { padding: 6px 12px; border-radius: 12px; background: #fffbeb; border: 1.5px dashed #fcd34d; color: #92400e; font-size: 13px; font-weight: 800; text-align: center; }
 .english-feedback { min-height: 1.6em; }
 .serve-recap { color: #5b367d; font-weight: 700; }
@@ -315,7 +320,23 @@
 .quick-icon { font-size: 18px; }
 
 /* ───────── 小屋 / 房间编辑器 ───────── */
-.home-head { display: flex; flex-wrap: wrap; gap: 8px; }
+.room-title { display: flex; align-items: center; gap: 6px; padding: 2px 4px; font-size: 14px; font-weight: 900; color: var(--pink-600); }
+.room-title-ico { flex: none; }
+.room-activities { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.room-group-title { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--text-soft); }
+/* 右侧面板：小伙伴卡片 + 房间控制 */
+.pet-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 8px 10px; padding: 8px; border-radius: 16px; border: 2px solid #fbcfe8; background: linear-gradient(180deg, #ffffff, #fff4fa); }
+.pet-card-art { display: grid; place-items: center; }
+.pet-card-art svg { width: 56px; height: 56px; }
+.pet-card-info { display: grid; gap: 1px; min-width: 0; font-size: 13px; line-height: 1.3; }
+.pet-card-info strong { font-size: 15px; overflow-wrap: anywhere; }
+.pet-card .candy-btn, .room-controls .candy-btn { grid-column: 1 / -1; width: 100%; }
+.room-controls { display: grid; gap: 6px; }
+.room-tip { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--text-soft); }
+/* 宽屏小屋的「房间控制」里已经有夜晚和下雨，房间模式里不再重复 */
+.room-editor.has-room-panel .room-weather { display: none; }
+.room-editor.has-room-panel .room-tray { gap: 8px; }
+.scene-hint .avatar { flex: none; }
 .room-editor { display: flex; flex-direction: column; gap: 12px; }
 .room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .room-bar .tab-btn { min-width: var(--touch); }
@@ -515,6 +536,12 @@
 }
 
 .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+/* 衣橱网格：按行对齐地滚动，只露出整行（行高由 salon.ts 按可用高度算好写进 --row），不留半截卡片 */
+.salon .items-grid { grid-auto-rows: var(--row, 132px); max-height: 274px; overflow: auto; align-content: start; scroll-snap-type: y mandatory; }
+.salon .item-tile { height: 100%; min-height: 0; justify-content: flex-start; scroll-snap-align: start; }
+/* 卡片里的图占满剩下的高度：行矮一点图就小一点，名字和中文名始终留在下面 */
+.salon .item-svg-thumb { flex: 1 1 0; min-height: 0; width: 100%; height: auto; }
+.salon .item-svg-thumb svg { height: 100%; width: auto; max-width: 60px; max-height: 60px; }
 
 .item-tile,
 .shop-tile {
@@ -695,7 +722,7 @@
 .preset-name { flex: 1; font-weight: 800; font-size: 14px; min-width: 0; }
 
 /* ───────── 甜甜圈魔法屋 ───────── */
-.bakery { display: flex; flex-direction: column; gap: 14px; }
+.bakery { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 .bakery-awning {
   height: 22px;
   border-radius: 18px 18px 8px 8px;
@@ -703,7 +730,7 @@
   border-bottom: 4px solid #f472b6;
   box-shadow: 0 4px 10px rgba(236, 72, 153, 0.15);
 }
-.bakery-body { display: flex; flex-direction: column; gap: 14px; }
+.bakery-body { display: flex; flex-direction: column; gap: 14px; min-height: 0; flex: 1 1 auto; }
 .bakery-layout { display: grid; gap: 16px; align-items: start; }
 
 .bakery-stage {
@@ -762,6 +789,7 @@
 .tray-title { font-size: 12px; font-weight: 800; color: #b45309; background: #fef3c7; padding: 3px 12px; border-radius: 999px; }
 .tray-items-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 10px; min-height: 80px; }
 .tray-item-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tray-text { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tray-item-slot.pop { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .tray-item-slot.current { opacity: 1; }
 .tray-item-slot.waiting { opacity: 0.55; }
@@ -823,11 +851,15 @@
 .recipe-name { font-size: 17px; font-weight: 900; }
 .recipe-price { font-size: 12.5px; font-weight: 800; color: #b45309; }
 .recipe-ingredients { list-style: none; display: grid; gap: 4px; }
-.recipe-ingredients li { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text-soft); opacity: 0.8; }
+.recipe-ingredients li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text-soft); opacity: 0.8; }
 .recipe-ingredients li.done { color: #047857; opacity: 1; }
 
 .kitchen-steps { display: flex; flex-wrap: wrap; gap: 6px; }
-.kitchen-steps .step-pill { flex: 0 1 auto; padding: 6px 10px; font-size: 12.5px; }
+.kitchen-steps .step-pill { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 12.5px; }
+/* 厨房步骤用进度点 + 英主中辅短标签，不再和外层的 ①②③ 重复编号 */
+.step-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+.step-pill.active .step-dot { background: #ec4899; box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2); }
+.step-pill.done .step-dot { background: #34d399; }
 
 .ingredients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .ing-tile {
@@ -1266,7 +1298,9 @@
 .tier-pick[aria-pressed="true"] { background: linear-gradient(180deg, #fffdf0, #ffe4f0); }
 
 /* ───────── 魔法花园 ───────── */
-.garden { display: flex; flex-direction: column; gap: 14px; }
+.garden { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+/* 花园锁定一屏：苗圃或花束面板自己滚动（单层），不把整页撑出滚动条 */
+.garden > .garden-beds, .garden > .garden-order { min-height: 0; overflow: auto; }
 .garden-host {
   display: flex;
   flex-wrap: wrap;
@@ -1473,9 +1507,15 @@
 .room-svg.is-night .window-rain line { stroke: #e0f2fe; stroke-width: 2.2; }
 
 
-.play-activity { display: grid; gap: 12px; }
+.play-activity { display: grid; gap: 8px; }
+/* 直接挂在弹窗正文里的按钮（再玩一次、翻回去）居中，不拉伸成占满整行的超宽条 */
+.play-activity > .candy-btn { justify-self: center; }
 .play-activity p { margin: 0; }
-.play-tray { padding: 10px; border-radius: 14px; background: #fff4fa; min-height: 50px; }
+.play-modes { row-gap: 8px; }
+.pet-ask { gap: 14px; }
+.pet-ask-text { display: grid; gap: 6px; justify-items: start; }
+.pet-given { min-height: 44px; padding: 6px 10px; }
+.play-tray { padding: 8px; border-radius: 14px; background: #fff4fa; min-height: 50px; }
 .play-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 10px; }
 .play-card { display: grid; gap: 6px; align-content: start; justify-items: center; text-align: center; padding: 10px; }
 .memory-preview { display: grid; place-items: center; }
@@ -1483,52 +1523,88 @@
 .memory-item { display: inline-grid; gap: 4px; place-items: center; min-width: 70px; padding: 5px; }
 .memory-item[aria-pressed="true"] { outline: 2px solid #db2777; }
 .play-activity .mini-tile svg { max-height: 48px; max-width: 48px; }
-.pet-play-path { display: grid; grid-template-columns: repeat(4, minmax(0, 58px)); gap: 6px; }
-.pet-play-path .mini-tile { min-height: 52px; }
-.magic-puzzle-board { display: grid; width: min(100%, 280px); gap: 4px; }
-.magic-puzzle-board .mini-tile { height: 68px; padding: 0; overflow: hidden; }
-.magic-puzzle-board .mini-tile svg { display: block; width: 100%; height: 68px; max-width: none; max-height: none; }
+.pet-play-path { display: grid; grid-template-columns: repeat(4, minmax(0, 52px)); gap: 5px; }
+.pet-play-path .mini-tile { min-height: 48px; padding: 4px; }
+.magic-puzzle-board { display: grid; width: min(100%, 240px); gap: 4px; }
+.magic-puzzle-board .mini-tile { height: 62px; padding: 0; overflow: hidden; }
+.magic-puzzle-board .mini-tile svg { display: block; width: 100%; height: 62px; max-width: none; max-height: none; }
+.puzzle-area { align-items: center; gap: 16px; }
+.puzzle-reference svg { width: 152px; height: 152px; }
 .play-activity .mini-tile svg.clock-face { max-width: 100px; max-height: 100px; }
+/* 找物的小房间：墙面 / 桌面 / 地面三层，物品按层错落摆放。落点由 sorting.ts 的 findSpots 给出（data-side / data-offset / data-layer / data-front），这里换算成位置。
+   宽屏：三层（墙上 18–82、桌上 84–148、地上 152–216），每侧横向有偏左 / 正中 / 偏右三个落点（0.25 / 0.5 / 0.75），每个格子里最多一件东西 */
 .find-room {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  justify-items: center;
-  gap: 4px;
-  min-height: 220px;
-  padding: 12px;
+  position: relative;
+  height: 232px;
+  overflow: hidden;
   border: 3px solid #fff9ff;
   border-radius: 20px;
   background:
-    radial-gradient(ellipse at 50% 82%, #d6a9ef 0 22%, transparent 23%),
+    radial-gradient(ellipse at 50% 86%, #d6a9ef 0 22%, transparent 23%),
     repeating-linear-gradient(0deg, transparent 0 35px, #d6815640 36px 38px) bottom / 100% 45% no-repeat,
     radial-gradient(circle at center, #fff3fa 0 8%, transparent 10%) top left / 28px 28px,
     linear-gradient(#ffcee6 0 55%, #ffd9ae 55%);
 }
-.find-prop { display: grid; place-items: end center; min-width: 64px; min-height: 62px; padding: 0; border-radius: 14px; border: 2px solid transparent; background: transparent; }
+.find-table { position: absolute; left: 5%; right: 5%; top: 148px; height: 8px; border-radius: 4px; background: #c98a5b; box-shadow: 0 3px 0 #a86f43; }
+.find-table::before, .find-table::after { content: ''; position: absolute; top: 8px; width: 8px; height: 64px; border-radius: 0 0 4px 4px; background: #b97a4c; }
+.find-table::before { left: 7%; }
+.find-table::after { right: 7%; }
+.find-prop { position: absolute; transform: translateX(-50%); display: grid; place-items: end center; width: min(74px, 15.5%); height: 64px; padding: 0; border-radius: 14px; border: 2px solid transparent; background: transparent; }
 .find-prop svg { max-width: 64px; max-height: 58px; }
+.find-prop[data-side="0"][data-offset="0.25"] { left: 8.3333%; }
+.find-prop[data-side="0"][data-offset="0.5"] { left: 16.6667%; }
+.find-prop[data-side="0"][data-offset="0.75"] { left: 25%; }
+.find-prop[data-side="1"][data-offset="0.25"] { left: 41.6667%; }
+.find-prop[data-side="1"][data-offset="0.5"] { left: 50%; }
+.find-prop[data-side="1"][data-offset="0.75"] { left: 58.3333%; }
+.find-prop[data-side="2"][data-offset="0.25"] { left: 75%; }
+.find-prop[data-side="2"][data-offset="0.5"] { left: 83.3333%; }
+.find-prop[data-side="2"][data-offset="0.75"] { left: 91.6667%; }
+.find-prop[data-layer="wall"] { top: 18px; }
+.find-prop[data-layer="table"] { top: 84px; }
+.find-prop[data-layer="floor"] { top: 152px; }
+/* 窄屏（房间不到 320px 宽）：每侧只放得下一列，地上那一层拆成前后两排，四排各 56px 高，同样互不重叠 */
+@media (max-width: 520px) {
+  .find-table { top: 112px; }
+  .find-prop { width: min(74px, 30%); height: 56px; }
+  .find-prop svg { max-width: 56px; max-height: 50px; }
+  .find-prop[data-side="0"][data-offset] { left: 16.6667%; }
+  .find-prop[data-side="1"][data-offset] { left: 50%; }
+  .find-prop[data-side="2"][data-offset] { left: 83.3333%; }
+  .find-prop[data-layer="wall"] { top: 2px; }
+  .find-prop[data-layer="table"] { top: 58px; }
+  .find-prop[data-layer="floor"] { top: 114px; }
+  .find-prop[data-layer="floor"][data-front="true"] { top: 170px; }
+}
 .find-prop:is(:hover, :focus-visible, .found) { border-color: #9e57c6; background: #fff2c5a8; }
 .find-prop.found { opacity: 1; animation: sorted-item .36s ease-out; }
-.sort-boxes .play-card { border-color: #e3b7f5; background: #fbf3ff; }
+.sort-boxes .play-card { border-color: #e3b7f5; background: #fbf3ff; padding: 8px; }
 .sort-boxes .play-card:nth-child(2) { border-color: #c6c4ff; background: #f1efff; }
 .sort-boxes .play-card:nth-child(3) { border-color: #aee5ca; background: #edfff5; }
+/* 家具的图按真实大小画（artNode 的 size 对家具不起作用）：盒子的标题图和示范图在这里限定大小 */
+.sort-box-head { width: 100%; }
+.sort-box-head > svg { width: 40px; height: 40px; flex: none; }
 .sort-demo { display: flex; align-items: center; gap: 8px; }
+.sort-demo svg { width: 34px; height: 34px; flex: none; }
 .sorted { animation: sorted-item .36s ease-out; }
 @keyframes sorted-item { 45% { transform: translateY(-4px) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .find-prop.found, .sorted { animation: none; } }
 :root[data-motion="off"] :is(.find-prop.found, .sorted) { animation: none; }
-.inline-furniture, .furniture-catalogue { display: grid; gap: 8px; }
-.catalogue-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.catalogue-grid .furn-tile { width: 100%; min-width: 0; }
-.catalogue-layout { display: grid; grid-template-columns: 112px minmax(0, 1fr) 124px; align-items: start; gap: 10px; }
-.catalogue-categories, .catalogue-list, .catalogue-preview { display: grid; gap: 8px; min-width: 0; }
-.catalogue-categories .candy-btn, .catalogue-preview .candy-btn { padding: 5px 8px; }
-.catalogue-categories { gap: 5px; }
-.catalogue-categories .candy-btn, .catalogue-list > .row .candy-btn { min-height: 44px; padding-block: 4px; }
+.inline-furniture { display: grid; gap: 8px; }
+/* 弹窗里的家具目录：筛选项 / 分类 / 卡片网格 + 翻页栏（右侧是预览）三段。网格自己滚动，翻页栏固定在最后一行，不会被裁掉 */
+.furniture-catalogue { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; min-height: 0; max-height: calc(90vh - 108px); max-height: calc(90dvh - 108px); }
+.catalogue-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 0; overflow: auto; align-content: start; }
+.catalogue-grid .furn-tile { width: 100%; min-width: 0; min-height: 0; padding: 6px 8px 5px; font-size: 15px; }
+.catalogue-layout { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: stretch; gap: 10px; min-height: 0; }
+.catalogue-list { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-width: 0; min-height: 0; }
+.catalogue-categories { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.catalogue-preview { display: grid; gap: 8px; min-width: 0; align-content: start; text-align: center; padding: 10px; border-radius: 16px; background: #f9eaf4; }
+.catalogue-categories .candy-btn { min-height: 48px; padding: 4px 12px; }
+.catalogue-preview .candy-btn { padding: 5px 8px; }
 .catalogue-categories .candy-btn[aria-pressed="true"], .furn-tile[aria-pressed="true"] { border-color: #ec4899; background: #ffe4f0; }
-.catalogue-grid .furn-tile-art { height: 45px; }
-.catalogue-grid .furn-tile-art svg { max-height: 45px; }
+.catalogue-grid .furn-tile-art { height: 34px; }
+.catalogue-grid .furn-tile-art svg { max-height: 34px; }
 .catalogue-price { display: inline-flex; align-items: center; gap: 4px; color: #a75213; }
-.catalogue-preview { text-align: center; padding: 10px; border-radius: 16px; background: #f9eaf4; }
 .catalogue-preview-art { display: grid; place-items: end center; min-height: 62px; }
 .catalogue-preview-art svg { max-height: 88px; width: auto; }
 .catalogue-list > .row { justify-content: center; }
@@ -1549,32 +1625,37 @@
 :root[data-motion="off"] .pet-stage[data-action] svg { animation: none; }
 
 @media (min-width: 1100px) {
-  [data-game-scene="home"] .game-stage { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  [data-game-scene="home"] .game-stage { display: grid; grid-template-rows: minmax(0, 1fr); gap: 0; }
+  /* 三列紧凑聚合：左 188（模式 + 玩法入口）、中间舞台、右 224（小伙伴 + 房间控制），整体居中不散成三块孤岛 */
+  .home-body { width: 100%; max-width: 1260px; margin: 0 auto; }
   .home-body, .home-body .room-editor { height: 100%; min-height: 0; }
-  .home-body .room-editor {
+  .home-body .room-editor, .shop-room .room-editor {
     display: grid;
-    grid-template-columns: minmax(135px, 12%) minmax(0, 1fr) minmax(200px, 17%);
+    grid-template-columns: 188px minmax(0, 1fr) 224px;
     grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
   }
-  .home-body .room-bar, .home-body .room-tray {
-    align-self: start;
+  .home-body .room-bar, .home-body .room-tray, .shop-room .room-bar, .shop-room .room-tray {
+    align-self: stretch;
     max-height: 100%;
     min-height: 0;
     min-width: 0;
-    padding: 8px 8px 12px;
+    padding: 10px;
     overflow: auto;
     background: #fff8fc;
     border: 1px solid #f5c0dc;
     border-radius: 20px;
   }
-  .home-body .room-bar, .home-body .room-bar .tab-bar { display: flex; flex-direction: column; align-items: stretch; }
-  .home-body .room-bar .tab-bar { border-radius: 18px; }
-  .home-body .room-tray .tray-row { gap: 8px; }
-  .home-body .room-tray > * { flex-shrink: 0; }
-  .home-body .room-themes { max-height: min(240px, 36vh); overflow: auto; padding: 3px 4px 7px; align-content: start; }
-  .home-body .room-tray .tray-row > .candy-btn { min-height: 48px; padding: 6px 12px; }
-  .home-body .room-stage { min-height: 0; min-width: 0; display: grid; place-items: center; container-type: size; }
-  .home-body .room-canvas-wrap {
+  .home-body .room-bar, .home-body .room-bar .tab-bar, .shop-room .room-bar, .shop-room .room-bar .tab-bar { display: flex; flex-direction: column; align-items: stretch; }
+  .home-body .room-bar .tab-bar, .shop-room .room-bar .tab-bar { border-radius: 18px; }
+  .home-body .room-activities { flex-direction: column; align-items: stretch; }
+  .home-body .room-tray .tray-row, .shop-room .room-tray .tray-row { gap: 8px; }
+  .home-body .room-tray > *, .shop-room .room-tray > * { flex-shrink: 0; }
+  .home-body .room-themes, .shop-room .room-themes { max-height: min(240px, 36vh); overflow: auto; padding: 3px 4px 7px; align-content: start; }
+  .home-body .room-tray .tray-row > .candy-btn, .shop-room .room-tray .tray-row > .candy-btn { min-height: 48px; padding: 6px 12px; }
+  .home-body .room-stage, .shop-room .room-stage { min-height: 0; min-width: 0; display: grid; place-items: center; container-type: size; }
+  .home-body .room-canvas-wrap, .shop-room .room-canvas-wrap {
     width: min(100%, calc((100vh - 170px) * 1.1111));
     width: min(100cqw, calc(100cqh * 1.1111));
     min-width: 0;
@@ -1586,28 +1667,92 @@
   .pet-menu .pet-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .english-room { margin-top: 0; min-height: 0; }
-  .english-sidebar { max-height: 100%; overflow: auto; padding: 16px; }
+  .english-sidebar { max-height: 100%; overflow: auto; padding: 12px; }
   .english-board { gap: 8px; padding: 12px; }
   .english-question { padding: 10px; }
   .english-option { min-height: 82px; }
   .salon { min-height: 0; }
-  .salon-layout { grid-template-columns: minmax(320px, .85fr) minmax(0, 1fr); min-height: 0; }
+  .salon-layout { grid-template-columns: minmax(320px, .85fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
   .salon-side { min-height: 0; max-height: 100%; overflow: auto; padding: 2px 6px 10px; }
+  /* 有衣橱的页签：只有衣橱里的卡片网格滚动，角色切换、分类页签和底部按钮都留在原位（不出现两层滚动条） */
+  .salon-side.has-wardrobe { overflow: hidden; }
+  .salon-side.has-wardrobe > .wardrobe { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .salon-side.has-wardrobe .items-grid { flex: 1 1 0; min-height: 0; max-height: none; }
+  /* 底部按钮排成一行（五个也放得下），把高度让给衣橱网格 */
+  .salon .salon-actions .candy-btn { flex: 1 1 110px; }
   .salon-stage { max-height: 100%; overflow: auto; }
-  .salon-stage .stage-box { width: min(290px, 70%, calc((100vh - 275px) * .8)); }
-  .bakery-layout, .free-layout { grid-template-columns: minmax(280px, .7fr) minmax(0, 1.3fr); }
-  .bakery-stage { position: sticky; top: 0; }
-  .bakery-awning, .shop-awning { height: 20px; }
-  .bakery .kitchen { display: grid; grid-template-columns: minmax(150px, .75fr) minmax(0, 1.25fr); gap: 8px; }
-  .bakery .kitchen-top { grid-column: 1; grid-row: 1 / span 5; display: flex; flex-direction: column; align-items: stretch; }
+  .salon-stage .stage-box { width: min(290px, 70%, calc((100vh - 300px) * .8)); }
+  .bakery-layout, .free-layout { grid-template-columns: minmax(280px, .7fr) minmax(0, 1.3fr); grid-template-rows: minmax(0, 1fr); min-height: 0; align-items: stretch; }
+  /* 甜品屋锁定一屏：右边的工作区自己排版（流程条 / 厨房步骤 / 食材区 / 操作），只有食材区这一处滚动 */
+  .bakery-work { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; min-height: 0; }
+  .bakery-work > :nth-child(2) { min-height: 0; overflow: auto; }
+  .bakery-work > .kitchen { display: grid; grid-template-columns: minmax(150px, .75fr) minmax(0, 1.25fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; overflow: hidden; }
+  .bakery-stage { max-height: 100%; overflow: auto; gap: 8px; padding: 12px; }
+  .bakery .customer-avatar-wrap { width: 88px; height: 88px; }
+  /* 托盘里的甜品横着排（图 + 名字 / 状态），矮屏上整张订单卡不用滚动就能看全 */
+  .bakery .tray-items-row { min-height: 56px; }
+  .bakery .tray-item-slot { flex-direction: row; gap: 6px; }
+  .bakery .tray-item-slot > :first-child svg { width: 52px; height: 52px; }
+  .bakery .tray-text { align-items: flex-start; }
+  .bakery .serving-tray { padding: 8px 10px; gap: 6px; }
+  .free-layout > .glass-card { min-height: 0; overflow: auto; }
+  .shop-room { flex: 1 1 auto; min-height: 0; }
+  .shop-room .room-editor { height: 100%; }
+  .bakery .kitchen-top { grid-column: 1; grid-row: 1 / span 4; display: flex; flex-direction: column; align-items: stretch; min-height: 0; overflow: auto; }
   .bakery .kitchen > :not(.kitchen-top) { grid-column: 2; }
-  .bakery .kitchen-stage { min-height: 146px; }
-  .bakery :is(.ingredients-grid, .toppings-grid) { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); max-height: 178px; overflow: auto; padding: 2px 4px 5px; }
-  .bakery .ing-tile { min-height: 76px; padding: 4px; }
-  .bakery .ing-tile svg { width: 34px; height: 34px; }
+  .bakery .kitchen-steps { grid-row: 1; }
+  .bakery .kitchen .progress-track { grid-row: 2; }
+  .bakery .ingredients-grid { grid-row: 3; min-height: 0; max-height: none; overflow: auto; align-content: start; }
+  .bakery .kitchen-actions { grid-row: 4; min-height: 0; overflow: auto; }
+  .bakery .kitchen-stage { min-height: 120px; }
+  .bakery .plate-hint svg { width: 110px; height: 82px; }
+  .bakery .vessel, .bakery .pile { width: 152px; height: 120px; }
+  .bakery .vessel > svg { width: 100%; height: 100%; }
+  .bakery .dish svg { width: 132px; height: 132px; }
+  .bakery :is(.ingredients-grid, .toppings-grid) { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); padding: 2px 4px 5px; }
+  .bakery .toppings-grid { max-height: none; }
+  .bakery .ing-tile { min-height: 70px; padding: 4px; }
+  .bakery .ing-tile svg { width: 30px; height: 30px; }
   .shop, .album { min-height: 0; }
   .shop-grid, .album-tab { min-height: 0; overflow: auto; padding: 4px 8px 12px; }
-  .seed-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seed-row { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+  .seed-chip { min-height: 72px; padding: 6px 8px; }
   .plot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .garden-beds .plot-tile { min-width: 0; }
+  .garden-beds .plot-tile { min-width: 0; min-height: 132px; }
+  .garden-beds > .muted { display: none; }
+  .bouquet-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 矮屏（1280×600、1366×650）：甜品屋的订单卡和厨房再收紧一点，一屏之内不出现第二个滚动区域 */
+@media (min-width: 1100px) and (max-height: 700px) {
+  .bakery .speech-bubble { padding: 8px 12px; gap: 5px; }
+  .bakery .customer-name-tag { font-size: 12px; }
+  .bakery .order-text { font-size: 14px; line-height: 1.32; }
+  .bakery .order-chip { font-size: 12px; padding: 1px 8px; }
+  .bakery .customer-row .candy-btn { min-height: 36px; padding: 5px 14px; font-size: 13px; }
+  .bakery .customer-avatar-wrap { width: 72px; height: 72px; }
+  .bakery .tray-item-slot > :first-child svg { width: 44px; height: 44px; }
+  .bakery .tray-items-row { min-height: 44px; }
+  /* 托盘里的甜品：图 +「名字 状态」排成一行 */
+  .bakery .tray-text { flex-direction: row; align-items: baseline; gap: 5px; white-space: nowrap; }
+  .bakery .tray-name { font-size: 12px; }
+  .bakery .tray-status { font-size: 10.5px; }
+  /* 厨房左边：做法图缩小，配料表排成两列（「还需 N 份」由 0/2 这样的数字代替） */
+  .bakery .kitchen-stage { min-height: 104px; }
+  .bakery .dish svg { width: 104px; height: 104px; }
+  .bakery .vessel, .bakery .pile { width: 132px; height: 104px; }
+  .bakery .plate-hint svg { width: 96px; height: 72px; }
+  .bakery .recipe-card { gap: 4px; }
+  .bakery .recipe-name { font-size: 15.5px; }
+  .bakery .recipe-ingredients { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+  .bakery .recipe-count { display: none; }
+  /* 美妆间：角色切换、分类页签、底部按钮都收紧，让衣橱网格在矮屏上也能完整露出两行 */
+  .salon .subject-chip { min-height: 40px; min-width: 40px; padding: 2px 10px; font-size: 13px; }
+  .salon .subject-chip .avatar svg { width: 32px; height: 32px; }
+  .salon .cat-tab { padding: 6px 10px; font-size: 13px; }
+  .salon .items-grid { gap: 8px; }
+  .salon .item-tile { padding: 6px 4px 4px; gap: 2px; }
+  .salon .item-svg-thumb svg { max-width: 48px; max-height: 48px; }
+  .salon .salon-actions { gap: 6px; }
+  .salon .salon-actions .candy-btn { min-height: 40px; padding: 6px 10px; font-size: 13px; }
 }

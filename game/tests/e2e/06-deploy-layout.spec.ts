@@ -141,7 +141,7 @@ test.describe('各种屏幕', () => {
         await visit('小屋 · 摆家具', () => tab(/摆家具/));
         await visit('小屋 · 摆家具（选中家具）', () => page.locator('.room-canvas .furn[data-id="f_bed"]').click());
         await visit('小屋 · 房间', () => tab(/房间/));
-        // 内容最长的弹窗之一：6 个动作按钮 + 饰品栏，小屏上底部的「抱抱」容易被挤出屏幕
+        // 内容最长的弹窗之一：6 个动作按钮 + 饰品栏，小屏上底部的「好了」容易被挤出屏幕
         await visit('小屋 · 我的小伙伴', async () => {
           await tab(/互动/);
           await page.getByRole('button', { name: /^照顾小伙伴/ }).click();

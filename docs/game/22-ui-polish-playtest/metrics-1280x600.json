@@ -1,0 +1,392 @@
+[
+ {
+  "name": "home",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "pet-menu",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": {
+    "x": 0,
+    "y": 0,
+    "bodyX": 0,
+    "bodyY": 0
+   },
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "pet-play-pairs",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": {
+    "x": 0,
+    "y": 0,
+    "bodyX": 0,
+    "bodyY": 0
+   },
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "pet-play-give",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": {
+    "x": 0,
+    "y": 0,
+    "bodyX": 0,
+    "bodyY": 0
+   },
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "pet-play-route",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": {
+    "x": 0,
+    "y": 0,
+    "bodyX": 0,
+    "bodyY": 0
+   },
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "sorting",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": {
+    "x": 0,
+    "y": 0,
+    "bodyX": 0,
+    "bodyY": 0
+   },
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "find",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": {
+    "x": 0,
+    "y": 0,
+    "bodyX": 0,
+    "bodyY": 0
+   },
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "catalogue-all",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": {
+    "x": 0,
+    "y": 0,
+    "bodyX": 0,
+    "bodyY": 0
+   },
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "catalogue-all-p2",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": {
+    "x": 0,
+    "y": 0,
+    "bodyX": 0,
+    "bodyY": 0
+   },
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "town",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "locked-shop",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "locked-garden",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "bakery-serve",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "bakery-free",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [
+    {
+     "id": "section.glass-card",
+     "x": 0,
+     "y": 1113
+    }
+   ],
+   "toast": null
+  }
+ },
+ {
+  "name": "bakery-shop",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [],
+   "toast": null
+  }
+ },
+ {
+  "name": "salon",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [
+    {
+     "id": "div.items-grid",
+     "x": 0,
+     "y": 840
+    }
+   ],
+   "toast": null
+  }
+ },
+ {
+  "name": "salon-toast",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [],
+   "toast": {
+    "top": 12,
+    "hudBottom": 78,
+    "bottom": 76,
+    "firstRowTop": 90,
+    "placement": "in-hud"
+   }
+  }
+ },
+ {
+  "name": "english",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [
+    {
+     "id": "aside.english-sidebar",
+     "x": 0,
+     "y": 18
+    }
+   ],
+   "toast": null
+  }
+ },
+ {
+  "name": "album",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [
+    {
+     "id": "div.album-tab",
+     "x": 0,
+     "y": 684
+    }
+   ],
+   "toast": null
+  }
+ },
+ {
+  "name": "garden",
+  "metrics": {
+   "doc": {
+    "x": 0,
+    "y": 0
+   },
+   "stage": {
+    "x": 0,
+    "y": 0
+   },
+   "modal": null,
+   "scrollers": [],
+   "toast": null
+  }
+ }
+]

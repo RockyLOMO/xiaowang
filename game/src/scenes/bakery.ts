@@ -18,7 +18,7 @@ import type { Scene } from '../ui/shell';
 import { h, mount } from '../ui/dom';
 import { candyBtn, flyCoinsFrom } from '../ui/feedback';
 import { artNode, svgSpan } from '../ui/art';
-import { npcAvatar, sceneHint, tabBar } from '../ui/kit';
+import { hintBubble, npcAvatar, sceneHint, tabBar } from '../ui/kit';
 import { Kitchen } from '../activities/kitchen';
 import { Cashier } from '../activities/cashier';
 import { RoomEditor } from '../activities/roomEditor';
@@ -353,8 +353,9 @@ export function bakeryScene(game: Game): Scene {
                     'span',
                     { class: `tray-item-slot ${i === itemIndex ? 'current' : 'waiting'}` },
                     svgSpan(renderFoodSVG(c().recipes.get(it.recipe)!, it.toppings, 64)),
-                    h('span', { class: 'tray-name' }, `${c().recipes.get(it.recipe)?.name ?? ''}${it.qty > 1 ? ` ×${it.qty}` : ''}`),
-                    h('span', { class: 'tray-status' }, i === itemIndex ? '正在做…' : '等一等'),
+                    h('span', { class: 'tray-text' },
+                      h('span', { class: 'tray-name' }, `${c().recipes.get(it.recipe)?.name ?? ''}${it.qty > 1 ? ` ×${it.qty}` : ''}`),
+                      h('span', { class: 'tray-status' }, i === itemIndex ? '正在做…' : '等一等')),
                   ),
             )
           : [h('span', { class: 'tray-empty-hint' }, '暂无订单')]),
@@ -584,7 +585,7 @@ export function bakeryScene(game: Game): Scene {
             switchTab,
             game,
           ),
-          hint && tab === 'serve' ? h('div', { class: 'scene-hint', role: 'status' }, '🐰 ', hint) : null,
+          hint && tab === 'serve' ? hintBubble(game, hint) : null,
         ),
         h('div', { class: 'bakery-body' }, tab === 'serve' ? servePanel() : tab === 'free' ? freePanel() : shopPanel()),
       ),

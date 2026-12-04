@@ -1,5 +1,5 @@
 import type { Game } from '../game';
-import { activityRng, SORT_THINGS, sortTargets, sortingComplete, type PlayLevel } from '../core/playActivities';
+import { activityRng, findSpots, SORT_THINGS, sortTargets, sortingComplete, type FindSpot, type PlayLevel } from '../core/playActivities';
 import { Rng, makeId } from '../core/rng';
 import { artNode } from '../ui/art';
 import { h } from '../ui/dom';
@@ -15,6 +15,7 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
   let boxes: readonly (readonly [string, string])[];
   let positions: number[];
   let targets: number[];
+  let spots: FindSpot[] = [];
   let selected = -1;
   const finding = mode === 'find';
   let sought = 0;
@@ -34,6 +35,7 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
     boxes = level === 2 ? [['Tall', '高'], ['Short', '矮']] : level === 3 ? [['Tall Toys', '高的玩具'], ['Other Tall Objects', '其他高的物品'], ['Short Objects', '矮的物品']] :
       [['Toys', '玩具'], ['Reading Corner', '读书角'], ['Plants', '花草']];
     targets = sortTargets(things, level);
+    spots = finding ? findSpots(things.map((thing) => thing.art)) : [];
     positions = things.map(() => -1);
     selected = -1;
     sought = rng.int(0, things.length - 1);
@@ -41,12 +43,12 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
     showWords = false;
     done = false;
   };
-  const where = (index: number) => index % 3 === 0 ? 'on the left' : index % 3 === 1 ? 'in the middle' : 'on the right';
+  const where = (index: number) => ['on the left', 'in the middle', 'on the right'][spots[index].side];
   const findLine = () => level === 3 ? 'Find two plants.' : `Find the ${things[sought].en.toLowerCase()}${level === 2 ? ` ${where(sought)}` : ''}.`;
   const narrate = () => game.speakPrompt(finding ? findLine() : 'Pick a toy, then put it in a box.');
   reset(1);
   narrate();
-  playPanel(game, finding ? ['Find Objects', '场景找物'] : ['Toy Sorting', '整理玩具与找物'], (panel) => {
+  playPanel(game, finding ? ['Find Objects', '场景找物'] : ['Toy Sorting', '整理玩具'], (panel) => {
     const offered = allowQuest && !finding ? availableActivity(game, 'sorting') : undefined;
     const result = (en: string, zh: string, success = false) => {
       const label = success ? panel.label('Well Done!', '太棒啦！') : panel.label('Try Again', '再试一次');
@@ -57,7 +59,7 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
     };
     const target = things[sought];
     const canHear = game.s.settings.voice && game.s.settings.actionVoice && game.voice.canSpeakEnglish(game.content, game.content.clipKey(findLine()));
-    const hint = level === 3 ? '找出两件花草物品。' : `找一找${level === 2 ? ['左边', '中间', '右边'][sought % 3] + '的' : ''}${target.zh}。`;
+    const hint = level === 3 ? '找出两件花草物品。' : `找一找${level === 2 ? ['左边', '中间', '右边'][spots[sought].side] + '的' : ''}${target.zh}。`;
     const select = (index: number) => {
       if (done) return;
       if (finding) {
@@ -87,14 +89,20 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
       if (!correct) result('Try a different place.', '试试放到别的地方。');
     };
     const tiles = (position: number) => things.flatMap((thing, index) => positions[index] !== position ? [] : [
-      h('button', {
-        type: 'button', class: finding ? `find-prop${found.includes(index) ? ' found' : ''}` : `mini-tile memory-item${position >= 0 && (level === 'free' || targets[index] === position) ? ' sorted' : ''}`,
-        disabled: done || found.includes(index), 'aria-label': finding ? `${thing.en} / ${thing.zh}` : undefined,
-        draggable: !finding && !done ? 'true' : 'false',
-        ondragstart: (event: DragEvent) => event.dataTransfer?.setData('application/x-town-sort', String(index)),
-        'aria-pressed': index === selected, onclick: () => select(index),
-      }, artNode(game.content, thing.art, { size: finding ? 66 : thing.tall ? 48 : 32 }), finding ? null : panel.label(thing.en, thing.zh),
-      !finding && (level === 2 || level === 3) ? panel.label(thing.tall ? 'Tall' : 'Short', thing.tall ? '高' : '矮') : null),
+      (() => {
+        // 找物：按「墙上 / 桌上 / 地上」三层错落摆放；左右由 findSpots 分侧，和英文提示（on the left / in the middle / on the right）一致。
+        // 具体像素由样式按 data-* 决定（宽屏三层、窄屏四层），这里只给出「哪一侧、哪一层、偏左还是偏右」
+        const spot = finding ? spots[index] : undefined;
+        return h('button', {
+          type: 'button', class: finding ? `find-prop${found.includes(index) ? ' found' : ''}` : `mini-tile memory-item${position >= 0 && (level === 'free' || targets[index] === position) ? ' sorted' : ''}`,
+          dataset: spot ? { side: String(spot.side), offset: String(spot.offset), layer: spot.layer, front: String(spot.front) } : undefined,
+          disabled: done || found.includes(index), 'aria-label': finding ? `${thing.en} / ${thing.zh}` : undefined,
+          draggable: !finding && !done ? 'true' : 'false',
+          ondragstart: (event: DragEvent) => event.dataTransfer?.setData('application/x-town-sort', String(index)),
+          'aria-pressed': index === selected, onclick: () => select(index),
+        }, artNode(game.content, thing.art, { size: finding ? 66 : thing.tall ? 48 : 32 }), finding ? null : panel.label(thing.en, thing.zh),
+          !finding && (level === 2 || level === 3) ? panel.label(thing.tall ? 'Tall' : 'Short', thing.tall ? '高' : '矮') : null);
+      })(),
     ]);
     return [
       offered && !bound ? panel.button('Wish Round', '心愿挑战', () => { reset(offered.step.tier, offered); panel.draw(); narrate(); }) : null,
@@ -104,7 +112,7 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
         panel.button('Listen', '听一听', () => game.speakEn(findLine())),
         canHear && !showWords && !done ? panel.button('Show Words', '看文字', () => { showWords = true; panel.draw(); }) : null,
       ) : !sortingDemonstrated ? h('p', { class: 'sort-demo' }, artNode(game.content, 'furn.teddy', { size: 32 }), h('span', { 'aria-hidden': 'true' }, '→'), artNode(game.content, 'furn.toybox', { size: 38 }), panel.label('Pick a toy, then tap its box, or drag it.', '点玩具再点箱子，也可以拖进去。')) : null,
-      h('div', { class: finding ? 'find-room' : 'play-tray row wrap' }, ...tiles(-1)),
+      h('div', { class: finding ? 'find-room' : 'play-tray row wrap' }, finding ? h('div', { class: 'find-table', 'aria-hidden': 'true' }) : null, ...tiles(-1)),
       finding ? null : h('div', { class: 'play-grid sort-boxes' }, ...boxes.map(([en, zh], i) => h('section', {
         class: 'glass-card play-card',
         ondragover: (event: DragEvent) => { if (event.dataTransfer?.types.includes('application/x-town-sort')) event.preventDefault(); },
@@ -113,8 +121,8 @@ export function openSorting(game: Game, mode: 'sort' | 'find' = 'sort', allowQue
           if (item) { event.preventDefault(); place(Number(item), i); }
         },
       },
-        h('div', { class: 'row' }, artNode(game.content, ['furn.toybox', 'furn.bookshelf', 'furn.plant'][i], { size: 48 }), panel.label(en, zh)),
-        panel.button('Put Here', '放这里', () => place(selected, i), selected < 0 || done),
+        // 盒子标题和「放这里」排在同一行：三个盒子不用各占三层高度
+        h('div', { class: 'row between wrap sort-box-head' }, artNode(game.content, ['furn.toybox', 'furn.bookshelf', 'furn.plant'][i], { size: 40 }), panel.label(en, zh), panel.button('Put Here', '放这里', () => place(selected, i), selected < 0 || done)),
         h('div', { class: 'row wrap' }, ...tiles(i)),
       ))),
       h('div', { class: 'row wrap' },

@@ -15,9 +15,10 @@ import { bilingual } from '../ui/bilingual';
 import { h, mount, on, svgNode, svgPoint } from '../ui/dom';
 import { burst, candyBtn, hasOpenModal, onModalChange, openModal, toast, type ModalHandle } from '../ui/feedback';
 import { artNode } from '../ui/art';
-import { coinIcon, sceneHint, tabBar } from '../ui/kit';
+import { coinIcon, hintBubble, sceneHint, tabBar } from '../ui/kit';
 import { furnitureTransform, renderRoomSVG } from '../renderers/roomScene';
 import { renderPetSVG } from '../renderers/pets';
+import { renderIconSVG } from '../renderers/icons';
 import { openPetPlay } from './petPlay';
 import { renderFurnitureSVG } from '../renderers/furniture';
 
@@ -204,8 +205,12 @@ export class RoomEditor {
       { id: 'arrange', label: this.label('Arrange', '摆家具') },
       { id: 'decorate', label: this.label('Room', '房间') },
     ];
-    const hint = this.roomId === 'home' ? sceneHint(game, 'home') : '';
+    const hint = this.roomId === 'home' && this.mode === 'play' && !this.desktop.matches ? sceneHint(game, 'home') : '';
+    const tools = this.tools();
     return [
+      this.roomId === 'home'
+        ? h('div', { class: 'room-title' }, svgNode(renderIconSVG('house', 18), { class: 'room-title-ico', 'aria-hidden': 'true' }), h('span', null, `${game.s.profile.nickname}的${game.content.roomThemes.get(this.room.themeId)?.name ?? '小屋'}`))
+        : null,
       tabBar(modes, this.mode, (id) => {
         this.mode = id;
         this.carry = null;
@@ -213,8 +218,9 @@ export class RoomEditor {
         this.kbFocus = null;
         this.draw();
       }, game),
-      ...this.tools(),
-      hint && this.mode === 'play' ? h('div', { class: 'scene-hint', role: 'status' }, '🐰 ', hint) : null,
+      tools.length ? h('div', { class: 'room-activities', role: 'group', 'aria-label': '小屋玩法' }, h('p', { class: 'room-group-title' }, this.label('Activities', '小屋玩法')), ...tools) : null,
+      // 宽屏上这条故事提示放在右侧面板底部（见 renderTray），窄屏还是放在工具栏里
+      hint ? hintBubble(game, hint) : null,
     ];
   }
 
@@ -222,15 +228,51 @@ export class RoomEditor {
     return bilingual(en, zh, this.game.s.settings.languageMode);
   }
 
+  /** 右侧面板顶部的小伙伴卡片：头像、名字、亲密度和唯一的「照顾小伙伴」按钮 */
+  private petCard(): Child {
+    const game = this.game;
+    const pet = game.s.pet;
+    const def = game.content.petDef(pet.kind);
+    if (!def) return null;
+    const art = h('span', { class: 'pet-card-art', 'aria-hidden': 'true' });
+    art.innerHTML = renderPetSVG(pet.kind, def, { accessory: pet.accessory, sleeping: pet.sleeping, size: 56 });
+    return h('section', { class: 'pet-card', 'aria-label': '小伙伴' },
+      art,
+      h('div', { class: 'pet-card-info' },
+        h('strong', null, pet.name),
+        h('span', { class: 'muted' }, this.label(`Affinity ${pet.affinity}`, `亲密度 ${pet.affinity}`))),
+      candyBtn(this.label('Care', '照顾小伙伴'), 'purple', () => this.openPetMenu(), { 'aria-label': `照顾小伙伴${pet.name}` }),
+    );
+  }
+
+  /** 右侧面板的房间控制：睡觉 / 夜晚 / 下雨三个同款开关，当前生效的那个用 pink 高亮 */
+  private roomControls(): Child {
+    const game = this.game;
+    const room = this.room;
+    const bed = room.furniture.find((p) => p.furnitureId === 'bed');
+    const toggle = (label: Child, active: boolean, onClick: () => void) => candyBtn(label, active ? 'pink' : 'cream', onClick, { 'aria-pressed': active ? 'true' : 'false' });
+    return h('section', { class: 'room-controls', role: 'group', 'aria-label': '房间控制' },
+      bed ? toggle(this.label(bed.state.sleeping ? 'Wake' : 'Sleep', bed.state.sleeping ? '起床啦' : '睡觉觉'), !!bed.state.sleeping, () => this.interact(bed, this.defs.get('bed')!)) : null,
+      toggle(this.label(room.ambience.time === 'day' ? 'Night' : 'Day', room.ambience.time === 'day' ? '天黑了' : '天亮了'), room.ambience.time === 'night',
+        () => void game.do({ type: 'setAmbience', room: this.roomId, time: room.ambience.time === 'day' ? 'night' : 'day' })),
+      toggle(this.label(room.ambience.weather === 'sunny' ? 'Rain' : 'Sunny', room.ambience.weather === 'sunny' ? '下雨了' : '放晴了'), room.ambience.weather === 'rainy',
+        () => void game.do({ type: 'setAmbience', room: this.roomId, weather: room.ambience.weather === 'sunny' ? 'rainy' : 'sunny' })),
+    );
+  }
+
   private renderTray(): Child[] {
     const game = this.game;
     const content = game.content;
     const room = this.room;
+    // 宽屏的小屋：右侧面板顶部是小伙伴卡片；互动模式再接「房间控制」（睡觉 / 夜晚 / 下雨），其它模式把位置让给当前模式的工具
+    const fixed = this.roomId === 'home' && this.desktop.matches ? [this.petCard(), ...(this.mode === 'play' ? [this.roomControls()] : [])] : [];
+    this.root.classList.toggle('has-room-panel', fixed.length > 0);
 
     if (this.mode === 'decorate') {
       const owned = new Set(game.s.inventory.ownedThemes);
       const amb = room.ambience;
       return [
+        ...fixed,
         h('div', { class: 'tray-row wrap room-weather' },
           candyBtn(amb.time === 'day' ? '🌙 变成夜晚' : '☀️ 变成白天', 'cream', () => void game.do({ type: 'setAmbience', room: this.roomId, time: amb.time === 'day' ? 'night' : 'day' })),
           candyBtn(amb.weather === 'sunny' ? '☔️ 下雨啦' : '🌈 雨停了', 'cream', () => void game.do({ type: 'setAmbience', room: this.roomId, weather: amb.weather === 'sunny' ? 'rainy' : 'sunny' }))),
@@ -281,6 +323,7 @@ export class RoomEditor {
         : null;
       if (this.carry) {
         return [
+          ...fixed,
           !this.carry.instanceId ? h('p', { class: 'tray-label' }, this.label(`Try: ${this.carry.def.en} · ${this.carry.def.price} coins`, `试摆：${this.carry.def.name} · 余额 ${game.s.inventory.coins} 星星币`)) : null,
           h('p', { class: 'tray-label' }, `拿着「${this.carry.def.name}」：点一下房间放下，或者用按钮 / 方向键移动。`),
           h(
@@ -306,6 +349,7 @@ export class RoomEditor {
         const def = p ? this.defs.get(p.furnitureId) : undefined;
         if (p && def) {
           return [
+            ...fixed,
             h('p', { class: 'tray-label' }, `选中了「${def.name}」：可以直接拖动，或者用下面的按钮。`),
             h(
               'div',
@@ -324,6 +368,7 @@ export class RoomEditor {
         }
       }
       return [
+        ...fixed,
         this.desktop.matches ? this.welcomeFurniture() : null,
         this.desktop.matches ? candyBtn(this.label('Furniture', '打开家具目录'), 'pink', () => this.openCatalogue()) :
           h('div', { class: 'inline-furniture' }, this.furnitureCatalogue()),
@@ -332,6 +377,14 @@ export class RoomEditor {
     }
 
     // 互动模式
+    if (fixed.length) {
+      const hint = sceneHint(game, 'home');
+      return [
+        ...fixed,
+        h('p', { class: 'room-tip' }, this.label('Tap furniture to try it.', '点点家具试试看。')),
+        hint ? hintBubble(game, hint) : null,
+      ];
+    }
     const bed = room.furniture.find((p) => p.furnitureId === 'bed');
     const def = content.petDef(game.s.pet.kind);
     return [
@@ -473,7 +526,7 @@ export class RoomEditor {
       preview ? [h('div', { class: 'catalogue-preview-art' }, artNode(game.content, preview.assetId)), this.label(preview.en, preview.name),
         candyBtn(this.label('Try', '试摆'), 'cream', () => takeTrial(preview, false)),
         candyBtn(this.label('Buy', '购买'), 'pink', () => takeTrial(preview, true), { disabled: game.s.inventory.coins < preview.price })] : null);
-    return [scope, h('div', { class: 'catalogue-layout' }, categories, h('div', { class: 'catalogue-list' }, tiles, pages), previewPanel)];
+    return [scope, categories, h('div', { class: 'catalogue-layout' }, h('div', { class: 'catalogue-list' }, tiles, pages), previewPanel)];
   }
 
   private async buyTrial(): Promise<void> {
@@ -891,6 +944,8 @@ export class RoomEditor {
     let message = '';
     let careFeedback = false;
     let panel: 'care' | 'accessories' | 'location' = 'care';
+    let playButton: HTMLButtonElement | null = null;
+    let menu: ModalHandle;
     const playWish = () => {
       const line = lines[available[wish].id];
       if (!game.voice.canSpeakEnglish(content, content.clipKey(line))) {
@@ -929,7 +984,7 @@ export class RoomEditor {
       mount(
         body,
         h('div', { class: 'pet-portrait' }, stage,
-          h('div', { class: 'pet-name' }, `${cur.pet.name} `, h('span', { class: 'muted' }, `· ${def.name} · 亲密度 ${cur.pet.affinity}`)),
+          h('div', { class: 'pet-name' }, `${cur.pet.name} `, h('span', { class: 'muted' }, '· ', this.label(def.en.charAt(0).toUpperCase() + def.en.slice(1), def.name), ' · '), h('span', { class: 'muted' }, this.label(`Affinity ${cur.pet.affinity}`, `亲密度 ${cur.pet.affinity}`))),
           careFeedback ? h('p', { class: 'pet-reaction', role: 'status' }, this.label('Your pet looks happy!', '它看起来很开心！')) : null),
         h('div', { class: 'pet-controls' },
         tabBar([
@@ -952,7 +1007,14 @@ export class RoomEditor {
             candyBtn(this.label('Listen Again', '再听一次'), 'cream', () => { playWish(); paint(); }),
             candyBtn('自由照顾', 'cream', () => { wish = -1; message = ''; paint(); })),
           message ? h('p', { role: 'status' }, message) : null) : null,
-        panel === 'care' && cur.pet.unlockedActions.includes('play') ? candyBtn(this.label('Play with Your Pet', '陪小伙伴玩'), 'mint', () => openPetPlay(game)) : null,
+        panel === 'care' && cur.pet.unlockedActions.includes('play') ? (playButton = candyBtn(this.label('Play with Your Pet', '陪小伙伴玩'), 'purple', () => {
+          // 陪玩是独立的活动弹窗：先把这一层收起来，不让两层一样大的弹窗叠在一起露出两套标题和关闭按钮
+          menu.el.classList.add('is-under');
+          openPetPlay(game, () => {
+            menu.el.classList.remove('is-under');
+            playButton?.focus({ preventScroll: true });
+          });
+        })) : null,
         panel === 'care' ? h(
           'div',
           { class: 'pet-actions' },
@@ -1049,7 +1111,7 @@ export class RoomEditor {
         ) : null),
       );
     };
-    openModal({
+    menu = openModal({
       title: '我的小伙伴',
       titleContent: this.label('My Little Friend', '我的小伙伴'),
       closeContent: this.label('Close', '关闭'),
@@ -1057,7 +1119,7 @@ export class RoomEditor {
       kind: 'activity',
       onClose: () => { window.clearTimeout(this.petReset); game.voice.stop(); },
       content: body,
-      actions: [{ label: '抱抱～', variant: 'pink' }],
+      actions: [{ label: this.label('Done', '好了'), variant: 'pink' }],
     });
     paint();
   }

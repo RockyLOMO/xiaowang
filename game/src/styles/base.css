@@ -172,13 +172,14 @@ h4 {
   animation: fadeSlideIn 0.32s ease;
 }
 
-/* Desktop play stays inside the viewport. Long lists are scrollable within the stage. */
+/* Desktop play stays inside the viewport: the stage itself never scrolls, long lists scroll inside their own container. */
 @media (min-width: 1100px) {
   .app-shell[data-game-scene]:not([data-game-scene="parent"]) {
     box-sizing: border-box;
     max-width: 1760px;
     height: 100vh;
     height: 100dvh;
+    overflow: hidden;
     padding: 10px 14px 14px;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -191,11 +192,11 @@ h4 {
     animation: none;
   }
   .app-shell[data-game-scene]:not([data-game-scene="parent"]) .game-stage {
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
+    overflow: hidden;
     padding: 0 4px 6px;
   }
+  /* 场景根节点占满舞台的可用高度（确定的高度），里面的长列表才能在自己那一块里滚动 */
+  .app-shell[data-game-scene]:not([data-game-scene="parent"]) .game-stage > * { flex: 1 1 0; min-height: 0; }
 }
 
 @keyframes fadeSlideIn {
@@ -571,9 +572,10 @@ h4 {
   100% { transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot)); opacity: 0; }
 }
 
+/* 轻提示固定在屏幕上方：不压在弹窗正中、价签或配方上。实际位置由 feedback.ts 决定——顶部栏中间空得下就放进顶部栏这一行，否则贴在顶部栏正下方 */
 .toast-pill {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top, 0px));
+  top: calc(72px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translate(-50%, -12px);
   opacity: 0;
@@ -584,7 +586,7 @@ h4 {
   gap: 12px;
   background: #fff8fc;
   color: var(--text-main);
-  padding: 9px 12px 9px 18px;
+  padding: 6px 8px 6px 16px;
   border: 2px solid #e9c5f5;
   border-radius: 18px;
   font-size: 15px;
@@ -616,6 +618,8 @@ h4 {
   padding: 16px;
 }
 .modal-backdrop.open { display: flex; animation: fadeIn 0.22s ease; }
+/* 临时收起来的一层（例如打开「陪小伙伴玩」时把「我的小伙伴」收起来）：不占位置、不露出第二套标题和关闭按钮 */
+.modal-backdrop.is-under { display: none; }
 
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -642,6 +646,10 @@ h4 {
 }
 .modal-wide { max-width: 780px; }
 .modal-notice { max-width: 410px; }
+/* 宽弹窗里的内容不撑出横向滚动条 */
+.modal-body > * { min-width: 0; max-width: 100%; }
+/* 家具目录自己分页：弹窗正文不滚动，翻页栏永远留在最后一行 */
+.modal-furniture .modal-body { overflow: hidden; }
 
 @keyframes popIn {
   0% { transform: scale(0.3) translateY(-18px); opacity: 0; }

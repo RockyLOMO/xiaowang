@@ -17,7 +17,7 @@ test('N1 分餐、搭配记忆、整理与找物用真实物件完成，原存�
     await page.screenshot({ path: info.outputPath(name + '.png'), animations: 'disabled' });
   };
 
-  await page.getByRole('button', { name: /整理玩具与找物/ }).click();
+  await page.getByRole('button', { name: /整理玩具/ }).click();
   const sorting = page.getByRole('dialog', { name: /Toy Sorting/ });
   await sorting.getByRole('button', { name: /自由玩/ }).click();
   await sorting.getByRole('button', { name: /小熊玩偶/ }).click();

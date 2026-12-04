@@ -58,9 +58,12 @@ export function openPuzzle(game: Game, resumePuzzle = false): void {
       return svgSpan(fullArt.replace('viewBox="0 0 64 64"', `viewBox="${viewBox}"`).replace('width="152" height="152"', 'width="100%" height="100%"'));
     };
     return [
-      bound?.step.mode === 'puzzle' ? null : h('div', { class: 'row wrap' }, panel.button('Puzzle', '拼图', () => { treasure = false; reset(); panel.draw(); game.speakPrompt('Tap two pieces to swap them.'); }, pending || !treasure), panel.button('Treasure Hunt', '寻宝', () => { treasure = true; reset(); panel.draw(); game.speakPrompt(treasurePrompt()); }, pending || treasure)),
-      !bound ? h('div', { class: 'row wrap' }, ...([1, 2, 3] as const).map((level) => panel.button('★'.repeat(level), ['一星', '二星', '三星'][level - 1], () => { tier = level; reset(); panel.draw(); }, pending || tier === level))) : null,
-      offered && !bound ? panel.button('Wish Round', '心愿挑战', () => { treasure = true; tier = offered.step.tier; reset(offered); panel.draw(); game.speakPrompt(treasurePrompt()); }, pending) : null,
+      // 模式、星级和「心愿挑战」排在同一行（放得下就一行），给下面的内容留出高度
+      bound?.step.mode === 'puzzle' ? null : h('div', { class: 'row wrap play-modes' },
+        panel.toggle('Puzzle', '拼图', () => { treasure = false; reset(); panel.draw(); game.speakPrompt('Tap two pieces to swap them.'); }, !treasure, pending),
+        panel.toggle('Treasure Hunt', '寻宝', () => { treasure = true; reset(); panel.draw(); game.speakPrompt(treasurePrompt()); }, treasure, pending),
+        ...(!bound ? ([1, 2, 3] as const).map((level) => panel.toggle('★'.repeat(level), ['一星', '二星', '三星'][level - 1], () => { tier = level; reset(); panel.draw(); }, tier === level, pending)) : []),
+        offered && !bound ? panel.button('Wish Round', '心愿挑战', () => { treasure = true; tier = offered.step.tier; reset(offered); panel.draw(); game.speakPrompt(treasurePrompt()); }, pending) : null),
       treasure ? [
         done ? null : h('div', { class: 'row wrap' }, panel.label(`Find the ${next.colorEn} ${next.en}.`, `找一找${next.zh}。`), panel.button('Listen', '听一听', () => game.speakEn(`Find the ${next.colorEn} ${next.en}.`))),
         h('div', { class: 'play-tray row wrap' }, ...stash.map((flower) => h('button', {
@@ -80,40 +83,44 @@ export function openPuzzle(game: Game, resumePuzzle = false): void {
           },
         }, svgSpan(renderFlowerSVG(flower.id, 44)), panel.label(flower.en, flower.zh)))),
         h('div', { class: 'row wrap', 'aria-label': 'Treasure collection / 寻宝收集' }, ...asked.slice(0, found).map(({ id }) => svgSpan(renderFlowerSVG(id, 44)))),
+        panel.button('Play Again', '再玩一次', () => { reset(bound); panel.draw(); game.speakPrompt(treasurePrompt()); }, pending),
       ] : [
         h('div', { class: 'row wrap' }, panel.label('Tap two pieces to swap them.', '点两块拼图交换位置。'), panel.button('Listen', '听一听', () => game.speakEn('Tap two pieces to swap them.'))),
-        h('div', { class: 'magic-puzzle-board', style: `grid-template-columns: repeat(${cols}, minmax(0, 1fr))` }, ...pieces.map((piece, index) => h('button', {
-          type: 'button', class: 'mini-tile', 'data-piece': piece, disabled: done, 'aria-pressed': selected === index,
-          'aria-label': `Piece at position ${index + 1} / 第 ${index + 1} 格的拼图`,
-          onclick: async () => {
-            if (selected === index) selected = -1;
-            else if (selected === -1) {
-              selected = index;
-              const row = index < cols ? 'top' : index >= cols * (rows - 1) ? 'bottom' : 'middle';
-              game.speakAction(`${row} row, piece ${index % cols + 1}.`);
-            } else {
-              swaps.push(selected, index);
-              [pieces[selected], pieces[index]] = [pieces[index], pieces[selected]];
-              selected = -1;
-              const solved = pieces.every((piece, i) => piece === i);
-              if (solved && bound?.step.mode === 'puzzle') {
-                pending = true;
-                panel.draw();
-                const saved = await game.do({ type: 'completeActivity', questId: bound.questId, stepIndex: bound.stepIndex, mode: 'puzzle', values: swaps });
-                pending = false;
-                if (saved) bound = undefined;
-                else { reset(bound); retry = true; }
+        // 参考图放在拼图旁边，不占额外的高度
+        h('div', { class: 'row wrap puzzle-area' },
+          h('div', { class: 'magic-puzzle-board', style: `grid-template-columns: repeat(${cols}, minmax(0, 1fr))` }, ...pieces.map((piece, index) => h('button', {
+            type: 'button', class: 'mini-tile', 'data-piece': piece, disabled: done, 'aria-pressed': selected === index,
+            'aria-label': `Piece at position ${index + 1} / 第 ${index + 1} 格的拼图`,
+            onclick: async () => {
+              if (selected === index) selected = -1;
+              else if (selected === -1) {
+                selected = index;
+                const row = index < cols ? 'top' : index >= cols * (rows - 1) ? 'bottom' : 'middle';
+                game.speakAction(`${row} row, piece ${index % cols + 1}.`);
+              } else {
+                swaps.push(selected, index);
+                [pieces[selected], pieces[index]] = [pieces[index], pieces[selected]];
+                selected = -1;
+                const solved = pieces.every((piece, i) => piece === i);
+                if (solved && bound?.step.mode === 'puzzle') {
+                  pending = true;
+                  panel.draw();
+                  const saved = await game.do({ type: 'completeActivity', questId: bound.questId, stepIndex: bound.stepIndex, mode: 'puzzle', values: swaps });
+                  pending = false;
+                  if (saved) bound = undefined;
+                  else { reset(bound); retry = true; }
+                }
+                if (panel.body.isConnected) game.speakPrompt(retry ? 'Try the picture again.' : solved ? `Puzzle complete! You matched ${pieces.length} pieces.` : 'Swap the pieces.');
               }
-              if (panel.body.isConnected) game.speakPrompt(retry ? 'Try the picture again.' : solved ? `Puzzle complete! You matched ${pieces.length} pieces.` : 'Swap the pieces.');
-            }
-            if (!panel.body.isConnected) return;
-            panel.draw();
-          },
-        }, pieceArt(piece)))),
-        panel.button(preview ? 'Hide Picture' : 'See Picture', preview ? '收起参考' : '查看参考', () => { preview = !preview; panel.draw(); }),
-        preview || done ? svgSpan(fullArt) : null,
+              if (!panel.body.isConnected) return;
+              panel.draw();
+            },
+          }, pieceArt(piece)))),
+          preview || done ? svgSpan(fullArt, 'puzzle-reference') : null),
+        h('div', { class: 'row wrap' },
+          panel.button(preview ? 'Hide Picture' : 'See Picture', preview ? '收起参考' : '查看参考', () => { preview = !preview; panel.draw(); }),
+          panel.button('Play Again', '再玩一次', () => { reset(bound); panel.draw(); game.speakPrompt('Tap two pieces to swap them.'); }, pending)),
       ],
-      panel.button('Play Again', '再玩一次', () => { reset(bound); panel.draw(); game.speakPrompt(treasure ? treasurePrompt() : 'Tap two pieces to swap them.'); }, pending),
       !pending && (done || retry) ? h('p', { role: 'status' }, done ? panel.label(treasure ? 'Treasure found!' : 'Puzzle complete!', treasure ? '找齐宝物啦！' : '拼好啦！') : panel.label('Look again.', '再找一找。')) : null,
     ];
   });

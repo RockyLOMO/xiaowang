@@ -11,7 +11,7 @@ import { h, mount } from '../ui/dom';
 import { bilingual, ITEM_CATEGORY_EN } from '../ui/bilingual';
 import { candyBtn, closeModal, openModal, toast } from '../ui/feedback';
 import { artNode } from '../ui/art';
-import { coinIcon, openWishes, priceTag, sceneHint, tabBar } from '../ui/kit';
+import { coinIcon, hintBubble, openWishes, priceTag, sceneHint, tabBar } from '../ui/kit';
 import { Cashier } from '../activities/cashier';
 import { renderCharacterSVG } from '../renderers/character';
 import { renderRoomSVG } from '../renderers/roomScene';
@@ -199,7 +199,7 @@ export function shopScene(game: Game): Scene {
             },
             game,
           ),
-          sceneHint(game, 'shop') ? h('div', { class: 'scene-hint', role: 'status' }, '🐰 ', sceneHint(game, 'shop')) : null,
+          sceneHint(game, 'shop') ? hintBubble(game, sceneHint(game, 'shop')) : null,
         ),
         h(
           'div',

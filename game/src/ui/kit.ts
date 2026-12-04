@@ -142,6 +142,11 @@ export function sceneHint(game: Game, scene: SceneId): string {
   return q ? stepText(q, s, content) : '';
 }
 
+/** 场景里的故事提示：向导的小头像 + 提示文字。不用 emoji 当头像——旧系统的字体里它会回退成黑白线条 */
+export function hintBubble(game: Game, hint: string): HTMLElement {
+  return h('div', { class: 'scene-hint', role: 'status' }, npcAvatar(game, game.content.guide().id, 26, true), h('span', null, hint));
+}
+
 function questLine(game: Game, text: string): Child {
   const [en, zh] = text.split(' / ', 2);
   return zh ? bilingual(en, zh, game.s.settings.languageMode) : text;

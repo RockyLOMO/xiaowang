@@ -29,17 +29,17 @@ function cardArt(game: Game, card: EnglishCard): Element {
     return svgNode(renderEnglishCardSVG(card, word.en, word.zh, game.content.petDef('rabbit')), { class: 'english-picture' });
   }
   if (card.asset) {
-    const art = artNode(game.content, card.asset, { size: 66 });
+    const art = artNode(game.content, card.asset, { size: 100 });
     // 家具的图是按房间里的真实大小画的（比如小床 80×118）：包一层限高，选项卡片才一样高
     if (!card.asset.startsWith('furn.')) return art;
     const span = h('span', { class: 'english-art' });
     span.appendChild(art);
     return span;
   }
-  if (card.color) return svgNode(renderPaintSVG(card.color, 66), { class: 'english-picture' });
+  if (card.color) return svgNode(renderPaintSVG(card.color, 104), { class: 'english-picture paint-svg' });
   if (card.flower) {
     const span = h('span', { class: 'english-picture english-flower' });
-    span.innerHTML = renderFlowerSVG(card.flower, 60);
+    span.innerHTML = renderFlowerSVG(card.flower, 96);
     return span;
   }
   return h('span', { class: 'english-picture', 'aria-hidden': 'true' }, card.icon ?? '✨');
@@ -106,7 +106,7 @@ export function englishScene(game: Game): Scene {
     showEnglish = showChinese = listened = done = false;
     tapToListen = false;
     wrong = new Set();
-    feedback = ['Listen and choose a picture.', topic.instruction];
+    feedback = ['Listen and choose a picture.', '听一听，选出对应的图片。'];
     draw();
     const prompt = roundMode() === 'sentence' ? sentence(card) : word(card).en;
     if (game.s.settings.actionVoice && game.voice.canSpeakEnglish(game.content, game.content.clipKey(prompt))) playPrompt(prompt);

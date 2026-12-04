@@ -72,6 +72,7 @@ export class RoomEditor {
   private shelf: 'mine' | 'all' | 'shop' = 'mine';
   private shelfGroup = '';
   private shelfPage = 0;
+  private lastStored?: string;
   private catalogue?: ModalHandle;
   private desktop = window.matchMedia('(min-width: 1100px)');
   private purchasing = false;
@@ -387,7 +388,8 @@ export class RoomEditor {
       const acquisition = new Map(game.s.inventory.furniture.map((item, index) => [item.furnitureId, index + 1]));
       const stored = (id: string) => {
         const instance = owned.get(id);
-        return instance !== undefined && !used.has(instance.instanceId) ? acquisition.get(id) ?? 0 : 0;
+        if (!instance || used.has(instance.instanceId)) return 0;
+        return instance.instanceId === this.lastStored ? acquisition.size + 1 : acquisition.get(id) ?? 0;
       };
       filtered.sort((a, b) => stored(b.id) - stored(a.id));
     }
@@ -718,7 +720,9 @@ export class RoomEditor {
 
   private storeFurniture(instanceId: string): void {
     void this.game.do({ type: 'storeFurniture', room: this.roomId, instanceId }).then((ok) => {
-      if (ok && this.root.isConnected) this.game.speakAction('Put it away.');
+      if (!ok || !this.root.isConnected) return;
+      this.lastStored = instanceId;
+      this.game.speakAction('Put it away.');
     });
   }
 

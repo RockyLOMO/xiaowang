@@ -336,12 +336,14 @@ export class RestTimer {
 
 /** 挂载一个场景：顶部栏 + 场景内容 + 悬浮向导。返回的函数用来在换场景时取消顶部栏的订阅 */
 export function mountScene(root: HTMLElement, game: Game, sceneId: ShellScene, scene: Scene): () => void {
+  root.dataset.gameScene = sceneId;
   const main = h('main', { class: 'scene' });
-  const view = h('div', { class: 'view' });
+  const view = h('div', { class: 'view game-stage' });
   const hud = renderHud(game, sceneId);
   mount(root, hud, main, renderGuideButton(game));
   main.appendChild(view);
   scene.mount(view);
+  if (sceneId !== 'english' && sceneId !== 'parent' && TITLE_EN[sceneId]) game.speakAction(TITLE_EN[sceneId]);
   // 星星币、星星、声音开关要跟着存档变化，否则赚了币顶部栏也不动
   return game.subscribe(() => paintHud(game, hud));
 }

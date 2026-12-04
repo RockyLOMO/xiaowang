@@ -6,15 +6,13 @@ test('小镇英语屋：从听音到选图、跟读，保存提示后完成的�
   await createCharacter(page, { nickname: '小莓' });
   await dismissGuide(page);
   await gotoScene(page, 'town');
+  const audio = page.waitForResponse((res) => /\/audio\/voice\/.*\.mp3$/.test(res.url()) && res.ok());
   await page.getByRole('button', { name: /星光英语屋/ }).click();
+  await audio;
 
   const board = page.getByRole('region', { name: '英语练习' });
   await expect(board.locator('.english-question [lang="zh-CN"]')).toHaveText('听完再选一选');
-  await board.locator('.english-option').first().click();
-  await expect(board.getByRole('status')).toContainText('先听题目');
-  const audio = page.waitForRequest((request) => /\/audio\/voice\/.*\.mp3$/.test(request.url()));
-  await board.getByRole('button', { name: /听题目/ }).click();
-  expect((await audio).url()).toContain('/audio/voice/');
+  await expect(board.getByRole('button', { name: /听题目/ })).toBeEnabled();
   await board.getByRole('button', { name: '看英文' }).click();
   const shown = await board.locator('.english-question [lang="en"]').innerText();
   const word = content.raw.skills.words.find((entry) => entry.en === shown)!;
@@ -26,7 +24,9 @@ test('小镇英语屋：从听音到选图、跟读，保存提示后完成的�
   await expect(board.getByRole('button', { name: /听示范/ })).toBeVisible();
   const saved = await saveUntil(page, (save) => skillsOf(save)[`en.word.${word.id}`]?.hinted === 1);
   expect(skillsOf(saved)[`en.word.${word.id}`]).toEqual({ hinted: 1, independent: 0, skipped: 0 });
+  const nextAudio = page.waitForRequest((request) => /\/audio\/voice\/.*\.mp3$/.test(request.url()));
   await board.getByRole('button', { name: '下一题' }).click();
+  await nextAudio;
   await expect(board.locator('.english-progress')).toHaveText('2 / 4');
   await page.getByRole('button', { name: /礼貌对话/ }).click();
   await expect(board.locator('.english-progress')).toHaveText('1 / 4');

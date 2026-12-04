@@ -33,10 +33,11 @@ export function homeScene(game: Game): Scene {
         petDef ? h('span', { class: 'chip' }, `🐾 ${s.pet.name}（${petDef.name}）· 亲密度 ${s.pet.affinity}`) : null,
       ),
       host,
-      candyBtn(bilingual('Toy Sorting', '整理玩具与找物', s.settings.languageMode), 'mint', () => openSorting(game)),
     );
     editor?.unmount();
-    editor = new RoomEditor(game, 'home');
+    editor = new RoomEditor(game, 'home', () => [
+      candyBtn(bilingual('Toy Sorting', '整理玩具与找物', game.s.settings.languageMode), 'mint', () => openSorting(game)),
+    ]);
     editor.mount(host);
     // 第一次搬进新家：向导自动出来打招呼（每个角色每次打开页面只一次）
     const story = s.quests.find((q) => q.templateId === 'story_new_home');

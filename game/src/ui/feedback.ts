@@ -37,6 +37,7 @@ export interface ModalOptions {
   closable?: boolean;
   onClose?: () => void;
   className?: string;
+  kind?: 'catalog' | 'activity' | 'dialogue' | 'reward' | 'settings';
 }
 export interface ModalHandle {
   el: HTMLElement;
@@ -47,6 +48,12 @@ export interface ModalHandle {
 
 const stack: ModalHandle[] = [];
 const changeListeners = new Set<() => void>();
+
+function updateModalLayers(): void {
+  const top = stack[stack.length - 1];
+  document.getElementById('app')?.toggleAttribute('inert', Boolean(top));
+  for (const layer of stack) layer.el.toggleAttribute('inert', layer !== top);
+}
 
 export function hasOpenModal(): boolean {
   return stack.length > 0;
@@ -67,6 +74,7 @@ type PropsLike = Record<string, unknown>;
 export function openModal(opts: ModalOptions): ModalHandle {
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop open';
+  if (opts.kind) backdrop.dataset.overlay = opts.kind;
   const actions: ModalAction[] = opts.actions ? [...opts.actions] : [];
   const handle: ModalHandle = {
     el: backdrop,
@@ -108,9 +116,11 @@ export function openModal(opts: ModalOptions): ModalHandle {
   root?.appendChild(backdrop);
   const prevFocus = document.activeElement as HTMLElement | null;
   stack.push(handle);
+  updateModalLayers();
   changeListeners.forEach((fn) => fn());
-  window.setTimeout(() => {
-    const first = box.querySelector<HTMLElement>('.modal-actions button, button, input, [tabindex="0"]');
+  const focusTimer = window.setTimeout(() => {
+    if (stack[stack.length - 1] !== handle) return;
+    const first = box.querySelector<HTMLElement>('button:not(:disabled), input, select, [tabindex="0"]');
     first?.focus({ preventScroll: true });
   }, 30);
   const onKey = (e: KeyboardEvent) => {
@@ -135,9 +145,13 @@ export function openModal(opts: ModalOptions): ModalHandle {
   };
   document.addEventListener('keydown', onKey);
   (backdrop as HTMLElement & { _cleanup?: () => void })._cleanup = () => {
+    window.clearTimeout(focusTimer);
     document.removeEventListener('keydown', onKey);
     opts.onClose?.();
-    prevFocus?.focus?.({ preventScroll: true });
+    const top = stack[stack.length - 1];
+    if (prevFocus?.isConnected && (!top || top.el.contains(prevFocus))) {
+      prevFocus.focus({ preventScroll: true });
+    }
   };
   return handle;
 }
@@ -146,6 +160,7 @@ export function closeModal(handle?: ModalHandle): void {
   const target = handle ?? stack[stack.length - 1];
   if (!target || !stack.includes(target)) return;
   stack.splice(stack.indexOf(target), 1);
+  updateModalLayers();
   (target.el as HTMLElement & { _cleanup?: () => void })._cleanup?.();
   target.el.remove();
   changeListeners.forEach((fn) => fn());

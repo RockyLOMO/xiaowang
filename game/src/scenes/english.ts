@@ -56,6 +56,8 @@ export function englishScene(game: Game): Scene {
   let showEnglish = false;
   let showChinese = false;
   let listened = false;
+  let tapToListen = false;
+  let playbackId = 0;
   let wrong = new Set<EnglishCard>();
   let done = false;
   let saving = false;
@@ -74,13 +76,35 @@ export function englishScene(game: Game): Scene {
   const roundMode = (): 'word' | 'sentence' => (inSentences || topic.dialogue ? 'sentence' : 'word');
   const roundCoins = (): number => game.content.raw.economy.englishRound[roundMode()].coins[0];
 
+  function playPrompt(prompt: string): void {
+    const id = ++playbackId;
+    game.speakPrompt(prompt, {
+      started: () => {
+        if (id !== playbackId || !root) return;
+        listened = true;
+        if (tapToListen) {
+          tapToListen = false;
+          draw();
+        }
+      },
+      failed: () => {
+        if (id !== playbackId || !root || listened || tapToListen) return;
+        tapToListen = true;
+        draw();
+      },
+    });
+  }
+
   function startQuestion(): void {
     const card = deck[index];
     choices = rng.shuffle([card, ...rng.shuffle(cardsOfTopic(topic).filter((choice) => choice !== card)).slice(0, 2)]);
     showEnglish = showChinese = listened = done = false;
+    tapToListen = false;
     wrong = new Set();
     feedback = ['Listen and choose a picture.', topic.instruction];
     draw();
+    const prompt = roundMode() === 'sentence' ? sentence(card) : word(card).en;
+    if (game.s.settings.actionVoice && game.voice.canSpeakEnglish(game.content, game.content.clipKey(prompt))) playPrompt(prompt);
   }
 
   function startTopic(selected: EnglishTopic): void {
@@ -199,8 +223,8 @@ export function englishScene(game: Game): Scene {
         ),
         h('div', { class: 'row wrap english-tools' },
           settings.voice && (canListen || done) ? candyBtn(done ? label('Listen Again', '听示范') : label('Listen', '听题目'), 'purple', () => {
-            listened = true;
-            game.speakEn(done ? example : prompt);
+            if (done) game.speakEn(example);
+            else playPrompt(prompt);
           }, { class: 'english-listen', disabled: saving || null, 'aria-label': done ? '听示范' : '听题目' }) : null,
           !reveal ? candyBtn(label('Show English', '看英文'), 'cream', () => {
             // 看过英文或中文提示，这一组就不算「全部自己听出来」：马上告诉孩子，免得做完才发现没有奖励
@@ -223,7 +247,8 @@ export function englishScene(game: Game): Scene {
           onclick: (e: MouseEvent) => void answer(choice, canListen, e.currentTarget as HTMLElement),
         }, cardArt(game, choice),
         topic.dialogue ? h('span', { lang: 'en' }, word(choice).en) : null))),
-        h('p', { class: 'english-feedback', role: 'status' }, label(...feedback)),
+        h('p', { class: 'english-feedback', role: 'status' }, tapToListen && !done && !showEnglish && !showChinese
+          ? label('Tap Listen to hear the question.', '点「听题目」开始。') : label(...feedback)),
         done ? candyBtn(index === deck.length - 1 ? label('Play Again', '再练一组') : label('Next', '下一题'), 'mint', () => {
           game.voice.stop();
           if (++index === deck.length) startTopic(topic);

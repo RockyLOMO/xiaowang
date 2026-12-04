@@ -13,7 +13,7 @@ import { roomOf } from '../core/rules';
 import { WELCOME_FURNITURE_FLAG } from '../core/default';
 import { bilingual } from '../ui/bilingual';
 import { h, mount, on, svgNode, svgPoint } from '../ui/dom';
-import { burst, candyBtn, hasOpenModal, onModalChange, openModal, toast } from '../ui/feedback';
+import { burst, candyBtn, hasOpenModal, onModalChange, openModal, toast, type ModalHandle } from '../ui/feedback';
 import { artNode } from '../ui/art';
 import { sceneHint, tabBar } from '../ui/kit';
 import { furnitureTransform, renderRoomSVG } from '../renderers/roomScene';
@@ -71,6 +71,9 @@ export class RoomEditor {
   private carryRotation = 0;
   private shelf: 'mine' | 'all' | 'shop' = 'mine';
   private shelfGroup = '';
+  private shelfPage = 0;
+  private catalogue?: ModalHandle;
+  private desktop = window.matchMedia('(min-width: 1100px)');
   private purchasing = false;
   private drag: DragState | null = null;
   private ghost: { x: number; y: number; rotation: number; valid: boolean } | null = null;
@@ -104,6 +107,9 @@ export class RoomEditor {
   mount(parent: HTMLElement): void {
     parent.appendChild(this.root);
     this.offs.push(this.game.subscribe(() => this.draw()));
+    const resize = () => { this.catalogue?.close(); this.draw(); };
+    this.desktop.addEventListener('change', resize);
+    this.offs.push(() => this.desktop.removeEventListener('change', resize));
     // 键盘操作到一半弹出庆祝弹窗（获得贴纸等）：弹窗关掉后焦点回到刚才那件家具上，不用从头 Tab
     this.offs.push(
       onModalChange(() => {
@@ -114,6 +120,7 @@ export class RoomEditor {
   }
 
   unmount(): void {
+    this.catalogue?.close();
     this.offs.forEach((off) => off());
     this.drawOffs.forEach((off) => off());
     window.clearTimeout(this.petReset);
@@ -160,7 +167,7 @@ export class RoomEditor {
     mount(
       this.root,
       h('div', { class: 'room-bar' }, this.renderBar()),
-      h('div', { class: 'room-canvas-wrap' }, svg),
+      h('div', { class: 'room-stage' }, h('div', { class: 'room-canvas-wrap' }, svg)),
       h('div', { class: 'room-tray' }, this.renderTray()),
     );
     if (this.carry) {
@@ -313,7 +320,11 @@ export class RoomEditor {
           ];
         }
       }
-      return [...this.furnitureCatalogue(), h('div', { class: 'tray-row' }, undo)];
+      return [
+        this.desktop.matches ? candyBtn(this.label('Furniture', '打开家具目录'), 'pink', () => this.openCatalogue()) :
+          h('div', { class: 'inline-furniture' }, this.furnitureCatalogue()),
+        h('div', { class: 'tray-row' }, undo),
+      ];
     }
 
     // 互动模式
@@ -336,7 +347,21 @@ export class RoomEditor {
     ];
   }
 
-  private furnitureCatalogue(): Child[] {
+  private openCatalogue(): void {
+    if (this.catalogue) return;
+    this.shelfPage = 0;
+    const content = h('div', { class: 'furniture-catalogue' });
+    const refresh = () => mount(content, ...this.furnitureCatalogue(refresh));
+    this.catalogue = openModal({
+      title: '家具目录', titleContent: this.label('Furniture', '家具目录'),
+      closeContent: this.label('Close', '关闭'), kind: 'catalog', className: 'modal-wide modal-furniture',
+      content, onClose: () => { off(); this.catalogue = undefined; },
+    });
+    const off = this.game.subscribe(refresh);
+    refresh();
+  }
+
+  private furnitureCatalogue(refresh?: () => void): Child[] {
     const game = this.game;
     const offered = [...this.defs.values()].filter((def) => def.rooms.includes(this.roomId));
     const owned = new Map(game.s.inventory.furniture.map((item) => [item.furnitureId, item]));
@@ -351,6 +376,16 @@ export class RoomEditor {
       (this.shelf === 'all' || (this.shelf === 'mine') === owned.has(def.id)) &&
       (!this.shelfGroup || categoryOf(def.id) === this.shelfGroup)
     ));
+    const pageCount = Math.max(1, Math.ceil(filtered.length / 8));
+    this.shelfPage = Math.min(this.shelfPage, pageCount - 1);
+    const visible = refresh ? filtered.slice(this.shelfPage * 8, (this.shelfPage + 1) * 8) : filtered;
+    const changeFilter = () => {
+      this.shelfPage = 0;
+      if (refresh) refresh();
+      else this.draw();
+    };
+    const groups = [{ en: 'All Types', zh: '全部分类' }, ...FURNITURE_GROUPS, { en: 'Decor', zh: '装饰' }]
+      .filter((group, i) => i === 0 || offered.some((def) => categoryOf(def.id) === group.en));
     return [
       this.roomId === 'home' && !game.s.progress.storyFlags[WELCOME_FURNITURE_FLAG]
         ? candyBtn(this.label('Claim Welcome Pack', '领取新家家具礼包'), 'gold', () => void game.do({ type: 'claimWelcomeFurniture' }))
@@ -359,16 +394,18 @@ export class RoomEditor {
         ...filters.map(({ id, en, zh }) => candyBtn(this.label(en, zh), this.shelf === id ? 'pink' : 'cream', () => {
           this.shelf = id;
           this.shelfGroup = '';
-          this.draw();
+          changeFilter();
         }, { 'aria-pressed': this.shelf === id }))),
-      h('div', { class: 'tray-row wrap', role: 'group', 'aria-label': '家具分类' },
-        ...[{ en: 'All Types', zh: '全部分类' }, ...FURNITURE_GROUPS, { en: 'Decor', zh: '装饰' }]
-          .filter((group, i) => i === 0 || offered.some((def) => categoryOf(def.id) === group.en))
+      refresh ? h('label', { class: 'row wrap' }, this.label('Category', '家具分类'),
+        h('select', { onchange: (event: Event) => { this.shelfGroup = (event.target as HTMLSelectElement).value; changeFilter(); } },
+          ...groups.map(({ en, zh }, i) => h('option', { value: i ? en : '', selected: this.shelfGroup === (i ? en : '') }, en + ' / ' + zh))))
+      : h('div', { class: 'tray-row wrap', role: 'group', 'aria-label': '家具分类' },
+        ...groups
           .map(({ en, zh }, i) => candyBtn(this.label(en, zh), 'cream', () => {
             this.shelfGroup = i ? en : '';
-            this.draw();
+            changeFilter();
           }, { 'aria-pressed': this.shelfGroup === (i ? en : '') }))),
-      filtered.length ? h('div', { class: 'tray-row wrap tray-scroll' }, ...filtered.map((def) => {
+      visible.length ? h('div', { class: refresh ? 'catalogue-grid' : 'tray-row wrap tray-scroll' }, ...visible.map((def) => {
         const item = owned.get(def.id);
         const roomId = item ? used.get(item.instanceId) : undefined;
         const here = roomId === this.room.roomId;
@@ -379,6 +416,7 @@ export class RoomEditor {
           'aria-label': item && !roomId ? '拿起' + def.name : def.name + (here ? '，已摆放' : roomId ? '，在另一间房' : '，试摆'),
           disabled: Boolean(roomId && !here),
           onclick: (e: MouseEvent) => {
+            this.catalogue?.close();
             game.speakAction(def.en);
             if (item && here) {
               this.selectedId = item.instanceId;
@@ -393,6 +431,10 @@ export class RoomEditor {
           },
         }, h('span', { class: 'furn-tile-art' }, artNode(game.content, def.assetId)), this.label(def.en, def.name), status);
       })) : h('p', { class: 'tray-label' }, this.label('Choose All to see more furniture.', '切换到「全部家具」查看更多。')),
+      refresh && pageCount > 1 ? h('div', { class: 'row wrap', 'aria-label': '家具分页' },
+        candyBtn(this.label('Previous', '上一页'), 'cream', () => { this.shelfPage--; refresh(); }, { disabled: this.shelfPage === 0 }),
+        h('span', { role: 'status' }, `${this.shelfPage + 1} / ${pageCount}`),
+        candyBtn(this.label('Next', '下一页'), 'cream', () => { this.shelfPage++; refresh(); }, { disabled: this.shelfPage + 1 === pageCount })) : null,
     ];
   }
 
@@ -807,6 +849,7 @@ export class RoomEditor {
     let retried = false;
     let showWords = false;
     let message = '';
+    let panel: 'care' | 'accessories' | 'location' = 'care';
     const playWish = () => {
       const line = lines[available[wish].id];
       if (!game.voice.canSpeakEnglish(content, content.clipKey(line))) {
@@ -820,7 +863,7 @@ export class RoomEditor {
       const cur = game.s;
       const def = content.petDef(cur.pet.kind);
       if (!def) return;
-      const stage = h('div', { class: 'pet-stage' });
+      const stage = h('div', { class: 'pet-stage', 'data-action': cur.pet.sleeping ? 'sleep' : action ?? 'idle' });
       // pet-alive：待机时轻轻弹跳（关闭动效时停）
       stage.innerHTML = renderPetSVG(cur.pet.kind, def, { action, accessory: cur.pet.accessory, sleeping: cur.pet.sleeping, happy: true, size: 150 }).replace('<svg ', '<svg class="pet-alive" ');
       const spot = this.room.petSpot;
@@ -851,7 +894,12 @@ export class RoomEditor {
           `${cur.pet.name} `,
           h('span', { class: 'muted' }, `· ${def.name} · 亲密度 ${cur.pet.affinity}`),
         ),
-        h('section', { class: 'pet-lesson' },
+        tabBar([
+          { id: 'care' as const, label: this.label('Care', '照顾') },
+          { id: 'accessories' as const, label: this.label('Accessories', '戴饰品') },
+          { id: 'location' as const, label: this.label('Location', '待在哪里') },
+        ], panel, (id) => { panel = id; game.voice.stop(); paint(); }, game),
+        panel === 'care' ? h('section', { class: 'pet-lesson' },
           h('strong', null, this.label("Pet's Wish", '宠物心愿')),
           wish < 0 ? candyBtn(this.label('Listen', '听英语照顾它'), 'purple', () => {
             wish = 0;
@@ -865,10 +913,9 @@ export class RoomEditor {
             candyBtn(this.label('Show Words', '看英文提示'), 'cream', () => { showWords = true; retried = true; paint(); }),
             candyBtn(this.label('Listen Again', '再听一次'), 'cream', () => { playWish(); paint(); }),
             candyBtn('自由照顾', 'cream', () => { wish = -1; message = ''; paint(); })),
-          h('p', { role: 'status' }, message)),
-        h('p', { class: 'pet-line' }, action ? `${def.sound} 它看起来很开心！` : '点一个动作照顾它吧。每个人物的第一次互动有星星币奖励。'),
-        cur.pet.unlockedActions.includes('play') ? candyBtn(this.label('Play with Your Pet', '陪小伙伴玩'), 'mint', () => openPetPlay(game)) : null,
-        h(
+          h('p', { role: 'status' }, message)) : null,
+        panel === 'care' && cur.pet.unlockedActions.includes('play') ? candyBtn(this.label('Play with Your Pet', '陪小伙伴玩'), 'mint', () => openPetPlay(game)) : null,
+        panel === 'care' ? h(
           'div',
           { class: 'pet-actions' },
           content.raw.scenes.petActions.map((a) => {
@@ -917,12 +964,11 @@ export class RoomEditor {
               this.label((unlocked ? '' : '🔒 ') + PET_LABELS[a.id][0], a.label.replace(/^\S+\s+/, '')),
             );
           }),
-        ),
-        h(
+        ) : null,
+        panel !== 'care' ? h(
           'div',
           { class: 'pet-extra' },
-          h('div', { class: 'tray-label' }, this.label('Accessories', '戴饰品')),
-          h(
+          panel === 'accessories' ? h(
             'div',
             { class: 'tray-row wrap' },
             ...content.itemsInCategory('pet').map((item) => {
@@ -943,9 +989,8 @@ export class RoomEditor {
                 artNode(content, item.assetId, { size: 34 }),
               );
             }),
-          ),
-          h('div', { class: 'tray-label' }, this.label('Where to stay?', '待在哪里？')),
-          h(
+          ) : null,
+          panel === 'location' ? h(
             'div',
             { class: 'tray-row wrap' },
             spotBtn('On the floor', { kind: 'floor', x: 0.5, y: 0.84 }, '回到地板上'),
@@ -958,8 +1003,8 @@ export class RoomEditor {
                   spotBtn(`under the ${fdef.en}`, { kind: 'furniture', instanceId: p.instanceId, relation: 'under' }, `到${fdef.name}下面`),
                 ];
               }),
-          ),
-        ),
+          ) : null,
+        ) : null,
       );
     };
     openModal({
@@ -967,6 +1012,7 @@ export class RoomEditor {
       titleContent: this.label('My Little Friend', '我的小伙伴'),
       closeContent: this.label('Close', '关闭'),
       className: 'modal-pet',
+      kind: 'activity',
       onClose: () => { window.clearTimeout(this.petReset); game.voice.stop(); },
       content: body,
       actions: [{ label: '抱抱～', variant: 'pink' }],

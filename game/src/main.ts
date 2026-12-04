@@ -56,8 +56,10 @@ function show(scene: Scene, sceneId: ShellScene | null): void {
   hudOff?.();
   hudOff = null;
   current?.unmount();
+  game.voice.stop();
   closeAllModals();
   current = scene;
+  delete app.dataset.gameScene;
   window.scrollTo({ top: 0 });
   if (sceneId) hudOff = mountScene(app, game, sceneId, scene);
   else {
@@ -165,7 +167,10 @@ async function boot(): Promise<void> {
   document.addEventListener('pointerdown', () => game.audio.unlock(), { passive: true });
   document.addEventListener('keydown', () => game.audio.unlock());
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') game.audio.pause();
+    if (document.visibilityState === 'hidden') {
+      game.audio.pause();
+      game.voice.stop();
+    }
     else {
       game.audio.resume();
       if (game.hasProfile) void game.refresh();

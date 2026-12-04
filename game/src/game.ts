@@ -219,6 +219,10 @@ export class Game {
     this.voice.speak(text, 'en-US', this.content, this.content.clipKey(text), voiceId);
   }
 
+  speakPrompt(text: string, playback?: { started: () => void; failed: () => void }): void {
+    this.voice.speak(text, 'en-US', this.content, this.content.clipKey(text), undefined, false, playback);
+  }
+
   /** 家长中心「试听」：用指定的声音读一个示例单词（'system' = 设备自带语音） */
   previewVoice(voiceId: string): void {
     this.voice.stop();

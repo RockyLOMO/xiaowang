@@ -85,6 +85,11 @@ export function englishScene(game: Game): Scene {
         if (tapToListen) {
           tapToListen = false;
           draw();
+        } else {
+          for (const option of root.querySelectorAll<HTMLButtonElement>('[data-awaiting-audio]')) {
+            option.disabled = false;
+            option.removeAttribute('data-awaiting-audio');
+          }
         }
       },
       failed: () => {
@@ -180,6 +185,7 @@ export function englishScene(game: Game): Scene {
     const label = (en: string, zh: string) => bilingual(en, zh, settings.languageMode);
     const canListen = game.voice.canSpeakEnglish(game.content, game.content.clipKey(prompt));
     const reveal = showEnglish || !canListen || done;
+    const awaitingAudio = !reveal && !showChinese && !listened && !saving;
     mount(root, h('div', { class: 'english-room' },
       h('aside', { class: 'english-sidebar' },
         h('h1', null, label('English Room', '星光英语屋')),
@@ -243,7 +249,8 @@ export function englishScene(game: Game): Scene {
         h('div', { class: 'english-options' }, choices.map((choice) => h('button', {
           type: 'button', class: `english-option${done && choice === card ? ' correct' : wrong.has(choice) ? ' retry' : ''}`,
           'aria-label': topic.dialogue ? word(choice).en : word(choice).zh,
-          disabled: (done || saving || wrong.has(choice)) || null,
+          disabled: (done || saving || wrong.has(choice) || awaitingAudio) || null,
+          'data-awaiting-audio': awaitingAudio && !wrong.has(choice) ? '' : null,
           onclick: (e: MouseEvent) => void answer(choice, canListen, e.currentTarget as HTMLElement),
         }, cardArt(game, choice),
         topic.dialogue ? h('span', { lang: 'en' }, word(choice).en) : null))),

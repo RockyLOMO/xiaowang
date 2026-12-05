@@ -4,19 +4,14 @@ user = "xiaowang"
 auth.method = "token"
 auth.token = "<rssClient frps token>"
 transport.tls.enable = true
-log.to = "D:/xiaowang/logs/frpc.log"
+log.to = "D:/xiaowang/logs/frpc-web.log"
 log.level = "warn"
 log.maxDays = 3
 
 [[proxies]]
-name = "anzhi-xiaowang-https"
-type = "tcp"
-remotePort = 6019
+name = "anzhi-xiaowang-web"
+type = "stcp"
+secretKey = "<matching STCP visitor key>"
+localIP = "127.0.0.1"
+localPort = 4180
 transport.useEncryption = true
-
-[proxies.plugin]
-type = "https2http"
-localAddr = "127.0.0.1:4180"
-crtPath = "D:/home/.envKeys/cloud.f-li.cn.pem"
-keyPath = "D:/home/.envKeys/cloud.f-li.cn.key"
-requestHeaders.set.x-forwarded-proto = "https"

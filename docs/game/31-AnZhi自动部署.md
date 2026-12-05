@@ -1,6 +1,6 @@
 # AnZhi 游戏发布
 
-正式地址为 `https://cloud.f-li.cn:6019/xiaowang/`。GitHub Actions 从 `main` 打包原版 `game/` 的公开构建和 `server/` 的账号存档服务，经 `f-li.cn:5913` 上传到 AnZhi。公开构建排除授权待确认的声音包。
+正式地址为 `https://cloud.f-li.cn:6400/game/wx/`。GitHub Actions 从 `main` 打包原版 `game/` 的公开构建和 `server/` 的账号存档服务，经 `f-li.cn:5913` 上传到 AnZhi。公开构建排除授权待确认的声音包。
 
 ## 日常发布
 
@@ -26,8 +26,8 @@
 | `D:\xiaowang\runtime` | 按 SHA-256 缓存的便携 Windows Node.js |
 | `D:\xiaowang\data` | 独立的 SQLite 数据与备份目录 |
 | `xiaowang-game` | Windows 计划任务，运行账号 API 与静态页面，只监听 `127.0.0.1:4180` |
-| `xiaowang-frp` | 独立 Windows 计划任务，将既有公网端口 `6019` 转到本机的游戏服务 |
+| `xiaowang-frp-web` | 独立 Windows 计划任务，提供游戏的 STCP 通道 |
 
 切换失败时，部署脚本恢复上一个计划任务入口并检查其版本。数据库由各版共用。服务端将来加入数据库 schema 变更时，发布前要核对旧版本对新数据库的兼容性并做在线备份。
 
-FRP 配置以 [示例](../../deploy/anzhi/frpc.example.toml) 为基础。配置在 AnZhi 的 `D:\xiaowang\frpc.toml`，使用该机已有的 `cloud.f-li.cn` 证书。FRP 在启动时读取证书，证书替换后重启 `xiaowang-frp` 即可载入。
+发布端配置在 AnZhi 的 `D:\xiaowang\frpc-web.toml`，参见 [FRP 示例](../../deploy/anzhi/frpc.example.toml)。rssClient 上的 STCP visitor 监听 `127.0.0.1:6021`。Nginx 在现有 HTTPS 6400 入口将 `/game/wx/` 转到 visitor，并将路径改写为游戏内部的 `/xiaowang/`。

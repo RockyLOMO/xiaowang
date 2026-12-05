@@ -35,8 +35,9 @@ function hudButton(icon: string, label: string, text: Child, onClick: () => void
   ) as HTMLButtonElement;
 }
 
-/** 顶部栏里会随存档变化的数字和图标：每次保存后同步一次（按钮本身不重建，长按计时不受影响） */
+/** 顶部栏里会随存档变化的数字和图标：每次保存后同步一次（按钮本身不重建，长按计时不受影响）。没有打开角色时（登录页、角色选择页）什么都不画 */
 function paintHud(game: Game, hud: HTMLElement): void {
+  if (!game.hasProfile) return;
   const s = game.s;
   const coins = hud.querySelector('[data-hud="coins"]');
   const stars = hud.querySelector('[data-hud="stars"]');
@@ -59,6 +60,40 @@ function paintHud(game: Game, hud: HTMLElement): void {
 }
 
 const soundLabel = (on: boolean): string => (on ? '声音：开（点一下关掉）' : '声音：关（点一下打开）');
+
+// ───────────────────── 存档状态小标记 ─────────────────────
+// 只是给家长一眼能看到的提示，不可点击；详情和操作在家长中心的「账号」页
+const SAVE_CHIP: Record<string, [string, string]> = {
+  idle: ['☁️', '已保存'],
+  syncing: ['☁️', '保存中'],
+  pending: ['☁️', '待同步'],
+  offline: ['📴', '离线'],
+  conflict: ['⚠️', '有冲突'],
+  revoked: ['🔒', '登录失效'],
+  error: ['⚠️', '保存出错'],
+};
+
+function saveChip(game: Game): HTMLElement {
+  const [icon, text] = SAVE_CHIP[game.sync.status().state] ?? SAVE_CHIP.idle;
+  return h(
+    'span',
+    { class: 'save-chip', 'data-save-state': game.sync.status().state, title: '存档状态（详情在家长中心）' },
+    h('span', { class: 'save-chip-icon', 'aria-hidden': 'true' }, icon),
+    h('span', { class: 'save-chip-text' }, text),
+  );
+}
+
+function paintSaveChip(game: Game, hud: HTMLElement): void {
+  const chip = hud.querySelector<HTMLElement>('[data-save-state]');
+  if (!chip) return;
+  const state = game.sync.status().state;
+  const [icon, text] = SAVE_CHIP[state] ?? SAVE_CHIP.idle;
+  if (chip.dataset.saveState !== state) {
+    chip.dataset.saveState = state;
+    chip.querySelector('.save-chip-icon')!.textContent = icon;
+    chip.querySelector('.save-chip-text')!.textContent = text;
+  }
+}
 
 export function renderHud(game: Game, sceneId: ShellScene): HTMLElement {
   const s = game.s;
@@ -86,6 +121,7 @@ export function renderHud(game: Game, sceneId: ShellScene): HTMLElement {
       sceneId === 'town' ? null : hudButton('house', '回到小镇地图', bilingual('Town', '小镇', s.settings.languageMode), () => game.goScene('town')),
       h('span', { class: 'hud-title' }, sceneId === 'town' ? svgNode(renderIconSVG('house', 28), { class: 'hud-ico', 'aria-hidden': 'true' }) : null,
         TITLE_EN[sceneId] ? bilingual(TITLE_EN[sceneId], sceneName(game, sceneId), s.settings.languageMode) : sceneName(game, sceneId)),
+      saveChip(game),
       game.storageProblem ? h('span', { class: 'chip chip-warn', title: game.storageProblem }, '⚠️ 临时试玩') : null,
     ),
     h(
@@ -346,6 +382,12 @@ export function mountScene(root: HTMLElement, game: Game, sceneId: ShellScene, s
   main.appendChild(view);
   scene.mount(view);
   if (sceneId !== 'english' && sceneId !== 'parent' && TITLE_EN[sceneId]) game.speakAction(TITLE_EN[sceneId]);
-  // 星星币、星星、声音开关要跟着存档变化，否则赚了币顶部栏也不动
-  return game.subscribe(() => paintHud(game, hud));
+  // 星星币、星星、声音开关要跟着存档变化，否则赚了币顶部栏也不动；存档状态小标记跟着同步状态变。
+  // 角色被切走时这些回调会先检查「还有没有打开的角色」（角色选择页、登录页上就什么都不画）
+  const offGame = game.subscribe(() => paintHud(game, hud));
+  const offSync = game.sync.subscribe(() => paintSaveChip(game, hud));
+  return () => {
+    offGame();
+    offSync();
+  };
 }

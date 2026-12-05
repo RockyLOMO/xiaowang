@@ -1756,3 +1756,32 @@ svg.english-picture, .english-picture.paint-svg { display: block; width: 104px; 
   .salon .salon-actions { gap: 6px; }
   .salon .salon-actions .candy-btn { min-height: 40px; padding: 6px 10px; font-size: 13px; }
 }
+
+/* ───────── 登录 / 注册页（家长操作） ───────── */
+.auth { display: flex; justify-content: center; padding: 28px 16px 40px; }
+.auth-card { width: min(480px, 100%); padding: 26px 24px 20px; display: flex; flex-direction: column; gap: 14px; }
+.auth-head { display: flex; align-items: center; gap: 14px; }
+.auth-form { display: flex; flex-direction: column; gap: 12px; }
+.auth-form .text-input { width: 100%; flex: none; }
+.auth-tabs { display: flex; gap: 8px; }
+.auth-tabs .tab-btn { flex: 1; }
+.auth-message { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: #fef2f2; border: 2px solid #fecaca; color: #b91c1c; font-size: 14px; font-weight: 700; }
+
+/* ───────── 角色选择页上的账号状态条 ───────── */
+.account-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; padding: 10px 14px; }
+.account-bar .account-name { font-weight: 800; }
+.account-bar .account-state { font-size: 13.5px; color: var(--text-soft); font-weight: 700; }
+
+/* ───────── 顶部栏里的存档状态小标记（不可点击，窄屏只留图标） ───────── */
+.save-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--text-soft); background: rgba(255, 255, 255, 0.72); border: 1.5px solid #fbcfe8; white-space: nowrap; }
+.save-chip[data-save-state="offline"], .save-chip[data-save-state="pending"] { color: #6b7280; border-color: #e5e7eb; }
+.save-chip[data-save-state="conflict"], .save-chip[data-save-state="error"], .save-chip[data-save-state="revoked"] { color: #b45309; border-color: #fcd34d; background: #fffbeb; }
+@media (max-width: 720px) {
+  .save-chip { padding: 2px 6px; }
+  .save-chip-text { display: none; }
+}
+
+/* ───────── 「有新版本」提示条：固定在页面底部，不挡游戏内容 ───────── */
+.update-pill { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; max-width: calc(100vw - 24px); padding: 10px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.96); border: 2px solid #f9a8d4; box-shadow: 0 8px 24px rgba(190, 120, 200, 0.28); font-size: 14px; font-weight: 700; color: var(--text-main); }
+.update-pill .candy-btn { min-height: 48px; }
+@media (max-width: 520px) { .update-pill { border-radius: 20px; } }

@@ -13,9 +13,11 @@ import { requireParent } from '../ui/shell';
 import { candyBtn, closeModal, openModal, toast } from '../ui/feedback';
 import { bustNode, sceneName, tabBar } from '../ui/kit';
 import { buildExport, exportToJson, listBackups, restoreBackup } from '../storage/transfer';
+import { NetworkError } from '../auth/api';
+import { confirmSignOut } from './profiles';
 import { importFlow } from './profiles';
 
-type Tab = 'profiles' | 'report' | 'settings' | 'data';
+type Tab = 'account' | 'profiles' | 'report' | 'settings' | 'data';
 
 const OUTCOME_LABEL: Record<string, string> = { independent: '独立完成', hinted: '提示后完成', skipped: '跳过' };
 const REST_OPTIONS: Array<[number, string]> = [
@@ -59,6 +61,8 @@ export function parentScene(game: Game): Scene {
   let tab: Tab = 'settings';
   let passed = false;
   const off = game.subscribe(() => draw());
+  // 云存档状态变了（保存完成、冲突、离线）也重画
+  const offSync = game.sync.subscribe(() => draw());
 
   const set = (patch: Record<string, unknown>): void => void game.do({ type: 'setSettings', patch });
 
@@ -86,7 +90,9 @@ export function parentScene(game: Game): Scene {
 
   // ───────────────────── 角色 ─────────────────────
   const profilesTab = async (): Promise<HTMLElement> => {
+    if (!game.hasProfile) return h('p', { class: 'muted center' }, '角色已被切走……');
     const list = await game.listProfiles();
+    if (!game.hasProfile) return h('p', { class: 'muted center' }, '角色已被切走……');
     const current = game.s.profile.characterId;
     const nameInput = h('input', { class: 'text-input', type: 'text', maxlength: NICKNAME_MAX, value: game.s.profile.nickname, 'aria-label': '角色昵称' }) as HTMLInputElement;
     const body = h('div', { class: 'parent-tab' },
@@ -137,7 +143,12 @@ export function parentScene(game: Game): Scene {
               return;
             }
             void (async () => {
-              await game.repo.deleteProfile(characterId);
+              // 云端也要删；云端有更新的进度时先不删，让家长重新决定
+              const result = await game.sync.deleteCharacter(characterId);
+              if (result === 'conflict') {
+                toast('云端有更新的进度，这个角色没有删除。请先在「账号」页同步后再试。', 'gentle');
+                return;
+              }
               closeModal();
               if (characterId === game.s.profile.characterId) {
                 await game.closeProfile();
@@ -336,6 +347,168 @@ export function parentScene(game: Game): Scene {
     });
   };
 
+  // ───────────────────── 账号与云存档 ─────────────────────
+  const STATE_TEXT: Record<string, string> = {
+    idle: '已保存到云端',
+    syncing: '正在保存…',
+    pending: '有改动还没上传',
+    offline: '离线：改动先存在这台设备，联网后自动上传',
+    conflict: '有冲突需要你决定',
+    revoked: '登录已失效：不会上传，重新登录后由你决定怎么处理',
+    error: '保存出了问题',
+  };
+  const REASON_TEXT: Record<string, string> = { manual: '手动保存', overwrite: '覆盖前', restore: '恢复前', delete: '删除前', daily: '每日备份' };
+
+  const accountTab = async (): Promise<HTMLElement> => {
+    if (!game.hasProfile) return h('p', { class: 'muted center' }, '角色已被切走……');
+    const account = game.account;
+    const status = game.sync.status();
+    const characters = await game.sync.characters();
+    if (!game.hasProfile) return h('p', { class: 'muted center' }, '角色已被切走……');
+    const current = game.s.profile.characterId;
+    const online = account.canSync;
+    let backups: Array<{ id: string; serverRevision: number; createdAt: string; reason: string; sizeBytes: number }> | null = null;
+    if (online) {
+      try {
+        backups = (await account.api.listBackups(current)).backups;
+      } catch (e) {
+        backups = null;
+        if (!(e instanceof NetworkError)) toast('云端的历史备份暂时读不到', 'gentle');
+      }
+    }
+    const currentInfo = characters.find((c) => c.characterId === current);
+
+    const downloadLocal = async (characterId: string): Promise<void> => {
+      const save = await game.repo.load(characterId);
+      if (!save) return;
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+      const ok = downloadText(`dreamtown-${save.profile.nickname}-本地-${stamp}.json`, exportToJson(await buildExport([save], game.content, true)));
+      toast(ok ? '本地存档已下载，请妥善保管' : '下载没有成功', ok ? 'success' : 'gentle');
+    };
+
+    const resolve = (characterId: string, nickname: string, choice: 'cloud' | 'local', deleted: boolean): void => {
+      const text = deleted
+        ? choice === 'local'
+          ? `云端已经删除了「${nickname}」。要把这台设备上的进度重新上传、恢复这个角色吗？`
+          : `云端已经删除了「${nickname}」。要把这台设备上的这份也删掉吗？`
+        : choice === 'local'
+          ? `云端现在的进度会先自动备份，然后用这台设备上的进度替换它。确定吗？`
+          : `这台设备上没上传的改动会被云端版本替换（先在本机留一份副本）。确定吗？`;
+      openModal({
+        title: choice === 'local' ? '用这台设备上的进度覆盖云端？' : deleted ? '本地也删除？' : '采用云端版本？',
+        className: 'modal-warn',
+        content: h('p', null, text),
+        actions: [
+          {
+            label: choice === 'local' ? '确定覆盖' : '确定',
+            variant: 'pink',
+            onClick: () => {
+              void game.sync.resolveConflict(characterId, choice).then(() => {
+                toast(choice === 'local' ? '已经用这台设备上的进度覆盖云端' : deleted ? '角色已删除' : '已经采用云端版本', 'info');
+                draw();
+              });
+            },
+          },
+          { label: '取消', variant: 'cream' },
+        ],
+      });
+    };
+
+    const restore = (backupId: string, label: string): void => {
+      openModal({
+        title: '从云端的历史备份恢复？',
+        className: 'modal-warn',
+        content: h('div', null, h('p', null, `当前角色会换成「${label}」时的进度。云端会先自动把现在的进度留一份备份。`), currentInfo?.dirty ? h('p', { class: 'muted' }, '注意：这台设备上还有没上传的改动，恢复后它们会被丢掉。') : null),
+        actions: [
+          {
+            label: '确定恢复',
+            variant: 'pink',
+            onClick: () => {
+              void game.sync.restoreFromBackup(current, backupId).then((ok) => {
+                toast(ok ? '已经恢复到那份备份' : '没有恢复成功，请看状态说明', ok ? 'success' : 'gentle');
+                draw();
+              });
+            },
+          },
+          { label: '取消', variant: 'cream' },
+        ],
+      });
+    };
+
+    return h(
+      'div',
+      { class: 'parent-tab', 'data-account-tab': account.status },
+      h(
+        'section',
+        { class: 'glass-card' },
+        h('h3', { class: 'section-title' }, '👤 当前账号'),
+        h('p', null, `账号名：${account.user?.username ?? '（未登录）'}`),
+        h('p', { 'data-sync-state': status.state }, `云存档：${STATE_TEXT[status.state] ?? ''}${status.lastSyncedAt ? ` · 最近一次成功保存 ${formatTime(status.lastSyncedAt)}` : ''}`),
+        status.message ? h('p', { class: 'muted small', role: 'alert' }, status.message) : null,
+        h(
+          'div',
+          { class: 'row wrap' },
+          candyBtn('☁️ 立即保存（并在云端留一个恢复点）', 'pink', () => {
+            void game.sync.saveNow(current).then((ok) => {
+              toast(ok ? '已经保存到云端，并留了一个恢复点' : '没有保存成功，请看上面的状态说明', ok ? 'success' : 'gentle');
+              draw();
+            });
+          }, { disabled: !online }),
+          account.status === 'revoked' ? candyBtn('重新登录', 'gold', () => game.go('auth')) : null,
+          candyBtn('退出登录', 'cream', () => confirmSignOut(game)),
+        ),
+        !online ? h('p', { class: 'muted small' }, '现在连不上服务器：可以继续玩，进度先存在这台设备，联网后自动上传。退出登录需要联网。') : null,
+        status.pending ? h('p', { class: 'muted small' }, `有 ${status.pending} 个角色有改动还没上传。退出登录后，这些改动会留在这台设备上，下次登录同一个账号时由你决定怎么处理。`) : null,
+      ),
+      h(
+        'section',
+        { class: 'glass-card' },
+        h('h3', { class: 'section-title' }, '☁️ 每个角色的云存档'),
+        ...characters.map((c) =>
+          h(
+            'div',
+            { class: 'profile-row', 'data-character': c.characterId, 'data-character-state': c.conflict ? 'conflict' : c.dirty ? 'pending' : c.serverRevision === 0 ? 'local' : 'synced' },
+            h(
+              'div',
+              { class: 'profile-row-info' },
+              h('b', null, c.nickname, c.characterId === current ? h('span', { class: 'chip' }, '正在游玩') : null),
+              h(
+                'div',
+                { class: 'muted small' },
+                c.conflict
+                  ? c.conflict.deleted ? '云端已经删除了这个角色；这台设备上有没上传的改动' : `云端版本 ${c.conflict.serverRevision} 和这台设备上的不一样；自动同步已暂停`
+                  : c.dirty ? `有改动还没上传（云端版本 ${c.serverRevision}）`
+                  : c.serverRevision === 0 ? '还没上传到云端'
+                  : `已保存 · 云端版本 ${c.serverRevision}${c.lastSyncedAt ? ` · ${formatTime(c.lastSyncedAt)}` : ''}`,
+                c.photos ? ` · ${c.photos} 张照片的图片在云端` : '',
+              ),
+            ),
+            c.conflict
+              ? h(
+                  'div',
+                  { class: 'row wrap' },
+                  candyBtn('下载本地存档', 'cream', () => void downloadLocal(c.characterId)),
+                  candyBtn(c.conflict.deleted ? '恢复这个角色' : '用本地覆盖云端', 'gold', () => resolve(c.characterId, c.nickname, 'local', !!c.conflict?.deleted), { disabled: !online }),
+                  candyBtn(c.conflict.deleted ? '本地也删除' : '采用云端', 'pink', () => resolve(c.characterId, c.nickname, 'cloud', !!c.conflict?.deleted), { disabled: !online }),
+                )
+              : null,
+          ),
+        ),
+        h('p', { class: 'muted small' }, '平时不用管这里：游戏每 60 秒自动把有变化的内容保存到云端。出现「冲突」时两边都不会被自动覆盖，由你决定用哪一份。'),
+      ),
+      h(
+        'section',
+        { class: 'glass-card' },
+        h('h3', { class: 'section-title' }, '🕘 当前角色的历史备份（云端）'),
+        backups === null
+          ? h('p', { class: 'muted' }, '离线或服务器连不上时看不到云端的历史备份，联网后再来。')
+          : backups.length
+            ? h('div', { class: 'backup-list' }, ...backups.map((b) => h('div', { class: 'backup-row' }, h('span', null, `${formatTime(new Date(b.createdAt).getTime())} · ${REASON_TEXT[b.reason] ?? b.reason} · 版本 ${b.serverRevision} · ${formatBytes(b.sizeBytes)}`), candyBtn('恢复', 'cream', () => restore(b.id, `${formatTime(new Date(b.createdAt).getTime())}（${REASON_TEXT[b.reason] ?? b.reason}）`)))))
+            : h('p', { class: 'muted' }, '还没有历史备份。点上面的「立即保存」会留一个；游戏每天也会自动留一份。'),
+      ),
+    );
+  };
+
   // ───────────────────── 数据 ─────────────────────
   const dataTab = async (): Promise<HTMLElement> => {
     const s = game.s;
@@ -354,12 +527,12 @@ export function parentScene(game: Game): Scene {
         'section',
         { class: 'glass-card' },
         h('h3', { class: 'section-title' }, '💾 存储状态'),
-        h('p', null, game.repo.kind === 'idb' ? '✓ 进度保存在这台设备的浏览器本地存储（IndexedDB）里。' : '⚠️ 临时试玩：进度只在本次打开期间保留。'),
-        info ? h('p', { class: 'muted small' }, `已用约 ${formatBytes(info.usage)}，可用上限约 ${formatBytes(info.quota)}。${info.persistent ? '存储空间已请求为持久保留。' : '浏览器在空间紧张时仍可能回收数据。'}`) : null,
+        h('p', null, game.repo.kind === 'idb' ? '✓ 进度保存在账号里（云端）。这台设备的浏览器本地存储（IndexedDB）里另有一份缓存，断网时也能玩。' : '⚠️ 临时试玩：进度只在本次打开期间保留。'),
+        info ? h('p', { class: 'muted small' }, `这台设备已用约 ${formatBytes(info.usage)}，可用上限约 ${formatBytes(info.quota)}。${info.persistent ? '存储空间已请求为持久保留。' : '浏览器在空间紧张时仍可能回收本机缓存；云端的那份不受影响。'}`) : null,
         info && !info.persistent
           ? candyBtn('请求浏览器不要自动清理这份数据', 'purple', () => requestPersist())
           : null,
-        h('p', { class: 'muted small' }, '本地存档无法保证永久存在：清除浏览器数据、隐私模式、换设备或换网址都可能丢失。游戏没有云同步，请定期导出备份。'),
+        h('p', { class: 'muted small' }, '本地缓存可能在清除浏览器数据、隐私模式或换设备时丢失；换设备时登录同一个账号就能从云端取回进度。手动导出的备份文件仍然建议定期保存。'),
       ),
       h(
         'section',
@@ -413,7 +586,7 @@ export function parentScene(game: Game): Scene {
     if (!root || !passed) return;
     const body = h('div', { class: 'parent-body' }, h('p', { class: 'muted' }, '加载中…'));
     const load = async () => {
-      const node = await (tab === 'profiles' ? profilesTab() : tab === 'report' ? Promise.resolve(reportTab()) : tab === 'settings' ? Promise.resolve(settingsTab()) : dataTab());
+      const node = await (tab === 'account' ? accountTab() : tab === 'profiles' ? profilesTab() : tab === 'report' ? Promise.resolve(reportTab()) : tab === 'settings' ? Promise.resolve(settingsTab()) : dataTab());
       if (root && document.body.contains(body)) mount(body, node);
     };
     void load();
@@ -427,6 +600,7 @@ export function parentScene(game: Game): Scene {
           { class: 'sub-header-row' },
           tabBar<Tab>(
             [
+              { id: 'account', label: '☁️ 账号' },
               { id: 'profiles', label: '👥 角色' },
               { id: 'report', label: '📊 练习报告' },
               { id: 'settings', label: '⚙️ 设置' },
@@ -439,7 +613,7 @@ export function parentScene(game: Game): Scene {
             },
             game,
           ),
-          h('span', { class: 'chip' }, `🔒 家长中心 · 只保存在本机`),
+          h('span', { class: 'chip' }, `🔒 家长中心 · 账号 ${game.account.user?.username ?? ''}`),
         ),
         body,
       ),
@@ -461,6 +635,7 @@ export function parentScene(game: Game): Scene {
     },
     unmount() {
       off();
+      offSync();
       passed = false;
       root = null;
       closeModal();

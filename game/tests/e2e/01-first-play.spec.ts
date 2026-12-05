@@ -25,7 +25,7 @@ test.describe('第一次进入（手机竖屏）', () => {
     await openApp(page);
     await expect(page.getByRole('heading', { name: '苏小莓的梦幻小镇' })).toBeVisible();
     await expect(page.locator('.profile-card[data-profile]')).toHaveCount(0);
-    await expect(page.getByText('所有进度只保存在这台设备的浏览器里', { exact: false })).toBeVisible();
+    await expect(page.getByText('进度默认保存在账号里（云端）', { exact: false })).toBeVisible();
 
     // ── 创建向导：名字、上一步、跳过可选项 ──
     await page.getByRole('button', { name: /开始创建我的角色/ }).click();
@@ -85,8 +85,8 @@ test.describe('第一次进入（手机竖屏）', () => {
     expect(save.profile?.appearance).toEqual({ skin: 'cocoa', eyes: 'violet' });
     expect(save.inventory).toMatchObject({ coins: 25, stars: 0 });
     expect(save.pet).toMatchObject({ kind: 'dog', name: '豆豆' });
-    // 草稿已经用掉了
-    expect(await page.evaluate(() => localStorage.getItem('dreamtown.createDraft'))).toBeNull();
+    // 草稿已经用掉了（草稿按账号分键保存）
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('dreamtown.createDraft')).length)).toBe(0);
     // 新家自带的基础家具都在房间里
     expect(roomOfSave(save, 'home').furniture.map((p) => p.furnitureId).sort()).toEqual(['bed', 'lamp', 'rug', 'table']);
     expect(ownedFurnitureOf(save)).toHaveLength(14);

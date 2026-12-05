@@ -5,6 +5,7 @@ import { Buffer } from 'node:buffer';
 import type { Page } from '@playwright/test';
 import {
   SUB,
+  accountDbName,
   closeCelebrations,
   coinsOf,
   createCharacter,
@@ -21,6 +22,7 @@ import {
   passStartGate,
   playIntroStory,
   readSave,
+  registerAccount,
   skillsOf,
   starsOf,
   test,
@@ -55,12 +57,13 @@ async function importFile(page: Page, file: { name: string; mimeType: string; bu
   await (await chooser).setFiles(file);
 }
 
-/** 「旧存档已处理」的标记记在 IndexedDB 的 meta 里；要重新走一遍「发现旧存档」，先把它清掉再打开 */
+/** 「旧存档已处理」的标记记在当前账号库的 meta 里；要重新走一遍「发现旧存档」，先把它清掉再打开 */
 async function reopenWithLegacy(page: Page): Promise<void> {
+  const dbName = await accountDbName(page);
   await page.evaluate(
-    () =>
+    (name) =>
       new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('dreamtown');
+        const request = indexedDB.open(name!);
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const db = request.result;
@@ -73,6 +76,7 @@ async function reopenWithLegacy(page: Page): Promise<void> {
           tx.onabort = () => reject(tx.error);
         };
       }),
+    dbName,
   );
   await page.goto(SUB);
   await expect(legacyCard(page)).toBeVisible({ timeout: 15_000 });
@@ -156,8 +160,8 @@ test.describe('多角色与数据搬家', () => {
     // ── 家长中心 → 数据 → 导出 ──
     await openParentCenter(page);
     await parentTab(page, /数据/);
-    await expect(page.locator('.parent')).toContainText('进度保存在这台设备的浏览器本地存储');
-    await expect(page.locator('.parent')).toContainText('没有云同步');
+    await expect(page.locator('.parent')).toContainText('进度保存在账号里（云端）');
+    await expect(page.locator('.parent')).toContainText('另有一份缓存');
     const full = await downloadText(page, /导出（含照片图片）/);
     expect(full.name).toMatch(/^dreamtown-小莓-\d{12}\.json$/);
     const lite = await downloadText(page, /导出（不含照片图片）/);
@@ -174,7 +178,8 @@ test.describe('多角色与数据搬家', () => {
     try {
       const other = await otherContext.newPage();
       trackInto(issues, other);
-      await other.goto(SUB);
+      // 另一台设备是全新的浏览器：先注册一个自己的账号（和这台设备上的账号无关）
+      await openApp(other);
       await expect(other.locator('.profile-card[data-profile]')).toHaveCount(0);
 
       // 损坏 / 不合法的文件：一律拒绝并说明原因，什么都不会写进去
@@ -339,6 +344,7 @@ test.describe('多角色与数据搬家', () => {
       const first = await context.newPage();
       trackInto(issues, first);
       await first.goto(SUB);
+      await registerAccount(first);
       await createCharacter(first, { nickname: '小莓' });
       await dismissGuide(first);
       const second = await context.newPage();

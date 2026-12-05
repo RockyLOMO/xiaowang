@@ -20,6 +20,7 @@ import { loadingScreen } from './ui/loading';
 import { registerOfflineShell } from './ui/offline';
 import { showUpdatePill } from './ui/update-pill';
 import { ResourceLoader } from './ui/preload';
+import { downloadStatus } from './ui/download-status';
 import { keepKeys, packTasks } from './ui/preload-pack';
 import { LS_CURRENT_PROFILE, StorageError, writeLocal } from './storage/db';
 import { readProfilePointer } from './auth/account';
@@ -29,7 +30,9 @@ const app = document.getElementById('app') as HTMLElement;
 const game = new Game();
 const rest = new RestTimer(game);
 const loading = loadingScreen(document.getElementById('loading-root') as HTMLElement);
-  let loader: ResourceLoader | null = null;
+let loader: ResourceLoader | null = null;
+const download = downloadStatus();
+let packJob: { voiceId: string; abort: AbortController; result: Promise<boolean> } | null = null;
 /** 离线外壳（Service Worker）是否已经接管页面：决定断网后能不能重新打开 */
 let offlineReady = false;
 /** 这次页面加载里已经通过「开始游戏」这道门的角色；每次打开页面、每个角色都要过一次 */
@@ -100,7 +103,35 @@ function busyOverlay(): void {
   });
 }
 
-/** 路由变了、不再需要这次加载：停掉下载，收起按钮和加载界面 */
+function startPack(voiceId: string): Promise<boolean> {
+  if (packJob?.voiceId === voiceId) return packJob.result;
+  const resourceLoader = loader;
+  if (!resourceLoader) return Promise.resolve(false);
+  packJob?.abort.abort();
+  const abort = new AbortController();
+  const tasks = packTasks(game.content, voiceId);
+  game.voice.setDownloadingPack(voiceId);
+  const result = resourceLoader.load(tasks, (progress) => {
+    if (!abort.signal.aborted) download.update(progress);
+  }, abort.signal).then((status) => {
+    if (abort.signal.aborted) return false;
+    if (status.failures.length) {
+      download.fail(() => {
+        packJob = null;
+        void startPack(voiceId);
+      });
+      return false;
+    }
+    game.voice.setDownloadingPack(null);
+    download.hide();
+    void resourceLoader.prune(keepKeys(game.content, resourceLoader));
+    return true;
+  });
+  packJob = { voiceId, abort, result };
+  return result;
+}
+
+/** 取消当前角色的等待。页面启动的预加载可以继续给下一个角色用。 */
 function cancelGate(): void {
   gateAbort?.abort();
   gateAbort = null;
@@ -114,49 +145,25 @@ function cancelAll(): void {
   cancelGate();
 }
 
-/**
- * 第二阶段：把当前角色要用的声音包和文件素材下载好，再等一次真实的点击（浏览器要求有用户操作才能出声）。
- * 直接输入场景地址、刷新页面、新建角色都走这一道门。下载失败时由家长选「重试」或「先用已加载的内容继续」。
- * 换角色、回角色选择或路由变了时，这一轮要停下：不能让旧的等待把新的加载界面盖过去。
- */
+/** 只等用户确认开始。声音在后台下载，刷新同一标签页可以直接续玩。 */
 async function passGate(): Promise<void> {
   const id = game.s.profile.characterId;
-  if (gatePassed.has(id)) return;
-  if (gateRun) return gateRun;
   const token = entering;
+  if (gatePassed.has(id)) return;
+  if (gateRun) {
+    await gateRun;
+    if (!game.hasProfile || entering !== token || game.s.profile.characterId !== id) return;
+    if (gatePassed.has(id)) return;
+  }
   const abort = new AbortController();
   gateAbort = abort;
   gateRun = (async () => {
-    const tasks = loader ? packTasks(game.content, game.s.settings.voiceEn) : [];
-    let allCached = true;
-    if (tasks.length && loader) {
-      loading.setNote(null);
-      loading.setStage('voices');
-      loading.setProgress({ done: 0, total: tasks.length, failed: 0, bytesDone: 0, bytesTotal: tasks.reduce((sum, task) => sum + task.bytes, 0) });
-      loading.show();
-      for (;;) {
-        const result = await loader.load(tasks, (progress) => loading.setProgress(progress), abort.signal);
-        if (abort.signal.aborted || !game.hasProfile || entering !== token) return;
-        allCached = result.cached === tasks.length;
-        if (!result.failures.length) break;
-        loading.setStage('adventure');
-        const choice = await loading.waitForChoice([
-          `${result.failures.length} files did not load. Retry, or continue with what is ready.`,
-          `有 ${result.failures.length} 个文件没有加载成功。可以重试，或先用已经加载好的内容继续。`,
-        ]);
-        if (choice !== 'retry') break;
-        loading.setStage('voices');
-      }
-      // 缓存里已经不用的旧版本顺手清掉（只清本游戏自己的缓存）
-      void loader.prune(keepKeys(game.content, loader));
-    }
+    void startPack(game.s.settings.voiceEn);
     loading.setStage('adventure');
-    // 下载过就保留最后的进度（全部成功是 100%，有失败时不到 100%）；没有可下载的东西才显示不确定进度
-    if (!tasks.length) loading.setProgress(null);
-    loading.setNote(offlineReady ? ['Ready to play offline.', '已经可以离线玩。'] : ['Offline restart is not available here.', '在这里不能离线重开。']);
-    // 同一个标签页里刷新：资源全部命中缓存、没有联网，而且刚才已经点过一次「开始游戏」——不再重复要求点击
+    loading.setProgress(null);
+    loading.setNote(offlineReady ? null : ['Offline restart is not available here.', '在这里不能离线重开。']);
     let hot = false;
-    try { hot = allCached && sessionStorage.getItem(`dreamtown.gate.${id}`) === '1'; } catch { /* 存储不可用 */ }
+    try { hot = sessionStorage.getItem(`dreamtown.gate.${id}`) === '1'; } catch { /* 存储不可用 */ }
     if (!hot) {
       const started = await loading.waitForStart(game.s.profile.tutorialDone ? 'continue' : 'start');
       if (!started || abort.signal.aborted || !game.hasProfile || entering !== token) return;
@@ -250,7 +257,7 @@ async function handleRoute(_path: string, parts: string[]): Promise<void> {
     return;
   }
     rest.ensure();
-    // 进游戏之前：下载当前角色要用的声音包，再等一次真实的点击
+    // 首次进入需要一次真实点击，下载声音不会阻塞进入
     await passGate();
   // 下载期间换角色、回角色选择或路由又变了：这一轮作废，不能让旧的等待把新的界面盖过去
   if (token !== routeToken || !game.hasProfile || gateToken !== entering) return;
@@ -286,26 +293,18 @@ async function boot(): Promise<void> {
     fatal('游戏内容没有加载成功。', e instanceof Error ? e.message : String(e));
     return;
   }
+  loader = new ResourceLoader({ base: game.base });
+  game.voice.setClipSource(loader);
+  // 选角色之前先下载默认声音。选中角色后接着用同一轮下载及进度。
+  void startPack(game.content.defaultVoice());
   // 离线外壳：注册并等它接管页面（之后断网也能重新打开）；有新版本时提示，刷新后才切换
   const offline = await registerOfflineShell(game.base);
   offlineReady = offline.ready;
   offline.onUpdate(() => showUpdatePill());
-  loader = new ResourceLoader({ base: game.base });
-  game.voice.setClipSource(loader);
   game.hooks = {
     journal: (entries) => presentJournal(game, entries),
     conflict: () => toast('另一个窗口也在玩这个角色，已经同步到最新进度', 'info'),
-    prepareVoice: async (voiceId) => {
-      const tasks = loader ? packTasks(game.content, voiceId) : [];
-      if (!tasks.length || !loader) return true;
-      loading.setNote(null);
-      loading.setStage('voices');
-      loading.setProgress({ done: 0, total: tasks.length, failed: 0, bytesDone: 0, bytesTotal: tasks.reduce((sum, task) => sum + task.bytes, 0) });
-      loading.show();
-      const result = await loader.load(tasks, (progress) => loading.setProgress(progress));
-      loading.hide();
-      return !result.failures.length;
-    },
+    prepareVoice: (voiceId) => startPack(voiceId),
     storageError: (e) =>
       openModal({
         title: '哎呀，没有保存上',

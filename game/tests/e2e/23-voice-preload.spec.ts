@@ -1,24 +1,44 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { content, createCharacter, dismissGuide, expect, expectHealthyPage, gotoScene, lastClipAfter, openApp, test } from './helpers';
+import { SUB, content, createCharacter, dismissGuide, expect, expectHealthyPage, gotoScene, lastClipAfter, openApp, registerAccount, test } from './helpers';
 
 /**
  * 25 号方案 §8：启动加载、预加载和语音播放的实测（截图存到 docs/game/29-voice-preload-playtest/）。
- * - 冷启动：进度是真实的份数和字节数，整套声音下载完才出现「开始游戏」；每个片段正好请求一次；
+ * - 冷启动：进度是真实的份数和字节数，进入游戏时下载可继续在后台进行；每个片段正好请求一次；
  * - 进入游戏后播放语音走缓存，不再发请求；同一个标签页里刷新（热启动）也不联网、不再要求点击；
  * - 声音文件损坏时页面不出错，英语屋的题目改成文字显示，不卡住孩子。
  */
 const OUT = join('..', 'docs', 'game', '29-voice-preload-playtest');
 
-test('冷启动把整套声音下载好才出现「开始游戏」；进入后播放语音不再发请求；刷新后热启动不联网', async ({ page }) => {
+test('打开登录页即后台下载声音；进入后播放语音不再发请求；刷新后热启动不联网', async ({ page }, testInfo) => {
   test.setTimeout(300_000);
-  mkdirSync(OUT, { recursive: true });
   await page.setViewportSize({ width: 1366, height: 768 });
   const requested: string[] = [];
+  let releaseSlowClip!: () => void;
+  const slowClip = new Promise<void>((resolve) => { releaseSlowClip = resolve; });
+  await page.route('**/assets/audio/voice/*/blue-dress.mp3', async (route) => {
+    await slowClip;
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const voice = { name: 'Test local English', lang: 'en-GB', localService: true } as SpeechSynthesisVoice;
+    Object.defineProperty(speechSynthesis, 'getVoices', { value: () => [voice] });
+    Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', { set: () => undefined });
+    Object.defineProperty(speechSynthesis, 'speak', { value: (utterance: SpeechSynthesisUtterance) => {
+      document.documentElement.dataset.testSystemSpeech = utterance.text;
+      utterance.dispatchEvent(new Event('start'));
+      utterance.dispatchEvent(new Event('end'));
+    } });
+  });
   page.on('request', (request) => {
     if (/\/assets\/audio\/voice\/[^/]+\/[^/]+\.mp3$/.test(request.url())) requested.push(request.url());
   });
-  await openApp(page);
+  const backgroundRequest = page.waitForRequest((request) => /\/assets\/audio\/voice\/[^/]+\/[^/]+\.mp3$/.test(request.url()), { timeout: 15_000 });
+  await page.goto(SUB);
+  await expect(page.getByRole('tab', { name: '注册' })).toBeVisible();
+  await backgroundRequest;
+  await expect(page.locator('#loading-root')).toBeHidden();
+  await registerAccount(page);
   await page.getByRole('button', { name: /开始创建我的角色/ }).click();
   const next = page.getByRole('button', { name: '下一步 →' });
   for (let step = 0; step < 5; step++) await next.click();
@@ -26,31 +46,32 @@ test('冷启动把整套声音下载好才出现「开始游戏」；进入后�
 
   const loading = page.locator('#loading-root');
   await expect(loading).toBeVisible();
-  await expect(loading.locator('[data-loading-stage]')).toContainText('Loading voices');
-  await expect(loading.locator('[data-loading-stage]')).toContainText('正在加载声音');
-  const voiceId = content.defaultVoice();
-  const total = content.manifest.assets.filter((asset) => asset.type === 'audio' && asset.voice === voiceId).length;
-  expect(total).toBeGreaterThan(1000);
-  // 进度里的份数和字节数都是真实的；全部下载完才到 100%，才出现「开始游戏」
-  await expect.poll(() => loading.locator('[data-loading-count]').textContent(), { timeout: 180_000, message: '进度应停在「总数 / 总数」' }).toMatch(new RegExp(`^${total} / ${total} · [\\d.]+ / [\\d.]+ MiB$`));
-  await expect(loading.locator('[data-loading-bar]')).toHaveAttribute('aria-valuenow', '100');
-  const start = loading.getByRole('button', { name: /Start Game/ });
-  await expect(start).toBeVisible();
-  await page.screenshot({ path: join(OUT, 'loading-ready-1366x768.png'), animations: 'disabled' });
-  expect(new Set(requested).size, '每个片段正好请求一次').toBe(total);
-  expect(requested.length).toBe(total);
-  await start.click();
+  await loading.getByRole('button', { name: /Start Game/ }).click();
   await expect(loading).toBeHidden();
   await expect(page.locator('.room-editor')).toBeVisible();
   await dismissGuide(page);
 
-  // 进入之后：点衣服播放的是缓存里的片段，不再发请求
-  const before = requested.length;
+  const panel = page.locator('.resource-download');
+  await panel.locator('summary').click();
+  await expect(panel.getByRole('progressbar')).toBeVisible();
+  await expect(panel.locator('.resource-download-body')).toContainText(/\d+%/);
+  await page.screenshot({ path: testInfo.outputPath('background-download.png'), animations: 'disabled' });
   await gotoScene(page, 'salon');
   await page.getByRole('tab', { name: /自由装扮/ }).click();
-  const clip = await lastClipAfter(page, () => page.locator('.salon-side .item-tile', { hasText: 'blue dress' }).first().click());
+  const dress = page.locator('.salon-side .item-tile', { hasText: 'blue dress' }).first();
+  await dress.click();
+  await expect(page.locator('html')).toHaveAttribute('data-test-system-speech', /blue dress/i);
+
+  releaseSlowClip();
+  await expect(panel).toBeHidden({ timeout: 180_000 });
+  const voiceId = content.defaultVoice();
+  const total = content.manifest.assets.filter((asset) => asset.type === 'audio' && asset.voice === voiceId).length;
+  const before = requested.length;
+  expect(new Set(requested).size).toBe(total);
+  expect(before).toBe(total);
+  const clip = await lastClipAfter(page, () => dress.click());
   expect(clip).toBe(`voice.${voiceId}.blue-dress`);
-  expect(requested.length, '预加载之后播放语音不应再发请求').toBe(before);
+  expect(requested.length).toBe(before);
 
   // 刷新：资源全部命中缓存，不再联网，也不再要求点「开始游戏」
   await page.reload();

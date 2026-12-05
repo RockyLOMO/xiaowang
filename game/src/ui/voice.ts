@@ -43,6 +43,7 @@ export class VoiceEngine {
   private revision = 0;
   private stopCurrent: (() => void) | null = null;
   private clips: ClipSource | null = null;
+  private downloadingPack: string | null = null;
   private systemVoices: SpeechSynthesisVoice[] = [];
 
   constructor() {
@@ -69,6 +70,10 @@ export class VoiceEngine {
     this.clips = source;
   }
 
+  setDownloadingPack(voiceId: string | null): void {
+    this.downloadingPack = voiceId;
+  }
+
   /** 朗读声音来自哪里：file = 至少有一套声音包可用；system = 设备自带语音；none = 都没有 */
   available(content: Content): 'file' | 'system' | 'none' {
     if (content.voices().length) return 'file';
@@ -87,7 +92,7 @@ export class VoiceEngine {
   /** 这段英文能不能读出来：当前声音包里有它的全部片段，或者开着兜底且设备有英语语音 */
   canSpeakEnglish(content: Content, text: string): boolean {
     if (!this.enabled) return false;
-    if (this.hasClip(content, text)) return true;
+    if (this.voiceEn !== this.downloadingPack && this.hasClip(content, text)) return true;
     return this.fallback && this.pickEnglishVoice(content, this.voiceEn) !== null;
   }
 
@@ -122,7 +127,7 @@ export class VoiceEngine {
       if (english && chosen !== SYSTEM_VOICE && !this.fallback) { failed(); return; }
       this.systemSpeak(text, lang, content, chosen, finish, started, failed);
     };
-    if (english && chosen !== SYSTEM_VOICE && content) {
+    if (english && chosen !== SYSTEM_VOICE && chosen !== this.downloadingPack && content) {
       const parts = content.voicePlan(text);
       const entries = parts?.map((id) => content.assets.get(`voice.${chosen}.${id}`));
       const ready = parts?.length && entries?.every((entry): entry is ManifestEntry => entry?.type === 'audio' && entry.status === 'ready' && Boolean(entry.path));

@@ -330,7 +330,7 @@ export async function passStartGate(page: Page): Promise<void> {
   }
 }
 
-/** 6 步创建向导走完，进入小屋。可选项不填时全部使用默认值；alreadyOpen = true 表示向导已经打开了。 */
+/** 走完创建向导并准备好语音，供后续玩法测试使用。alreadyOpen = true 表示向导已经打开了。 */
 export async function createCharacter(
   page: Page,
   opts: { nickname?: string; theme?: RegExp; pet?: RegExp; petName?: string } = {},
@@ -351,6 +351,7 @@ export async function createCharacter(
   await page.getByRole('button', { name: /拿到钥匙/ }).click();
   await passStartGate(page);
   await expect(page.locator('.room-editor')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.resource-download')).toBeHidden({ timeout: 180_000 });
 }
 
 /** 关掉向导弹窗（新手故事还留在第一步，之后随时可以点向导继续） */

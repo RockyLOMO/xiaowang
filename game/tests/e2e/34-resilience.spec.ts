@@ -11,7 +11,9 @@ import { killServer, repoRoot, startServer, waitForHealth } from './start-server
 
 const VOICE = content.defaultVoice();
 const loading = (page: Page) => page.locator('#loading-root');
-const barValue = async (page: Page): Promise<number> => Number(await loading(page).locator('[data-loading-bar]').getAttribute('aria-valuenow'));
+const downloads = (page: Page) => page.locator('.resource-download');
+const barValue = (page: Page): Promise<number> => downloads(page).locator('progress').evaluate((bar: HTMLProgressElement) => bar.value);
+const waitForPack = (page: Page) => rawExpect(downloads(page)).toBeHidden({ timeout: 420_000 });
 const shellCaches = (page: Page): Promise<string[]> =>
   page.evaluate(() => caches.keys().then((keys) => keys.filter((key) => key.startsWith('dreamtown-shell-')).sort()));
 const swVersion = (page: Page): Promise<string> =>
@@ -59,45 +61,22 @@ const enterGame = async (page: Page): Promise<void> => {
   await dismissGuide(page);
 };
 
-rawTest('单个 MP3 下载失败：加载界面说明原因并给出「重试 / 先用已加载的内容继续」，不能显示 100%；重试后正常进入', async ({ page, context }) => {
+rawTest('单个 MP3 下载失败：仍能开始游戏，可展开进度并重试', async ({ page, context }) => {
   rawTest.setTimeout(420_000);
-  await page.setViewportSize({ width: 1366, height: 768 });
   let fail = true;
   await context.route('**/assets/audio/voice/*/blue-dress.mp3', (route) => (fail ? route.abort('failed') : route.continue()));
   await createUntilGate(page);
-  await rawExpect(loading(page).locator('[data-loading-note]')).toContainText('1 files did not load', { timeout: 180_000 });
-  await rawExpect(loading(page).locator('[data-loading-note]')).toContainText('有 1 个文件没有加载成功');
-  rawExpect(await barValue(page)).toBeLessThan(100);
-  await rawExpect(loading(page).getByRole('button', { name: /Retry/ })).toBeVisible();
-  await rawExpect(loading(page).getByRole('button', { name: /Continue with essential resources/ })).toBeVisible();
-
-  fail = false;
-  await loading(page).getByRole('button', { name: /Retry/ }).click();
-  await rawExpect(loading(page).getByRole('button', { name: /Start Game/ })).toBeVisible({ timeout: 180_000 });
-  rawExpect(await barValue(page)).toBe(100);
   await enterGame(page);
+  const panel = downloads(page);
+  await rawExpect(panel.locator('summary')).toHaveText('部分资源下载失败', { timeout: 180_000 });
+  await panel.locator('summary').click();
+  rawExpect(await barValue(page)).toBeLessThan(100);
+  fail = false;
+  await panel.getByRole('button', { name: '重试下载' }).click();
+  await waitForPack(page);
   await gotoScene(page, 'salon');
   await page.getByRole('tab', { name: /自由装扮/ }).click();
   rawExpect(await lastClipAfter(page, () => page.locator('.salon-side .item-tile', { hasText: 'blue dress' }).first().click())).toBe(`voice.${VOICE}.blue-dress`);
-});
-
-rawTest('选择「先用已加载的内容继续」：能进入游戏，进度不到 100%；缺的那一段不读、页面不报错', async ({ page, context }) => {
-  rawTest.setTimeout(420_000);
-  await page.setViewportSize({ width: 1366, height: 768 });
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await context.route('**/assets/audio/voice/*/blue-dress.mp3', (route) => route.abort('failed'));
-  await createUntilGate(page);
-  await rawExpect(loading(page).locator('[data-loading-note]')).toContainText('1 files did not load', { timeout: 180_000 });
-  await loading(page).getByRole('button', { name: /Continue with essential resources/ }).click();
-  await rawExpect(loading(page).getByRole('button', { name: /Start Game/ })).toBeVisible({ timeout: 60_000 });
-  rawExpect(await barValue(page)).toBeLessThan(100);
-  await enterGame(page);
-  await gotoScene(page, 'salon');
-  await page.getByRole('tab', { name: /自由装扮/ }).click();
-  const clip = await lastClipAfter(page, () => page.locator('.salon-side .item-tile', { hasText: 'blue dress' }).first().click());
-  rawExpect(clip).not.toBe(`voice.${VOICE}.blue-dress`);
-  rawExpect(errors).toEqual([]);
 });
 
 rawTest('单个分包下载失败：离线外壳装不上（不假装能离线重开）；进这个场景时提示并回到小镇，网络恢复后可以正常进入', async ({ page, context }) => {
@@ -137,10 +116,9 @@ rawTest('下载超时：超过 15 秒的请求会被中止并自动重试，最�
   });
   const started = Date.now();
   await createUntilGate(page);
-  await rawExpect(loading(page).getByRole('button', { name: /Start Game/ })).toBeVisible({ timeout: 240_000 });
-  rawExpect(Date.now() - started).toBeGreaterThan(15_000); // 确实等过一次超时
-  rawExpect(await barValue(page)).toBe(100);
   await enterGame(page);
+  await waitForPack(page);
+  rawExpect(Date.now() - started).toBeGreaterThan(15_000); // 确实等过一次超时
   await gotoScene(page, 'salon');
   await page.getByRole('tab', { name: /自由装扮/ }).click();
   rawExpect(await lastClipAfter(page, () => page.locator('.salon-side .item-tile', { hasText: 'blue dress' }).first().click())).toBe(`voice.${VOICE}.blue-dress`);
@@ -154,25 +132,24 @@ rawTest('弱网（每个声音片段慢 30 毫秒）：进度照常前进，最�
     await route.continue();
   });
   await createUntilGate(page);
+  await enterGame(page);
   const samples: number[] = [];
   for (let i = 0; i < 6; i++) {
     samples.push(await barValue(page));
     await page.waitForTimeout(3000);
   }
   rawExpect(samples.every((value, i) => i === 0 || value >= samples[i - 1])).toBe(true);
-  await rawExpect(loading(page).getByRole('button', { name: /Start Game/ })).toBeVisible({ timeout: 420_000 });
-  rawExpect(await barValue(page)).toBe(100);
-  await enterGame(page);
+  await waitForPack(page);
 });
 
 rawTest('Cache Storage 配额不足：预加载退化成普通下载，游戏照常进入；重新打开时不会假装已经缓存', async ({ page, context, baseURL }) => {
   rawTest.setTimeout(600_000);
   await page.setViewportSize({ width: 1366, height: 768 });
   const cdp = await context.newCDPSession(page);
+  // 在打开页面之前压低配额，因为登录页会开始下载。
+  await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(baseURL!).origin, quotaSize: 16 * 1024 * 1024 });
   await page.goto(SUB);
   await registerAccount(page);
-  // 把这个站点的存储配额压到 16 MB：整套声音（126 MiB）存不进缓存
-  await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(baseURL!).origin, quotaSize: 16 * 1024 * 1024 });
   let requested = 0;
   page.on('request', (request) => {
     if (/\/assets\/audio\/voice\/[^/]+\/[^/]+\.mp3$/.test(request.url())) requested += 1;
@@ -181,9 +158,8 @@ rawTest('Cache Storage 配额不足：预加载退化成普通下载，游戏照
   const next = page.getByRole('button', { name: '下一步 →' });
   for (let step = 0; step < 5; step++) await next.click();
   await page.getByRole('button', { name: /拿到钥匙/ }).click();
-  await rawExpect(loading(page).getByRole('button', { name: /Start Game/ })).toBeVisible({ timeout: 300_000 });
-  rawExpect(await barValue(page)).toBe(100);
   await enterGame(page);
+  await waitForPack(page);
   const cached = await page.evaluate(async () => (await (await caches.open('dreamtown-assets-v1')).keys()).length);
   rawExpect(cached).toBeLessThan(3000); // 远少于 5963：缓存放不下，后面的片段没存进去
 
@@ -191,6 +167,7 @@ rawTest('Cache Storage 配额不足：预加载退化成普通下载，游戏照
   requested = 0;
   await page.goto(SUB);
   await continueCharacter(page);
+  await waitForPack(page);
   rawExpect(requested).toBeGreaterThan(500);
   await gotoScene(page, 'salon');
   // 16 MB 配额连存档写入也会被挤爆：「没有保存上」的弹窗会出现（存储错误提示本身是另一条用例覆盖的行为），先关掉再操作

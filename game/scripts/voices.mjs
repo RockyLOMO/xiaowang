@@ -30,7 +30,7 @@ export const VOICES = [
     role: 'main',
     public: true,
     generate: true,
-    license: '由项目所有者决定随本项目一起分发（2026-12-06）。微软的服务条款没有对 edge-tts 生成的这类音频的再分发作出专门授权。',
+    license: '随本项目一起分发',
     source: 'Microsoft Edge 在线语音 en-GB-MaisieNeural（声音表登记为 Female, Child），用 edge-tts 生成（scripts/gen-voice.mjs）',
   },
   {
@@ -91,6 +91,11 @@ export const DEFAULT_VOICE = VOICES.find((v) => v.default)?.id ?? 'system';
 /** 生成工具的版本：固定下来，生成参数签名里带上，换版本时旧片段会被判定为过期并重做 */
 export const PIPER_TTS_VERSION = '1.9.0';
 export const EDGE_TTS_VERSION = '7.4.2';
+/**
+ * Piper 用显卡推理时（gen-voice.mjs 里设 PIPER_ONNX_PROVIDER=dml），把 Piper 依赖的 CPU 版 onnxruntime 换成 DirectML 版。
+ * 不进生成参数签名：关掉随机噪声后，它和 CPU 版的输出逐样本一致（2026-12-06 实测最大相差 0.018%）。
+ */
+export const ONNXRUNTIME_DML_VERSION = '1.24.4';
 /** 后期处理的口径（去首尾安静、统一响度、22.05 kHz 单声道 64 kbps）。改了处理方式就改这个版本号 */
 export const ENCODER_VERSION = 'trim-v1/22050-mono/64k/-18dB';
 

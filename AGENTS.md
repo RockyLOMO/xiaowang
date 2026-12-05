@@ -60,12 +60,16 @@ Playwright 只在仓库根目录安装一份，`game/`、`game-next/`、`game-s1
 | `npm test` | Vitest 单测（`tests/unit/`） |
 | `npm run manifest` | 重新生成素材清单 |
 | `npm run voice -- --only-missing` | 补全缺少或过期的语音（默认主声音 maisie；`--tier 1` 只处理第一批；中途断了再次运行会接着做） |
+| `PIPER_ONNX_PROVIDER=dml npm run voice -- cori-bright --only-missing` | Piper 用显卡推理（DirectML，不需要 CUDA），比默认的 4 个 CPU 进程快约一倍；第一次用会在 `game/.cache/piper-gpu-env/` 里建环境 |
 | `npm run voice:check` | 核对语音目录、音频和清单是否一致（主声音第一批必须齐全） |
 | `npm run build:public` | 公开构建：产物里去掉清单里 `public: false` 的声音包（现在三套都进） |
 | `npm run build` | 类型检查及构建 |
 | `npm run test:e2e` | 构建后运行真实浏览器端到端测试 |
 | `npm run test:all` | 单测和端到端测试 |
 | `npm run test:old-engine` | 本机旧内核冒烟（默认端口 4181） |
+
+- **默认声音是 `maisie`，`cori-bright` 是可选的第二套**：`game/scripts/voices.mjs` 里 `cori-bright` 的调音参数固定为 `pitch: 1.15`（在 Piper `en_GB-cori-high` 基础上通过 `ffmpeg` `rubberband` 滤镜把音调调高 15%，听起来年轻一些，不是真正的童声）。生成、补全或重制这套声音时必须保留这道处理，不得跳过直接输出原声；改这个参数会改变生成参数签名，整套音频要重做。
+- **加了会朗读的英文就要补音频**：运行时代码里写死或拼出来的英文句子，先在 `game/src/core/voice-catalog.mjs` 里登记（`tests/unit/voiceCatalog.test.ts` 会拿源码逐条核对），再跑 `npm run voice -- --only-missing` 和 `npm run voice -- cori-bright --only-missing`。单测「主声音按语音目录做全」在漏了音频时会失败，部署流水线跟着失败。新句子尽量用显式 id 或确认不撞车：按文本生成的 id 一旦和已有片段重名，已有片段会被改名。
 
 在 `server/` 执行（账号、会话、权威存档；只监听回环地址，数据在 `server/data/`，不入库）：
 

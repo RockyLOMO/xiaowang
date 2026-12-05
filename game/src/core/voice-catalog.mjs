@@ -196,6 +196,13 @@ const ITEM_CATEGORIES = ['Hair', 'Dresses', 'Shoes', 'Accessories', 'Makeup', 'P
 const FURNITURE_GROUPS = ['All Types', 'Living', 'Bedroom', 'Pets', 'Toys', 'Bakery', 'Decor'];
 const ROOM_FILTERS = ['My Furniture', 'All', 'Shop'];
 /**
+ * activities/roomEditor.ts 里写死的 TIME_INFO / WEATHER_INFO / CHAR_INFO：切换时段、天气、人物动作时读的那一句。
+ * 源码改了文案要同步改这里并补音频（tests/unit/voiceCatalog.test.ts 会读源码逐条核对）。
+ */
+const ROOM_TIMES = ['Good morning! The sun is rising.', 'It is daytime! Sunny and bright.', 'Good evening! Sunset time.', 'Good night! Time to rest.'];
+const ROOM_WEATHER = ['It is sunny today!', 'It is rainy! Listen to the rain.', 'It is snowy! Look at the snow.'];
+const ROOM_CHARACTER_LINES = ['I am ready to play!', 'Time for bed. Good night!', "La la la! Let's sing a song!", "Let's dance together!", 'Hello! Nice to see you!', 'Jump, jump, hooray!'];
+/**
  * core/englishTopics.ts 的全部卡片：[主题, 单词 id, 句型 id（没有就是卡片自带的 line）, line]
  * 短句模式念的是「句型渲染出来的整句」，没有句型的卡片念 line。
  */
@@ -584,6 +591,23 @@ function build(raw) {
     if (obj(f).canHoldPet) {
       say(`on the ${en}`, 'room');
       say(`under the ${en}`, 'room');
+    }
+  }
+  for (const line of ROOM_TIMES) say(line, 'room');
+  for (const line of ROOM_WEATHER) say(line, 'room');
+  for (const line of ROOM_CHARACTER_LINES) say(line, 'room');
+  // 切换房间主题的欢迎语：运行时读的是主题 id（只把第一个下划线换成空格），这里照抄，不是主题的英文名
+  for (const t of arr(obj(source.items).roomThemes)) {
+    const id = str(obj(t).id);
+    if (id) say(`Welcome to ${id.replace('_', ' ')} room!`, 'room');
+  }
+  // 墙上的挂钟（roomEditor.ts 的 activate()）：整点读 o'clock，不到十分钟读 oh 几分，其余直接读几点几分。
+  // 用显式 id：按文本生成的 id 会和茶会钟面的「It is 1:10.」撞车（It is 1 10. → it-is-1-10），
+  // 目录把先加的当主人、后加的加后缀，已有的片段就被改名了。wall-clock-时-分，00 表示整点。
+  for (let hour = 1; hour <= 12; hour++) {
+    add(`It is ${hour} o'clock!`, 'clock', 1, { id: `wall-clock-${hour}-00`, strict: true });
+    for (let minute = 1; minute <= 59; minute++) {
+      add(`It is ${hour} ${minute < 10 ? `oh ${minute}` : minute}.`, 'clock', 1, { id: `wall-clock-${hour}-${String(minute).padStart(2, '0')}`, strict: true });
     }
   }
 

@@ -26,7 +26,7 @@
 
 | 声音包 | 来源 | 授权 |
 | --- | --- | --- |
-| `maisie` 微软女童声（英音）**默认** | Microsoft Edge 在线语音 en-GB-MaisieNeural（微软语音表登记为 Female, Child），经 edge-tts 生成 | 由项目所有者决定随本项目一起分发（2026-12-06）。微软的服务条款没有对这类生成音频的再分发作出专门授权 |
+| `maisie` 微软女童声（英音）**默认** | Microsoft Edge 在线语音 en-GB-MaisieNeural（微软语音表登记为 Female, Child），经 edge-tts 生成 | 随本项目一起分发 |
 | `cori-bright` 英音女声·调亮（Piper）**可选** | 开源工具 Piper（`piper-tts` 1.9.0）+ 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成，再用 ffmpeg rubberband 把音调调高 15% | 可随项目分发，依据见下面「Piper 声音的依据」 |
 | `cori` 英音女声（Piper）**旧声音** | 同上，不调音调 | 同上。不再补新片段，已经生成的历史音频保留 |
 

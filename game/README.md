@@ -127,13 +127,15 @@ npm run test:old-engine -- chrome  # 换 Chrome 做对照
 
 | 声音 | 来源 | 授权 |
 | --- | --- | --- |
-| 微软女童声（英音，**默认**） | Microsoft Edge 在线语音 en-GB-MaisieNeural（微软语音表登记为 Female, Child），经 edge-tts 在线生成 | 由项目所有者决定随本项目一起分发，说明见 `public/assets/CREDITS.md` |
+| 微软女童声（英音，**默认**） | Microsoft Edge 在线语音 en-GB-MaisieNeural（微软语音表登记为 Female, Child），经 edge-tts 在线生成 | 随本项目一起分发 |
 | 英音女声·调亮（Piper，可选） | 开源工具 Piper（`piper-tts` 1.9.0）+ 声音模型 en_GB-cori-high，本机离线生成，再用 ffmpeg 把音调调高 15% | 可随项目分发，依据见 `public/assets/CREDITS.md` |
 | 英音女声（Piper）旧声音 | 同 Piper，不调音调 | 同上。不再补新片段，已经生成的历史音频保留 |
 
 - 声音的配置在 `scripts/voices.mjs`（名称、来源、授权、哪一套默认、是否进公开构建）；要朗读的全部英文和拼句用的片段在 `src/core/voice-catalog.mjs`（单测会和运行时逐项对拍）。
 - 重做主声音：`npm run voice`；只补缺失或过期的片段：`npm run voice -- --only-missing`；只处理第一批：`--tier 1`；换另一套：`npm run voice -- cori-bright --only-missing`。
   需要 `uv`（命令 `uvx`）和 `ffmpeg`；微软的声音每次都要联网，默认 4 路并行，单段失败会重试，中途断了再次运行 `--only-missing` 会接着上次做完的地方往下做；Piper 的声音模型第一次运行时下载约 114 MB 到 `.cache/`（已忽略，不会提交）。做完会自动更新素材清单。
+- Piper 用显卡：在命令前加 `PIPER_ONNX_PROVIDER=dml`（DirectML，支持 DirectX 12 的显卡都行，不需要 CUDA）。第一次用会在 `.cache/piper-gpu-env/` 里单独建一个小环境，之后复用。实测（Radeon RX 580 + Ryzen 7 1700X）显卡 2.16 段/秒，默认的 4 个 CPU 进程 1.02 段/秒；两种后端的输出一致。
+- 加了会朗读的英文（`speakEn` / `speakAction` / `speakPrompt` 读到的句子）要先在 `src/core/voice-catalog.mjs` 里登记并补音频，漏了时单测「主声音按语音目录做全」会失败。
 - 核对覆盖率：`npm run voice:check`（主声音第一批必须齐全；`-- --strict` 连第二批也要求齐全）。
 - 公开构建：`npm run build:public`（清单里 `public: false` 的声音包不进产物；现在三套声音都进）。
 

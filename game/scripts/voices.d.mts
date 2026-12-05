@@ -39,6 +39,8 @@ export const PIPER_MODEL: PiperModel;
 export const DEFAULT_VOICE: string;
 export const PIPER_TTS_VERSION: string;
 export const EDGE_TTS_VERSION: string;
+/** Piper 显卡推理（DirectML）用的 onnxruntime 版本，不进生成参数签名 */
+export const ONNXRUNTIME_DML_VERSION: string;
 export const ENCODER_VERSION: string;
 export function voiceSignature(voice: VoiceConfig): string;
 export function voiceAsset(voice: VoiceConfig, clipKey: string): {

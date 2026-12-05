@@ -8,6 +8,7 @@
 //   npm run voice -- --tier 1                   只重做第一批发行的片段（其他批次不动）
 //   npm run voice -- --tier 1 --only-missing    只补第一批发行的片段
 //   npm run voice -- cori-bright --only-missing 指定另一套声音（cori 已停止补新片段，加 --force 才生成）
+//   PIPER_ONNX_PROVIDER=dml npm run voice -- cori-bright --only-missing   Piper 用显卡推理（DirectML），见下面「需要」
 //   选项：--jobs <n> 并行数（默认 4； Piper 是同时加载几个模型，微软的在线语音是同时发几个请求）
 // 不加 --only-missing 就是重做：这次要生成的片段全部重新生成，已经不在语音目录里的旧文件一并清掉。
 // 「过期」指片段的文本变了（按文本哈希）或这套声音的生成参数变了（工具版本、模型、语速、音调、后期处理）。
@@ -20,13 +21,19 @@
 //   - ffmpeg、ffprobe 在 PATH 里；
 //   - 能联网：微软的声音每次都要联网；Piper 的声音模型只在第一次运行时下载（约 114 MB，放到 .cache/，之后离线可用）。
 //
+// 显卡推理（可选）：Piper 默认用 CPU。设 PIPER_ONNX_PROVIDER=dml 改用显卡（DirectML，支持 DirectX 12 的显卡都行，
+// 不需要 CUDA）。Piper 自带依赖的是 CPU 版 onnxruntime，两个版本不能装在同一个环境里，所以第一次用时会在
+// .cache/piper-gpu-env/ 里单独建一个小环境（Piper + DirectML 版 onnxruntime），之后直接复用；不装进系统、不改 PATH。
+// 显卡只有一个，这时只开一个合成进程。2026-12-06 在 Radeon RX 580 + Ryzen 7 1700X 上实测：显卡 2.16 段/秒，
+// 默认的 4 个 CPU 进程 1.02 段/秒。两种后端的输出一致（关掉随机噪声后逐样本比较，最大相差 0.018%）。
+//
 // 每段音频都做同样的处理：去掉开头结尾多余的安静、统一响度、转成 22.05 kHz 单声道 64 kbps 的 MP3（每段 10 KB 左右）。
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { catalogEntries, textHash } from '../src/core/voice-catalog.mjs';
-import { EDGE_TTS_VERSION, PIPER_MODEL, PIPER_TTS_VERSION, SAMPLE_WORD, VOICES, voiceSignature } from './voices.mjs';
+import { EDGE_TTS_VERSION, ONNXRUNTIME_DML_VERSION, PIPER_MODEL, PIPER_TTS_VERSION, SAMPLE_WORD, VOICES, voiceSignature } from './voices.mjs';
 
 const GAME = new URL('../', import.meta.url);
 /** 项目目录下的相对路径 → 本机路径（game/.cache/ 等临时文件都在这里，已加进 .gitignore） */
@@ -153,11 +160,41 @@ const synthesizeEdgeReliably = async (voice, text, output) => {
   }
 };
 
+/** Piper 的推理后端：默认 CPU；设 PIPER_ONNX_PROVIDER=dml 用显卡（DirectML） */
+const piperGpu = process.env.PIPER_ONNX_PROVIDER === 'dml';
+/** 显卡推理用的小环境（.cache/piper-gpu-env/，已加进 .gitignore）；建好之后写一个带版本号的标记，下次直接用 */
+const PIPER_GPU_ENV = pathOf('.cache/piper-gpu-env/');
+const PIPER_GPU_READY = `${PIPER_GPU_ENV}ready`;
+const PIPER_GPU_VERSIONS = `${PIPER_TTS_VERSION} / onnxruntime-directml ${ONNXRUNTIME_DML_VERSION}`;
+const piperGpuPython = () => `${PIPER_GPU_ENV}${process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'}`;
+
+/**
+ * 显卡推理的环境：Piper + DirectML 版 onnxruntime。Piper 依赖的是 CPU 版，两者不能装在一起，
+ * 所以单独建一个环境：先正常装 Piper，再把 onnxruntime 换成 DirectML 版。第一次用时要联网下载，之后复用；
+ * 版本变了或者上次没建完，整个重建。
+ */
+const piperGpuEnv = async () => {
+  const ready = existsSync(PIPER_GPU_READY) ? readFileSync(PIPER_GPU_READY, 'utf8').trim() : '';
+  if (ready === PIPER_GPU_VERSIONS) return piperGpuPython();
+  console.log('  第一次用显卡推理：在 .cache/piper-gpu-env/ 里建环境（Piper + DirectML 版 onnxruntime）……');
+  rmSync(PIPER_GPU_ENV, { recursive: true, force: true });
+  await runAsync('uv', ['venv', PIPER_GPU_ENV]);
+  const python = piperGpuPython();
+  await runAsync('uv', ['pip', 'install', '--python', python, `piper-tts==${PIPER_TTS_VERSION}`]);
+  await runAsync('uv', ['pip', 'uninstall', '--python', python, 'onnxruntime']);
+  await runAsync('uv', ['pip', 'install', '--python', python, `onnxruntime-directml==${ONNXRUNTIME_DML_VERSION}`]);
+  mkdirSync(PIPER_GPU_ENV, { recursive: true });
+  writeFileSync(PIPER_GPU_READY, `${PIPER_GPU_VERSIONS}\n`, 'utf8');
+  return python;
+};
+
 /** 用 Piper 在本机合成：一次加载模型，把一批片段写成 wav（scripts/piper-batch.py） */
-const synthesizePiper = (voice, entries, shard, model, rawDir) => {
+const synthesizePiper = async (voice, entries, shard, model, rawDir) => {
   const jobsFile = `${WORK}${voice.id}-jobs-${shard}.json`;
   writeFileSync(jobsFile, JSON.stringify(entries.map((entry) => ({ id: entry.id, text: entry.text }))), 'utf8');
-  return runAsync('uvx', ['--from', `piper-tts==${PIPER_TTS_VERSION}`, 'python', pathOf('scripts/piper-batch.py'), model, String(voice.lengthScale), jobsFile, rawDir]);
+  const args = [pathOf('scripts/piper-batch.py'), model, String(voice.lengthScale), jobsFile, rawDir];
+  if (!piperGpu) return runAsync('uvx', ['--from', `piper-tts==${PIPER_TTS_VERSION}`, 'python', ...args]);
+  return runAsync(await piperGpuEnv(), args);
 };
 
 /**
@@ -344,8 +381,10 @@ for (const voice of voices) {
   } else {
     try {
       const model = await piperModel();
-      const shardSize = Math.ceil(todo.length / jobs);
-      const shards = Array.from({ length: jobs }, (_, index) => todo.slice(index * shardSize, (index + 1) * shardSize)).filter((shard) => shard.length);
+      // 显卡只有一个：用显卡推理时只开一个进程（多个进程会互相抢）
+      const workers = piperGpu ? 1 : jobs;
+      const shardSize = Math.ceil(todo.length / workers);
+      const shards = Array.from({ length: workers }, (_, index) => todo.slice(index * shardSize, (index + 1) * shardSize)).filter((shard) => shard.length);
       await Promise.all(shards.map((shard, index) => synthesizePiper(voice, shard, index, model, rawDir)));
     } catch (error) {
       // Piper 这一步整体失败（模型没下载好、工具不在 PATH）：已有的文件不动，直接报告

@@ -10,7 +10,7 @@
  * 收银台的 instruction()、甜品屋的 orderEnglish()、精品店的购买提示都写在闭包里，没有导出；
  * 这里按源码重新拼出同样的字符串来对拍（见对应 describe 的注释），不改运行时代码。
  */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { catalogEntries, clipId, createCatalog, normalizeText, textHash } from '../../src/core/voice-catalog.mjs';
 import type { CatalogEntry } from '../../src/core/voice-catalog.mjs';
@@ -642,6 +642,43 @@ describe('对拍：小屋（activities/roomEditor.ts）', () => {
     ]) {
       expectPlan(text);
     }
+  });
+
+  it('时段、天气、人物动作：roomEditor.ts 里 TIME_INFO / WEATHER_INFO / CHAR_INFO 每一项的英文都有音频（改了文案没补音频时会红）', () => {
+    const source = readFileSync(new URL('../../src/activities/roomEditor.ts', import.meta.url), 'utf8');
+    for (const name of ['TIME_INFO', 'WEATHER_INFO', 'CHAR_INFO']) {
+      const start = source.indexOf(`const ${name}`);
+      expect(start, `roomEditor.ts 里找不到 ${name}`).toBeGreaterThan(-1);
+      const block = source.slice(start);
+      const stop = Math.min(...['};', '];'].map((tail) => block.indexOf(tail)).filter((at) => at > 0));
+      const lines = [...block.slice(0, stop).matchAll(/\ben:\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map((match) => match[2]);
+      expect(lines.length, `${name} 里没有读到英文`).toBeGreaterThan(0);
+      for (const text of lines) expectPlan(text);
+    }
+  });
+
+  it('墙上的挂钟：12 小时 × 60 分钟的报时（整点读 o’clock，不到十分钟读 oh 几分）', () => {
+    const lines: string[] = [];
+    for (let hour = 1; hour <= 12; hour++) {
+      lines.push(`It is ${hour} o'clock!`);
+      for (let minute = 1; minute <= 59; minute++) lines.push(`It is ${hour} ${minute < 10 ? `oh ${minute}` : minute}.`);
+    }
+    expect(lines).toHaveLength(720);
+    expect(missingPlans(lines)).toEqual([]);
+    // 挂钟的句子用显式 id，不能按文本生成：It is 1 10. 和茶会钟面的 It is 1:10. 会生成同一个 id（it-is-1-10），
+    // 已有的片段就被改名了。茶会钟面的句子保持原来的 id
+    expect(plan("It is 1 o'clock!")).toEqual(['wall-clock-1-00']);
+    expect(plan('It is 1 oh 5.')).toEqual(['wall-clock-1-05']);
+    expect(plan('It is 1 10.')).toEqual(['wall-clock-1-10']);
+    expect(plan('It is 1:10.')).toEqual(['it-is-1-10']);
+    expect(byId.get('it-is-1-10')?.text).toBe('It is 1:10.');
+    expect(entries.filter((e) => e.category === 'clock' && /^wall-clock-/.test(e.id))).toHaveLength(720);
+  });
+
+  it('切换房间主题的欢迎语：运行时读的是主题 id（只把第一个下划线换成空格）', () => {
+    const themes = content.raw.items.roomThemes;
+    expect(themes.length).toBeGreaterThan(0);
+    expect(missingPlans(themes.map((theme) => `Welcome to ${theme.id.replace('_', ' ')} room!`))).toEqual([]);
   });
 });
 

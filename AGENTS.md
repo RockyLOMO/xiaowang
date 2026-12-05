@@ -59,9 +59,9 @@ Playwright 只在仓库根目录安装一份，`game/`、`game-next/`、`game-s1
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest 单测（`tests/unit/`） |
 | `npm run manifest` | 重新生成素材清单 |
-| `npm run voice -- --only-missing` | 补全缺少或过期的语音（默认主声音 cori-bright；`--tier 1` 只处理第一批） |
+| `npm run voice -- --only-missing` | 补全缺少或过期的语音（默认主声音 maisie；`--tier 1` 只处理第一批；中途断了再次运行会接着做） |
 | `npm run voice:check` | 核对语音目录、音频和清单是否一致（主声音第一批必须齐全） |
-| `npm run build:public` | 公开构建：产物里去掉授权未核实的那套声音 |
+| `npm run build:public` | 公开构建：产物里去掉清单里 `public: false` 的声音包（现在三套都进） |
 | `npm run build` | 类型检查及构建 |
 | `npm run test:e2e` | 构建后运行真实浏览器端到端测试 |
 | `npm run test:all` | 单测和端到端测试 |

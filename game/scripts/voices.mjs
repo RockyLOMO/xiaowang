@@ -7,13 +7,32 @@
 //
 // role：
 //   main      长期主声音：新角色默认，优先补齐全部语音
-//   optional  可选的第二套声音：授权有边界时 public 设为 false，公开构建不带它
+//   optional  可选的第二套声音
 //   legacy    旧声音：不再批量生成新片段（generate = false），历史音频保留
 // generate：正式生成（npm run voice）时是否给这套声音补新片段。
+// public：是否进公开构建（npm run build:public）；false 时公开构建里没有它的音频和菜单入口。
+// 数组顺序就是家长中心里的排列顺序，默认声音排在第一个。
 
 export const SAMPLE_WORD = 'strawberry'; // 家长中心里「试听」用的单词
 
 export const VOICES = [
+  {
+    id: 'maisie',
+    label: '微软女童声（英音）',
+    lang: 'en-GB',
+    engine: 'edge',
+    voice: 'en-GB-MaisieNeural',
+    // 语速比默认慢 10%
+    rate: '-10%',
+    // 女童声：微软语音表里登记为 Female, Child
+    // （learn.microsoft.com/azure/ai-services/speech-service/language-support）
+    default: true,
+    role: 'main',
+    public: true,
+    generate: true,
+    license: '由项目所有者决定随本项目一起分发（2026-12-06）。微软的服务条款没有对 edge-tts 生成的这类音频的再分发作出专门授权。',
+    source: 'Microsoft Edge 在线语音 en-GB-MaisieNeural（声音表登记为 Female, Child），用 edge-tts 生成（scripts/gen-voice.mjs）',
+  },
   {
     id: 'cori-bright',
     label: '英音女声·调亮（Piper）',
@@ -22,27 +41,12 @@ export const VOICES = [
     lengthScale: 1.1,
     // 在 cori 的基础上把音调调高 15%，听起来年轻一些（不是真正的童声）
     pitch: 1.15,
-    default: true,
-    role: 'main',
+    default: false,
+    role: 'optional',
     public: true,
     generate: true,
     license: '可随项目分发（依据见 public/assets/CREDITS.md）：en_GB-cori-high 的模型卡写明训练数据是 LibriVox 公有领域录音、从零训练，Piper 官方的 COMMERCIAL_USE.md 把它列为 Public domain。上游对模型权重和生成音频不作授权表态（LICENSING.md：Piper takes no position on it）。再经 ffmpeg rubberband 滤镜调高 15% 音调；生成工具 piper-tts 1.9.0 是 GPL-3.0-or-later，只约束工具本身，不随音频分发。',
     source: '同 cori，再用 ffmpeg rubberband 把音调调高 15%（scripts/gen-voice.mjs）',
-  },
-  {
-    id: 'maisie',
-    label: '微软女童声（英音）',
-    lang: 'en-GB',
-    engine: 'edge',
-    voice: 'en-GB-MaisieNeural',
-    rate: '-10%',
-    default: false,
-    role: 'optional',
-    // 授权没有核实：公开构建（npm run build:public）不带这套声音的音频和菜单入口
-    public: false,
-    generate: true,
-    license: '未获授权，不得公开发布：edge-tts 是对微软 Edge 消费者版 Read Aloud 端点的非官方客户端，微软没有发布任何允许再分发这种音频的条款。仅限家庭自用；公开发布请改用有授权的语音服务。',
-    source: 'Microsoft Edge 在线语音 en-GB-MaisieNeural，用 edge-tts 生成（scripts/gen-voice.mjs）',
   },
   {
     id: 'cori',

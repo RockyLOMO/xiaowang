@@ -1,6 +1,6 @@
 # AnZhi 游戏发布
 
-正式地址为 `https://cloud.f-li.cn:6400/game/wx/`。GitHub Actions 从 `main` 打包原版 `game/` 的公开构建和 `server/` 的账号存档服务，经 `f-li.cn:5913` 上传到 AnZhi。公开构建排除授权待确认的声音包。
+正式地址为 `https://cloud.f-li.cn:6400/game/wx/`。GitHub Actions 从 `main` 打包原版 `game/` 的公开构建和 `server/` 的账号存档服务，经 `f-li.cn:5913` 上传到 AnZhi。公开构建带全部三套声音，默认朗读声音是 `maisie`（微软女童声）。
 
 ## 日常发布
 

@@ -3,6 +3,7 @@
  */
 import type { Page } from '@playwright/test';
 import {
+  closeAllDialogs,
   content,
   createCharacter,
   dismissGuide,
@@ -26,6 +27,9 @@ import {
 } from './helpers';
 
 const parentGate = (page: Page) => page.getByRole('dialog', { name: '家长验证' });
+
+/** 换声音要先把那一套下载好（完整的两套各有近 6000 个片段）：等到存档里真的换了，最多等 3 分钟 */
+const waitVoice = (page: Page, id: string) => expect.poll(async () => (await readSave(page))?.settings?.voiceEn, { timeout: 180_000 }).toBe(id);
 
 test.describe('家长中心（桌面）', () => {
   test.use({ viewport: { width: 1280, height: 860 } });
@@ -178,8 +182,8 @@ test.describe('家长中心（桌面）', () => {
     await parentTab(page, /设置/);
     await expect(chip(defaultId)).toHaveAttribute('aria-pressed', 'true');
     await chip(other.id).click();
+    await waitVoice(page, other.id);
     await expect(chip(other.id)).toHaveAttribute('aria-pressed', 'true');
-    expect((await saveUntil(page, (save) => save.settings?.voiceEn === other.id, '朗读的声音没有保存')).settings?.voiceEn).toBe(other.id);
     await waitClip(`${other.id}/strawberry`, preview);
     await page.getByRole('button', { name: '设备自带', exact: true }).click();
     await expect(page.getByRole('button', { name: '设备自带', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -197,13 +201,46 @@ test.describe('家长中心（桌面）', () => {
     await openParentCenter(page);
     await parentTab(page, /设置/);
     await chip(other.id).click();
+    await waitVoice(page, other.id);
     await expect(chip(other.id)).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: '回到小镇地图' }).click();
     await reloadAndContinue(page, '.town-canvas');
     expect((await readSave(page))!.settings?.voiceEn).toBe(other.id);
+    // 重新打开时这一套近 6000 个片段要逐个查缓存，查完之前朗读先走设备语音：等下载提示收起再验证
+    await expect(page.locator('.resource-download')).toBeHidden({ timeout: 180_000 });
     await gotoScene(page, 'salon');
     await page.getByRole('tab', { name: /自由装扮/ }).click();
     await waitClip(`${other.id}/yellow-dress`, () => dressTile('yellow dress').click());
+  });
+
+  test('默认声音换过之后：还停在上一任默认声音上的角色，家长中心有「换成新声音」；点了先下载好再切回默认，不打断别的设置', async ({ page }) => {
+    test.setTimeout(300_000);
+    const voices = content.manifest.voices ?? [];
+    const main = voices.find((v) => v.role === 'main')!;
+    // 默认声音换成 maisie 之前，新角色默认用的是 cori-bright
+    const previous = voices.find((v) => v.id === 'cori-bright')!;
+    expect(main.id).not.toBe(previous.id);
+    const chip = (id: string) => page.getByRole('button', { name: voices.find((v) => v.id === id)!.label, exact: true });
+    const switchButton = page.getByRole('button', { name: '把朗读声音换成新的默认声音' });
+
+    await openApp(page);
+    await createCharacter(page, { nickname: '小莓' });
+    await dismissGuide(page);
+    await closeAllDialogs(page);
+
+    // 用默认声音的角色没有这个入口；换成上一任默认声音之后出现，并说明现在的默认是哪一套
+    //（换过去要先把那一套近 6000 个片段下载好，所以等存档）
+    await openParentCenter(page);
+    await parentTab(page, /设置/);
+    await expect(switchButton).toHaveCount(0);
+    await chip(previous.id).click();
+    await waitVoice(page, previous.id);
+    await expect(page.locator('.parent')).toContainText(`默认的朗读声音现在是「${main.label}」`);
+    // 点了之后换回默认声音，入口随之消失
+    await switchButton.click();
+    await waitVoice(page, main.id);
+    await expect(chip(main.id)).toHaveAttribute('aria-pressed', 'true');
+    await expect(switchButton).toHaveCount(0);
   });
 
   test('删除角色要输入昵称确认；昵称不对不删；删掉别的角色不影响正在玩的，删掉正在玩的会回到角色选择', async ({ page }) => {

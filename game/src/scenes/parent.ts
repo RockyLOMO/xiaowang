@@ -232,6 +232,12 @@ export function parentScene(game: Game): Scene {
     const voices = game.content.voices();
     const mainVoice = voices.find((v) => v.role === 'main') ?? voices[0];
     const chosen = voices.find((v) => v.id === s.settings.voiceEn);
+    // 换声音：先把新声音包下载好再切换；没下载成功就保留原来的声音
+    const switchVoice = (id: string) =>
+      void game.hooks.prepareVoice?.(id).then((ok) => {
+        if (ok !== false) set({ voiceEn: id });
+        else toast('新声音没有下载成功，先保留原来的声音。', 'gentle');
+      });
     const voiceRows: HTMLElement[] = voices.length
       ? [
           choiceRow(
@@ -240,11 +246,7 @@ export function parentScene(game: Game): Scene {
             s.settings.voiceEn,
             (v) => {
               if (v === s.settings.voiceEn) return;
-              // 先把新声音包下载好再切换；没下载成功就保留原来的声音
-              void game.hooks.prepareVoice?.(v).then((ok) => {
-                if (ok !== false) set({ voiceEn: v });
-                else toast('新声音没有下载成功，先保留原来的声音。', 'gentle');
-              });
+              switchVoice(v);
             },
           ),
           h(
@@ -253,13 +255,19 @@ export function parentScene(game: Game): Scene {
             candyBtn('🔊 试听', 'cream', () => game.previewVoice(s.settings.voiceEn), { 'aria-label': '试听选中的英语单词声音' }),
             h('span', { class: 'muted small' }, '单词、物品名和常用句子都用它朗读；进入游戏前会先把这一套声音下载好。中文朗读用设备自带的语音。'),
           ),
-          // 旧声音：不再补新句子。给还在用它的旧用户一个明确的升级入口，不静默替换
-          chosen?.role === 'legacy' && mainVoice
+          // 旧声音（不再补新句子），或者默认声音换过之后还停在上一任默认声音上的角色：给一个明确的升级入口，不静默替换
+          chosen && mainVoice && chosen.id !== mainVoice.id
             ? h(
                 'div',
                 { class: 'row wrap' },
-                h('span', { class: 'muted small' }, '这套是旧声音，已经不再补新句子，新句子会改用设备自带的语音。'),
-                candyBtn('换成新声音', 'pink', () => set({ voiceEn: mainVoice.id }), { 'aria-label': '把朗读声音换成新的默认声音' }),
+                h(
+                  'span',
+                  { class: 'muted small' },
+                  chosen.role === 'legacy'
+                    ? '这套是旧声音，已经不再补新句子，新句子会改用设备自带的语音。'
+                    : `默认的朗读声音现在是「${mainVoice.label}」。`,
+                ),
+                candyBtn('换成新声音', 'pink', () => switchVoice(mainVoice.id), { 'aria-label': '把朗读声音换成新的默认声音' }),
               )
             : null,
           toggle('声音包里没有的句子，用设备自带的语音接着读', s.settings.voiceFallback, (voiceFallback) => set({ voiceFallback })),

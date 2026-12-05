@@ -10,7 +10,7 @@ export function packTasks(content: Content, voiceId: string): LoadTask[] {
   for (const asset of content.manifest.assets) {
     if (asset.status !== 'ready' || !asset.path) continue;
     if (asset.type === 'audio') {
-      if (voiceId && asset.voice === voiceId) tasks.push({ path: asset.path, bytes: asset.bytes ?? 0, version: `${asset.hash ?? ''}${asset.gen ?? ''}`, kind: 'voice' });
+      if (voiceId && asset.voice === voiceId) tasks.push({ path: asset.path, bytes: asset.bytes ?? 0, version: `${asset.hash ?? ''}${asset.gen ?? ''}${asset.version}`, kind: 'voice' });
     } else if (asset.type === 'image') {
       tasks.push({ path: asset.path, bytes: 0, version: asset.version, kind: 'file' });
     }

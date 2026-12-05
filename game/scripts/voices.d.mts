@@ -17,7 +17,7 @@ export interface VoiceConfig {
   default?: boolean;
   /** main 长期主声音 / optional 可选的第二套 / legacy 旧声音（不再补新片段） */
   role: 'main' | 'optional' | 'legacy';
-  /** 公开构建是否包含这套声音（授权未核实的设为 false） */
+  /** 公开构建是否包含这套声音（false 时 npm run build:public 的产物里没有它） */
   public: boolean;
   /** 正式生成时是否给这套声音补新片段 */
   generate: boolean;

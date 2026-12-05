@@ -3,14 +3,16 @@
 // 三套声音的配置在 scripts/voices.mjs。做完会接着重新生成素材清单（scripts/gen-manifest.mjs）。
 //
 // 用法（在 game/ 下）：
-//   npm run voice                               主声音（cori-bright）整套重做
+//   npm run voice                               主声音（maisie，在线生成）整套重做
 //   npm run voice -- --only-missing             只补缺失或过期的片段（已有的原样保留；几分钟到几十分钟）
 //   npm run voice -- --tier 1                   只重做第一批发行的片段（其他批次不动）
 //   npm run voice -- --tier 1 --only-missing    只补第一批发行的片段
-//   npm run voice -- maisie --only-missing      指定另一套声音（cori 已停止补新片段，加 --force 才生成）
-//   选项：--jobs <n> 并行数（默认 4）
+//   npm run voice -- cori-bright --only-missing 指定另一套声音（cori 已停止补新片段，加 --force 才生成）
+//   选项：--jobs <n> 并行数（默认 4； Piper 是同时加载几个模型，微软的在线语音是同时发几个请求）
 // 不加 --only-missing 就是重做：这次要生成的片段全部重新生成，已经不在语音目录里的旧文件一并清掉。
 // 「过期」指片段的文本变了（按文本哈希）或这套声音的生成参数变了（工具版本、模型、语速、音调、后期处理）。
+// 中途断了（断网、关机）不用从头再来：--only-missing 会按 .cache/voice-progress.json 接着上次做完的地方往下做，
+// 第一批发行的片段排在第二批前面，先做完的是各处都会读到的。
 //
 // 需要：
 //   - Node 20 以上；
@@ -30,7 +32,11 @@ const GAME = new URL('../', import.meta.url);
 /** 项目目录下的相对路径 → 本机路径（game/.cache/ 等临时文件都在这里，已加进 .gitignore） */
 const pathOf = (relative) => fileURLToPath(new URL(relative, GAME));
 const CACHE = pathOf('.cache/');
-const WORK = pathOf('.cache/voice-work/');
+/**
+ * 这次运行的临时目录（合成出来的原始音频、Piper 的任务清单）。每次运行一个目录：
+ * 同时开着两个生成进程时（比如两个 Agent 各补一套声音）互不干扰，收尾也只清自己的。
+ */
+const WORK = pathOf(`.cache/voice-work/run-${process.pid}/`);
 const md5 = (bytes) => createHash('md5').update(bytes).digest('hex');
 
 /** 本机如果是通过代理上网，Node 的 fetch 默认不走代理。Node 24 起可以打开对代理环境变量的支持，这里自动带着它重新运行一次 */
@@ -124,6 +130,29 @@ const piperModel = async () => {
 const synthesizeEdge = (voice, text, output) =>
   runAsync('uvx', ['--from', `edge-tts==${EDGE_TTS_VERSION}`, 'edge-tts', '--voice', voice.voice, `--rate=${voice.rate}`, '--text', text, '--write-media', output, '--no-progress']);
 
+/** 微软的在线语音连续失败这么多次，就当作接口整体不通，这一轮不再往下发请求 */
+const OUTAGE_STREAK = 6;
+/** 微软的在线语音分批做（每批合成 + 后期，批尾记一次断点） */
+const EDGE_BATCH = 100;
+
+/**
+ * 微软的在线语音偶尔会拒连、返回空音频：隔一会儿再试（1.5 / 3 / 6 / 12 秒），几次都不行才算这一段失败。
+ * 工具不在 PATH 不重试。
+ */
+const synthesizeEdgeReliably = async (voice, text, output) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await synthesizeEdge(voice, text, output);
+      if (existsSync(output) && statSync(output).size > 1000) return;
+      throw new Error('微软没有返回音频');
+    } catch (error) {
+      if (attempt >= 5 || /^找不到/.test(error.message)) throw error;
+      if (attempt > 1) console.log(`  重试 ${attempt}（${text}）：${String(error.message).split('\n')[0]}`);
+      await new Promise((resolve) => setTimeout(resolve, 1500 * 2 ** (attempt - 1)));
+    }
+  }
+};
+
 /** 用 Piper 在本机合成：一次加载模型，把一批片段写成 wav（scripts/piper-batch.py） */
 const synthesizePiper = (voice, entries, shard, model, rawDir) => {
   const jobsFile = `${WORK}${voice.id}-jobs-${shard}.json`;
@@ -179,23 +208,55 @@ if (existsSync(manifestFile)) {
 }
 
 mkdirSync(WORK, { recursive: true });
+
+/**
+ * 断点记录（.cache/voice-progress.json）：这次运行里已经做完、但清单还没登记的片段。
+ * 清单只在最后更新一次；几千段的在线生成中途断了（断网、关机），下一次 --only-missing 接着往下做，不用从头再来。
+ * 结构：{ <声音>: { gen: <生成参数签名>, done: { <片段 id>: <文本哈希> } } }；签名对不上的记录不认。
+ */
+const PROGRESS_FILE = `${CACHE}voice-progress.json`;
+let progress = {};
+try {
+  const saved = JSON.parse(readFileSync(PROGRESS_FILE, 'utf8'));
+  progress = saved && typeof saved === 'object' ? saved : {};
+} catch {
+  // 没有记录：第一次运行，或者上次已经正常做完
+}
+const saveProgress = () => writeFileSync(PROGRESS_FILE, JSON.stringify(progress), 'utf8');
+
 let failures = 0;
 for (const voice of voices) {
   const started = Date.now();
   const signature = voiceSignature(voice);
   const outDir = pathOf(`public/assets/audio/voice/${voice.id}/`);
   const fileOf = (id) => `${outDir}${id}.mp3`;
+  const isEdge = voice.engine === 'edge';
+  // 上次中断前做完的片段：只认生成参数签名一样的
+  const resumed = onlyMissing && progress[voice.id]?.gen === signature ? progress[voice.id].done ?? {} : {};
+  /** 这次运行里做完的片段（片段 id → 文本哈希），写进断点记录 */
+  const done = {};
   let todo = entries;
   let kept = 0;
+  let resumedCount = 0;
   let orphans = 0;
   if (onlyMissing) {
     mkdirSync(outDir, { recursive: true });
     todo = entries.filter((entry) => {
+      if (!existsSync(fileOf(entry.id))) return true;
       const asset = listed.get(`voice.${voice.id}.${entry.id}`);
-      const current = existsSync(fileOf(entry.id)) && asset?.hash === textHash(entry.text) && asset?.gen === signature;
-      if (current) kept += 1;
-      return !current;
+      const hash = textHash(entry.text);
+      if (asset?.hash === hash && asset?.gen === signature) {
+        kept += 1;
+        return false;
+      }
+      if (resumed[entry.id] === hash) {
+        resumedCount += 1;
+        return false;
+      }
+      return true;
     });
+    // 第一批发行的片段排在第二批（双色花束、两份甜品这类）前面：中途断了，先做完的是各处都会读到的
+    todo.sort((a, b) => a.tier - b.tier);
     // 目录里已经不在语音目录里的旧文件：清单不会再引用它们，删掉免得跟着发布
     const ids = new Set(catalog.map((entry) => entry.id));
     for (const name of readdirSync(outDir)) {
@@ -213,67 +274,93 @@ for (const voice of voices) {
       if (!id || !ids.has(id) || todo.some((entry) => entry.id === id)) rmSync(`${outDir}${name}`, { force: true });
     }
   }
-  console.log(`${voice.id}（${voice.label}）：要生成 ${todo.length} 段${kept ? `，已有的 ${kept} 段没有重做` : ''}${orphans ? `，清掉了 ${orphans} 个不再需要的旧文件` : ''}。`);
+  console.log(`${voice.id}（${voice.label}）：要生成 ${todo.length} 段${kept ? `，已有的 ${kept} 段没有重做` : ''}${resumedCount ? `，上次中断前做完的 ${resumedCount} 段没有重做` : ''}${orphans ? `，清掉了 ${orphans} 个不再需要的旧文件` : ''}。`);
   if (!todo.length) continue;
 
   const rawDir = `${WORK}${voice.id}-raw/`;
   rmSync(rawDir, { recursive: true, force: true });
   mkdirSync(rawDir, { recursive: true });
-  try {
-    if (voice.engine === 'piper') {
+  /** 后期处理一段合成好的音频：整理成游戏里用的格式并核对。做坏的文件不留（清单只看文件在不在，留着会被当成「已入库」） */
+  const finish = async (entry, rawFile) => {
+    const output = fileOf(entry.id);
+    try {
+      await polish(voice, rawFile, output);
+      const duration = await durationOf(output);
+      const size = statSync(output).size;
+      if (size < 1500 || duration < 0.25) throw new Error(`生成出来的音频太短（${duration.toFixed(2)} 秒）`);
+      done[entry.id] = textHash(entry.text);
+      return { size, duration };
+    } catch (error) {
+      rmSync(output, { force: true });
+      throw error;
+    } finally {
+      rmSync(rawFile, { force: true });
+    }
+  };
+  /** 一批的结果：成功的累加进去，失败的逐条打印（接口不通之后没轮到的不算失败）。返回做成功的段数 */
+  const collect = (list, results, outage = '') => {
+    let made = 0;
+    for (const [index, result] of results.entries()) {
+      if (result.ok) {
+        made += 1;
+        bytes += result.value.size;
+        seconds += result.value.duration;
+      } else if (!outage) {
+        console.log(`  失败 ${list[index].id}（${list[index].text}）：${String(result.error.message).split('\n')[0]}`);
+      }
+    }
+    return made;
+  };
+  let made = 0;
+  let bytes = 0;
+  let seconds = 0;
+  if (isEdge) {
+    // 微软的在线语音逐段请求（每段 2–3 秒），按 --jobs 并行，每段合成完接着做后期。单段失败隔一会儿重试，
+    // 几次都不行只算这一段失败，不耽误其它片段；连续失败说明接口整体不通，停下来报告，其余留给下一次。
+    // 分批进行、每批结束记一次断点：中途断了，最多丢一批。
+    let streak = 0;
+    let outage = '';
+    for (let offset = 0; offset < todo.length && !outage; offset += EDGE_BATCH) {
+      const batch = todo.slice(offset, offset + EDGE_BATCH);
+      const results = await pool(batch, jobs, async (entry) => {
+        if (outage) throw new Error('微软接口不通，这一轮先不做');
+        const rawFile = `${rawDir}${entry.id}.mp3`;
+        try {
+          await synthesizeEdgeReliably(voice, entry.text, rawFile);
+        } catch (error) {
+          streak += 1;
+          if (streak >= OUTAGE_STREAK) outage = String(error.message).split('\n')[0];
+          throw error;
+        }
+        streak = 0;
+        return finish(entry, rawFile);
+      });
+      made += collect(batch, results, outage);
+      progress[voice.id] = { gen: signature, done: { ...resumed, ...done } };
+      saveProgress();
+      console.log(`  ${voice.id}：${Math.min(offset + batch.length, todo.length)} / ${todo.length}`);
+    }
+    if (outage) console.log(`  合成中断：${outage}。已经做完的 ${made} 段保留，其余的下一次运行接着做。`);
+  } else {
+    try {
       const model = await piperModel();
       const shardSize = Math.ceil(todo.length / jobs);
       const shards = Array.from({ length: jobs }, (_, index) => todo.slice(index * shardSize, (index + 1) * shardSize)).filter((shard) => shard.length);
       await Promise.all(shards.map((shard, index) => synthesizePiper(voice, shard, index, model, rawDir)));
-    } else {
-      // 微软的在线语音逐段请求（每段 2–3 秒），串行执行
-      let done = 0;
-      for (const entry of todo) {
-        await synthesizeEdge(voice, entry.text, `${rawDir}${entry.id}.mp3`);
-        done += 1;
-        if (done % 50 === 0) console.log(`  合成 ${done}/${todo.length}`);
-      }
+    } catch (error) {
+      // Piper 这一步整体失败（模型没下载好、工具不在 PATH）：已有的文件不动，直接报告
+      failures += todo.length;
+      console.log(`  合成失败：${String(error.message).split('\n')[0]}`);
+      rmSync(rawDir, { recursive: true, force: true });
+      continue;
     }
-  } catch (error) {
-    // 合成这一步整体失败（模型没下载好、工具不在 PATH、微软接口不通）：已有的文件不动，直接报告
-    failures += todo.length;
-    console.log(`  合成失败：${String(error.message).split('\n')[0]}`);
-    rmSync(rawDir, { recursive: true, force: true });
-    continue;
+    made = collect(todo, await pool(todo, jobs, (entry) => finish(entry, `${rawDir}${entry.id}.wav`)));
+    progress[voice.id] = { gen: signature, done: { ...resumed, ...done } };
+    saveProgress();
   }
-
-  let failed = 0;
-  let bytes = 0;
-  let seconds = 0;
-  let finished = 0;
-  const results = await pool(todo, jobs, async (entry) => {
-    const isEdge = voice.engine === 'edge';
-    const output = fileOf(entry.id);
-    const rawFile = `${rawDir}${entry.id}.${isEdge ? 'mp3' : 'wav'}`;
-    try {
-      await polish(voice, rawFile, output);
-      const duration = await durationOf(output);
-      if (statSync(output).size < 1500 || duration < 0.25) throw new Error(`生成出来的音频太短（${duration.toFixed(2)} 秒）`);
-      return { size: statSync(output).size, duration };
-    } finally {
-      rmSync(rawFile, { force: true });
-      finished += 1;
-      if (finished % 250 === 0) console.log(`  后期处理 ${finished}/${todo.length}`);
-    }
-  });
-  results.forEach((result, index) => {
-    if (result.ok) {
-      bytes += result.value.size;
-      seconds += result.value.duration;
-    } else {
-      failed += 1;
-      console.log(`  失败 ${todo[index].id}（${todo[index].text}）：${String(result.error.message).split('\n')[0]}`);
-    }
-  });
-  failures += failed;
-  const made = todo.length - failed;
+  failures += todo.length - made;
   console.log(
-    `${voice.id}：新做 ${made} 段共 ${(bytes / 1024).toFixed(0)} KB，平均每段 ${(seconds / Math.max(made, 1)).toFixed(2)} 秒，用时 ${((Date.now() - started) / 1000).toFixed(0)} 秒`,
+    `${voice.id}：新做 ${made} 段共 ${(bytes / 1024).toFixed(0)} KB，平均每段 ${(seconds / Math.max(made, 1)).toFixed(2)} 秒，用时 ${((Date.now() - started) / 1000).toFixed(0)} 秒${todo.length - made ? `，没有做成功 ${todo.length - made} 段` : ''}`,
   );
   rmSync(rawDir, { recursive: true, force: true });
 }
@@ -286,5 +373,8 @@ const manifest = spawnSync(process.execPath, [pathOf('scripts/gen-manifest.mjs')
 if (manifest.status !== 0) {
   process.exitCode = 1;
   console.log('素材清单没有更新成功，请手动运行 npm run manifest。');
+} else {
+  // 清单已经登记了所有做完的片段，断点记录用不上了（没做成功的那些下一次照常重做）
+  rmSync(PROGRESS_FILE, { force: true });
 }
 console.log(failures ? `有 ${failures} 段没有生成成功，见上面的「失败」。` : '完成，素材清单已更新。');

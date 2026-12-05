@@ -167,11 +167,11 @@ export class VoiceEngine {
       if (ended || this.revision !== token) return;
       if (index >= entries.length) { halt(); finish(); return; }
       const entry = entries[index++];
-      const version = `${entry.hash ?? ''}${entry.gen ?? ''}`;
+      const version = `${entry.hash ?? ''}${entry.gen ?? ''}${entry.version}`;
       const url = entry.path ? this.clips?.clipUrl(entry.path, version) : null;
       void Promise.resolve(url).then((cached) => {
         if (ended || this.revision !== token) { if (cached) this.clips?.release(cached); return; }
-        const clip = new Audio(cached ?? `${this.base}${entry.path}`);
+        const clip = new Audio(cached ?? `${this.base}${entry.path}?v=${encodeURIComponent(version)}`);
         if (cached) objectUrl = cached;
         current = clip;
         clip.addEventListener('ended', () => {
@@ -228,10 +228,12 @@ export class VoiceEngine {
   private pickVoice(lang: string): SpeechSynthesisVoice | null {
     const wanted = lang.toLowerCase();
     const short = wanted.split('-')[0];
-    const same = this.systemVoices.filter((voice) => voice.lang.toLowerCase() === wanted);
-    const family = this.systemVoices.filter((voice) => voice.lang.toLowerCase().startsWith(short));
+    const available = typeof speechSynthesis === 'undefined' ? this.systemVoices : speechSynthesis.getVoices();
+    const local = (available.length ? available : this.systemVoices).filter((voice) => voice.localService);
+    const same = local.filter((voice) => voice.lang.toLowerCase() === wanted);
+    const family = local.filter((voice) => voice.lang.toLowerCase().startsWith(short));
     // 只用本机自带的语音（localService）：默认兜底不能联网（docs/game/28 §6.3）。没有本地语音就返回 null，界面改成文字
-    const pool = (same.length ? same : family).filter((voice) => voice.localService);
+    const pool = same.length ? same : family;
     // 名字里带 Google / Samantha / Zira 这类比较自然的发音人优先
     return pool.find((voice) => /samantha|zira|aria|karen|serena|ting-?ting|xiaoxiao/i.test(voice.name)) ?? pool[0] ?? null;
   }

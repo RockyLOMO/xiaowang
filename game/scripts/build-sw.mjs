@@ -19,9 +19,23 @@ const isShell = (file) => {
   return rel === 'index.html' || /^assets\/[^/]+\.(js|css)$/.test(rel) || /^content\/[^/]+\.json$/.test(rel) || rel === 'assets/manifest.json';
 };
 const files = walk(dist).filter(isShell).map((file) => relative(dist, file).split(sep).join('/')).sort();
-const digest = createHash('sha256');
-for (const file of files) digest.update(file).update(readFileSync(join(dist, file)));
-const version = digest.digest('hex').slice(0, 12);
+const manifestPath = join(dist, 'assets/manifest.json');
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const audioDigest = createHash('sha256');
+for (const asset of manifest.assets.filter(({ type, path }) => type === 'audio' && path).sort((a, b) => a.path.localeCompare(b.path))) {
+  const bytes = readFileSync(join(dist, asset.path));
+  asset.version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  audioDigest.update(asset.path).update(asset.version);
+}
+writeFileSync(manifestPath, JSON.stringify(manifest) + '\n', 'utf8');
+const appDigest = createHash('sha256');
+const { assets, voices, ...shellManifest } = manifest;
+appDigest.update(JSON.stringify({ ...shellManifest, assets: assets.filter(({ type }) => type !== 'audio') }));
+for (const file of files) if (file !== 'assets/manifest.json') appDigest.update(file).update(readFileSync(join(dist, file)));
+const appVersion = appDigest.digest('hex').slice(0, 12);
+const audioVersion = audioDigest.digest('hex').slice(0, 12);
+const version = createHash('sha256').update(appVersion).update(audioVersion).update(JSON.stringify(manifest)).digest('hex').slice(0, 12);
+writeFileSync(join(dist, 'versions.json'), JSON.stringify({ appVersion, audioVersion }) + '\n', 'utf8');
 
 const source = `/* 梦幻小镇的离线外壳（由 scripts/build-sw.mjs 生成，版本 ${version}）。
  * app shell 预缓存 + 版本化静态资源缓存优先；账号、会话、存档接口（/api/）永远走网络，不缓存。
@@ -57,7 +71,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/api/')) return;
+  if (url.pathname.includes('/api/') || /\\/(?:release|versions)\\.json$/.test(url.pathname)) return;
+  if (url.pathname.includes('/assets/audio/') && request.cache === 'reload') return;
   if (request.mode === 'navigate') {
     // 任何页面地址（刷新、深链）都回到完整的 app shell
     event.respondWith((async () => (await caches.open(SHELL)).match('./index.html') ?? fetch(request))());
@@ -76,7 +91,7 @@ async function cacheFirst(request) {
     hit = await (await caches.open(name)).match(request, { ignoreSearch: true });
   }
   if (!hit) {
-    hit = await caches.open(ASSETS).then((cache) => cache.match(request, { ignoreSearch: true })).catch(() => undefined);
+    hit = await caches.open(ASSETS).then((cache) => cache.match(request)).catch(() => undefined);
   }
   if (!hit) return fetch(request);
   const range = request.headers.get('range');

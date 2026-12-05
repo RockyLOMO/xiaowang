@@ -424,7 +424,7 @@ svg.english-picture, .english-picture.paint-svg { display: block; width: 104px; 
 /* ───────── 宠物面板 ───────── */
 .pet-menu { display: flex; flex-direction: column; gap: 10px; }
 .pet-portrait, .pet-controls { display: grid; gap: 10px; min-width: 0; align-content: start; }
-.pet-stage { display: grid; place-items: center; padding: 22px 12px 10px; background: radial-gradient(ellipse at bottom, #ddf4e6, #f7edff 75%); border-radius: 22px; }
+.pet-stage { width: 100%; border: 0; display: grid; place-items: center; padding: 22px 12px 10px; background: radial-gradient(ellipse at bottom, #ddf4e6, #f7edff 75%); border-radius: 22px; }
 .pet-reaction { text-align: center; }
 .pet-controls > .candy-btn:hover:not(:disabled):not(:active), .modal-pet .modal-actions .candy-btn:hover:not(:disabled):not(:active) { transform: translateY(-2px); }
 .pet-action { display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -1642,7 +1642,7 @@ svg.english-picture, .english-picture.paint-svg { display: block; width: 104px; 
     min-height: 0;
     min-width: 0;
     padding: 10px;
-    overflow: auto;
+    overflow: hidden;
     background: #fff8fc;
     border: 1px solid #f5c0dc;
     border-radius: 20px;
@@ -1652,7 +1652,7 @@ svg.english-picture, .english-picture.paint-svg { display: block; width: 104px; 
   .home-body .room-activities { flex-direction: column; align-items: stretch; }
   .home-body .room-tray .tray-row, .shop-room .room-tray .tray-row { gap: 8px; }
   .home-body .room-tray > *, .shop-room .room-tray > * { flex-shrink: 0; }
-  .home-body .room-themes, .shop-room .room-themes { max-height: min(240px, 36vh); overflow: auto; padding: 3px 4px 7px; align-content: start; }
+  .home-body .room-themes, .shop-room .room-themes { max-height: none; overflow: hidden; padding: 3px 4px 7px; align-content: start; }
   .home-body .room-tray .tray-row > .candy-btn, .shop-room .room-tray .tray-row > .candy-btn { min-height: 48px; padding: 6px 12px; }
   .home-body .room-stage, .shop-room .room-stage { min-height: 0; min-width: 0; display: grid; place-items: center; container-type: size; }
   .home-body .room-canvas-wrap, .shop-room .room-canvas-wrap {
@@ -1785,3 +1785,119 @@ svg.english-picture, .english-picture.paint-svg { display: block; width: 104px; 
 .update-pill { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; max-width: calc(100vw - 24px); padding: 10px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.96); border: 2px solid #f9a8d4; box-shadow: 0 8px 24px rgba(190, 120, 200, 0.28); font-size: 14px; font-weight: 700; color: var(--text-main); }
 .update-pill .candy-btn { min-height: 48px; }
 @media (max-width: 520px) { .update-pill { border-radius: 20px; } }
+
+/* ───────── 房间右侧 3 类互动 & 分页器（游戏模式无滚动条） ───────── */
+.room-controls-3 { display: flex; flex-direction: column; gap: 8px; }
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid #fbcfe8;
+}
+.ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ctrl-title { font-size: 12.5px; font-weight: 900; color: var(--text-main); }
+.ctrl-grid { display: grid; gap: 5px; }
+.ctrl-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ctrl-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ctrl-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  border: 1.5px solid #f9a8d4;
+  background: #fff8fc;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.ctrl-chip:hover { transform: translateY(-1px); border-color: #ec4899; }
+.ctrl-chip:active { transform: scale(0.96); }
+.ctrl-chip.is-active {
+  background: linear-gradient(180deg, #ff85b8, #ec4899);
+  border-color: #db2777;
+  color: #ffffff;
+  box-shadow: 0 2px 0 #be185d;
+}
+
+.room-themes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.room-themes-grid .theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  min-width: 0;
+  text-align: center;
+}
+.room-themes-grid .theme-name { font-size: 11.5px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.pager-mini { display: inline-flex; align-items: center; gap: 4px; }
+.pager-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid #f9a8d4;
+  background: #fff8fc;
+  color: var(--pink-600);
+  font-size: 11px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.pager-btn:disabled { opacity: 0.4; cursor: default; }
+.pager-info { font-size: 11px; font-weight: 800; color: var(--text-soft); min-width: 24px; text-align: center; }
+
+/* ───────── 角色房间动画 & 下雪窗户 ───────── */
+@keyframes charSingSway {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50% { transform: rotate(2deg) translateY(-3px); }
+}
+@keyframes charDanceBounce {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+@keyframes charJumpHop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-12px); }
+}
+@keyframes charSleepBreath {
+  0%, 100% { opacity: 0.96; }
+  50% { opacity: 1; }
+}
+.room-character.char-action-sing .char-anim { transform-box: fill-box; transform-origin: center bottom; animation: charSingSway 1.1s ease-in-out infinite; }
+.room-character.char-action-dance .char-anim { transform-box: fill-box; transform-origin: center bottom; animation: charDanceBounce 0.75s ease-in-out infinite; }
+.room-character.char-action-jump .char-anim { transform-box: fill-box; transform-origin: center bottom; animation: charJumpHop 0.7s ease-in-out infinite; }
+.room-character.char-action-sleep .char-anim { animation: charSleepBreath 2.4s ease-in-out infinite; }
+
+/* ───────── 角色创建向导：游戏模式 2×2 面板与无滚动条桌面布局 ───────── */
+@media (min-width: 1100px) {
+  [data-game-scene="create"] .game-stage { display: grid; grid-template-rows: minmax(0, 1fr); }
+  .create-layout { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .create-preview { position: static; height: 100%; min-height: 0; }
+  .create-steps { height: 100%; min-height: 0; overflow: hidden; justify-content: space-between; gap: 10px; padding: 14px 18px; }
+  .create-steps .step-body { flex: 1 1 auto; min-height: 0; overflow: hidden; gap: 10px; }
+  .create-steps .step-body.step-grid-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 10px 14px;
+  }
+  .create-steps .step-toolbar { grid-column: 1 / -1; display: flex; justify-content: flex-end; margin: 0; }
+  .create-steps .step-grid-2x2 .opt-group { gap: 4px; }
+  .create-steps .step-grid-2x2 .opt-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
+  .create-steps .step-grid-2x2 .opt-tile { min-height: 70px; padding: 5px 4px; border-radius: 12px; gap: 2px; }
+  .create-steps .step-grid-2x2 .opt-art { min-height: 38px; }
+  .create-steps .step-grid-2x2 .opt-art svg { width: 38px; height: 38px; }
+  .create-steps .step-grid-2x2 .skin-dot { width: 32px; height: 32px; }
+  .create-steps .step-grid-2x2 .opt-name { font-size: 11.5px; }
+}

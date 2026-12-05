@@ -142,22 +142,40 @@ describe('静态内容与素材清单', () => {
     expect(content.defaultVoice()).toBe(ready.find((v) => v.default)?.id ?? ready[0]?.id ?? 'system');
     expect(content.voice('no-such-voice')).toBeUndefined();
     expect(content.voice(ready[0].id)?.label).toBeTruthy();
-    // 定位：默认声音是长期主声音；授权未核实的那套不进公开构建；旧声音不再补新片段
+    // 定位：默认声音是长期主声音；旧声音不再补新片段
     expect(voices.map((v) => [v.id, v.role, v.public])).toEqual(VOICES.map((v) => [v.id, v.role, v.public]));
-    expect(VOICES.filter((v) => v.default).map((v) => v.id)).toEqual(['cori-bright']);
-    expect(VOICES.find((v) => v.id === 'maisie')?.public).toBe(false);
+    expect(VOICES.filter((v) => v.default).map((v) => v.id)).toEqual(['maisie']);
+    expect(VOICES.find((v) => v.id === 'maisie')?.public).toBe(true);
     expect(VOICES.find((v) => v.id === 'cori')?.generate).toBe(false);
-    expect(content.defaultVoice()).toBe('cori-bright');
+    expect(content.defaultVoice()).toBe('maisie');
   });
 
-  it('公开构建：清单里 public: false 的声音包不出现在菜单里，新角色也不会用它', async () => {
+  it('主声音按语音目录做全：目录里每一段都有已入库的音频（新增了会朗读的英文，要记得补音频）', () => {
+    const main = content.manifest.voices?.find((v) => v.role === 'main');
+    expect(main?.id).toBe('maisie');
+    const catalog = createCatalog(content.raw);
+    expect(catalog.entries.length).toBeGreaterThan(5000);
+    for (const entry of catalog.entries) {
+      const asset = content.assets.get(`voice.${main!.id}.${entry.id}`);
+      expect(asset?.status, `${main!.id} 没有这一段：${entry.text}`).toBe('ready');
+      expect(asset?.bytes, `${main!.id}/${entry.id}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('公开构建：三套声音都在菜单里，默认也是 maisie；标了 public: false 的声音包不会出现', async () => {
     vi.resetModules();
     vi.doMock('../../src/core/release', () => ({ PUBLIC_BUILD: true }));
     const { Content } = await import('../../src/core/content');
     const publicContent = new Content(content.raw, content.manifest);
-    expect(publicContent.voices().map((v) => v.id)).not.toContain('maisie');
-    expect(publicContent.voice('maisie')).toBeUndefined();
-    expect(publicContent.defaultVoice()).toBe('cori-bright');
+    expect(publicContent.voices().map((v) => v.id)).toEqual(content.voices().map((v) => v.id));
+    expect(publicContent.voice('maisie')).toBeDefined();
+    expect(publicContent.defaultVoice()).toBe('maisie');
+    // 机制还在：清单里标了 public: false 的声音包不进公开构建的菜单
+    const hidden = JSON.parse(JSON.stringify(content.manifest)) as typeof content.manifest;
+    hidden.voices!.find((v) => v.id !== 'maisie')!.public = false;
+    const restricted = new Content(content.raw, hidden);
+    expect(restricted.voices().map((v) => v.id)).not.toContain('cori-bright');
+    expect(restricted.defaultVoice()).toBe('maisie');
     vi.doUnmock('../../src/core/release');
     vi.resetModules();
   });

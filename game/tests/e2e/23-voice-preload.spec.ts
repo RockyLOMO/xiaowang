@@ -5,6 +5,7 @@ import { SUB, content, createCharacter, dismissGuide, expect, expectHealthyPage,
 /**
  * 25 号方案 §8：启动加载、预加载和语音播放的实测（截图存到 docs/game/29-voice-preload-playtest/）。
  * - 冷启动：进度是真实的份数和字节数，进入游戏时下载可继续在后台进行；每个片段正好请求一次；
+ *   只下载选中的这一套声音，别的声音包的音频不请求；
  * - 进入游戏后播放语音走缓存，不再发请求；同一个标签页里刷新（热启动）也不联网、不再要求点击；
  * - 声音文件损坏时页面不出错，英语屋的题目改成文字显示，不卡住孩子。
  */
@@ -69,6 +70,9 @@ test('打开登录页即后台下载声音；进入后播放语音不再发请�
   const before = requested.length;
   expect(new Set(requested).size).toBe(total);
   expect(before).toBe(total);
+  // 只下载这一套声音：清单里还有别的声音包，但它们的音频一个都不请求
+  expect(content.manifest.voices?.some((v) => v.status === 'ready' && v.id !== voiceId), '清单里应该还有别的声音包').toBe(true);
+  expect(requested.every((url) => url.includes(`/assets/audio/voice/${voiceId}/`)), '只下载选中的这一套声音').toBe(true);
   const clip = await lastClipAfter(page, () => dress.click());
   expect(clip).toBe(`voice.${voiceId}.blue-dress`);
   expect(requested.length).toBe(before);

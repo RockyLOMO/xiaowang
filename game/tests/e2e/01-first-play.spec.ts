@@ -112,8 +112,8 @@ test.describe('第一次进入（手机竖屏）', () => {
     expect(save.pet).toMatchObject({ kind: 'dog', name: '豆豆' });
     // 草稿已经用掉了（草稿按账号分键保存）
     expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('dreamtown.createDraft')).length)).toBe(0);
-    // 新家自带的基础家具都在房间里
-    expect(roomOfSave(save, 'home').furniture.map((p) => p.furnitureId).sort()).toEqual(['bed', 'lamp', 'rug', 'table']);
+    // 新家自带的基础家具 + 挂钟都在房间里
+    expect(roomOfSave(save, 'home').furniture.map((p) => p.furnitureId).sort()).toEqual(['bed', 'clock', 'lamp', 'rug', 'table']);
     expect(ownedFurnitureOf(save)).toHaveLength(14);
 
     // ── 向导自动出来打招呼 ──

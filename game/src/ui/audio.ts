@@ -78,6 +78,15 @@ export class AudioEngine {
     [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.B5, NOTE.C6].forEach((f, i) => this.tone(f, now + i * 0.055, 0.28, 'triangle', 0.1));
   }
 
+  petCall(kind: import('../core/types').PetKind): void {
+    if (!this.soundOn || !this.unlocked) return;
+    const c = this.getCtx();
+    if (!c) return;
+    const notes = { cat: [570, 710, 510], dog: [230, 310, 230], rabbit: [740, 920], duck: [370, 290, 340, 270] }[kind];
+    const tone = kind === 'duck' || kind === 'dog' ? 'triangle' : 'sine';
+    notes.forEach((frequency, i) => this.tone(frequency, c.currentTime + i * 0.095, 0.12, tone, 0.085));
+  }
+
   /** Q 弹泡泡音 */
   pop(): void {
     const c = this.getCtx();

@@ -1,4 +1,4 @@
-// 公开构建：按 PUBLIC_BUILD=1 构建，再从 dist 里去掉授权未核实的声音包（清单条目和音频文件）。
+// 公开构建：按 PUBLIC_BUILD=1 构建，再从 dist 里去掉清单里标了 public: false 的声音包（清单条目和音频文件）。
 // 用法：npm run build:public
 // 运行时（src/core/release.ts）据此不把这些声音列进菜单、不预加载它们的音频；这里保证产物里根本没有它们。
 import { spawnSync } from 'node:child_process';

@@ -27,7 +27,7 @@ const AUDIO_FILE = /^[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+\.mp3$/;
 const notFoundText = (reply: FastifyReply): FastifyReply => reply.status(404).type('text/plain; charset=utf-8').send('404 Not Found');
 
 /**
- * 声音片段（主声音包有 5963 个小文件）是进入游戏前预加载的大头。
+ * 声音片段（主声音包有近 6000 个小文件）是进入游戏前预加载的大头。
  * 实测 @fastify/static 逐个请求的开销是「整文件读进内存再发」的 4 倍多（1000 个文件 2.6 秒对 0.55 秒），
  * 所以给它们一条快车道：只接受 `<声音包>/<文件名>.mp3`（没有 ..，不会穿越目录），支持 Range（音频播放会带）。
  */

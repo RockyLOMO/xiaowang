@@ -7,14 +7,14 @@
  * 页面发现后提示「有新版本」（showUpdatePill），刷新之后才切换过去。
  */
 const env = (import.meta as unknown as { env?: Record<string, unknown> }).env;
-const CHECK_INTERVAL_MS = 10 * 60_000;
+const CHECK_INTERVAL_MS = 60_000;
 
 export interface OfflineShell {
   /** SW 已经接管页面：断网也能重新打开 */
   ready: boolean;
   /** 有新版本装好并在等待：刷新页面后生效 */
   onUpdate: (callback: () => void) => void;
-  /** 主动检查有没有新版本（回到前台时调用；十分钟内不重复查） */
+  /** 主动检查有没有新版本（回到前台或定期调用；一分钟内不重复查） */
   check: () => void;
 }
 

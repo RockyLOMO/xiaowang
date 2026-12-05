@@ -121,20 +121,21 @@ npm run test:old-engine -- chrome  # 换 Chrome 做对照
 ## 语音
 
 英语的单词、物品名和常用句子用预先生成的音频朗读，有三套声音，家长可以在**家长中心 → 设置**里切换并试听，也可以选「设备自带」。
-打开页面后会在后台下载默认声音。进入游戏时会继续下载角色选定的声音包，右下角可展开查看百分比。下载期间按设置使用设备自带语音，完成后从下一句起自动使用声音包，下载提示也会收起。
+打开页面后会在后台下载默认声音，只下这一套的音频，不带别的声音包。进入游戏时接着下载角色选用的那一套（换了声音就只下换过去的那一套），右下角可展开查看百分比。下载期间按设置使用设备自带语音，完成后从下一句起自动使用声音包，下载提示也会收起。
+默认声音换过之后，还停在上一任默认声音上的角色不会被打断：家长中心里有「换成新声音」按钮，点一下先下载好新声音再切换。
 声音包里没有的句子和中文用设备自带的语音朗读（只读本机语音，没有就显示文字）。
 
 | 声音 | 来源 | 授权 |
 | --- | --- | --- |
-| 英音女声·调亮（Piper，**默认**） | 开源工具 Piper（`piper-tts` 1.9.0）+ 声音模型 en_GB-cori-high，本机离线生成，再用 ffmpeg 把音调调高 15% | 可随项目分发，依据见 `public/assets/CREDITS.md` |
-| 微软女童声（英音） | Microsoft Edge 在线语音 en-GB-MaisieNeural | **未获授权，不得公开发布**；公开构建（`npm run build:public`）不含它的音频和菜单入口 |
+| 微软女童声（英音，**默认**） | Microsoft Edge 在线语音 en-GB-MaisieNeural（微软语音表登记为 Female, Child），经 edge-tts 在线生成 | 由项目所有者决定随本项目一起分发，说明见 `public/assets/CREDITS.md` |
+| 英音女声·调亮（Piper，可选） | 开源工具 Piper（`piper-tts` 1.9.0）+ 声音模型 en_GB-cori-high，本机离线生成，再用 ffmpeg 把音调调高 15% | 可随项目分发，依据见 `public/assets/CREDITS.md` |
 | 英音女声（Piper）旧声音 | 同 Piper，不调音调 | 同上。不再补新片段，已经生成的历史音频保留 |
 
 - 声音的配置在 `scripts/voices.mjs`（名称、来源、授权、哪一套默认、是否进公开构建）；要朗读的全部英文和拼句用的片段在 `src/core/voice-catalog.mjs`（单测会和运行时逐项对拍）。
-- 重做主声音：`npm run voice`；只补缺失或过期的片段：`npm run voice -- --only-missing`；只处理第一批：`--tier 1`；换另一套：`npm run voice -- maisie --only-missing`。
-  需要 `uv`（命令 `uvx`）和 `ffmpeg`；Piper 的声音模型第一次运行时下载约 114 MB 到 `.cache/`（已忽略，不会提交）。做完会自动更新素材清单。
+- 重做主声音：`npm run voice`；只补缺失或过期的片段：`npm run voice -- --only-missing`；只处理第一批：`--tier 1`；换另一套：`npm run voice -- cori-bright --only-missing`。
+  需要 `uv`（命令 `uvx`）和 `ffmpeg`；微软的声音每次都要联网，默认 4 路并行，单段失败会重试，中途断了再次运行 `--only-missing` 会接着上次做完的地方往下做；Piper 的声音模型第一次运行时下载约 114 MB 到 `.cache/`（已忽略，不会提交）。做完会自动更新素材清单。
 - 核对覆盖率：`npm run voice:check`（主声音第一批必须齐全；`-- --strict` 连第二批也要求齐全）。
-- 公开构建：`npm run build:public`（产物里去掉授权未核实的那套声音）。
+- 公开构建：`npm run build:public`（清单里 `public: false` 的声音包不进产物；现在三套声音都进）。
 
 ## 数据与隐私
 

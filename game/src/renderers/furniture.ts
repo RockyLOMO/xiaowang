@@ -106,12 +106,25 @@ const ART: Record<string, (o: FurnitureArtOptions) => string> = {
       <rect x="8" y="8" width="64" height="34" rx="3" fill="#E0F2FE"/>
       <path d="M14 40 Q40 8 66 40" stroke="#FB7185" stroke-width="4" fill="none"/><path d="M19 40 Q40 16 61 40" stroke="#FDE047" stroke-width="4" fill="none"/><path d="M24 40 Q40 24 56 40" stroke="#6EE7B7" stroke-width="4" fill="none"/>
       <ellipse cx="24" cy="39" rx="8" ry="4.5" fill="#fff"/><ellipse cx="56" cy="39" rx="8" ry="4.5" fill="#fff"/>${star(62, 15, 3.5, '#FDE047')}`,
-  clock: () => `
+  clock: () => {
+    const now = new Date();
+    const hDeg = (((now.getHours() % 12) + now.getMinutes() / 60) * 30).toFixed(1);
+    const mDeg = ((now.getMinutes() + now.getSeconds() / 60) * 6).toFixed(1);
+    const sDeg = (now.getSeconds() * 6).toFixed(1);
+    return `
       <path d="M10 18 L6 4 L19 11 Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.8" stroke-linejoin="round"/>
       <path d="M34 18 L38 4 L25 11 Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.8" stroke-linejoin="round"/>
       <circle cx="22" cy="27" r="19" fill="#FFF" stroke="#F472B6" stroke-width="2.4"/>
-      <circle cx="15" cy="24" r="1.5" fill="#FDA4AF"/><circle cx="29" cy="24" r="1.5" fill="#FDA4AF"/>
-      <line x1="22" y1="27" x2="22" y2="15" stroke="#4A1D42" stroke-width="2.2" stroke-linecap="round"/><line x1="22" y1="27" x2="30" y2="30" stroke="#4A1D42" stroke-width="2.2" stroke-linecap="round"/><circle cx="22" cy="27" r="2" fill="#EC4899"/>`,
+      <line x1="22" y1="10" x2="22" y2="13" stroke="#F472B6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="39" y1="27" x2="36" y2="27" stroke="#F472B6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="22" y1="44" x2="22" y2="41" stroke="#F472B6" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="5" y1="27" x2="8" y2="27" stroke="#F472B6" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="15" cy="24" r="1.4" fill="#FDA4AF"/><circle cx="29" cy="24" r="1.4" fill="#FDA4AF"/>
+      <line data-clock-hour="1" x1="22" y1="27" x2="22" y2="17" stroke="#4A1D42" stroke-width="2.4" stroke-linecap="round" transform="rotate(${hDeg} 22 27)"/>
+      <line data-clock-min="1" x1="22" y1="27" x2="22" y2="13" stroke="#4A1D42" stroke-width="1.8" stroke-linecap="round" transform="rotate(${mDeg} 22 27)"/>
+      <line data-clock-sec="1" x1="22" y1="29" x2="22" y2="12" stroke="#EC4899" stroke-width="1.1" stroke-linecap="round" transform="rotate(${sDeg} 22 27)"/>
+      <circle cx="22" cy="27" r="2.2" fill="#EC4899"/>`;
+  },
   wallshelf: () => `
       <path d="M12 26 L13 16 L23 16 L24 26 Z" fill="#FDBA74" stroke="#EA580C" stroke-width="1.4"/>
       <path d="M18 17 L18 12" stroke="#059669" stroke-width="1.6"/><circle cx="18" cy="11" r="4" fill="#F9A8D4"/><circle cx="18" cy="11" r="1.6" fill="#FDE047"/>

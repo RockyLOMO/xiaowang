@@ -1,6 +1,8 @@
 name: Deploy game to AnZhi
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -48,7 +50,7 @@ jobs:
             "https://nodejs.org/dist/$version/SHASUMS256.txt" |
             awk '$2 == "win-x64/node.exe" { print $1 "  release/node.exe" }' |
             sha256sum --check --strict
-          printf '{"version":"%s"}\n' "$GITHUB_SHA" > game/dist/release.json
+          jq --arg version "$GITHUB_SHA" '. + {version: $version}' game/dist/versions.json > game/dist/release.json
           tar --exclude=server/node_modules/.bin -czf release/game.tar.gz \
             game/dist server/dist server/package.json server/node_modules
       - name: Upload through f-li.cn and activate on AnZhi

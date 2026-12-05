@@ -1,6 +1,6 @@
 # 素材来源与授权 / Credits
 
-本项目只收录可合法分发的素材，不热链、不使用商业游戏提取资源。
+本项目的美术、音效都是原创，语音的来源与说明见下表；不热链、不使用商业游戏提取资源。
 
 ## 美术（全部为项目内原创代码绘制的 SVG）
 
@@ -26,9 +26,9 @@
 
 | 声音包 | 来源 | 授权 |
 | --- | --- | --- |
-| `cori-bright` 英音女声·调亮（Piper）**默认** | 开源工具 Piper（`piper-tts` 1.9.0）+ 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成，再用 ffmpeg rubberband 把音调调高 15% | 可随项目分发，依据见下面「Piper 声音的依据」 |
+| `maisie` 微软女童声（英音）**默认** | Microsoft Edge 在线语音 en-GB-MaisieNeural（微软语音表登记为 Female, Child），经 edge-tts 生成 | 由项目所有者决定随本项目一起分发（2026-12-06）。微软的服务条款没有对这类生成音频的再分发作出专门授权 |
+| `cori-bright` 英音女声·调亮（Piper）**可选** | 开源工具 Piper（`piper-tts` 1.9.0）+ 声音模型 en_GB-cori-high（huggingface.co/rhasspy/piper-voices），在本机离线生成，再用 ffmpeg rubberband 把音调调高 15% | 可随项目分发，依据见下面「Piper 声音的依据」 |
 | `cori` 英音女声（Piper）**旧声音** | 同上，不调音调 | 同上。不再补新片段，已经生成的历史音频保留 |
-| `maisie` 微软女童声（英音） | Microsoft Edge 在线语音 en-GB-MaisieNeural，经 edge-tts 生成 | **未获授权，不得公开发布**：`edge-tts` 是对微软 Edge 消费者版 Read Aloud 端点的非官方客户端，微软没有发布任何允许再分发这种音频的条款。仅限家庭自用；公开构建（`npm run build:public`）不含它的音频和菜单入口 |
 
 ### Piper 声音的依据（2026-12-04 核对）
 

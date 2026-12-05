@@ -210,15 +210,12 @@ describe('已入库的音频不改名', () => {
     }
   });
 
-  it('这次新加的 tier 2 片段（多件心愿、甜品屋多份订单）不顶掉旧声音里已有音频的文件名', () => {
-    const legacy = new Set<string>();
-    for (const voice of voices.filter((name) => name !== 'cori-bright')) {
-      for (const file of readdirSync(`${VOICE_ROOT}${voice}/`).filter((f) => f.endsWith('.mp3'))) legacy.add(file.slice(0, -4));
-    }
+  it('后来加的 tier 2 片段（多件心愿、甜品屋多份订单）不顶掉最早 344 段已有的文件名', () => {
+    // 这 458 段是第二批才加的，文件名不能和最早入库的 344 段重名（重名会让旧音频被换掉内容）
+    const first = new Set(spoken.map((clip) => clip.key));
     const added = entries.filter((e) => e.tier === 2 && e.kind === 'fragment');
     expect(added.length).toBe(458);
-    // 主声音里这些片段已经生成（上面的孤儿检查保证它们就是目录里的条目）；旧的两套声音里不能有同名文件
-    for (const e of added) expect(legacy.has(e.id), `${e.id} 和旧声音里已有的音频重名`).toBe(false);
+    for (const e of added) expect(first.has(e.id), `${e.id} 和最早的 344 段重名`).toBe(false);
   });
 
   it('344 段的 id 和文本与 scripts/spoken-list.mjs 完全一致，也和运行时 Content.clipKey 一致', () => {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyImport, buildExport, exportToJson, inspectImport, listBackups, restoreBackup, validateNickname, type ExportBundle } from '../../src/storage/transfer';
 import { LEGACY_KEY, convertLegacy, parseLegacy } from '../../src/storage/legacy';
 import { MemoryRepository, type Repository } from '../../src/storage/repository';
@@ -213,8 +213,15 @@ describe('导出 / 导入', () => {
   it('备份最多保留 3 份', async () => {
     const preview = (await inspectImport(await bundleJson(false), content, opts)) as Extract<Awaited<ReturnType<typeof inspectImport>>, { ok: true }>;
     await applyImport(target, preview, 'add', content);
-    for (let i = 0; i < 5; i++) await applyImport(target, preview, 'replace', content);
-    expect(await listBackups(target)).toHaveLength(3);
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    try {
+      const keys: (string | null)[] = [];
+      for (let i = 0; i < 5; i++) keys.push((await applyImport(target, preview, 'replace', content)).backupKey);
+      expect(new Set(keys).size).toBe(5);
+      expect((await listBackups(target)).map(({ key }) => key)).toEqual(keys.slice(-3).reverse());
+    } finally {
+      clock.mockRestore();
+    }
   });
 });
 

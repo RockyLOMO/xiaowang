@@ -66,6 +66,11 @@ jobs:
             jq -e '.ok == true'
           curl -fsS --retry 5 --retry-all-errors --max-time 15 "${base}release.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" |
             jq -e --arg sha "$GITHUB_SHA" '.version == $sha'
+          curl -fsS --max-time 15 "${base}api/v1/auth/session" |
+            jq -e 'has("session") and .session == null'
+          status="$(curl -fsS --max-time 15 -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Origin: https://cloud.f-li.cn:6019' -H 'X-Dreamtown-Request: 1' "${base}api/v1/auth/logout")"
+          test "$status" = 204
           curl -fsS --max-time 15 "$base" -o "$RUNNER_TEMP/xiaowang.html"
           curl -fsS --max-time 15 "${base}sw.js" -o "$RUNNER_TEMP/xiaowang-sw.js"
           test -s "$RUNNER_TEMP/xiaowang.html"

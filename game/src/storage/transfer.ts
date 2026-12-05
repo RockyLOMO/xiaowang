@@ -38,6 +38,7 @@ export const EXPORT_VERSION = SAVE_FORMAT_VERSION;
 export const MAX_IMPORT_BYTES = MAX_SAVE_BYTES;
 export const MAX_BACKUPS = 3;
 const BACKUP_PREFIX = 'backup:';
+let lastBackupAt = 0;
 
 /** 导出 / 上传时的照片：图片要么内嵌（pngDataUrl，手动导出的旧格式），要么按 sha256 引用云端已有的图片（pngRef） */
 export type ExportPhoto = Omit<AlbumRecord, 'png'> & { pngDataUrl?: string; pngRef?: PhotoRef };
@@ -242,7 +243,11 @@ export async function applyImport(
   await repo.writeMany(toWrite, { replace: mode === 'replace' });
   let backupKey: string | null = null;
   if (overwritten.length) {
-    backupKey = `${BACKUP_PREFIX}${Date.now()}`;
+    const previousKeys = await repo.listMetaKeys(BACKUP_PREFIX);
+    const previousAt = Math.max(0, ...previousKeys.map((key) => Number(key.slice(BACKUP_PREFIX.length)) || 0));
+    // Keep the numeric key format and reserve a distinct key even when several backups share a millisecond.
+    lastBackupAt = Math.max(Date.now(), previousAt + 1, lastBackupAt + 1);
+    backupKey = `${BACKUP_PREFIX}${lastBackupAt}`;
     await repo.setMeta(backupKey, await buildExport(overwritten, content, true));
     const keys = (await repo.listMetaKeys(BACKUP_PREFIX)).sort();
     for (const key of keys.slice(0, Math.max(0, keys.length - MAX_BACKUPS))) await repo.setMeta(key, null);

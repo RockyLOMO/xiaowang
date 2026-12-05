@@ -278,7 +278,7 @@ export class Game {
     if (this.save?.settings.chineseNarration) this.speakZh(text);
   }
 
-  speakZh(text: string): void {
-    this.voice.speak(text, 'zh-CN');
+  speakZh(text: string, playback?: { started: () => void; failed: () => void }): void {
+    this.voice.speak(text, 'zh-CN', { playback });
   }
 }

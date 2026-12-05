@@ -301,6 +301,7 @@ async function boot(): Promise<void> {
   const offline = await registerOfflineShell(game.base);
   offlineReady = offline.ready;
   offline.onUpdate(() => showUpdatePill());
+  window.setInterval(() => { if (document.visibilityState === 'visible') offline.check(); }, 60_000);
   game.hooks = {
     journal: (entries) => presentJournal(game, entries),
     conflict: () => toast('另一个窗口也在玩这个角色，已经同步到最新进度', 'info'),

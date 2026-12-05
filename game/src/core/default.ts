@@ -13,6 +13,8 @@ import type {
   PlacedFurniture,
   RoomRecord,
   RoomTheme,
+  RoomTime,
+  RoomWeather,
   SaveData,
   SettingsRecord,
 } from './types';
@@ -153,7 +155,35 @@ export function homeStarterPlacement(now: number): PlacedFurniture[] {
   return base.map((p, i) => ({ ...p, z: 0, state: {}, placedAt: now + i }));
 }
 
-export const PET_KINDS: readonly PetKind[] = ['cat', 'rabbit', 'dog'];
+export const PET_KINDS: readonly PetKind[] = ['cat', 'rabbit', 'dog', 'duck'];
+
+export const ROOM_TIMES: readonly RoomTime[] = ['morning', 'day', 'evening', 'night'];
+export const ROOM_WEATHERS: readonly RoomWeather[] = ['sunny', 'rainy', 'snowy'];
+
+/** 根据真实世界本地时间自动判断时段：早晨 / 白天 / 傍晚 / 夜晚 */
+export function autoRoomTime(date = new Date()): RoomTime {
+  const mins = date.getHours() * 60 + date.getMinutes();
+  if (mins >= 5 * 60 && mins < 9 * 60) return 'morning';
+  if (mins >= 9 * 60 && mins < 17 * 60) return 'day';
+  if (mins >= 17 * 60 && mins < 19 * 60 + 30) return 'evening';
+  return 'night';
+}
+
+/** 冬季（12 月、1 月、2 月） */
+export function isWinterSeason(date = new Date()): boolean {
+  const m = date.getMonth();
+  return m === 11 || m === 0 || m === 1;
+}
+
+/** 随机切换天气：晴天概率最大；冬季随机池包含雪天 */
+export function randomRoomWeather(date = new Date(), rand = Math.random()): RoomWeather {
+  if (isWinterSeason(date)) {
+    if (rand < 0.6) return 'sunny';
+    if (rand < 0.8) return 'snowy';
+    return 'rainy';
+  }
+  return rand < 0.75 ? 'sunny' : 'rainy';
+}
 
 export const NICKNAME_MAX = 12;
 export const PET_NAME_MAX = 8;
@@ -282,8 +312,8 @@ export function fillSaveDefaults(save: SaveData, content: Content): SaveData {
           placedAt: Number(p.placedAt) || j,
         })),
         ambience: {
-          time: r.ambience?.time === 'night' ? ('night' as const) : ('day' as const),
-          weather: r.ambience?.weather === 'rainy' ? ('rainy' as const) : ('sunny' as const),
+          time: ROOM_TIMES.includes(r.ambience?.time as RoomTime) ? (r.ambience.time as RoomTime) : 'day',
+          weather: ROOM_WEATHERS.includes(r.ambience?.weather as RoomWeather) ? (r.ambience.weather as RoomWeather) : 'sunny',
         },
         petSpot: r.petSpot && typeof r.petSpot === 'object' ? clone(r.petSpot) : { kind: 'floor' as const, x: 0.5, y: 0.86 },
         layouts: Array.isArray(r.layouts) ? clone(r.layouts) : [],

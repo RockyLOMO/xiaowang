@@ -25,6 +25,8 @@ import { renderPetSVG } from './pets';
 import { renderCharacterSVG } from './character';
 import { svgUid } from './uid';
 
+export type RoomCharacterAction = 'stand' | 'sleep' | 'sing' | 'dance' | 'wave' | 'jump';
+
 export interface RoomRenderOptions {
   mode?: 'play' | 'arrange';
   selectedId?: string | null;
@@ -34,6 +36,7 @@ export interface RoomRenderOptions {
   discoveries?: { id: string; x: number; y: number }[];
   pet?: { kind: PetKind; accessory: string; sleeping: boolean; happy: boolean };
   character?: Look;
+  charAction?: RoomCharacterAction;
 }
 
 const strip = (svg: string) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
@@ -65,18 +68,46 @@ function wallPattern(theme: RoomTheme, tag: string): string {
   return `<pattern id="wallpat_${tag}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${theme.wall}"/>${motif}</pattern>`;
 }
 
-/** 固定的窗户：外面是白天 / 夜晚 / 晴天 / 雨天。晴天白天时，窗外的阳光斜斜地洒进来一束 */
+/** 固定的窗户位置：外面是早晨 / 白天 / 傍晚 / 夜晚，以及晴天 / 雨天 / 雪天 */
 function windowSVG(room: RoomRecord, tag: string): string {
   const x = WINDOW_X * CELL;
   const y = (WINDOW_Y + WALL_ROWS) * CELL;
   const w = WINDOW_W * CELL;
   const h = WINDOW_H * CELL;
-  const night = room.ambience.time === 'night';
-  const rain = room.ambience.weather === 'rainy';
-  const sunny = !night && !rain;
-  const sky = rain ? (night ? '#3B4470' : '#94A3B8') : night ? '#312E81' : '#BAE6FD';
+  const time = room.ambience.time;
+  const weather = room.ambience.weather;
+  const night = time === 'night';
+  const morning = time === 'morning';
+  const evening = time === 'evening';
+  const rain = weather === 'rainy';
+  const snow = weather === 'snowy';
+  const sunny = weather === 'sunny';
+
+  const skyTop = rain
+    ? (night ? '#1E293B' : evening ? '#6B4C7A' : '#64748B')
+    : snow
+      ? (night ? '#1E293B' : evening ? '#9D7B9E' : '#CBD5E1')
+      : night
+        ? '#1E1B4B'
+        : evening
+          ? '#F97316'
+          : morning
+            ? '#BAE6FD'
+            : '#E0F2FE';
+  const skyBot = rain
+    ? (night ? '#3B4470' : evening ? '#94A3B8' : '#94A3B8')
+    : snow
+      ? (night ? '#334155' : evening ? '#E2E8F0' : '#F1F5F9')
+      : night
+        ? '#312E81'
+        : evening
+          ? '#F472B6'
+          : morning
+            ? '#FDE68A'
+            : '#BAE6FD';
+
   let inside = '';
-  if (night && !rain) {
+  if (night && sunny) {
     inside = `<circle cx="${x + w - 18}" cy="${y + 18}" r="9" fill="#FEF9C3"/>${[
       [14, 16],
       [30, 34],
@@ -87,22 +118,41 @@ function windowSVG(room: RoomRecord, tag: string): string {
       .map(([dx, dy]) => star(x + dx, y + dy, 2.6, '#FEF08A'))
       .join('')}`;
   } else if (rain) {
-    inside = '<g class="window-rain">' + Array.from({ length: 14 }, (_, i) => `<line x1="${x + 8 + i * 5.4}" y1="${y + 8 + ((i * 17) % 40)}" x2="${x + 5 + i * 5.4}" y2="${y + 24 + ((i * 17) % 40)}" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round"/>`).join('') + '</g>';
+    inside =
+      '<g class="window-rain">' +
+      Array.from({ length: 14 }, (_, i) => `<line x1="${x + 8 + i * 5.4}" y1="${y + 8 + ((i * 17) % 40)}" x2="${x + 5 + i * 5.4}" y2="${y + 24 + ((i * 17) % 40)}" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round"/>`).join('') +
+      '</g>';
+  } else if (snow) {
+    inside =
+      '<g class="window-snow">' +
+      Array.from({ length: 16 }, (_, i) => {
+        const sx = x + 7 + ((i * 19) % (w - 14));
+        const sy = y + 8 + ((i * 23) % (h - 14));
+        const r = i % 3 === 0 ? 3 : 2;
+        return `<circle cx="${sx}" cy="${sy}" r="${r}" fill="#FFFFFF" opacity="0.92"/>`;
+      }).join('') +
+      '</g>';
+  } else if (morning) {
+    inside = `<circle cx="${x + 22}" cy="${y + h - 18}" r="11" fill="#FDBA74"/><circle cx="${x + 22}" cy="${y + h - 18}" r="7.5" fill="#FDE047"/><ellipse cx="${x + 56}" cy="${y + 22}" rx="12" ry="5.5" fill="#FFF7ED" opacity="0.9"/>`;
+  } else if (evening) {
+    inside = `<circle cx="${x + w - 20}" cy="${y + h - 16}" r="10" fill="#FB923C"/><circle cx="${x + w - 20}" cy="${y + h - 16}" r="6.5" fill="#FDE047"/><ellipse cx="${x + 24}" cy="${y + 22}" rx="13" ry="5.5" fill="#FBCFE8" opacity="0.8"/>`;
   } else {
     inside = `<circle cx="${x + 18}" cy="${y + 18}" r="9" fill="#FDE047"/><ellipse cx="${x + 54}" cy="${y + 30}" rx="13" ry="6" fill="#FFFFFF"/><ellipse cx="${x + 62}" cy="${y + 26}" rx="8" ry="5" fill="#FFFFFF"/>`;
   }
-  // 晴天白天：从窗口斜射到地板上的一束暖光，越远越淡。画在家具之前，所以不会盖住家具
-  const sunbeam = sunny
-    ? `<defs><linearGradient id="sunbeam_${tag}" x1="0" y1="0" x2="0.25" y2="1">
-         <stop offset="0%" stop-color="#FFF7E0" stop-opacity="0.24"/>
-         <stop offset="100%" stop-color="#FFF7E0" stop-opacity="0"/>
-       </linearGradient></defs>
-       <path d="M${x} ${y + h} L${x + w} ${y + h} L${x + w + 72} ${y + h + 122} Q${x + w / 2} ${y + h + 150} ${x + 16} ${y + h + 128} Z" fill="url(#sunbeam_${tag})"/>`
-    : '';
+
+  // 晴天早晨/白天：从窗口斜射到地板上的一束暖光
+  const sunbeam =
+    sunny && (time === 'day' || time === 'morning')
+      ? `<defs><linearGradient id="sunbeam_${tag}" x1="0" y1="0" x2="0.25" y2="1">
+           <stop offset="0%" stop-color="${morning ? '#FDE68A' : '#FFF7E0'}" stop-opacity="0.24"/>
+           <stop offset="100%" stop-color="${morning ? '#FDE68A' : '#FFF7E0'}" stop-opacity="0"/>
+         </linearGradient></defs>
+         <path d="M${x} ${y + h} L${x + w} ${y + h} L${x + w + 72} ${y + h + 122} Q${x + w / 2} ${y + h + 150} ${x + 16} ${y + h + 128} Z" fill="url(#sunbeam_${tag})"/>`
+      : '';
   return `${sunbeam}<g class="room-window">
-      <defs><linearGradient id="roomSky_${tag}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${sunny ? '#E0F2FE' : sky}"/><stop offset="100%" stop-color="${sky}"/></linearGradient></defs>
+      <defs><linearGradient id="roomSky_${tag}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="100%" stop-color="${skyBot}"/></linearGradient></defs>
       <rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="8" fill="#FFFFFF" stroke="#FDE68A" stroke-width="2.4"/>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${sunny ? `url(#roomSky_${tag})` : sky}"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#roomSky_${tag})"/>
       ${inside}
       <rect x="${x + w / 2 - 2}" y="${y}" width="4" height="${h}" fill="#FFFFFF" opacity="0.9"/>
       <rect x="${x}" y="${y + h / 2 - 2}" width="${w}" height="4" fill="#FFFFFF" opacity="0.9"/>
@@ -191,21 +241,57 @@ export function renderRoomSVG(content: Content, room: RoomRecord, opts: RoomRend
     }
   }
 
-  // 坐在沙发上的角色
+  // 房间里的主角：默认站在房间中央附近，也可坐沙发、躺床上睡觉、唱歌、跳舞、招手、跳跃
   let characterMarkup = '';
   if (opts.character) {
     const sofa = floorItems.find((p) => p.furnitureId === 'sofa' && p.state.sitting);
-    if (sofa) {
+    const bed = floorItems.find((p) => p.furnitureId === 'bed');
+    const action: RoomCharacterAction = opts.charAction ?? (bed?.state.sleeping ? 'sleep' : 'stand');
+
+    if (action === 'sleep' && bed) {
+      const def = defs.get('bed')!;
+      const t = artTransform(def, bed);
+      const body = strip(renderCharacterSVG(opts.character, content, { pose: 'stand', expression: 'sleepy' }));
+      const zzz = `<text x="16" y="-42" font-size="13" font-weight="900" fill="#6366F1" opacity="0.9">Z</text><text x="27" y="-54" font-size="10" font-weight="900" fill="#818CF8" opacity="0.8">z</text>`;
+      characterMarkup = `<g class="room-character char-action-sleep" data-character="1" transform="translate(${(t.x + def.artW / 2).toFixed(1)} ${(t.y + 42).toFixed(1)})"><g class="char-anim"><g transform="scale(0.32) translate(-160 -200)">${body}</g>${zzz}</g></g>`;
+    } else if (sofa && action === 'stand') {
       const def = defs.get('sofa')!;
       const t = artTransform(def, sofa);
       const body = strip(renderCharacterSVG(opts.character, content, { pose: 'sit', expression: 'happy' }));
-      characterMarkup = `<g class="room-character" transform="translate(${(t.x + def.artW / 2).toFixed(1)} ${(t.y + 34).toFixed(1)}) scale(0.4) translate(-160 -360)">${body}</g>`;
+      characterMarkup = `<g class="room-character char-action-sit" data-character="1" transform="translate(${(t.x + def.artW / 2).toFixed(1)} ${(t.y + 34).toFixed(1)})"><g class="char-anim"><g transform="scale(0.4) translate(-160 -360)">${body}</g></g></g>`;
+    } else {
+      const poseMap: Record<RoomCharacterAction, { pose: 'stand' | 'wave' | 'twirl' | 'jump'; expression: 'smile' | 'happy' | 'wink' | 'sleepy' }> = {
+        stand: { pose: 'stand', expression: 'smile' },
+        sleep: { pose: 'stand', expression: 'sleepy' },
+        sing: { pose: 'wave', expression: 'happy' },
+        dance: { pose: 'twirl', expression: 'wink' },
+        wave: { pose: 'wave', expression: 'happy' },
+        jump: { pose: 'jump', expression: 'happy' },
+      };
+      const cfg = poseMap[action];
+      const body = strip(renderCharacterSVG(opts.character, content, { pose: cfg.pose, expression: cfg.expression }));
+      const cx = 185;
+      const cy = 296;
+      let props = '';
+      if (action === 'sing') {
+        props = `<text x="-38" y="-110" font-size="16" font-weight="900" fill="#EC4899">♪</text><text x="26" y="-124" font-size="18" font-weight="900" fill="#8B5CF6">♫</text>`;
+      } else if (action === 'dance') {
+        props = `${star(-40, -108, 6, '#FDE047')}${star(38, -118, 5, '#F472B6')}`;
+      } else if (action === 'wave') {
+        props = `<text x="26" y="-116" font-size="14" fill="#FB7185">💖</text>`;
+      } else if (action === 'jump') {
+        props = `${star(-34, -126, 5.5, '#FBBF24')}${star(34, -130, 5, '#38BDF8')}`;
+      } else if (action === 'sleep') {
+        props = `<text x="22" y="-116" font-size="13" font-weight="900" fill="#6366F1">Zzz</text>`;
+      }
+      characterMarkup = `<g class="room-character char-action-${action}" data-character="1" transform="translate(${cx} ${cy})"><g class="char-anim"><g transform="scale(0.42) translate(-160 -360)">${body}</g>${props}</g></g>`;
     }
   }
 
-  // 夜晚：整体压暗，开着的灯在暗色之上点亮一圈暖光。光晕是径向渐变（中心暖黄，边缘透明），一开灯周围就亮起来
+  // 傍晚 / 夜晚：整体调暗或暖色暮光，开着的灯在暗色之上点亮一圈暖光
   let nightMarkup = '';
-  if (night) {
+  const evening = room.ambience.time === 'evening';
+  if (night || evening) {
     const glows = sorted
       .filter((p) => defs.get(p.furnitureId)!.interactive.includes('light') && p.state.on)
       .map((p) => {
@@ -214,7 +300,8 @@ export function renderRoomSVG(content: Content, room: RoomRecord, opts: RoomRend
         return `<ellipse cx="${t.x + def.artW / 2}" cy="${t.y + def.artH * 0.45}" rx="${Math.max(96, def.artW * 1.5)}" ry="${Math.max(84, def.artH * 1.2)}" fill="url(#lampGlow_${tag})"/>`;
       })
       .join('');
-    nightMarkup = `<g class="night-veil"><defs><radialGradient id="lampGlow_${tag}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FEF08A" stop-opacity="0.42"/><stop offset="60%" stop-color="#FEF08A" stop-opacity="0.18"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/></radialGradient></defs><rect width="${ROOM_W}" height="${ROOM_H}" fill="rgba(45,35,110,0.34)"/>${glows}</g>`;
+    const veilColor = night ? 'rgba(45,35,110,0.34)' : 'rgba(251,146,60,0.14)';
+    nightMarkup = `<g class="night-veil"><defs><radialGradient id="lampGlow_${tag}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FEF08A" stop-opacity="0.42"/><stop offset="60%" stop-color="#FEF08A" stop-opacity="0.18"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/></radialGradient></defs><rect width="${ROOM_W}" height="${ROOM_H}" fill="${veilColor}"/>${glows}</g>`;
   }
 
   // 摆家具模式：半透明的落点预览，不改动正式布局
@@ -243,7 +330,7 @@ export function renderRoomSVG(content: Content, room: RoomRecord, opts: RoomRend
     Array.from({ length: COLS / 2 }, (_, c) => `<rect x="${(c * 2 + (r % 2)) * CELL}" y="${floorStart + r * CELL}" width="3" height="${CELL}" fill="${theme.floorLine}" opacity="0.5"/>`).join(''),
   ).join('');
 
-  return `<svg viewBox="0 0 400 ${ROOM_H}" class="room-svg room-${theme.id}${night ? ' is-night' : ''}${room.ambience.weather === 'rainy' ? ' is-rainy' : ''}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="房间" style="color:${theme.curtain}">
+  return `<svg viewBox="0 0 400 ${ROOM_H}" class="room-svg room-${theme.id} is-${room.ambience.time}${room.ambience.weather === 'rainy' ? ' is-rainy' : ''}${room.ambience.weather === 'snowy' ? ' is-snowy' : ''}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="房间" style="color:${theme.curtain}">
     <defs>${wallPattern(theme, tag)}</defs>
     <rect width="${ROOM_W}" height="${floorStart}" fill="url(#wallpat_${tag})"/>
     <rect y="${floorStart}" width="${ROOM_W}" height="${FLOOR_ROWS * CELL}" fill="${theme.floor}"/>

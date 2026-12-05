@@ -15,6 +15,7 @@ export interface PetRenderOptions {
 }
 
 const EAR: Record<PetKind, (c: string, s: string) => string> = {
+  duck: () => '',
   rabbit: (c, s) => `
     <ellipse cx="36" cy="22" rx="8" ry="19" transform="rotate(-10 36 22)" fill="${c}" stroke="${s}" stroke-width="2.2"/>
     <ellipse cx="36" cy="24" rx="4" ry="12" transform="rotate(-10 36 24)" fill="#FFC2DF"/>
@@ -30,6 +31,7 @@ const EAR: Record<PetKind, (c: string, s: string) => string> = {
 };
 
 const TAIL: Record<PetKind, (c: string, s: string) => string> = {
+  duck: (c, s) => `<path d="M65 77 Q83 74 84 66 Q87 79 73 85" fill="${c}" stroke="${s}" stroke-width="2"/>`,
   rabbit: (c, s) => `<circle cx="68" cy="82" r="7" fill="${c}" stroke="${s}" stroke-width="2"/>`,
   cat: (c, s) => `<path d="M69 80 C84 78, 84 62, 76 60" fill="none" stroke="${s}" stroke-width="7" stroke-linecap="round"/><path d="M69 80 C84 78, 84 62, 76 60" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
   dog: (c, s) => `<path d="M68 80 C82 78, 84 66, 79 62" fill="none" stroke="${s}" stroke-width="7" stroke-linecap="round"/><path d="M68 80 C82 78, 84 66, 79 62" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
@@ -62,7 +64,8 @@ export function renderPetSVG(kind: PetKind, def: PetDef, opts: PetRenderOptions 
       : happy
         ? `<path d="M${x - 5} 50 Q${x} 43 ${x + 5} 50" fill="none" stroke="${dark}" stroke-width="2.4" stroke-linecap="round"/>`
         : `<circle cx="${x}" cy="48" r="3.1" fill="${dark}"/><circle cx="${x - 1}" cy="47" r="1.1" fill="#fff"/>`;
-  const nose = kind === 'rabbit' ? `<path d="M47 54 L53 54 L50 58 Z" fill="#FB7185"/>` : `<ellipse cx="50" cy="55" rx="3.2" ry="2.4" fill="${kind === 'dog' ? '#4A2511' : '#FB7185'}"/>`;
+  const beak = '<path d="M40 55 Q50 50 60 55 Q58 65 50 65 Q42 65 40 55Z" fill="#FB923C" stroke="#C2410C" stroke-width="1.6"/><path d="M42 57 Q50 61 58 57" fill="none" stroke="#C2410C"/>';
+  const nose = kind === 'rabbit'  ? `<path d="M47 54 L53 54 L50 58 Z" fill="#FB7185"/>` : `<ellipse cx="50" cy="55" rx="3.2" ry="2.4" fill="${kind === 'dog' ? '#4A2511' : '#FB7185'}"/>`;
   const mouth = happy
     ? `<path d="M44 59 Q50 66 56 59 Z" fill="#FB7185" stroke="#BE185D" stroke-width="1.2"/>`
     : `<path d="M50 58 Q46 62 43 59 M50 58 Q54 62 57 59" fill="none" stroke="${dark}" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -123,7 +126,7 @@ export function renderPetSVG(kind: PetKind, def: PetDef, opts: PetRenderOptions 
     ${eye(40)}${eye(60)}
     <ellipse cx="33" cy="55" rx="4.5" ry="2.8" fill="#FDA4AF" opacity="0.7"/>
     <ellipse cx="67" cy="55" rx="4.5" ry="2.8" fill="#FDA4AF" opacity="0.7"/>
-    ${nose}${mouth}${whiskers}
+    ${kind === 'duck' ? beak : nose + mouth + whiskers}
     ${accessorySVG(opts.accessory)}
     ${zzz}${fx}
   </svg>`;

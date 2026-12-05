@@ -190,12 +190,12 @@ export function createScene(game: Game): Scene {
         ),
         h('p', { class: 'muted small' }, '不需要用真实姓名，随便取一个童话里的名字就好。'),
       ),
-    // 2 我的样子
+    // 2 我的样子（桌面端 2×2 面板平铺，不出现滚动条）
     () =>
       h(
         'div',
-        { class: 'step-body' },
-        h('div', { class: 'row right' }, candyBtn('🎲 随机一下', 'cream', () => {
+        { class: 'step-body step-grid-2x2' },
+        h('div', { class: 'step-toolbar' }, candyBtn('🎲 随机一下', 'cream', () => {
           randomLook();
           save();
           draw();
@@ -215,27 +215,27 @@ export function createScene(game: Game): Scene {
           save();
           draw();
         }),
-        optionGrid('发型', itemOptions(c.itemsInCategory('hair').filter((i) => i.slot === 'hairStyle' && i.price === 0).map((i) => i.id)), draft.hairStyle, (id) => {
+        optionGrid('发型', itemOptions(c.itemsInCategory('hair').filter((i) => i.slot === 'hairStyle' && i.price === 0).map((i) => i.id), 44), draft.hairStyle, (id) => {
           draft.hairStyle = id;
           save();
           draw();
         }),
-        optionGrid('头发颜色', itemOptions(c.itemsInCategory('hair').filter((i) => i.slot === 'hairColor' && i.price === 0).map((i) => i.id)), draft.hairColor, (id) => {
+        optionGrid('头发颜色', itemOptions(c.itemsInCategory('hair').filter((i) => i.slot === 'hairColor' && i.price === 0).map((i) => i.id), 44), draft.hairColor, (id) => {
           draft.hairColor = id;
           save();
           draw();
         }),
       ),
-    // 3 我的穿搭
+    // 3 我的穿搭（桌面端 2×2 面板平铺，不出现滚动条）
     () =>
       h(
         'div',
-        { class: 'step-body' },
-        h('p', { class: 'muted small' }, '选中的这套是免费的，以后随时可以换。'),
-        optionGrid('裙子', itemOptions(STARTER_DRESS_IDS), draft.dress, (id) => { draft.dress = id; save(); draw(); }),
-        optionGrid('鞋子', itemOptions(STARTER_SHOE_IDS), draft.shoes, (id) => { draft.shoes = id; save(); draw(); }),
-        optionGrid('头饰', itemOptions(['crown_none', 'crown_gold', 'crown_bow']), draft.crown, (id) => { draft.crown = id; save(); draw(); }),
-        optionGrid('包包', itemOptions(['bag_none', 'bag_heart']), draft.bag, (id) => { draft.bag = id; save(); draw(); }),
+        { class: 'step-body step-grid-2x2' },
+        h('p', { class: 'muted small step-toolbar' }, '选中的这套是免费的，以后随时可以换。'),
+        optionGrid('裙子', itemOptions(STARTER_DRESS_IDS, 44), draft.dress, (id) => { draft.dress = id; save(); draw(); }),
+        optionGrid('鞋子', itemOptions(STARTER_SHOE_IDS, 44), draft.shoes, (id) => { draft.shoes = id; save(); draw(); }),
+        optionGrid('头饰', itemOptions(['crown_none', 'crown_gold', 'crown_bow'], 44), draft.crown, (id) => { draft.crown = id; save(); draw(); }),
+        optionGrid('包包', itemOptions(['bag_none', 'bag_heart'], 44), draft.bag, (id) => { draft.bag = id; save(); draw(); }),
       ),
     // 4 我的小屋
     () =>

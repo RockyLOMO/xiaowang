@@ -1,4 +1,45 @@
-import { test, expect, openApp, createCharacter, dismissGuide, closeCelebrations } from './helpers';
+import { test, expect, openApp, createCharacter, dismissGuide, closeCelebrations, lastClipAfter, readSave } from './helpers';
+
+test('小黄鸭能保存、打招呼，床上位置使用完整录音', async ({ page }, testInfo) => {
+  await openApp(page);
+  await createCharacter(page, { pet: /小黄鸭/, petName: '黄豆' });
+  await dismissGuide(page);
+  expect((await readSave(page))?.pet?.kind).toBe('duck');
+  await page.getByRole('button', { name: /^照顾小伙伴黄豆$/ }).click();
+  const dialog = page.getByRole('dialog', { name: '我的小伙伴' });
+  await dialog.getByRole('button', { name: '和黄豆打招呼' }).click();
+  await expect(dialog.getByRole('status')).toHaveText('嘎嘎！');
+  await dialog.getByRole('tab', { name: /待在哪里/ }).click();
+  const clip = await lastClipAfter(page, () => dialog.getByRole('button', { name: /on the bed/i }).first().click());
+  expect(clip).toMatch(/\.put-your-pet-on-the-bed$/);
+  await page.screenshot({ path: testInfo.outputPath('duck.png'), animations: 'disabled' });
+});
+
+test('米米兔用设备里的普通话语音重读中文指引', async ({ page }) => {
+  await page.addInitScript(() => {
+    const voices = [
+      { name: 'Remote Mandarin', lang: 'zh-CN', localService: false },
+      { name: 'Local Mandarin', lang: 'zh', localService: true },
+    ];
+    Object.defineProperty(speechSynthesis, 'getVoices', { value: () => voices });
+    Object.defineProperty(SpeechSynthesisUtterance.prototype, 'voice', {
+      set: (voice: SpeechSynthesisVoice) => { document.documentElement.dataset.testGuideVoice = voice.name; },
+    });
+    Object.defineProperty(speechSynthesis, 'speak', { value: (utterance: SpeechSynthesisUtterance) => {
+      document.documentElement.dataset.testGuideText = utterance.text;
+      utterance.dispatchEvent(new Event('start'));
+      utterance.dispatchEvent(new Event('end'));
+    } });
+  });
+  await openApp(page);
+  await createCharacter(page);
+  const guide = page.getByRole('dialog', { name: '新家的钥匙' });
+  await guide.getByRole('button', { name: /你好呀/ }).click();
+  await expect(guide).toContainText('先把小床');
+  await guide.getByRole('button', { name: /再说一遍/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-test-guide-voice', 'Local Mandarin');
+  await expect(page.locator('html')).toHaveAttribute('data-test-guide-text', /先把小床/);
+});
 
 test('照顾猫咪：听懂心愿才执行动作，重复打开后释放菜单', async ({ page }) => {
   await openApp(page);

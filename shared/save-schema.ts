@@ -107,7 +107,7 @@ const ROOM = obj({
   characterId: ID,
   themeId: str(32),
   furniture: arr(PLACED, 200),
-  ambience: obj({ time: en('day', 'night'), weather: en('sunny', 'rainy') }),
+  ambience: obj({ time: en('morning', 'day', 'evening', 'night'), weather: en('sunny', 'rainy', 'snowy') }),
   petSpot: PET_SPOT,
   layouts: arr(LAYOUT, 3),
 });
@@ -124,7 +124,7 @@ const INVENTORY = obj({
 });
 const PET = obj({
   characterId: ID,
-  kind: en('cat', 'rabbit', 'dog'),
+  kind: en('cat', 'rabbit', 'dog', 'duck'),
   name: NAME,
   accessory: str(40),
   affinity: int(0, 1_000_000),

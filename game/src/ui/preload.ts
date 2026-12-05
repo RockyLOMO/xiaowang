@@ -209,7 +209,7 @@ export class ResourceLoader {
       signal?.addEventListener('abort', onAbort, { once: true });
       const timer = setTimeout(() => { timedOut = true; controller.abort(); }, this.timeoutMs);
       try {
-        const response = await this.fetchImpl(new URL(path, this.base).href, { signal: controller.signal });
+        const response = await this.fetchImpl(new URL(path, this.base).href, { signal: controller.signal, cache: 'reload' });
         if (!response.ok) throw new HttpError(response.status);
         return response;
       } catch (error) {

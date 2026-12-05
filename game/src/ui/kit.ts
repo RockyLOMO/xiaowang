@@ -189,7 +189,10 @@ export function openGuide(game: Game, questId?: string): ModalHandle {
     const step = draftOf(story, game.s, content)?.steps[story.stepIndex];
     const actions: ModalAction[] = [
       { label: zh ? 'Listen Again / 再说一遍' : '🔊 再说一遍', variant: 'cream', keepOpen: true,
-        onClick: () => zh ? game.speakEn(en) : game.speakZh(text) },
+        onClick: () => zh ? game.speakEn(en) : game.speakZh(text, {
+          started: () => undefined,
+          failed: () => toast('设备中文朗读暂不可用，可以看上面的提示。', 'gentle'),
+        }) },
     ];
     if (step?.type === 'talk') {
       // 故事的第一步往往是「和某人打招呼」：点一下就算说过话了，然后接着讲下一步

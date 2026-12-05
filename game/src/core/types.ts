@@ -31,7 +31,7 @@ export interface Look {
 export type Expression = 'smile' | 'happy' | 'wink' | 'surprised' | 'sleepy';
 export type Pose = 'stand' | 'wave' | 'twirl' | 'jump' | 'sit';
 export type Species = 'human' | 'rabbit' | 'bear' | 'kitty' | 'fox' | 'sheep';
-export type PetKind = 'cat' | 'rabbit' | 'dog';
+export type PetKind = 'cat' | 'rabbit' | 'dog' | 'duck';
 export type PetActionId = 'feed' | 'pet' | 'play' | 'brush' | 'wash' | 'sleep';
 
 // ───────────────────── 静态内容 ─────────────────────
@@ -497,12 +497,15 @@ export interface PlacedFurniture {
 export type PetSpot =
   | { kind: 'floor'; x: number; y: number }
   | { kind: 'furniture'; instanceId: string; relation: 'on' | 'under' };
+export type RoomTime = 'morning' | 'day' | 'evening' | 'night';
+export type RoomWeather = 'sunny' | 'rainy' | 'snowy';
+
 export interface RoomRecord {
   roomId: string;
   characterId: string;
   themeId: string;
   furniture: PlacedFurniture[];
-  ambience: { time: 'day' | 'night'; weather: 'sunny' | 'rainy' };
+  ambience: { time: RoomTime; weather: RoomWeather };
   petSpot: PetSpot;
   layouts: { id: string; name: string; themeId: string; furniture: PlacedFurniture[] }[];
 }
@@ -668,7 +671,7 @@ export type Action =
   | { type: 'storeFurniture'; room: RoomId; instanceId: string }
   | { type: 'setFurnitureState'; room: RoomId; instanceId: string; state: Record<string, string | boolean> }
   | { type: 'setRoomTheme'; room: RoomId; themeId: string }
-  | { type: 'setAmbience'; room: RoomId; time?: 'day' | 'night'; weather?: 'sunny' | 'rainy' }
+  | { type: 'setAmbience'; room: RoomId; time?: RoomTime; weather?: RoomWeather }
   | { type: 'saveLayout'; room: RoomId; name: string; layoutId?: string }
   | { type: 'applyLayout'; room: RoomId; layoutId: string }
   | { type: 'deleteLayout'; room: RoomId; layoutId: string }

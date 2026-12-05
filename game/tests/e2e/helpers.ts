@@ -16,7 +16,14 @@ export const ROOT = '/';
 export const content: Content = loadContent();
 
 const LS_CURRENT = 'dreamtown.currentProfileId';
+const LS_ACCOUNT = 'dreamtown.account';
 const DB_NAME = 'dreamtown';
+/** 测试服务器上的邀请码和统一密码（start-server.mjs 用同一个默认值） */
+export const E2E_INVITE = process.env.E2E_INVITE_CODE ?? 'e2e-invite';
+export const E2E_PASSWORD = 'e2e correct horse battery';
+
+/** 每个浏览器上下文都是全新的：注册一个没用过的账号名 */
+export const freshUsername = (): string => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 // ───────────────────── 页面错误收集 ─────────────────────
 
@@ -77,14 +84,19 @@ export interface SaveSnapshot {
   album: PhotoRow[];
 }
 
-/** 读取某个角色在 IndexedDB 里的全部记录（不经过游戏代码） */
+/** 读取某个角色在 IndexedDB 里的全部记录（不经过游戏代码）。不带 id 时读「上次玩的角色」，库按账号解析 */
 export async function readSave(page: Page, characterId?: string): Promise<SaveSnapshot | null> {
   return page.evaluate(
-    async ({ dbName, lsKey, idArg }) => {
-      const id = idArg ?? localStorage.getItem(lsKey);
-      if (!id) return null;
+    async ({ dbName, lsKey, accountKey, idArg }) => {
+      // 「上次玩的角色」存的是 `<账号 id>/<角色 id>`；账号库名是 dreamtown-<账号 id>。
+      // 还没打开过角色时指针是空的，用「这台设备上登录的账号」来定位库
+      const pointer = localStorage.getItem(lsKey);
+      const owner = pointer && pointer.includes('/') ? pointer.split('/')[0] : (JSON.parse(localStorage.getItem(accountKey) ?? '{}').userId ?? null);
+      const id = idArg ?? (pointer && pointer.includes('/') ? pointer.split('/')[1] : null);
+      // 没有账号（没登录、或刚退出）就不知道该读哪个账号的库
+      if (!id || !owner) return null;
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open(dbName);
+        const request = indexedDB.open(owner ? `${dbName}-${owner}` : dbName);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -100,6 +112,8 @@ export async function readSave(page: Page, characterId?: string): Promise<SaveSn
         const rows = Object.fromEntries(entries) as Record<string, Array<Record<string, unknown>>>;
         const one = (store: string) => rows[store].find((r) => r.characterId === id) ?? null;
         const many = (store: string) => rows[store].filter((r) => r.characterId === id);
+        // 这个账号的库里没有这个角色
+        if (!one('profiles')) return null;
         return {
           profile: one('profiles'),
           inventory: one('inventory'),
@@ -124,7 +138,7 @@ export async function readSave(page: Page, characterId?: string): Promise<SaveSn
         db.close();
       }
     },
-    { dbName: DB_NAME, lsKey: LS_CURRENT, idArg: characterId ?? null },
+    { dbName: DB_NAME, lsKey: LS_CURRENT, accountKey: LS_ACCOUNT, idArg: characterId ?? null },
   );
 }
 
@@ -138,9 +152,13 @@ export interface ProfileRow {
 /** 所有角色（按最近游玩排序，和角色选择页一致） */
 export async function listProfiles(page: Page): Promise<ProfileRow[]> {
   return page.evaluate(
-    async ({ dbName }) => {
+    async ({ dbName, lsKey, accountKey }) => {
+      // 账号库名是 dreamtown-<账号 id>：优先用「上次玩的角色」的前半段，还没有角色时用本机登录的账号
+      const pointer = localStorage.getItem(lsKey);
+      const owner = pointer && pointer.includes('/') ? pointer.split('/')[0] : (JSON.parse(localStorage.getItem(accountKey) ?? '{}').userId ?? null);
+      if (!owner) return [];
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open(dbName);
+        const request = indexedDB.open(`${dbName}-${owner}`);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -165,11 +183,26 @@ export async function listProfiles(page: Page): Promise<ProfileRow[]> {
         db.close();
       }
     },
-    { dbName: DB_NAME },
+    { dbName: DB_NAME, lsKey: LS_CURRENT, accountKey: LS_ACCOUNT },
   );
 }
 
-export const currentCharacterId = (page: Page): Promise<string | null> => page.evaluate((key) => localStorage.getItem(key), LS_CURRENT);
+export const currentCharacterId = (page: Page): Promise<string | null> =>
+  page.evaluate((key) => {
+    const pointer = localStorage.getItem(key);
+    return pointer && pointer.includes('/') ? pointer.split('/')[1] : pointer;
+  }, LS_CURRENT);
+
+/** 当前账号的本地库名（dreamtown-<账号 id>）；没登录时是 null。还没有打开过角色时用本机登录的账号 */
+export const accountDbName = (page: Page): Promise<string | null> =>
+  page.evaluate(
+    ({ key, dbName, accountKey }) => {
+      const pointer = localStorage.getItem(key);
+      const owner = pointer && pointer.includes('/') ? pointer.split('/')[0] : (JSON.parse(localStorage.getItem(accountKey) ?? '{}').userId ?? null);
+      return owner ? `${dbName}-${owner}` : null;
+    },
+    { key: LS_CURRENT, dbName: DB_NAME, accountKey: LS_ACCOUNT },
+  );
 
 export const coinsOf = (save: SaveSnapshot): number => Number(save.inventory?.coins);
 export const starsOf = (save: SaveSnapshot): number => Number(save.inventory?.stars);
@@ -226,10 +259,49 @@ export async function act(page: Page, action: () => Promise<void>, message?: str
 
 // ───────────────────── 打开与建号 ─────────────────────
 
-/** 打开游戏（不带地址时进入角色选择页） */
+/** 在登录页注册一个新账号并登录；已经登录（角色选择页已经出现）时什么都不做 */
+export async function registerAccount(
+  page: Page,
+  opts: { username?: string; password?: string; invite?: string } = {},
+): Promise<{ username: string; password: string }> {
+  const username = opts.username ?? freshUsername();
+  const password = opts.password ?? E2E_PASSWORD;
+  // 启动完成后的第一个界面：登录页（全新浏览器）或角色选择页（已经登录）
+  await expect(page.locator('.auth, .profiles').first()).toBeVisible({ timeout: 30_000 });
+  const auth = page.locator('.auth');
+  if (!(await auth.count())) {
+    await expect(page.locator('.profiles')).toBeVisible({ timeout: 20_000 });
+    return { username, password };
+  }
+  await auth.getByRole('tab', { name: '注册' }).click();
+  await page.locator('#auth-username').fill(username);
+  await page.locator('#auth-password').fill(password);
+  await page.locator('#auth-password-again').fill(password);
+  await page.locator('#auth-invite').fill(opts.invite ?? E2E_INVITE);
+  await auth.getByRole('button', { name: '注册并登录' }).click();
+  await expect(page.locator('.profiles')).toBeVisible({ timeout: 20_000 });
+  return { username, password };
+}
+
+/** 在登录页用账号密码登录 */
+export async function loginAccount(page: Page, username: string, password = E2E_PASSWORD, remember = false): Promise<void> {
+  // 登录失效的设备停在角色选择页（账号条上是「重新登录」），先点它才会到登录页
+  const auth = page.locator('.auth');
+  const relogin = page.getByRole('button', { name: '重新登录' });
+  await expect(auth.or(relogin).first()).toBeVisible({ timeout: 20_000 });
+  if (!(await auth.count()) && (await relogin.count())) await relogin.click();
+  await expect(auth).toBeVisible({ timeout: 20_000 });
+  await auth.getByRole('tab', { name: '登录' }).click();
+  await page.locator('#auth-username').fill(username);
+  await page.locator('#auth-password').fill(password);
+  if (remember !== (await page.locator('#auth-remember').isChecked())) await page.locator('#auth-remember').click();
+  await auth.getByRole('button', { name: '登录', exact: true }).click();
+}
+
+/** 打开游戏并登录（不带地址时进入角色选择页）。每个全新的浏览器上下文都会先注册一个账号 */
 export async function openApp(page: Page, base = SUB): Promise<void> {
   await page.goto(base);
-  await expect(page.locator('.profiles')).toBeVisible({ timeout: 20_000 });
+  await registerAccount(page);
 }
 
 /**
@@ -241,7 +313,17 @@ export async function passStartGate(page: Page): Promise<void> {
   const button = page.locator('#loading-root:not([hidden]) button');
   // 刚点完「继续 / 拿到钥匙」时加载界面可能还没弹出来：先等它出现（已经通过这道门时它不会出现）
   await root.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
-  await expect.poll(async () => (await button.count()) > 0 || (await root.isHidden()), { timeout: 180_000, message: '加载界面一直没有结束' }).toBe(true);
+  // 正在下载时进度条上一定有内容（份数 / 字节数）；没有内容就是「还没开始下载」或「下载完了」。
+  // 加载界面换阶段时进度元素会被替换：count() 和 innerText() 之间元素可能消失，innerText 会抛——poll 不吞回调的异常，自己兜住
+  const started = async () => {
+    try {
+      const count = page.locator('#loading-root:not([hidden]) [data-loading-count]');
+      return (await count.count()) > 0 && (await count.first().innerText()).trim().length > 0;
+    } catch {
+      return false;
+    }
+  };
+  await expect.poll(async () => (await button.count()) > 0 || (!(await started()) && (await root.isHidden())), { timeout: 300_000, message: '加载界面一直没有结束' }).toBe(true);
   if (await button.count()) {
     await button.click();
     await expect(root).toBeHidden({ timeout: 15_000 });

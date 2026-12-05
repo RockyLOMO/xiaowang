@@ -75,6 +75,8 @@ Playwright 只在仓库根目录安装一份，`game/`、`game-next/`、`game-s1
 | `npm run dev` | 直接运行 TypeScript 源码（Node 24 类型擦除），http://127.0.0.1:4180/ ，同时提供 `/api/v1` 和 `game/dist` |
 | `npm run build` / `npm start` | 编译成 JS（`dist/server/src/main.js`）/ 运行编译产物 |
 | `npm run typecheck` / `npm test` | `tsc --noEmit` / Vitest（数据库、接口） |
+| `npm run admin:reset-password -- <用户名> <新密码>` | 管理员在本机重置密码，并吊销这个账号的全部会话 |
+| `npm run admin:backup` / `npm run admin:restore` | SQLite 在线备份 / 从备份恢复（恢复前先停服务） |
 
 仓库根目录的公共入口（都从根目录运行）：
 

@@ -3,12 +3,16 @@
  * 同一个 buildApp 既用于正式运行（main.ts），也用于测试（app.inject）。
  */
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
-import Fastify, { type FastifyInstance, type FastifyPluginAsync } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyPluginAsync, type FastifyReply, type FastifyRequest } from 'fastify';
 import type { ServerConfig } from './config.ts';
 import type { Db } from './db.ts';
 import { AppError } from './errors.ts';
+import { Auth, authRoutes } from './auth.ts';
+import { SaveStore, saveRoutes } from './saves.ts';
 import { checkCsrf, securityHeaders } from './security.ts';
 
 export interface AppDeps {
@@ -19,6 +23,42 @@ export interface AppDeps {
 }
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const AUDIO_FILE = /^[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+\.mp3$/;
+const notFoundText = (reply: FastifyReply): FastifyReply => reply.status(404).type('text/plain; charset=utf-8').send('404 Not Found');
+
+/**
+ * 声音片段（主声音包有 5963 个小文件）是进入游戏前预加载的大头。
+ * 实测 @fastify/static 逐个请求的开销是「整文件读进内存再发」的 4 倍多（1000 个文件 2.6 秒对 0.55 秒），
+ * 所以给它们一条快车道：只接受 `<声音包>/<文件名>.mp3`（没有 ..，不会穿越目录），支持 Range（音频播放会带）。
+ */
+async function sendVoiceClip(request: FastifyRequest, reply: FastifyReply, staticDir: string): Promise<FastifyReply> {
+  const rel = decodeURIComponent((request.params as { '*': string })['*'] ?? '');
+  if (!AUDIO_FILE.test(rel)) return notFoundText(reply);
+  let body: Buffer;
+  try {
+    body = await readFile(join(staticDir, 'assets', 'audio', 'voice', rel));
+  } catch {
+    return notFoundText(reply);
+  }
+  const total = body.length;
+  reply.header('cache-control', 'no-cache').type('audio/mpeg');
+  const range = request.headers.range;
+  if (!range) return reply.header('accept-ranges', 'bytes').header('content-length', String(total)).send(body);
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  const invalid = (): FastifyReply => reply.status(416).header('content-range', `bytes */${total}`).send();
+  if (!match || (match[1] === '' && match[2] === '')) return invalid();
+  const suffix = match[1] === '';
+  const start = suffix ? Math.max(0, total - Number(match[2])) : Number(match[1]);
+  const end = !suffix && match[2] !== '' ? Math.min(Number(match[2]), total - 1) : total - 1;
+  if (start > end || start >= total) return invalid();
+  const chunk = body.subarray(start, end + 1);
+  return reply
+    .status(206)
+    .header('content-range', `bytes ${start}-${end}/${total}`)
+    .header('accept-ranges', 'bytes')
+    .header('content-length', String(chunk.length))
+    .send(chunk);
+}
 
 export async function buildApp({ config, db, logger = false }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
@@ -27,6 +67,8 @@ export async function buildApp({ config, db, logger = false }: AppDeps): Promise
       : false,
     trustProxy: config.trustProxy,
     bodyLimit: 1024 * 1024,
+    // 多余的字段直接报错，而不是悄悄丢掉（Fastify 默认会删掉）
+    ajv: { customOptions: { removeAdditional: false } },
   });
   await app.register(fastifyCookie);
 
@@ -60,6 +102,7 @@ export async function buildApp({ config, db, logger = false }: AppDeps): Promise
   // 照片按原始字节上传
   app.addContentTypeParser('image/png', { parseAs: 'buffer' }, (_request, body, done) => done(null, body));
 
+  const auth = new Auth(db, config);
   const api: FastifyPluginAsync = async (scope) => {
     scope.addHook('preHandler', async (request) => {
       if (MUTATING.has(request.method)) checkCsrf(request);
@@ -68,6 +111,8 @@ export async function buildApp({ config, db, logger = false }: AppDeps): Promise
       db.raw.prepare('SELECT 1 AS ok').get();
       return { ok: true };
     });
+    authRoutes(scope as FastifyInstance, auth);
+    saveRoutes(scope as FastifyInstance, auth, new SaveStore(db, config));
   };
   await app.register(api, { prefix: '/api/v1' });
   if (config.basePath) await app.register(api, { prefix: `${config.basePath}/api/v1` });
@@ -94,6 +139,9 @@ export async function buildApp({ config, db, logger = false }: AppDeps): Promise
     };
     await app.register(fastifyStatic, { ...staticOptions, prefix: '/' });
     if (config.basePath) await app.register(fastifyStatic, { ...staticOptions, prefix: `${config.basePath}/` });
+    const clip = async (request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply> => sendVoiceClip(request, reply, config.staticDir!);
+    app.get('/assets/audio/voice/*', clip);
+    if (config.basePath) app.get(`${config.basePath}/assets/audio/voice/*`, clip);
   }
 
   app.setNotFoundHandler((request, reply) => {

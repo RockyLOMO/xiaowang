@@ -6,10 +6,12 @@ import { loadContentFromNetwork, type Content } from './core/content';
 import { applyAction, createNewSave, type NewProfileInput } from './core/rules';
 import type { Action, GameEvent, JournalEntry, RuleContext, SaveData, SceneId } from './core/types';
 import { RuleError } from './core/types';
-import { openRepository, RevisionConflictError, type ProfileSummary, type Repository } from './storage/repository';
+import { RevisionConflictError, type ProfileSummary, type Repository } from './storage/repository';
 import { TabLock, type LockState } from './storage/lock';
 import { LS_CURRENT_PROFILE, writeLocal } from './storage/db';
-import { navigate, reroute } from './ui/router';
+import { AccountManager, profilePointer } from './auth/account';
+import { SaveSync } from './storage/sync';
+import { navigate, parseHash, reroute } from './ui/router';
 import { toast } from './ui/feedback';
 import { AudioEngine } from './ui/audio';
 import { VoiceEngine } from './ui/voice';
@@ -27,6 +29,11 @@ export type OpenResult = { ok: true } | { ok: false; reason: 'busy' | 'missing' 
 
 export class Game {
   content!: Content;
+  /** 账号：登录后才能进入游戏；本地库按账号隔离（见 auth/account.ts） */
+  account!: AccountManager;
+  /** 云存档同步：登录后开始，退出登录时停止 */
+  sync!: SaveSync;
+  /** 当前账号的本地库。登录之前是 undefined */
   repo!: Repository;
   /** 不为空表示 IndexedDB 打不开，正在「临时试玩」（内存存档，关闭页面即丢失） */
   storageProblem: string | null = null;
@@ -44,10 +51,11 @@ export class Game {
     // 站点根目录或子路径（如 /xiaowang/）都从这里解析，不写死域名
     this.base = new URL('.', window.location.href).href;
     this.content = await loadContentFromNetwork(this.base, onProgress);
-    const opened = await openRepository(this.content);
-    this.repo = opened.repo;
-    this.storageProblem = opened.problem;
     this.voice.setBase(this.base);
+    // 账号：恢复上次的会话；没有会话时进入登录页，断网时按本机缓存决定能否离线继续
+    this.account = new AccountManager(this);
+    this.sync = new SaveSync(this, this.account.api, this.account);
+    await this.account.restore();
   }
 
   get s(): SaveData {
@@ -98,10 +106,18 @@ export class Game {
       this.lock.release(`dreamtown:${characterId}`);
       return { ok: false, reason: 'missing' };
     }
-    // 在家长中心直接切换到另一个角色：放开上一个角色的页签锁，别的窗口才能打开它
-    if (previous && previous !== characterId) this.lock.release(`dreamtown:${previous}`);
+    // 在家长中心直接切换到另一个角色：先把上一个角色没传上去的改动传一下，再放开它的页签锁。
+    // 传不上（断网、离线）不影响切换：改动留在本机，联网后会接着传
+    if (previous && previous !== characterId) {
+      try {
+        await this.sync.flush();
+      } catch {
+        /* 传不上不影响切换 */
+      }
+      this.lock.release(`dreamtown:${previous}`);
+    }
     this.save = save;
-    writeLocal(LS_CURRENT_PROFILE, characterId);
+    writeLocal(LS_CURRENT_PROFILE, profilePointer(this.account.user?.id ?? '', characterId));
     this.applySettings();
     this.notify();
     return { ok: true };
@@ -114,6 +130,12 @@ export class Game {
   async closeProfile(): Promise<void> {
     this.save = null;
     this.lock.releaseAll();
+    // 尽力把没传上去的改动传一下（失败没关系：改动留在本地，下次打开会接着传）
+    try {
+      await this.sync.flush();
+    } catch {
+      /* 传不上不影响关闭角色 */
+    }
   }
 
   /** 创建正式角色：确认后才调用。角色档达到上限时返回 null */
@@ -202,6 +224,15 @@ export class Game {
   /** 重新走一遍当前地址的路由（例如另一个窗口关掉之后重试） */
   reroute(): void {
     reroute();
+  }
+
+  /**
+   * 回到角色选择页。登录、退出之后用：登录页和角色选择页是同一个地址（#/），
+   * 而路由「已经在该地址上时什么都不做」，所以停在根地址时要主动重新走一遍。
+   */
+  goHome(): void {
+    if (parseHash().path === '/') this.reroute();
+    else this.go('/');
   }
 
   goScene(scene: SceneId): void {

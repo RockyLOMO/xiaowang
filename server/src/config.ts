@@ -47,6 +47,14 @@ export interface ServerConfig {
   maxCharacters: number;
   /** 每个角色保留多少份历史备份 */
   backupKeep: number;
+  /** 限流：每个 IP 每 15 分钟允许多少次登录尝试（成功和失败都算） */
+  loginPerQuarterHour: number;
+  /** 限流：同一个用户名每 15 分钟允许多少次登录尝试（成功会清零） */
+  loginFailuresPerQuarterHour: number;
+  /** 限流：每个 IP 每小时能注册多少个账号 */
+  registerPerHour: number;
+  /** 限流：每个 IP 每 15 分钟能尝试多少次接管 */
+  takeoverPerQuarterHour: number;
   logLevel: string;
   isProduction: boolean;
 }
@@ -91,6 +99,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     trustProxy: env.TRUST_PROXY ? env.TRUST_PROXY : false,
     maxCharacters: intOf(env.MAX_CHARACTERS, 5, 1, 20, 'MAX_CHARACTERS'),
     backupKeep: intOf(env.BACKUP_KEEP, 5, 1, 50, 'BACKUP_KEEP'),
+    loginPerQuarterHour: intOf(env.LOGIN_PER_QUARTER_HOUR, 20, 1, 10_000, 'LOGIN_PER_QUARTER_HOUR'),
+    loginFailuresPerQuarterHour: intOf(env.LOGIN_FAILURES_PER_QUARTER_HOUR, 5, 1, 10_000, 'LOGIN_FAILURES_PER_QUARTER_HOUR'),
+    registerPerHour: intOf(env.REGISTER_PER_HOUR, 5, 1, 10_000, 'REGISTER_PER_HOUR'),
+    takeoverPerQuarterHour: intOf(env.TAKEOVER_PER_QUARTER_HOUR, 10, 1, 10_000, 'TAKEOVER_PER_QUARTER_HOUR'),
     logLevel: env.LOG_LEVEL || 'info',
     isProduction: env.NODE_ENV === 'production',
   };

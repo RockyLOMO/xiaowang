@@ -63,7 +63,10 @@ export function send(
   const headers: Record<string, string> = { [CSRF_HEADER]: CSRF_VALUE, ...(extra.headers ?? {}) };
   if (extra.cookie) headers.cookie = extra.cookie;
   const options: { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; url: string; headers: Record<string, string>; payload?: string } = { method, url, headers };
-  if (payload !== undefined) options.payload = JSON.stringify(payload);
+  if (payload !== undefined) {
+    options.payload = JSON.stringify(payload);
+    if (!Object.keys(headers).some((name) => name.toLowerCase() === 'content-type')) headers['content-type'] = 'application/json';
+  }
   return app.inject(options) as unknown as Promise<InjectResult>;
 }
 

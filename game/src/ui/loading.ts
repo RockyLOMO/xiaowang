@@ -83,10 +83,10 @@ export function loadingScreen(root: HTMLElement): LoadingScreen {
         count.textContent = '';
         return;
       }
-      // 有字节数就按字节算，否则按完成的任务数；失败的也算「处理过」，但只有全部成功才会走到「开始游戏」
+      // 有字节数就按字节算，否则按完成的任务数；失败的也算「处理过」，但有失败时最多显示 99%（不能假装 100%）
       const ratio = progress.bytesTotal > 0 ? progress.bytesDone / progress.bytesTotal : progress.done / progress.total;
       const percent = Math.max(0, Math.min(100, Math.round(ratio * 100)));
-      bar.setAttribute('aria-valuenow', String(percent));
+      bar.setAttribute('aria-valuenow', String(progress.failed > 0 ? Math.min(percent, 99) : percent));
       fill.style.width = `${percent}%`;
       const size = progress.bytesTotal > 0 ? ` · ${mib(progress.bytesDone)} / ${mib(progress.bytesTotal)} MiB` : '';
       count.textContent = `${progress.done} / ${progress.total}${size}${progress.failed ? ` · ${progress.failed} failed` : ''}`;

@@ -602,7 +602,7 @@ describe('花园记录的存储与导入导出', () => {
 
   beforeEach(deleteDb);
 
-  it('v1 的数据库打开时自动升级到 v2：多出 garden 集合，原有记录都在，旧角色得到 4 块空花圃', async () => {
+  it('v1 的数据库打开时自动升级到最新版：多出 garden 和 sync 集合，原有记录都在，旧角色得到 4 块空花圃', async () => {
     // 按升级之前（v1）的结构建库，写入一个角色
     const legacy = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, 1);
@@ -626,7 +626,7 @@ describe('花园记录的存储与导入导出', () => {
     legacy.close();
 
     const db = await openDatabase();
-    expect(db.version).toBe(2);
+    expect(db.version).toBe(3);
     expect([...db.objectStoreNames].sort()).toEqual([...STORES].sort());
     const repo = new IdbRepository(db, content);
     const loaded = await repo.load('c_old');

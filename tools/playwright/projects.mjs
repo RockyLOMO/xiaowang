@@ -8,7 +8,9 @@
 export const DEFAULT_PROJECT = 'game';
 
 export const PROJECTS = Object.freeze({
-  game: Object.freeze({ dir: 'game', port: 4179, basePath: '/xiaowang/', dist: 'dist', timeout: 120_000 }),
+  // 单例时限 240 秒：每个用例都是全新浏览器，要先注册账号（scrypt）再把整套声音（5963 个片段、约 126 MiB）预加载一遍，
+  // 光冷启动就要 1–1.5 分钟；原来的 120 秒已经贴着线（实测 108–114 秒），加上账号后必然超时
+  game: Object.freeze({ dir: 'game', port: 4179, basePath: '/xiaowang/', dist: 'dist', timeout: 240_000 }),
   'game-next': Object.freeze({ dir: 'game-next', port: 4180, basePath: '/sub/', dist: 'dist-e2e', timeout: 60_000 }),
   // 原来和 game 共用 4179，改成 4182 避免两个工程同时跑端到端时连到对方的服务
   'game-s1': Object.freeze({ dir: 'game-s1', port: 4182, basePath: '/xiaowang/', dist: 'dist', timeout: 120_000 }),

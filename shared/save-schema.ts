@@ -178,7 +178,8 @@ const PHOTO = obj(
 );
 const LEARNING = obj({
   characterId: ID,
-  skills: dict(obj({ independent: int(0, 1_000_000), hinted: int(0, 1_000_000), skipped: int(0, 1_000_000) }), 500, ID_RE),
+  // 技能 id 形如 math.add20 / en.word.pink / legacy.english：比普通 id 多了点，所以单独用一条规则
+  skills: dict(obj({ independent: int(0, 1_000_000), hinted: int(0, 1_000_000), skipped: int(0, 1_000_000) }), 500, /^[A-Za-z0-9_.-]{1,64}$/),
   levels: dict(int(0, 9), 100),
   streaks: dict(int(0, 99), 100),
   recent: arr(obj({ at: TS, skillId: str(64), outcome: en('independent', 'hinted', 'skipped'), label: str(64) }), 80),

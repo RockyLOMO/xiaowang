@@ -52,7 +52,7 @@ function loadDraft(game: Game): Draft {
     petName: game.content.petDef('rabbit')?.defaultName ?? '棉花糖',
   };
   try {
-    const raw = readLocal(LS_CREATE_DRAFT);
+    const raw = readLocal(draftKey(game));
     if (!raw) return base;
     const saved = JSON.parse(raw) as Partial<Draft>;
     const c = game.content;
@@ -82,8 +82,10 @@ function loadDraft(game: Game): Draft {
   }
 }
 
-function outfitOf(d: Draft): Outfit {
-  return {
+/** 建号草稿按账号隔离：同一个浏览器里换账号，不会读到别人没建完的角色 */
+const draftKey = (game: Game): string => `${LS_CREATE_DRAFT}.${game.account.user?.id ?? 'none'}`;
+
+function outfitOf(d: Draft): Outfit {  return {
     hairStyle: d.hairStyle,
     hairColor: d.hairColor,
     dress: d.dress,
@@ -103,7 +105,7 @@ export function createScene(game: Game): Scene {
   const draft = loadDraft(game);
   let root: HTMLElement | null = null;
   let busy = false;
-  const save = () => writeLocal(LS_CREATE_DRAFT, JSON.stringify(draft));
+  const save = () => writeLocal(draftKey(game), JSON.stringify(draft));
 
   const optionGrid = <T extends string>(
     label: string,
@@ -368,7 +370,7 @@ export function createScene(game: Game): Scene {
     });
     busy = false;
     if (res?.ok) {
-      writeLocal(LS_CREATE_DRAFT, null);
+      writeLocal(draftKey(game), null);
       game.audio.fanfare();
       game.go('home');
     } else if (res === null) {

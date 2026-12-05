@@ -103,6 +103,61 @@ describe('静态文件', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('声音片段走快车道：整文件、Range、路径穿越和别的文件都按规矩处理', async () => {
+    const outer = mkdtempSync(join(tmpdir(), 'dreamtown-static-'));
+    const dir = join(outer, 'public');
+    try {
+      const audio = join(dir, 'assets', 'audio', 'voice', 'cori-bright');
+      mkdirSync(audio, { recursive: true });
+      const bytes = Buffer.from('0123456789abcdefghij');
+      writeFileSync(join(audio, 'apple.mp3'), bytes);
+      writeFileSync(join(dir, 'assets', 'secret.txt'), 'public file inside the static root');
+      writeFileSync(join(outer, 'outside.txt'), 'top secret outside the static root');
+      ctx = await createTestApp({ staticDir: dir });
+
+      const whole = await ctx.app.inject({ method: 'GET', url: '/xiaowang/assets/audio/voice/cori-bright/apple.mp3' });
+      expect(whole.statusCode).toBe(200);
+      expect(whole.headers['content-type']).toContain('audio/mpeg');
+      expect(whole.headers['accept-ranges']).toBe('bytes');
+      expect(whole.body).toBe(bytes.toString());
+
+      const part = await ctx.app.inject({ method: 'GET', url: '/assets/audio/voice/cori-bright/apple.mp3', headers: { range: 'bytes=2-5' } });
+      expect(part.statusCode).toBe(206);
+      expect(part.headers['content-range']).toBe('bytes 2-5/20');
+      expect(part.body).toBe('2345');
+      const suffix = await ctx.app.inject({ method: 'GET', url: '/assets/audio/voice/cori-bright/apple.mp3', headers: { range: 'bytes=-3' } });
+      expect(suffix.statusCode).toBe(206);
+      expect(suffix.body).toBe('hij');
+      const open = await ctx.app.inject({ method: 'GET', url: '/assets/audio/voice/cori-bright/apple.mp3', headers: { range: 'bytes=15-' } });
+      expect(open.statusCode).toBe(206);
+      expect(open.body).toBe('fghij');
+      const beyond = await ctx.app.inject({ method: 'GET', url: '/assets/audio/voice/cori-bright/apple.mp3', headers: { range: 'bytes=50-60' } });
+      expect(beyond.statusCode).toBe(416);
+      expect(beyond.headers['content-range']).toBe('bytes */20');
+
+      // 只接受 `<声音包>/<名字>.mp3`；编码后的 .. 不会被路由归一化掉，解码后必须被拒绝
+      // （没编码的 .. 在到达路由之前就被归一化成部署目录里的正常路径，交给静态文件处理）
+      for (const url of [
+        '/assets/audio/voice/cori-bright/missing.mp3',
+        '/assets/audio/voice/cori-bright/%2e%2e/%2e%2e/secret.txt',
+        '/assets/audio/voice/cori-bright/apple.txt',
+        '/assets/audio/voice/secret.txt',
+      ]) {
+        const res = await ctx.app.inject({ method: 'GET', url });
+        expect(res.statusCode, url).toBe(404);
+        expect(res.body, url).not.toContain('public file inside');
+      }
+      // 静态文件本身也不能被带出部署目录
+      for (const url of ['/%2e%2e/outside.txt', '/assets/%2e%2e/%2e%2e/outside.txt', '/assets/../../outside.txt', '/assets/audio/voice/cori-bright/../../../../outside.txt']) {
+        const res = await ctx.app.inject({ method: 'GET', url });
+        expect(res.statusCode, url).toBe(404);
+        expect(res.body, url).not.toContain('top secret');
+      }
+    } finally {
+      rmSync(outer, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('CSRF 检查', () => {

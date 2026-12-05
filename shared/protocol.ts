@@ -55,6 +55,12 @@ export interface SessionDto {
   remember: boolean;
 }
 
+/** GET /auth/session 的结果：没有登录时 session 为 null（200）；revoked = 曾经登录过，但会话已被接管 / 吊销 */
+export interface SessionStateDto {
+  session: SessionDto | null;
+  revoked: boolean;
+}
+
 export interface RegisterRequest {
   username: string;
   password: string;

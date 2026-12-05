@@ -1,8 +1,11 @@
 /**
  * 存档仓库。
- * - IdbRepository：IndexedDB，正式存储。每个动作在一个读写事务里完成「读取 → 应用规则 → 写回」，
+ * - IdbRepository：IndexedDB，本地安全缓存。每个动作在一个读写事务里完成「读取 → 应用规则 → 写回」，
  *   规则抛错或写入失败（如空间不足）时整体回滚，不会出现只扣钱没发货的半截状态。
  * - MemoryRepository：浏览器存储不可用时的「临时试玩」降级，接口完全一致，关闭页面即丢失。
+ *
+ * 账号与云存档（28 号 P1）：每个账号一个库（见 db.ts 的 accountDbName）。
+ * 每次角色写入都在同一个事务里把同步状态标成「有改动待上传」；云端来的存档用 adoptRemote 写入并标成干净。
  */
 import type { Content } from '../core/content';
 import type {
@@ -57,15 +60,66 @@ export class RevisionConflictError extends Error {
   }
 }
 
+/** 一个角色的同步状态（存在 sync 表里，和存档写入在同一个事务里更新） */
+export interface SyncRecord {
+  characterId: string;
+  /** 云端版本；0 = 云端还没有这个角色 */
+  serverRevision: number;
+  /** 最近一次本地写入之后的 revision */
+  dirtyRevision: number;
+  /** 已经被云端确认收到的本地 revision；等于 dirtyRevision 就是干净的 */
+  ackedRevision: number;
+  /** 自动同步暂停：云端版本和本地不同（或云端已删除），等家长选择 */
+  conflict: { serverRevision: number; deleted: boolean; at: number } | null;
+  /** 照片 id → 云端已有的图片（sha256、字节数）。本地图片的哈希和它相同就不用再传 */
+  photos: Record<string, { sha256: string; bytes: number }>;
+  /** 最近一次成功上传的时刻 */
+  lastSyncedAt: number | null;
+}
+
+export const emptySync = (characterId: string): SyncRecord => ({
+  characterId,
+  serverRevision: 0,
+  dirtyRevision: 0,
+  ackedRevision: 0,
+  conflict: null,
+  photos: {},
+  lastSyncedAt: null,
+});
+
+/** 还没传到云端的删除（本地已经删了，等联网时告诉云端） */
+export interface PendingDelete {
+  characterId: string;
+  /** 删除时本地知道的云端版本 */
+  expectedServerRevision: number;
+  at: number;
+  /** 幂等键：重试删除时用同一个值 */
+  requestId: string;
+}
+export interface SyncOutbox {
+  deletes: PendingDelete[];
+}
+export const OUTBOX_KEY = 'sync.outbox';
+const emptyOutbox = (): SyncOutbox => ({ deletes: [] });
+
 export interface Repository {
   readonly kind: 'idb' | 'memory';
   listProfiles(): Promise<ProfileSummary[]>;
   load(characterId: string): Promise<SaveData | null>;
   create(save: SaveData): Promise<SaveData>;
   transact<T>(characterId: string, expectedRevision: number, fn: (save: SaveData) => T): Promise<TransactResult<T>>;
-  deleteProfile(characterId: string): Promise<void>;
+  /** 删除角色；pending 不为空时在同一个事务里记下「云端也要删」 */
+  deleteProfile(characterId: string, pending?: PendingDelete): Promise<void>;
   /** replace = true：同 ID 覆盖；false：遇到同 ID 报错 */
   writeMany(saves: SaveData[], options: { replace: boolean }): Promise<void>;
+  /** 把云端来的存档写进本地，并标成干净（同一事务）。photos 是云端已有图片的 photoId → sha256 */
+  adoptRemote(save: SaveData, serverRevision: number, photos?: Record<string, { sha256: string; bytes: number }>): Promise<SaveData>;
+  getSync(characterId: string): Promise<SyncRecord>;
+  updateSync(characterId: string, patch: Partial<SyncRecord>): Promise<SyncRecord>;
+  /** 只补一张照片的图片（同步时取回云端图片用），不算游戏动作、不改 revision */
+  setPhotoBlob(characterId: string, photoId: string, blob: Blob): Promise<void>;
+  getOutbox(): Promise<SyncOutbox>;
+  setOutbox(outbox: SyncOutbox): Promise<void>;
   getMeta<T>(key: string): Promise<T | undefined>;
   setMeta<T>(key: string, value: T | null): Promise<void>;
   listMetaKeys(prefix: string): Promise<string[]>;
@@ -187,6 +241,13 @@ async function writeRecords(tx: IDBTransaction, save: SaveData, prev: Records): 
 
 const allStores = STORES as unknown as string[];
 
+/** 同一个事务里把角色标成「有改动待上传」 */
+async function markDirty(tx: IDBTransaction, characterId: string, revision: number): Promise<void> {
+  const os = tx.objectStore('sync');
+  const prev = (await safe(os.get(characterId))) as SyncRecord | undefined;
+  await safe(os.put({ ...(prev ?? emptySync(characterId)), dirtyRevision: revision } as never));
+}
+
 export class IdbRepository implements Repository {
   readonly kind = 'idb' as const;
 
@@ -239,6 +300,7 @@ export class IdbRepository implements Repository {
           if (existing) throw new StorageError('EXISTS', '已经有同名的角色存档了');
           save.profile.revision = Math.max(1, save.profile.revision);
           await writeRecords(tx, save, { profile: save.profile, rooms: [], quests: [], album: [] });
+          await markDirty(tx, save.profile.characterId, save.profile.revision);
         } catch (e) {
           failure = toStorageError(e);
           try {
@@ -271,6 +333,7 @@ export class IdbRepository implements Repository {
           out.result = fn(save);
           save.profile.revision = recs.profile.revision + 1;
           await writeRecords(tx, save, recs);
+          await markDirty(tx, characterId, save.profile.revision);
           out.save = save;
         } catch (e) {
           out.failure = toStorageError(e);
@@ -284,7 +347,7 @@ export class IdbRepository implements Repository {
     });
   }
 
-  deleteProfile(characterId: string): Promise<void> {
+  deleteProfile(characterId: string, pending?: PendingDelete): Promise<void> {
     const db = this.db;
     return new Promise((resolve, reject) => {
       const tx = db.transaction(allStores, 'readwrite');
@@ -302,6 +365,14 @@ export class IdbRepository implements Repository {
               for (const k of keys) await safe(os.delete(k));
             }),
           );
+          await safe(tx.objectStore('sync').delete(characterId));
+          if (pending) {
+            const meta = tx.objectStore('meta');
+            const row = (await safe(meta.get(OUTBOX_KEY))) as { value?: SyncOutbox } | undefined;
+            const outbox = row?.value ?? emptyOutbox();
+            outbox.deletes = outbox.deletes.filter((d) => d.characterId !== characterId).concat(pending);
+            await safe(meta.put({ key: OUTBOX_KEY, value: outbox } as never));
+          }
         } catch (e) {
           failure = toStorageError(e);
           try {
@@ -312,6 +383,94 @@ export class IdbRepository implements Repository {
         }
       })();
     });
+  }
+
+  adoptRemote(save: SaveData, serverRevision: number, photos: Record<string, { sha256: string; bytes: number }> = {}): Promise<SaveData> {
+    const db = this.db;
+    const id = save.profile.characterId;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(allStores, 'readwrite');
+      let failure: unknown;
+      tx.oncomplete = () => resolve(save);
+      tx.onabort = () => reject(failure ?? toStorageError(tx.error));
+      tx.onerror = () => undefined;
+      (async () => {
+        try {
+          const recs = await readRecords(tx, id);
+          const os = tx.objectStore('sync');
+          const prev = (await safe(os.get(id))) as SyncRecord | undefined;
+          save.profile.revision = (recs?.profile.revision ?? 0) + 1;
+          await writeRecords(tx, save, recs ?? { profile: save.profile, rooms: [], quests: [], album: [] });
+          await safe(
+            os.put({
+              ...(prev ?? emptySync(id)),
+              serverRevision,
+              dirtyRevision: save.profile.revision,
+              ackedRevision: save.profile.revision,
+              conflict: null,
+              photos: { ...(prev?.photos ?? {}), ...photos },
+              lastSyncedAt: Date.now(),
+            } as never),
+          );
+        } catch (e) {
+          failure = toStorageError(e);
+          try {
+            tx.abort();
+          } catch {
+            /* ignore */
+          }
+        }
+      })();
+    });
+  }
+
+  async getSync(characterId: string): Promise<SyncRecord> {
+    const tx = this.db.transaction(['sync'], 'readonly');
+    const row = (await safe(tx.objectStore('sync').get(characterId))) as SyncRecord | undefined;
+    await done(tx);
+    return row ?? emptySync(characterId);
+  }
+
+  updateSync(characterId: string, patch: Partial<SyncRecord>): Promise<SyncRecord> {
+    const db = this.db;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['sync'], 'readwrite');
+      const out: { record?: SyncRecord; failure?: unknown } = {};
+      tx.oncomplete = () => (out.record ? resolve(out.record) : reject(new StorageError('TX_INCOMPLETE', '保存没有完成')));
+      tx.onabort = () => reject(out.failure ?? toStorageError(tx.error));
+      tx.onerror = () => undefined;
+      (async () => {
+        try {
+          const os = tx.objectStore('sync');
+          const prev = (await safe(os.get(characterId))) as SyncRecord | undefined;
+          out.record = { ...(prev ?? emptySync(characterId)), ...patch, characterId };
+          await safe(os.put(out.record as never));
+        } catch (e) {
+          out.failure = toStorageError(e);
+          try {
+            tx.abort();
+          } catch {
+            /* ignore */
+          }
+        }
+      })();
+    });
+  }
+
+  async setPhotoBlob(characterId: string, photoId: string, blob: Blob): Promise<void> {
+    const tx = this.db.transaction(['album'], 'readwrite');
+    const os = tx.objectStore('album');
+    const row = (await safe(os.get(photoId))) as AlbumRecord | undefined;
+    if (row && row.characterId === characterId) await safe(os.put({ ...row, png: blob } as never));
+    await done(tx);
+  }
+
+  async getOutbox(): Promise<SyncOutbox> {
+    return (await this.getMeta<SyncOutbox>(OUTBOX_KEY)) ?? emptyOutbox();
+  }
+
+  async setOutbox(outbox: SyncOutbox): Promise<void> {
+    await this.setMeta(OUTBOX_KEY, outbox);
   }
 
   async writeMany(saves: SaveData[], options: { replace: boolean }): Promise<void> {
@@ -333,6 +492,7 @@ export class IdbRepository implements Repository {
               save,
               recs ?? { profile: save.profile, rooms: [], quests: [], album: [] },
             );
+            await markDirty(tx, save.profile.characterId, save.profile.revision);
           }
         } catch (e) {
           failure = toStorageError(e);
@@ -398,6 +558,7 @@ export class MemoryRepository implements Repository {
   readonly kind = 'memory' as const;
   private saves = new Map<string, SaveData>();
   private meta = new Map<string, unknown>();
+  private sync = new Map<string, SyncRecord>();
 
   constructor(private content: Content) {}
 
@@ -426,7 +587,12 @@ export class MemoryRepository implements Repository {
     if (this.saves.has(save.profile.characterId)) throw new StorageError('EXISTS', '已经有同名的角色存档了');
     save.profile.revision = Math.max(1, save.profile.revision);
     this.saves.set(save.profile.characterId, clone(save));
+    this.markDirty(save.profile.characterId, save.profile.revision);
     return clone(save);
+  }
+
+  private markDirty(characterId: string, revision: number): void {
+    this.sync.set(characterId, { ...(this.sync.get(characterId) ?? emptySync(characterId)), dirtyRevision: revision });
   }
 
   async transact<T>(characterId: string, expectedRevision: number, fn: (save: SaveData) => T): Promise<TransactResult<T>> {
@@ -437,11 +603,18 @@ export class MemoryRepository implements Repository {
     const result = fn(save);
     save.profile.revision = current.profile.revision + 1;
     this.saves.set(characterId, clone(save));
+    this.markDirty(characterId, save.profile.revision);
     return { result, save };
   }
 
-  async deleteProfile(characterId: string): Promise<void> {
+  async deleteProfile(characterId: string, pending?: PendingDelete): Promise<void> {
     this.saves.delete(characterId);
+    this.sync.delete(characterId);
+    if (pending) {
+      const outbox = await this.getOutbox();
+      outbox.deletes = outbox.deletes.filter((d) => d.characterId !== characterId).concat(pending);
+      await this.setOutbox(outbox);
+    }
   }
 
   async writeMany(saves: SaveData[], options: { replace: boolean }): Promise<void> {
@@ -451,7 +624,49 @@ export class MemoryRepository implements Repository {
     for (const save of saves) {
       save.profile.revision = (this.saves.get(save.profile.characterId)?.profile.revision ?? 0) + 1;
       this.saves.set(save.profile.characterId, clone(save));
+      this.markDirty(save.profile.characterId, save.profile.revision);
     }
+  }
+
+  async adoptRemote(save: SaveData, serverRevision: number, photos: Record<string, { sha256: string; bytes: number }> = {}): Promise<SaveData> {
+    const id = save.profile.characterId;
+    const prev = this.sync.get(id) ?? emptySync(id);
+    save.profile.revision = (this.saves.get(id)?.profile.revision ?? 0) + 1;
+    this.saves.set(id, clone(save));
+    this.sync.set(id, {
+      ...prev,
+      serverRevision,
+      dirtyRevision: save.profile.revision,
+      ackedRevision: save.profile.revision,
+      conflict: null,
+      photos: { ...prev.photos, ...photos },
+      lastSyncedAt: Date.now(),
+    });
+    return clone(save);
+  }
+
+  async getSync(characterId: string): Promise<SyncRecord> {
+    return clone(this.sync.get(characterId) ?? emptySync(characterId));
+  }
+
+  async updateSync(characterId: string, patch: Partial<SyncRecord>): Promise<SyncRecord> {
+    const record = { ...(this.sync.get(characterId) ?? emptySync(characterId)), ...patch, characterId };
+    this.sync.set(characterId, record);
+    return clone(record);
+  }
+
+  async setPhotoBlob(characterId: string, photoId: string, blob: Blob): Promise<void> {
+    const save = this.saves.get(characterId);
+    const photo = save?.album.find((a) => a.photoId === photoId);
+    if (photo) photo.png = blob;
+  }
+
+  async getOutbox(): Promise<SyncOutbox> {
+    return clone((this.meta.get(OUTBOX_KEY) as SyncOutbox | undefined) ?? emptyOutbox());
+  }
+
+  async setOutbox(outbox: SyncOutbox): Promise<void> {
+    this.meta.set(OUTBOX_KEY, clone(outbox));
   }
 
   async getMeta<T>(key: string): Promise<T | undefined> {
@@ -480,9 +695,53 @@ export class MemoryRepository implements Repository {
   }
 }
 
-export async function openRepository(content: Content): Promise<{ repo: Repository; problem: string | null }> {
+/**
+ * 从一个只有旧表结构的库里读出角色（认领旧存档用）：只读存在的集合，缺 garden 等新表时由 fillSaveDefaults 补。
+ * 旧库（dreamtown，v2）不会被升级，也不会被写入。
+ */
+export async function readSaveFrom(db: IDBDatabase, characterId: string, content: Content): Promise<SaveData | null> {
+  const has = (name: string): boolean => db.objectStoreNames.contains(name);
+  if (!has('profiles')) return null;
+  const tx = db.transaction([...SINGLETON_STORES, ...MULTI_STORES].filter(has), 'readonly');
+  const one = async (store: (typeof SINGLETON_STORES)[number]): Promise<unknown> => (has(store) ? safe(tx.objectStore(store).get(characterId)) : undefined);
+  const many = async (store: (typeof MULTI_STORES)[number]): Promise<unknown[]> => (has(store) ? safe(tx.objectStore(store).index('byCharacter').getAll(characterId)) : []);
+  const [profile, progress, inventory, pet, npcs, learning, settings, garden, rooms, quests, album] = await Promise.all([
+    one('profiles'),
+    one('progress'),
+    one('inventory'),
+    one('pets'),
+    one('npcs'),
+    one('learning'),
+    one('settings'),
+    one('garden'),
+    many('rooms'),
+    many('quests'),
+    many('album'),
+  ]);
+  await done(tx);
+  if (!profile) return null;
+  return recordsToSave(
+    {
+      profile: profile as ProfileRecord,
+      progress: progress as ProgressRecord | undefined,
+      inventory: inventory as InventoryRecord | undefined,
+      pet: pet as PetRecord | undefined,
+      npcs: npcs as NpcRecord | undefined,
+      learning: learning as LearningRecord | undefined,
+      settings: settings as SettingsRecord | undefined,
+      garden: garden as GardenRecord | undefined,
+      rooms: rooms as RoomRecord[],
+      quests: quests as QuestRecord[],
+      album: album as AlbumRecord[],
+    },
+    content,
+  );
+}
+
+/** 打开本地库。name：账号库名（dreamtown-<账号 id>）；不传时用旧库名（单测和旧数据用） */
+export async function openRepository(content: Content, name = 'dreamtown'): Promise<{ repo: Repository; problem: string | null }> {
   try {
-    const db = await openDatabase();
+    const db = await openDatabase(name);
     return { repo: new IdbRepository(db, content), problem: null };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

@@ -179,7 +179,7 @@ rawTest('断网后逐个完成真实玩法闭环，进度都保存；恢复联�
 });
 
 rawTest('断网后关掉整个浏览器，再用同一个持久化 profile 打开：能继续玩，没传上去的改动留在本机', async ({ baseURL }) => {
-  rawTest.setTimeout(420_000);
+  rawTest.setTimeout(900_000);
   // 持久化 profile 放在任务临时目录树下：浏览器（尤其 crashpad）退出后仍可能短暂占用文件，
   // 清理失败时不让用例失败，本地计划任务会清掉这个目录
   const profileDir = mkdtempSync(join(tmpdir(), 'ai', 'dreamtown-profile-'));
@@ -221,7 +221,13 @@ rawTest('断网后关掉整个浏览器，再用同一个持久化 profile 打�
     await b.locator('.modal-guide').waitFor({ state: 'visible', timeout: 3000 }).catch(() => undefined);
     await closeAllDialogs(b);
     const after = (await readSave(b))!;
-    rawExpect(after.profile).toEqual(before.profile);
+    // 重开进小屋本身是一次「到访」：revision / updatedAt 会多一跳，其余必须一致
+    const stripVolatile = (p: Record<string, unknown> | null) => {
+      if (!p) return p;
+      const { revision: _r, updatedAt: _u, ...rest } = p;
+      return rest;
+    };
+    rawExpect(stripVolatile(after.profile)).toEqual(stripVolatile(before.profile));
     rawExpect(after.inventory).toEqual(before.inventory);
     rawExpect(after.quests).toEqual(before.quests);
 

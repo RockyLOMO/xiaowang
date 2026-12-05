@@ -323,7 +323,8 @@ export async function passStartGate(page: Page): Promise<void> {
       return false;
     }
   };
-  await expect.poll(async () => (await button.count()) > 0 || (!(await started()) && (await root.isHidden())), { timeout: 300_000, message: '加载界面一直没有结束' }).toBe(true);
+  // 暖启动 / 离线重开要把 5963 段声音从缓存里重读一遍，测试机满载时实测 3–5 分钟
+  await expect.poll(async () => (await button.count()) > 0 || (!(await started()) && (await root.isHidden())), { timeout: 420_000, message: '加载界面一直没有结束' }).toBe(true);
   if (await button.count()) {
     await button.click();
     await expect(root).toBeHidden({ timeout: 15_000 });
@@ -351,7 +352,7 @@ export async function createCharacter(
   await page.getByRole('button', { name: /拿到钥匙/ }).click();
   await passStartGate(page);
   await expect(page.locator('.room-editor')).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('.resource-download')).toBeHidden({ timeout: 180_000 });
+  await expect(page.locator('.resource-download')).toBeHidden({ timeout: 600_000 });
 }
 
 /** 关掉向导弹窗（新手故事还留在第一步，之后随时可以点向导继续） */

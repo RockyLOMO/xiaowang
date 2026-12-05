@@ -305,6 +305,10 @@ test('照片：图片单独上传，存档里只有引用；另一台设备能�
     expect(local.album[0].pngSize).toBeGreaterThan(1000);
 
     await backToProfiles(a, 1);
+    // 建号时预加载超过 60 秒，定时同步可能先把「新建」传上去了：等云端这份里有这张照片，而不是盯版本号
+    await rawExpect
+      .poll(async () => ((await api<{ bundle: { profiles: Array<{ album: unknown[] }> } }>(a, `saves/${id}`)).body.bundle.profiles[0]?.album?.length ?? 0), { timeout: 30_000, message: '云端还没有这张照片' })
+      .toBeGreaterThanOrEqual(1);
     const cloud = (await api<{ bundle: { profiles: Array<{ album: Array<{ pngRef?: { sha256: string; bytes: number }; pngDataUrl?: string }> }> } }>(a, `saves/${id}`)).body.bundle.profiles[0];
     const ref = cloud.album[0].pngRef!;
     expect(ref.sha256).toMatch(/^[a-f0-9]{64}$/);

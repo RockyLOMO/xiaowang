@@ -246,6 +246,9 @@ rawTest('声音包切换：先下载好新声音再切换；断网时切不了�
   const main = voices.find((v) => v.role === 'main')!;
   const legacy = voices.find((v) => v.role === 'legacy') ?? voices.find((v) => v.id !== main.id);
   rawExpect(legacy, '清单里应该还有另一套声音').toBeTruthy();
+  // 主声音包在进门时已经预加载过了（断网时换回去会命中缓存、换得成功），所以断网时要换的是从没下载过的那套
+  const neverDownloaded = voices.find((v) => v.id !== main.id && v.id !== legacy!.id);
+  rawExpect(neverDownloaded, '清单里应该有一套从没下载过的声音').toBeTruthy();
 
   // 家长中心：换成另一套声音（旧声音只有几百段，下载很快）
   await openParentCenter(page);
@@ -262,10 +265,11 @@ rawTest('声音包切换：先下载好新声音再切换；断网时切不了�
     await page.getByRole('tab', { name: /自由装扮/ }).click();
     rawExpect(await lastClipAfter(page, () => page.locator('.salon-side .item-tile', { hasText: 'blue dress' }).first().click())).toBe(`voice.${legacy!.id}.blue-dress`);
 
-    // 断网时换回主声音：主声音包没下载过，下载失败 → 保留原来的声音
+    // 断网时换成从没下载过的声音包：下载失败 → 保留原来的声音。
+    // 断网时每一段都要走完重试和退避（344 段），这个提示要等一两分钟
     await openParentCenter(page);
-    await page.locator('.mini-chip', { hasText: main.label }).click();
-    await rawExpect(page.getByRole('dialog', { name: '提示' })).toContainText('新声音没有下载成功');
+    await page.locator('.mini-chip', { hasText: neverDownloaded!.label }).click();
+    await rawExpect(page.getByRole('dialog', { name: '提示' })).toContainText('新声音没有下载成功', { timeout: 180_000 });
     await page.getByRole('dialog', { name: '提示' }).getByRole('button', { name: '知道啦' }).click();
     rawExpect((await readSave(page))!.settings?.voiceEn).toBe(legacy!.id);
   } finally {

@@ -368,7 +368,8 @@ export function parentScene(game: Game): Scene {
     const current = game.s.profile.characterId;
     const online = account.canSync;
     let backups: Array<{ id: string; serverRevision: number; createdAt: string; reason: string; sizeBytes: number }> | null = null;
-    if (online) {
+    // 正在退出登录时不再发起云端读取：读到一半会话吊销会吃到 401
+    if (online && !account.signingOut) {
       try {
         backups = (await account.api.listBackups(current)).backups;
       } catch (e) {

@@ -86,7 +86,8 @@ export class ResourceLoader {
   constructor(options: LoaderOptions) {
     this.base = options.base;
     const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
-    this.concurrency = Math.max(1, options.concurrency ?? (cores <= 4 ? 3 : 6));
+    // 下载和账号 / 存档接口同一个源：留两条连接给接口，不把 6 条全占满
+    this.concurrency = Math.max(1, options.concurrency ?? (cores <= 4 ? 3 : 4));
     this.timeoutMs = options.timeoutMs ?? 15_000;
     this.retries = Math.max(0, options.retries ?? 2);
     this.fetchImpl = options.fetchImpl ?? ((...args) => fetch(...args));

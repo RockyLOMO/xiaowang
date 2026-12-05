@@ -47,6 +47,12 @@ const openAccountTab = async (page: Page): Promise<void> => {
   await parentTab(page, /账号/);
   await expect(page.locator('.parent-tab[data-account-tab]')).toBeVisible();
 };
+/** 改 hash 进场景，等它真的挂上、这次「到访」落盘（路由是异步的，紧接着读存档读不到这次到访；刷新会把还没落盘的写入打断） */
+const gotoSceneAndSettle = async (page: Page, scene: string): Promise<void> => {
+  await gotoScene(page, scene);
+  await rawExpect(page.locator(`#app[data-game-scene="${scene}"]`)).toBeVisible({ timeout: 15_000 });
+  await rawExpect.poll(async () => ((await readSave(page))!.progress?.visited as Record<string, number> | undefined)?.[scene] ?? 0, { timeout: 30_000, message: `「到访 ${scene}」没有写进本地存档` }).toBeGreaterThan(0);
+};
 const cloudRevision = (page: Page): Promise<number> =>
   page.evaluate(async () => {
     const res = await fetch('api/v1/saves', { credentials: 'same-origin', headers: { 'x-dreamtown-request': '1' } });
@@ -87,30 +93,30 @@ test('顶部栏小标记 + 家长中心「账号」页：立即保存留恢复�
   await expect(tab).toContainText(username);
   await expect(tab.locator('[data-sync-state]')).toHaveAttribute('data-sync-state', 'pending');
   await expect(tab.locator('[data-character-state="pending"]')).toContainText('有改动还没上传');
-  // 首次上传时云端自动留了一份「每日备份」：手动保存之前只有它
-  await expect(tab.locator('.backup-row')).toHaveCount(1);
-  await expect(tab.locator('.backup-row').first()).toContainText('每日备份');
+  // 预加载不足 60 秒时定时同步不会在进门途中先传一次：「每日备份」可能有也可能还没有。先记基数，后面全部按增量断言
+  const baseBackups = await tab.locator('.backup-row').count();
+  if (baseBackups > 0) await expect(tab.locator('.backup-row').first()).toContainText('每日备份');
 
   // 立即保存：上传并在云端留一个恢复点
   await tab.getByRole('button', { name: /立即保存/ }).click();
   await expect(tab.locator('[data-sync-state]')).toHaveAttribute('data-sync-state', 'idle');
-  await expect(tab.locator('.backup-row')).toHaveCount(2);
+  await expect(tab.locator('.backup-row')).toHaveCount(baseBackups + 1);
   await expect(tab.locator('.backup-row').first()).toContainText('手动保存');
   await expect(tab).toContainText('最近一次成功保存');
 
-  // 再改一次、再保存一次：两份手动备份（加上每日备份一共三份）
+  // 再改一次、再保存一次：又多一份手动备份
   await page.getByRole('button', { name: '回到小镇地图' }).click();
   await toggleSound(page);
   await openAccountTab(page);
   await tab.getByRole('button', { name: /立即保存/ }).click();
-  await expect(tab.locator('.backup-row')).toHaveCount(3);
+  await expect(tab.locator('.backup-row')).toHaveCount(baseBackups + 2);
   expect((await readSave(page))!.settings?.sound).toBe(true);
 
   // 恢复点记录的是「这次写入之前」的状态：最新的那份手动恢复点 = 第二次「立即保存」写入前的内容（声音是关的）
   const beforeRestore = await cloudRevision(page);
   await tab.locator('.backup-row').nth(0).getByRole('button', { name: '恢复' }).click();
   await page.getByRole('dialog', { name: '从云端的历史备份恢复？' }).getByRole('button', { name: '确定恢复' }).click();
-  await expect(tab.locator('.backup-row')).toHaveCount(4); // 恢复前云端自动留了一份（每日备份 + 两份手动 + 恢复前这份）
+  await expect(tab.locator('.backup-row')).toHaveCount(baseBackups + 3); // 恢复前云端自动留了一份
   await expect.poll(async () => (await readSave(page))!.settings?.sound, { timeout: 15_000 }).toBe(false);
   await expect(tab.locator('[data-character-state="synced"]')).toBeVisible();
   await expect.poll(() => cloudRevision(page), { timeout: 15_000 }).toBe(beforeRestore + 1);
@@ -176,9 +182,8 @@ rawTest('冲突时家长中心给出三种选择：下载本地存档、采用�
     await signInWithTakeover(b, username);
     await rawExpect(b.locator('.profile-card[data-profile]')).toHaveCount(1);
     await continueCharacter(b);
-    await gotoScene(b, 'town');
     // 等「到访」真正写进本地存档再走：紧接着的刷新会把还没落盘的写入打断
-    await rawExpect.poll(async () => ((await readSave(b))!.progress?.visited as Record<string, number> | undefined)?.town ?? 0, { timeout: 10_000 }).toBeGreaterThan(0);
+    await gotoSceneAndSettle(b, 'town');
     await backToProfiles(b);
     await rawExpect.poll(() => cloudRevision(b), { timeout: 30_000, message: '设备 B 的进度没有上传到云端' }).toBeGreaterThanOrEqual(revA + 1);
     const revB = await cloudRevision(b);
@@ -214,14 +219,15 @@ rawTest('冲突时家长中心给出三种选择：下载本地存档、采用�
 
     // 再造一次冲突，这次选「用本地覆盖云端」
     await a.getByRole('button', { name: '回到小镇地图' }).click();
-    await gotoScene(a, 'salon'); // 设备 A：去过美妆间
-    await rawExpect.poll(async () => ((await readSave(a))!.progress?.visited as Record<string, number> | undefined)?.salon ?? 0, { timeout: 10_000 }).toBeGreaterThan(0);
+    await gotoSceneAndSettle(a, 'salon'); // 设备 A：去过美妆间
     await deviceA.setOffline(true); // A 断网，这次改动先不传
     await signInWithTakeover(b, username); // 设备 B 接管回来，拿到最新
     await rawExpect(b.locator('.profile-card[data-profile]')).toHaveCount(1);
     await continueCharacter(b);
-    await gotoScene(b, 'garden'); // 设备 B：去过花园并保存
-    await rawExpect.poll(async () => ((await readSave(b))!.progress?.visited as Record<string, number> | undefined)?.garden ?? 0, { timeout: 10_000 }).toBeGreaterThan(0);
+    // 花园要先去过美妆间和甜品屋才开放（scenes.json 的解锁条件）：先各去一次并各自落盘，再去花园
+    await gotoSceneAndSettle(b, 'salon');
+    await gotoSceneAndSettle(b, 'bakery');
+    await gotoSceneAndSettle(b, 'garden'); // 设备 B：去过花园并保存
     await backToProfiles(b);
     await rawExpect.poll(() => cloudRevision(b), { timeout: 30_000, message: '设备 B 的进度没有上传到云端' }).toBeGreaterThanOrEqual(revB + 1);
     const revB2 = await cloudRevision(b);

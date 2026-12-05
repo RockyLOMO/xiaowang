@@ -59,6 +59,8 @@ export class AccountManager {
   user: UserDto | null = null;
   /** 启动时连不上服务器（登录页要说明原因） */
   serverUnreachable = false;
+  /** 正在退出登录：账号页此刻不要再发起云端读取（读到一半会话吊销会吃到 401） */
+  signingOut = false;
   private readonly game: Game;
   private readonly listeners = new Set<() => void>();
 
@@ -119,9 +121,12 @@ export class AccountManager {
   private async enter(session: Pick<SessionDto, 'user'>, status: Exclude<AccountStatus, 'loading' | 'signed-out'>): Promise<void> {
     this.user = session.user;
     this.status = status;
+    // 换账号 / 重新登录时换掉本地库：先开新的，再关旧的（旧的连接上还可能有在途的读取）
     const opened = await openRepository(this.game.content, accountDbName(session.user.id));
+    const previous = this.game.repo;
     this.game.repo = opened.repo;
     this.game.storageProblem = opened.problem;
+    if (previous && previous !== opened.repo) await previous.close().catch(() => undefined);
     writeLocal(LS_ACCOUNT, JSON.stringify({ userId: session.user.id, username: session.user.username } satisfies CachedAccount));
     // 开始和云端对账、定时保存。重复登录 / 接管回来时 start 是空操作，主动再对一次账：
     // 另一台设备在我们离开期间保存过进度的话，这里才能发现冲突
@@ -200,13 +205,15 @@ export class AccountManager {
    * 连不上时抛 NetworkError，界面提示家长联网后再退出。
    */
   async signOut(): Promise<void> {
+    this.signingOut = true;
+    // 先停掉同步的订阅：flush 完成时的状态通知会让还在家长中心的账号页又去读云端备份（读到一半会话吊销 → 401）
+    this.game.sync.stop();
     // 先把没传上去的改动传一下（传不上去也继续退出：改动留在本机，下次登录同一个账号时由家长决定怎么处理）
     await this.game.sync.flush();
     await this.api.logout();
-    this.game.sync.stop();
     this.game.save = null;
     this.game.lock.releaseAll();
-    await this.game.repo?.close();
+    // 本地库不在退出时关：在途的界面读取会撞上「连接正在关闭」。库在下一次登录（enter）换掉时再关。
     writeLocal(LS_ACCOUNT, null);
     writeLocal(LS_CURRENT_PROFILE, null);
     this.user = null;

@@ -8,11 +8,10 @@
  * 浏览器把这一张证书当成有效证书（而不是「忽略证书错误」——那样页面不算安全上下文，SW 和 crypto.subtle 都不可用）。
  * 即便如此这也只验证「HTTPS + 反代」这条链路本身，不能代替真实证书下的验收。
  */
-import { chromium, expect as rawExpect, test as rawTest, type Page } from '@playwright/test';
+import { expect as rawExpect, test as rawTest, type Page } from '@playwright/test';
 import type { ChildProcess } from 'node:child_process';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
-import { resolveChannel } from '../../../tools/playwright/shared-config';
 import { closeAllDialogs, createCharacter, dismissGuide, gotoScene, passStartGate, readSave, registerAccount } from './helpers';
 import { ensureCertificate, findOpenSsl, spkiFingerprint, startHttpsProxy } from './https-proxy.mjs';
 import { dataDirFor, startServer } from './start-server.mjs';
@@ -21,6 +20,19 @@ const BACKEND = 4195;
 const PROXY = 4196;
 const ORIGIN = `https://localhost:${PROXY}`;
 const BASE = `${ORIGIN}/xiaowang/`;
+const TLS_DIR = join(dataDirFor(BACKEND), 'tls');
+
+// 先把证书生成出来（同步），再按它的公钥指纹给这个文件的浏览器加启动参数。
+// 没有 OpenSSL 时不生成，用例自己 skip。
+const TRUST_ARGS = (() => {
+  if (!findOpenSsl()) return [];
+  try {
+    return [`--ignore-certificate-errors-spki-list=${spkiFingerprint(ensureCertificate(TLS_DIR).cert)}`];
+  } catch {
+    return [];
+  }
+})();
+rawTest.use({ launchOptions: { args: TRUST_ARGS } });
 
 function health(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -51,23 +63,15 @@ const cloud = (page: Page) =>
     return one.bundle.profiles[0];
   });
 
-rawTest('HTTPS + 反向代理：Secure Cookie、Service Worker 离线重开、照片按哈希上传', async () => {
+rawTest('HTTPS + 反向代理：Secure Cookie、Service Worker 离线重开、照片按哈希上传', async ({ browser }) => {
   rawTest.setTimeout(600_000);
-  rawTest.skip(!findOpenSsl(), '本机没有 OpenSSL，生成不了测试证书：HTTPS 形态未验证');
+  rawTest.skip(TRUST_ARGS.length === 0, '本机没有 OpenSSL（或证书生成失败），生成不了测试证书：HTTPS 形态未验证');
   let server: ChildProcess | null = null;
   let proxy: ReturnType<typeof startHttpsProxy> | null = null;
-  const tlsDir = join(dataDirFor(BACKEND), 'tls');
-  // 先把证书生成出来，再按它的公钥指纹启动浏览器
-  const { cert } = ensureCertificate(tlsDir);
-  const browser = await chromium.launch({
-    channel: resolveChannel(),
-    headless: true,
-    args: [`--ignore-certificate-errors-spki-list=${spkiFingerprint(cert)}`],
-  });
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
   try {
     server = startServer(BACKEND, undefined, { TRUST_PROXY: 'loopback', COOKIE_SECURE: 'auto' });
-    proxy = startHttpsProxy(PROXY, BACKEND, tlsDir);
+    proxy = startHttpsProxy(PROXY, BACKEND, TLS_DIR);
     await waitForHealth();
 
     const page = await context.newPage();
@@ -86,6 +90,8 @@ rawTest('HTTPS + 反向代理：Secure Cookie、Service Worker 离线重开、�
     await gotoScene(page, 'salon');
     await page.getByRole('tab', { name: /拍照/ }).click();
     await page.getByRole('button', { name: /咔嚓！保存到相册/ }).click();
+    // 拍照是异步的（导出图片 + 写入存档）：等到「照片已经存进相册」的弹窗再读存档
+    await rawExpect(page.getByRole('dialog', { name: /咔嚓！/ })).toBeVisible({ timeout: 15_000 });
     await closeAllDialogs(page);
     rawExpect((await readSave(page))!.album[0].hasPng).toBe(true);
     await page.goto(BASE);
@@ -100,13 +106,13 @@ rawTest('HTTPS + 反向代理：Secure Cookie、Service Worker 离线重开、�
       await page.getByRole('button', { name: /继续/ }).first().click();
       // 资源全部命中缓存、这个标签页刚才已经点过一次：不再要求点击；第一次没过这道门时才显示按钮
       await passStartGate(page);
-      await rawExpect(page.locator('.room-editor')).toBeVisible({ timeout: 30_000 });
+      // 「继续」回到上次离开的场景（这条用例里是美妆间），不一定是小屋：等任意场景挂上来
+      await page.waitForSelector('#app[data-game-scene]', { timeout: 30_000 });
     } finally {
       await context.setOffline(false);
     }
   } finally {
     await context.close();
-    await browser.close();
     proxy?.close();
     server?.kill();
   }

@@ -169,15 +169,18 @@ export class VoiceEngine {
         const clip = new Audio(cached ?? `${this.base}${entry.path}`);
         if (cached) objectUrl = cached;
         current = clip;
-        // 端到端测试用它核对「刚才读的是哪一段」（音频从缓存播放时没有网络请求可看）
-        document.documentElement.dataset.lastClip = entry.assetId;
         clip.addEventListener('ended', () => {
           if (current !== clip) return;
           release();
           timer = window.setTimeout(next, GAP_MS);
         }, { once: true });
         clip.addEventListener('error', fail, { once: true });
-        clip.play().then(() => { if (index === 1) started(); }, fail);
+        clip.play().then(() => {
+          // 端到端测试用它核对「刚才读的是哪一段」（音频从缓存播放时没有网络请求可看）；
+          // 只有真的开始播放才记——下载失败退回设备语音时不留声音包的记录
+          document.documentElement.dataset.lastClip = entry.assetId;
+          if (index === 1) started();
+        }, fail);
       }, fail);
     };
     this.stopCurrent = halt;

@@ -24,7 +24,8 @@ for (const file of files) digest.update(file).update(readFileSync(join(dist, fil
 const version = digest.digest('hex').slice(0, 12);
 
 const source = `/* 梦幻小镇的离线外壳（由 scripts/build-sw.mjs 生成，版本 ${version}）。
- * app shell 预缓存 + 版本化静态资源缓存优先；账号、会话、存档接口（/api/）永远走网络，不缓存。 */
+ * app shell 预缓存 + 版本化静态资源缓存优先；账号、会话、存档接口（/api/）永远走网络，不缓存。
+ * 更新：新版本整套装好之后进入等待，不打断正在游玩的页面；页面刷新后才接管。 */
 const VERSION = ${JSON.stringify(version)};
 const SHELL = 'dreamtown-shell-' + VERSION;
 /* 页面里的资源加载器（src/ui/preload.ts）下载语音片段用的缓存名 */
@@ -32,12 +33,18 @@ const ASSETS = 'dreamtown-assets-v1';
 const PRECACHE = ${JSON.stringify(['./', ...files.map((file) => `./${file}`)])};
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  // 不 skipWaiting：正在游玩的页面继续用旧版本（旧版本的分包还在旧缓存里），新版本等页面刷新后才接管
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(PRECACHE)));
+});
+
+// 家长在「有新版本」提示条上点了「刷新」：这时才让新版本立刻接管，然后页面重新加载
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    // 保留当前和上一个版本：正在游玩的页面可能还在请求旧版本的分包
+    // 保留当前和上一个版本：被新 SW 接管、但还没刷新的旧页面可能还在请求旧版本的分包
     const keys = (await caches.keys()).filter((key) => key.startsWith('dreamtown-shell-')).sort();
     const stale = keys.filter((key) => key !== SHELL).slice(0, Math.max(0, keys.length - 2));
     await Promise.all(stale.map((key) => caches.delete(key)));
@@ -59,10 +66,18 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(cacheFirst(request));
 });
 
+/** 先找当前版本，再找上一个版本（旧页面被新 SW 接管后请求的旧分包），再找资源加载器存的音频 */
 async function cacheFirst(request) {
   const shell = await caches.open(SHELL);
-  const hit = (await shell.match(request, { ignoreSearch: true }))
-    ?? (await caches.open(ASSETS).then((cache) => cache.match(request, { ignoreSearch: true })).catch(() => undefined));
+  const others = (await caches.keys()).filter((key) => key.startsWith('dreamtown-shell-') && key !== SHELL);
+  let hit = await shell.match(request, { ignoreSearch: true });
+  for (const name of others) {
+    if (hit) break;
+    hit = await (await caches.open(name)).match(request, { ignoreSearch: true });
+  }
+  if (!hit) {
+    hit = await caches.open(ASSETS).then((cache) => cache.match(request, { ignoreSearch: true })).catch(() => undefined);
+  }
   if (!hit) return fetch(request);
   const range = request.headers.get('range');
   if (!range) return hit;

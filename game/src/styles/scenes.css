@@ -99,7 +99,7 @@
 .step-dot.active { border-color: #ec4899; color: var(--pink-600); }
 .step-dot.active .step-dot-n { background: linear-gradient(180deg, #ff85b8, #ec4899); color: #fff; }
 .step-dot.done .step-dot-n { background: #d1fae5; color: #047857; }
-.step-dot-t { display: none; }
+.step-dot-t { display: none; white-space: nowrap; }
 .step-dot.active .step-dot-t { display: inline; }
 
 .step-title { font-size: 22px; font-weight: 900; }
@@ -857,9 +857,9 @@ svg.english-picture, .english-picture.paint-svg { display: block; width: 104px; 
 .kitchen-steps { display: flex; flex-wrap: wrap; gap: 6px; }
 .kitchen-steps .step-pill { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 12.5px; }
 /* 厨房步骤用进度点 + 英主中辅短标签，不再和外层的 ①②③ 重复编号 */
-.step-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
-.step-pill.active .step-dot { background: #ec4899; box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2); }
-.step-pill.done .step-dot { background: #34d399; }
+.kitchen-step-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+.step-pill.active .kitchen-step-dot { background: #ec4899; box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2); }
+.step-pill.done .kitchen-step-dot { background: #34d399; }
 
 .ingredients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .ing-tile {

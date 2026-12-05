@@ -18,6 +18,31 @@ import {
   test,
 } from './helpers';
 
+test('创建步骤导航在桌面和窄屏不遮挡标题', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1302, height: 617 });
+  await openApp(page);
+  await page.getByRole('button', { name: /开始创建我的角色/ }).click();
+  const progress = page.getByRole('list', { name: '创建进度' });
+  await expect(progress.getByRole('listitem')).toHaveCount(6);
+
+  for (const width of [1302, 390, 320]) {
+    await page.setViewportSize({ width, height: width === 1302 ? 617 : 844 });
+    const labels = progress.locator('.step-dot-t:visible');
+    await expect(labels).toHaveCount(width === 1302 ? 6 : 1);
+    const fits = await progress.evaluate((list) => {
+      const bounds = list.getBoundingClientRect();
+      const title = list.nextElementSibling!.getBoundingClientRect();
+      return bounds.bottom <= title.top && [...list.children].every((item) => {
+        const pill = item.getBoundingClientRect();
+        return item.scrollWidth <= item.clientWidth && item.scrollHeight <= item.clientHeight
+          && pill.right <= bounds.right + 1 && pill.bottom <= bounds.bottom + 1;
+      });
+    });
+    expect(fits, `${width}px 创建导航超出布局`).toBe(true);
+    if (width !== 320) await page.screenshot({ path: testInfo.outputPath(`create-${width}.png`), animations: 'disabled' });
+  }
+});
+
 test.describe('第一次进入（手机竖屏）', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 

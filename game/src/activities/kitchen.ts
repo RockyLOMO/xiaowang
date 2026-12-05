@@ -139,7 +139,7 @@ export class Kitchen {
     const doneProcess = (def.process.includes('stir') && s.stirred ? 1 : 0) + (def.process.includes('bake') && s.baked ? 1 : 0);
     const current = stage === 'plate' ? 0 : stage === 'ingredients' ? 1 : stage === 'process' ? 2 + doneProcess : stepList.length - 1;
     // 进度点 + 英主中辅短标签（外层已经有 ①②③ 的大流程，这里不再重复编号）
-    const pills = stepList.map((st, i) => h('span', { class: `step-pill${i < current ? ' done' : i === current ? ' active' : ''}` }, h('span', { class: 'step-dot', 'aria-hidden': 'true' }), label(st.en, st.zh)));
+    const pills = stepList.map((st, i) => h('span', { class: `step-pill${i < current ? ' done' : i === current ? ' active' : ''}` }, h('span', { class: 'kitchen-step-dot', 'aria-hidden': 'true' }), label(st.en, st.zh)));
 
     const isRequired = (id: string): boolean => this.opts.requiredToppings.includes(id);
     const placed = h(

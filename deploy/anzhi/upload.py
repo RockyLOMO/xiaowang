@@ -67,10 +67,22 @@ def main():
     archive_sha, node_sha = digest(archive), digest(node)
     stage = f"{ROOT}/incoming/{uuid4().hex}"
     with paramiko.SSHClient() as client:
-        client.get_host_keys().add(f"[{endpoint.hostname}]:{endpoint.port}", host_key.get_name(), host_key)
         client.set_missing_host_key_policy(paramiko.RejectPolicy())
-        client.connect(endpoint.hostname, port=endpoint.port, username=endpoint.username, pkey=key,
-                       allow_agent=False, look_for_keys=False, timeout=20, banner_timeout=20, auth_timeout=20)
+        routes = [(endpoint.hostname, endpoint.port), ("cloud.f-li.cn", 6014)]
+        for index, (host, port) in enumerate(routes):
+            client.get_host_keys().add(f"[{host}]:{port}", host_key.get_name(), host_key)
+            try:
+                client.connect(host, port=port, username=endpoint.username, pkey=key,
+                               allow_agent=False, look_for_keys=False, timeout=15, banner_timeout=15, auth_timeout=20)
+                print(f"Connected to AnZhi through {host}:{port}", flush=True)
+                break
+            except (paramiko.AuthenticationException, paramiko.BadHostKeyException):
+                raise
+            except (OSError, EOFError, paramiko.SSHException):
+                client.close()
+                if index == len(routes) - 1:
+                    raise
+                print("Primary SSH connection failed; trying the pinned AnZhi endpoint on port 6014.", flush=True)
         client.get_transport().set_keepalive(20)
         execute(client, f"""
 $ErrorActionPreference = 'Stop'

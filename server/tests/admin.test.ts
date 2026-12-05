@@ -3,10 +3,11 @@ import { mkdtempSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { openDb } from '../src/db.ts';
 import { backupDb, restoreDb } from '../src/admin.ts';
 
-const serverDir = new URL('..', import.meta.url).pathname.replace(/^\//, '');
+const serverDir = fileURLToPath(new URL('..', import.meta.url));
 const run = (args: string[], env: Record<string, string> = {}): { code: number; stdout: string } => {
   const out = execFileSync('node', [join(serverDir, 'src', 'cli.ts'), ...args], { env: { ...process.env, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   return { code: 0, stdout: out };

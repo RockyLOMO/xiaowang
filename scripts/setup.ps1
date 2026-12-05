@@ -4,11 +4,11 @@
 .DESCRIPTION
     先打印只读计划（Node / npm 版本、根目录和工程要装什么、现在装到了什么程度），得到明确批准才执行。
     - 只用 npm ci（按 lockfile 可复现安装）；失败就退出，不会改用 npm install 或拉最新版本。
-    - 默认只操作 game/。冻结工程必须显式写 -Project game-next | game-s1 | prototypes；没有 all。
+    - 默认只操作 game/；server/（账号与存档服务端）写 -Project server 才会装。冻结工程必须显式写 -Project game-next | game-s1 | prototypes；没有 all。
     - 幂等：依赖已经在位就跳过，加 -Force 才强制重装。
     - 不改 PATH、系统设置或全局 npm，不启动游戏，不联网以外的事都不做。
 .PARAMETER Project
-    game（默认）| game-next | game-s1 | prototypes。
+    game（默认）| server | game-next | game-s1 | prototypes。
 .PARAMETER Plan
     只打印计划，不安装。
 .PARAMETER Yes
@@ -33,7 +33,7 @@ $ProgressPreference = 'SilentlyContinue'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$Known = @('game', 'game-next', 'game-s1', 'prototypes')
+$Known = @('game', 'server', 'game-next', 'game-s1', 'prototypes')
 if ($Known -notcontains $Project) {
     Write-Error "未知工程「$Project」。只支持：$($Known -join '、')。历史工程要一个一个显式指定，没有 all。"
     exit 1
@@ -63,6 +63,10 @@ if (-not $nodeExe -or -not $npmExe) {
 }
 $nodeVersion = ([string](& $nodeExe.Source -v)).Trim()
 $npmVersion = ([string](& $npmExe.Source -v)).Trim()
+if ($Project -eq 'server' -and ([version]($nodeVersion.TrimStart('v')) -lt [version]'24.22.2')) {
+    Write-Error "server/ 需要 Node 24.22.2 或更新的版本（node:sqlite 和直接运行 .ts），当前是 $nodeVersion。"
+    exit 1
+}
 
 # ───────── 计划 ─────────
 

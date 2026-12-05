@@ -13,7 +13,7 @@
     退出码：0 = 必须项全部 OK；1 = 有必须项 MISSING / INCOMPATIBLE；
             2 = 加了 -Strict 时“强烈推荐”项有 MISSING / INCOMPATIBLE。
 .PARAMETER Project
-    game（默认）| game-next | game-s1 | prototypes | all。
+    game（默认）| server | game-next | game-s1 | prototypes | all。
     all 只检测、不安装；冻结工程没装依赖不算失败。未知名字直接失败。
 .PARAMETER Json
     只输出 JSON（供 Agent 解析）。
@@ -36,7 +36,7 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $DefaultProject = 'game'
-$Known = @('game', 'game-next', 'game-s1', 'prototypes')
+$Known = @('game', 'server', 'game-next', 'game-s1', 'prototypes')
 if ($Project -eq 'all') {
     $Targets = @($Known)
 }
@@ -139,6 +139,19 @@ elseif ($baselineNode) {
     }
 }
 Add-Result 'node' 'Node.js' 'required' $nodeStatus ([string]$nodeVersion) ([string]$nodeExe) $nodeNeed $nodeHint
+
+# server/ 需要 Node 24.22.2 以上：node:sqlite（DatabaseSync / backup）和直接运行 .ts
+if ($Targets -contains 'server') {
+    $serverNodeMin = New-Object Version 24, 22, 2
+    $sStatus = 'OK'; $sHint = ''
+    if (-not $nodeVersion) { $sStatus = 'MISSING'; $sHint = '先安装 Node.js' }
+    elseif ($nodeVersion -lt $serverNodeMin) { $sStatus = 'INCOMPATIBLE'; $sHint = "server/ 需要 Node >= 24.22.2，当前 $($nodeVersion.ToString())" }
+    else {
+        $probe = Invoke-Cli $nodeExe @('-e', "const s=require('node:sqlite');process.stdout.write(typeof s.DatabaseSync+':'+typeof s.backup)")
+        if ($probe -ne 'function:function') { $sStatus = 'INCOMPATIBLE'; $sHint = "这个 Node 的 node:sqlite 不可用（$probe）" }
+    }
+    Add-Result 'server-node' 'Node.js（server/）' 'required' $sStatus ([string]$nodeVersion) ([string]$nodeExe) '>= 24.22.2，带 node:sqlite' $sHint
+}
 
 $npmExe = Find-OnPath 'npm.cmd'
 if (-not $npmExe) { $npmExe = Find-OnPath 'npm' }
@@ -297,7 +310,7 @@ if ($nodeExe) {
 
 foreach ($name in $Targets) {
     $dir = Join-Path $RepoRoot $name
-    $isDefault = $name -eq $DefaultProject
+    $isDefault = $name -eq $DefaultProject -or $name -eq 'server'
     $lockFile = Join-Path $dir 'package-lock.json'
     $lockText = ''
     $lockStatus = 'OK'; $lockHint = ''

@@ -16,15 +16,16 @@
 
 ## 2. 硬性约束
 
-1. **只开发 game/**。沿用 Vite + TypeScript + DOM / SVG / CSS、纯规则核心、IndexedDB v2 与锁定依赖。保持现有 UI、画风与存档；不引入 S1 素材。
+1. **开发范围**。原版 `game/` 是主线；`server/`（账号、会话、权威存档，见 [28 号方案](docs/game/28-离线优先与账号存档服务端技术实施方案.md) 的 P1）和 `shared/`（只有两边真正共用的线上类型与纯校验）可以改。`game-s1/`、`game-next/`、`prototypes/` 和根目录旧 HTML 冻结保留。沿用 Vite + TypeScript + DOM / SVG / CSS、纯规则核心、IndexedDB 与锁定依赖。保持现有 UI、画风与存档；不引入 S1 素材。
 2. **分层**。src/core/ 不依赖 DOM、浏览器存储或网络。视图读快照、提交命令，奖励和学习记录由规则核心处理。
-3. **运行时纯静态**：游戏运行不依赖 AI API、远程 CDN、后端、分析追踪。不提交外链、密钥、个人信息、模型输出缓存。
+3. **运行时不依赖多余服务**：游戏规则、玩法和素材全部在浏览器本地运行，不依赖 AI API、远程 CDN、在线 TTS、分析追踪。联网只用于账号登录和存档读写（同源 `/api/v1`）；没有账号服务器时不能进入正式游玩。不提交外链、密钥、个人信息、模型输出缓存。
 4. **复用现有规则和控件**。沿用现有随机、存档、金币、技能、弹窗和坐标逻辑。
 5. **实际运行验证**：每个玩法都要真实运行，验证触摸、截图、存档、难度和奖励；只过类型检查不算完成。
 6. **奖励与存档**：同一实例不重复发币、发经验或记证据，金币不为负。视图和测试不得直接改 IndexedDB 伪造完成。
 7. **安全**：文本用 `textContent` 或安全节点，不 `eval`；JSON 走 schema 白名单。
 8. **素材**：同源、可追溯，每个 `assetId` 有来源和许可记录；不用未许可的 IP；儿童照片不用于训练或生成。
 9. **保护现场**：不 force push，不随意清理未跟踪文件，不删改 `art-src/` 和用户的工作树。
+10. **服务端边界**：`server/` 只做账号、会话和存档，不运行游戏规则；不实现 28 号方案的 P2/P3（好友、大厅、WebSocket、多人游戏），不引入 Redis、消息队列、ORM、微服务。服务端默认只监听 127.0.0.1；数据目录、数据库文件、备份和密钥不入库。
 
 ## 3. 版本
 
@@ -40,6 +41,8 @@
 | 根目录公共工具 | `@playwright/test` 1.65.1（带 `playwright`、`playwright-core` 各 1.65.1），锁在仓库根 `package-lock.json` |
 | TypeScript / Vite / Vitest | 7.0.2 / 8.4.0 / 5.1.2（`game/`） |
 | fake-indexeddb / @types/node | 6.2.8 / 24.19.4（`game/`） |
+| `server/` 运行时 | fastify 5.12.8、@fastify/cookie 11.1.5、@fastify/static 11.0.0（独立 `server/package-lock.json`，版本精确锁定）；SQLite 用 Node 内置 `node:sqlite`（稳定性等级 1.2，用户 2026-12-05 明确批准为例外，不装第三方驱动）；密码哈希用 Node 内置异步 scrypt |
+| `server/` 开发依赖 | typescript 7.0.2、vitest 5.1.2、@types/node 24.19.4；vite 8.4.0（vitest 5.1.2 的必需 peer，和 `game/` 用的是同一个版本） |
 
 Playwright 只在仓库根目录安装一份，`game/`、`game-next/`、`game-s1/`、`prototypes/` 都从根目录解析，不再各自声明。TypeScript、Vite、Vitest 等仍以各工程自己的 lockfile 为准。冻结工程的依赖版本分别见其 lockfile 和历史文档。
 
@@ -64,6 +67,15 @@ Playwright 只在仓库根目录安装一份，`game/`、`game-next/`、`game-s1
 | `npm run test:all` | 单测和端到端测试 |
 | `npm run test:old-engine` | 本机旧内核冒烟（默认端口 4181） |
 
+在 `server/` 执行（账号、会话、权威存档；只监听回环地址，数据在 `server/data/`，不入库）：
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm ci` | 按 lockfile 可复现安装 |
+| `npm run dev` | 直接运行 TypeScript 源码（Node 24 类型擦除），http://127.0.0.1:4180/ ，同时提供 `/api/v1` 和 `game/dist` |
+| `npm run build` / `npm start` | 编译成 JS（`dist/server/src/main.js`）/ 运行编译产物 |
+| `npm run typecheck` / `npm test` | `tsc --noEmit` / Vitest（数据库、接口） |
+
 仓库根目录的公共入口（都从根目录运行）：
 
 | 命令 | 作用 |
@@ -73,6 +85,8 @@ Playwright 只在仓库根目录安装一份，`game/`、`game-next/`、`game-s1
 | `npm run doctor` | 只读环境体检；`-- -Project game-next`、`-Project all`、`-Json`、`-Strict` |
 | `npm run skills:sync` / `npm run skills:check` | 同步 / 只校验 Skills 副本 |
 | `npm run dev:game` / `npm run test:game` | `game/` 的开发服务器 / `test:all` |
+| `npm run dev:server` / `npm run test:server` | `server/` 的开发服务器（127.0.0.1:4180）/ 单测与接口测试 |
+| `npm run dev:full` / `npm run test:full` | 同时起服务端和游戏 / 服务端测试 + `game/` 的 `test:all` |
 | `npm run test:game-next` / `npm run test:game-s1` | 显式运行冻结工程的 `test:all` |
 | `npm run browser:check` | 根 Playwright 自检：版本、浏览器、CLI 往返、网络约束、双会话隔离、代理绕过 |
 | `node tools/playwright/browser.mjs run --session <名字> <命令>` | 浏览器实测的命令入口（见 `browser-playtest` Skill） |

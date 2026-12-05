@@ -12,6 +12,11 @@
     "skills:check": "pwsh -NoLogo -NoProfile -File scripts/sync-skills.ps1 -Check",
     "dev:game": "npm --prefix game run dev",
     "test:game": "npm --prefix game run test:all",
+    "dev:server": "npm --prefix server run dev",
+    "build:server": "npm --prefix server run build",
+    "test:server": "npm --prefix server test",
+    "dev:full": "node scripts/dev-full.mjs",
+    "test:full": "npm run test:server && npm run test:game",
     "test:game-next": "npm --prefix game-next run test:all",
     "test:game-s1": "npm --prefix game-s1 run test:all",
     "browser:check": "node tools/playwright/browser.mjs check"

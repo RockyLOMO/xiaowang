@@ -1,0 +1,33 @@
+# AnZhi 游戏发布
+
+正式地址为 `https://cloud.f-li.cn:6019/xiaowang/`。GitHub Actions 从 `main` 打包原版 `game/` 的公开构建和 `server/` 的账号存档服务，经 `f-li.cn:5913` 上传到 AnZhi。公开构建排除授权待确认的声音包。
+
+## 日常发布
+
+在 GitHub Actions 打开 [Deploy game to AnZhi](https://github.com/RockyLOMO/xiaowang/actions/workflows/deploy-anzhi.yml)，选择 `main` 和 **Run workflow**。工作流依次运行单测、构建、校验并上传产物、启动任务，然后通过公网核对接口、版本、首页和 Service Worker。
+
+仓库只需一个 Actions Secret `ANZHI_DEPLOY`。JSON 字段如下。
+
+| 字段 | 用途 |
+| --- | --- |
+| `endpoint` | `ssh://AnZhi@f-li.cn:5913` |
+| `hostKey` | 固定的 AnZhi SSH 主机公钥，格式为算法加 Base64 公钥 |
+| `privateKey` | xiaowang 专用 Ed25519 部署私钥 |
+| `inviteCode` | 首次部署生成服务端配置所用的注册邀请码 |
+
+首次部署后，当前邀请码以 AnZhi 上的 `D:\xiaowang\production.env` 为准。修改 GitHub Secret 中的邀请码字段只影响从空目录重建；已有实例换邀请码时需同时更新服务端配置并重启游戏任务。
+
+## AnZhi 运行目录
+
+| 位置 | 用途 |
+| --- | --- |
+| `D:\xiaowang\incoming` | SSH 上传中转目录 |
+| `D:\xiaowang\releases` | 按提交及上传批次保留的发布版本 |
+| `D:\xiaowang\runtime` | 按 SHA-256 缓存的便携 Windows Node.js |
+| `D:\xiaowang\data` | 独立的 SQLite 数据与备份目录 |
+| `xiaowang-game` | Windows 计划任务，运行账号 API 与静态页面，只监听 `127.0.0.1:4180` |
+| `xiaowang-frp` | 独立 Windows 计划任务，将既有公网端口 `6019` 转到本机的游戏服务 |
+
+切换失败时，部署脚本恢复上一个计划任务入口并检查其版本。数据库由各版共用。服务端将来加入数据库 schema 变更时，发布前要核对旧版本对新数据库的兼容性并做在线备份。
+
+FRP 配置以 [示例](../../deploy/anzhi/frpc.example.toml) 为基础。配置在 AnZhi 的 `D:\xiaowang\frpc.toml`，使用该机已有的 `cloud.f-li.cn` 证书。FRP 在启动时读取证书，证书替换后重启 `xiaowang-frp` 即可载入。

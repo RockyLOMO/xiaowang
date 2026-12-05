@@ -1,0 +1,72 @@
+name: Deploy game to AnZhi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiaowang-anzhi-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            game/package-lock.json
+            server/package-lock.json
+      - name: Build and test the game and account server
+        run: |
+          npm ci
+          npm --prefix game ci
+          npm --prefix server ci
+          npm --prefix game test
+          npm --prefix server test
+          npm --prefix game run build:public
+          npm --prefix server run build
+          npm --prefix server prune --omit=dev
+      - name: Package the release and verify the Windows runtime
+        run: |
+          set -euo pipefail
+          version="$(node -p 'process.version')"
+          mkdir release
+          curl --fail --silent --show-error --retry 3 -o release/node.exe \
+            "https://nodejs.org/dist/$version/win-x64/node.exe"
+          curl --fail --silent --show-error --retry 3 \
+            "https://nodejs.org/dist/$version/SHASUMS256.txt" |
+            awk '$2 == "win-x64/node.exe" { print $1 "  release/node.exe" }' |
+            sha256sum --check --strict
+          printf '{"version":"%s"}\n' "$GITHUB_SHA" > game/dist/release.json
+          tar --exclude=server/node_modules/.bin -czf release/game.tar.gz \
+            game/dist server/dist server/package.json server/node_modules
+      - name: Upload through f-li.cn and activate on AnZhi
+        env:
+          ANZHI_DEPLOY: ${{ secrets.ANZHI_DEPLOY }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/xiaowang-ssh"
+          "$RUNNER_TEMP/xiaowang-ssh/bin/pip" install --disable-pip-version-check paramiko==5.0.0
+          "$RUNNER_TEMP/xiaowang-ssh/bin/python" deploy/anzhi/upload.py
+      - name: Verify the public HTTPS release
+        run: |
+          set -euo pipefail
+          base=https://cloud.f-li.cn:6019/xiaowang/
+          curl -fsS --retry 5 --retry-all-errors --max-time 15 "${base}api/v1/healthz" |
+            jq -e '.ok == true'
+          curl -fsS --retry 5 --retry-all-errors --max-time 15 "${base}release.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" |
+            jq -e --arg sha "$GITHUB_SHA" '.version == $sha'
+          curl -fsS --max-time 15 "$base" -o "$RUNNER_TEMP/xiaowang.html"
+          curl -fsS --max-time 15 "${base}sw.js" -o "$RUNNER_TEMP/xiaowang-sw.js"
+          test -s "$RUNNER_TEMP/xiaowang.html"
+          test -s "$RUNNER_TEMP/xiaowang-sw.js"
